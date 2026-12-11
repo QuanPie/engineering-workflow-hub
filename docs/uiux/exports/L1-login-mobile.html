@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="zh-TW"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>工程進度與工作流管理平台 - 登入</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#121c2a",
+            "surface-container-low": "#eff4ff",
+            "secondary": "#b12d00",
+            "outline-variant": "#c3c6d1",
+            "background": "#f8f9ff",
+            "on-primary-fixed": "#001c3b",
+            "secondary-fixed-dim": "#ffb5a0",
+            "on-surface-variant": "#424750",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#ffdbd1",
+            "on-secondary-fixed-variant": "#872000",
+            "surface-container-high": "#dee9fc",
+            "outline": "#737781",
+            "on-tertiary-fixed-variant": "#693c00",
+            "error-container": "#ffdad6",
+            "on-background": "#121c2a",
+            "tertiary-container": "#744300",
+            "on-secondary": "#ffffff",
+            "surface-container": "#e6eeff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-tint": "#325f9b",
+            "surface-container-highest": "#d9e3f6",
+            "tertiary": "#542f00",
+            "tertiary-fixed": "#ffdcbd",
+            "primary-container": "#1e4f8a",
+            "primary": "#00386d",
+            "on-tertiary-fixed": "#2c1600",
+            "primary-fixed-dim": "#a7c8ff",
+            "surface-variant": "#d9e3f6",
+            "secondary-container": "#fe5e2f",
+            "on-primary": "#ffffff",
+            "on-secondary-container": "#581200",
+            "surface": "#f8f9ff",
+            "inverse-surface": "#27313f",
+            "on-tertiary-container": "#ffb059",
+            "on-primary-container": "#9cc2ff",
+            "on-primary-fixed-variant": "#124782",
+            "primary-fixed": "#d5e3ff",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#a7c8ff",
+            "on-tertiary": "#ffffff",
+            "surface-dim": "#d0dbed",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed": "#3b0900",
+            "on-error": "#ffffff",
+            "tertiary-fixed-dim": "#ffb86e",
+            "surface-bright": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "1.5rem",
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "0.75rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Noto Sans TC"],
+            "label-lg": ["Noto Sans TC"],
+            "mono-data": ["Noto Sans TC"],
+            "label-md": ["Noto Sans TC"],
+            "body-md": ["Noto Sans TC"],
+            "headline-sm": ["Noto Sans TC"],
+            "body-lg": ["Noto Sans TC"],
+            "headline-md": ["Noto Sans TC"],
+            "body-md-strong": ["Noto Sans TC"],
+            "label-sm": ["Noto Sans TC"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-lg": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "mono-data": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "body-lg": ["17px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "body-md-strong": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#f5f7fa] text-[#1f2937] font-body-md antialiased h-full flex flex-col justify-center items-center p-0 m-0">
+<!-- Mobile Viewport Shell (390x844) -->
+<div class="w-full max-w-[390px] h-full max-h-[844px] bg-[#f5f7fa] flex flex-col justify-between overflow-y-auto relative shadow-xl border border-[#d7dee7]">
+<!-- Header Section -->
+<header class="pt-8 px-6 pb-4 flex flex-col items-center text-center">
+<div class="w-12 h-12 bg-[#1e4f8a] text-white rounded-lg flex items-center justify-center mb-3 shadow-sm">
+<span class="material-symbols-outlined text-2xl">apartment</span>
+</div>
+<h1 class="font-headline-md text-xl text-[#1f2937] tracking-tight mb-1">工程進度與工作流管理平台</h1>
+<p class="text-label-sm text-[#424750]">現場回報・進度追蹤・驗收點交</p>
+</header>
+<!-- Main Content Card -->
+<main class="px-6 flex-1 flex flex-col justify-center pb-6">
+<div class="bg-white border border-[#d7dee7] rounded-lg p-6 shadow-sm">
+<h2 class="font-headline-sm text-lg text-[#1f2937] mb-4">登入</h2>
+<!-- Role Selector (Segmented Control) -->
+<div class="mb-4">
+<label class="block text-label-md text-[#1f2937] mb-1.5">角色選擇</label>
+<div class="grid grid-cols-2 bg-[#eff4ff] p-1 rounded-lg border border-[#d7dee7]">
+<button class="py-2 text-label-md text-[#424750] rounded-md transition-all min-h-[44px]" id="role-pm" onclick="setRole('pm')" type="button">PM（專案經理）</button>
+<button class="py-2 text-label-md bg-[#1e4f8a] text-white rounded-md font-semibold shadow-sm transition-all min-h-[44px]" id="role-eng" onclick="setRole('eng')" type="button">工程師</button>
+</div>
+<p class="text-label-sm text-[#737781] mt-1.5 flex items-start gap-1">
+<span class="material-symbols-outlined text-sm mt-0.5">info</span>
+<span>甲方/監造為外部角色，不需登入（透過通知連結檢視）</span>
+</p>
+</div>
+<!-- Form Fields -->
+<form class="space-y-4" onsubmit="handleLogin(event)">
+<!-- Account Field -->
+<div>
+<label class="block text-label-md text-[#1f2937] mb-1.5" for="account">帳號</label>
+<div class="relative">
+<input class="w-full h-12 px-3 pl-10 bg-white border border-[#d7dee7] rounded-lg text-[#1f2937] placeholder-[#737781] focus:outline-none focus:border-[#1e4f8a] text-body-md" id="account" placeholder="請輸入手機號或 Email" required="" type="text" value="eng_user_01"/>
+<span class="material-symbols-outlined absolute left-3 top-3.5 text-[#737781] text-xl">person</span>
+</div>
+</div>
+<!-- Password Field -->
+<div>
+<label class="block text-label-md text-[#1f2937] mb-1.5" for="password">密碼</label>
+<div class="relative">
+<input class="w-full h-12 px-3 pl-10 pr-10 bg-white border border-[#d7dee7] rounded-lg text-[#1f2937] placeholder-[#737781] focus:outline-none focus:border-[#1e4f8a] text-body-md" id="password" placeholder="請輸入密碼" required="" type="password" value="Password123"/>
+<span class="material-symbols-outlined absolute left-3 top-3.5 text-[#737781] text-xl">lock</span>
+<button class="absolute right-3 top-3 text-[#737781] hover:text-[#1f2937] min-h-[44px] min-w-[44px] flex items-center justify-center" onclick="togglePassword()" type="button">
+<span class="material-symbols-outlined text-xl" id="eye-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Error Alert State (Demo purpose) -->
+<div class="hidden bg-[#ffdad6] border border-[#ba1a1a] text-[#93000a] p-3 rounded-lg text-label-md flex items-start gap-2" id="error-alert">
+<span class="material-symbols-outlined text-lg mt-0.5">error</span>
+<span>帳號或密碼錯誤，請重新確認後再試一次。</span>
+</div>
+<!-- Submit Button -->
+<button class="w-full h-12 bg-[#1e4f8a] hover:bg-[#184270] text-white font-semibold rounded-lg shadow-sm transition-all min-h-[48px] flex items-center justify-center text-label-lg mt-2" type="submit">
+            登入
+          </button>
+<!-- Secondary Links -->
+<div class="flex items-center justify-between pt-1">
+<a class="text-label-sm text-[#1e4f8a] hover:underline min-h-[44px] flex items-center" href="#">忘記密碼？</a>
+<button class="text-label-sm text-[#737781] hover:text-[#1f2937] min-h-[44px] flex items-center" onclick="triggerErrorState()" type="button">模擬錯誤狀態</button>
+</div>
+</form>
+</div>
+</main>
+<!-- Footer Security & Audit Notice -->
+<footer class="px-6 pb-6 pt-2 text-center flex flex-col gap-2">
+<div class="text-label-sm text-[#737781] flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-xs">verified_user</span>
+<span>僅授權人員使用，操作留存稽核紀錄</span>
+</div>
+<p class="text-label-sm text-[#c3c6d1]">v1 MVP 示範帳號 PM/工程師</p>
+</footer>
+</div>
+<script>
+    function setRole(role) {
+      const btnPm = document.getElementById('role-pm');
+      const btnEng = document.getElementById('role-eng');
+      const accountInput = document.getElementById('account');
+      
+      if (role === 'pm') {
+        btnPm.className = "py-2 text-label-md bg-[#1e4f8a] text-white rounded-md font-semibold shadow-sm transition-all min-h-[44px]";
+        btnEng.className = "py-2 text-label-md text-[#424750] rounded-md transition-all min-h-[44px]";
+        accountInput.value = "pm_user_01";
+      } else {
+        btnEng.className = "py-2 text-label-md bg-[#1e4f8a] text-white rounded-md font-semibold shadow-sm transition-all min-h-[44px]";
+        btnPm.className = "py-2 text-label-md text-[#424750] rounded-md transition-all min-h-[44px]";
+        accountInput.value = "eng_user_01";
+      }
+    }
+
+    function togglePassword() {
+      const passwordInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eye-icon');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.textContent = 'visibility_off';
+      } else {
+        passwordInput.type = 'password';
+        eyeIcon.textContent = 'visibility';
+      }
+    }
+
+    function triggerErrorState() {
+      const errorAlert = document.getElementById('error-alert');
+      errorAlert.classList.remove('hidden');
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      // Simulate direct transition or success feedback
+      alert('登入成功，正在進入工程進度與工作流管理平台...');
+    }
+  </script>
+</body></html>

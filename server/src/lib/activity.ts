@@ -1,0 +1,190 @@
+import { db } from "../db.js";
+
+export const STALE_PROCESSING_DAYS = 7;
+export const STALE_SUBMITTED_DAYS = 3;
+
+export function ts(): string {
+  return new Date().toISOString().slice(0, 19).replace("T", " ");
+}
+
+export function audit(
+  actorId: string,
+  entityType: string,
+  entityId: string,
+  action: string,
+  oldValue: string | null,
+  newValue: string | null,
+  reason: string | null,
+) {
+  const now = ts();
+  db.prepare(
+    "INSERT INTO audit_logs (id, actor_id, entity_type, entity_id, action, old_value, new_value, reason, occurred_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  ).run(
+    `log_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    actorId,
+    entityType,
+    entityId,
+    action,
+    oldValue,
+    newValue,
+    reason,
+    now,
+    now,
+  );
+}
+
+export function daysAgoIso(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 19).replace("T", " ");
+}
+
+export function isOverdueCase(c: { due_date?: string | null; status?: string }, today: string): boolean {
+  if (!c.due_date) return false;
+  if (c.status === "externally_closed" || c.status === "merged") return false;
+  return String(c.due_date).slice(0, 10) < today;
+}
+
+export function isEmergencyOrUrgent(c: { is_emergency?: number; priority?: string | null }): boolean {
+  return c.is_emergency === 1 || c.priority === "urgent" || c.priority === "急";
+}
+
+export function daysOverdue(dueDate: string | null | undefined, today: string): number {
+  if (!dueDate) return 0;
+  const due = String(dueDate).slice(0, 10);
+  if (due >= today) return 0;
+  const ms = new Date(`${today}T00:00:00Z`).getTime() - new Date(`${due}T00:00:00Z`).getTime();
+  return Math.max(0, Math.floor(ms / 86400000));
+}
+
+/**
+ * Spec v0.4: 最後動靜 = 進度紀錄、照片關聯、卡關登記與結束、狀態變更四者最新時間；
+ * 只改備註或其他欄位不算動靜（僅以 created_at 作為初始基準，不取 cases.updated_at）。
+ */
+export function getLastActivityMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  const bump = (caseId: string, t: string | null) => {
+    if (!t) return;
+    const prev = map.get(caseId);
+    if (!prev || t > prev) map.set(caseId, t);
+  };
+
+  for (const r of db.prepare("SELECT id, created_at FROM cases").all() as any[]) {
+    bump(r.id, r.created_at);
+  }
+  for (const r of db.prepare("SELECT case_id, MAX(created_at) AS t FROM case_updates GROUP BY case_id").all() as any[]) {
+    bump(r.case_id, r.t);
+  }
+  for (const r of db
+    .prepare(
+      `SELECT el.target_id AS case_id, MAX(COALESCE(el.removed_at, e.uploaded_at, e.created_at)) AS t
+       FROM evidence_links el JOIN evidences e ON e.id = el.evidence_id
+       WHERE el.target_type = 'case' GROUP BY el.target_id`,
+    )
+    .all() as any[]) {
+    bump(r.case_id, r.t);
+  }
+  for (const r of db
+    .prepare(
+      `SELECT case_id, MAX(COALESCE(ended_at, started_at, created_at)) AS t
+       FROM case_blockers GROUP BY case_id`,
+    )
+    .all() as any[]) {
+    bump(r.case_id, r.t);
+  }
+  for (const r of db
+    .prepare("SELECT case_id, MAX(changed_at) AS t FROM case_status_history GROUP BY case_id")
+    .all() as any[]) {
+    bump(r.case_id, r.t);
+  }
+
+  return map;
+}
+
+export function isStaleNeedingReview(c: { status: string }, lastActivity: string | undefined): boolean {
+  if (c.status === "processing") {
+    const cutoff = daysAgoIso(STALE_PROCESSING_DAYS);
+    return !lastActivity || lastActivity < cutoff;
+  }
+  if (c.status === "submitted") {
+    const cutoff = daysAgoIso(STALE_SUBMITTED_DAYS);
+    return !lastActivity || lastActivity < cutoff;
+  }
+  return false;
+}
+
+export function getPrimaryLocationMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  const rows = db
+    .prepare(
+      `SELECT cl.case_id, l.name
+       FROM case_locations cl
+       JOIN locations l ON l.id = cl.location_id
+       WHERE cl.removed_at IS NULL
+       ORDER BY cl.is_primary DESC`,
+    )
+    .all() as any[];
+  for (const r of rows) {
+    if (!map.has(r.case_id)) map.set(r.case_id, r.name);
+  }
+  return map;
+}
+
+export interface PrimaryLocationMeta {
+  name: string;
+  drawing_code: string | null;
+  aliases: string;
+}
+
+export function getPrimaryLocationMetaMap(): Map<string, PrimaryLocationMeta> {
+  const map = new Map<string, PrimaryLocationMeta>();
+  const rows = db
+    .prepare(
+      `SELECT cl.case_id, l.name, l.drawing_code, COALESCE(l.aliases, '') AS aliases
+       FROM case_locations cl
+       JOIN locations l ON l.id = cl.location_id
+       WHERE cl.removed_at IS NULL
+       ORDER BY cl.is_primary DESC`,
+    )
+    .all() as any[];
+  for (const r of rows) {
+    if (!map.has(r.case_id)) {
+      map.set(r.case_id, {
+        name: r.name,
+        drawing_code: r.drawing_code ?? null,
+        aliases: r.aliases ?? "",
+      });
+    }
+  }
+  return map;
+}
+
+export function getActiveBlockerCountMap(): Map<string, number> {
+  const map = new Map<string, number>();
+  const rows = db
+    .prepare("SELECT case_id, COUNT(*) AS cnt FROM case_blockers WHERE ended_at IS NULL GROUP BY case_id")
+    .all() as any[];
+  for (const r of rows) map.set(r.case_id, Number(r.cnt));
+  return map;
+}
+
+export function getEvidenceCountsMap(): Map<string, { before: number; during: number; after: number; other: number }> {
+  const map = new Map<string, { before: number; during: number; after: number; other: number }>();
+  const rows = db
+    .prepare(
+      `SELECT el.target_id AS case_id, el.phase, COUNT(*) AS cnt
+       FROM evidence_links el
+       JOIN evidences e ON e.id = el.evidence_id
+       WHERE el.target_type = 'case' AND el.removed_at IS NULL AND e.voided = 0
+       GROUP BY el.target_id, el.phase`,
+    )
+    .all() as any[];
+  for (const r of rows) {
+    const cur = map.get(r.case_id) ?? { before: 0, during: 0, after: 0, other: 0 };
+    if (r.phase === "before" || r.phase === "during" || r.phase === "after" || r.phase === "other") {
+      cur[r.phase as "before" | "during" | "after" | "other"] = Number(r.cnt);
+    }
+    map.set(r.case_id, cur);
+  }
+  return map;
+}

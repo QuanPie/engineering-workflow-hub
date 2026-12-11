@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>我的任務 - 工程進度與工作流管理平台</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#27313f",
+            "surface-tint": "#325f9b",
+            "tertiary": "#542f00",
+            "primary-fixed": "#d5e3ff",
+            "inverse-primary": "#a7c8ff",
+            "surface-container-high": "#dee9fc",
+            "on-tertiary-fixed-variant": "#693c00",
+            "on-primary-fixed": "#001c3b",
+            "on-primary-fixed-variant": "#124782",
+            "on-surface": "#121c2a",
+            "error": "#ba1a1a",
+            "surface-container-low": "#eff4ff",
+            "secondary-container": "#fe5e2f",
+            "on-error-container": "#93000a",
+            "secondary": "#b12d00",
+            "on-secondary-fixed": "#3b0900",
+            "background": "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-variant": "#d9e3f6",
+            "tertiary-fixed-dim": "#ffb86e",
+            "surface-container": "#e6eeff",
+            "on-error": "#ffffff",
+            "outline": "#737781",
+            "on-primary": "#ffffff",
+            "on-background": "#121c2a",
+            "on-secondary-container": "#581200",
+            "on-primary-container": "#9cc2ff",
+            "secondary-fixed": "#ffdbd1",
+            "on-tertiary-container": "#ffb059",
+            "on-secondary-fixed-variant": "#872000",
+            "primary-container": "#1e4f8a",
+            "surface-bright": "#f8f9ff",
+            "error-container": "#ffdad6",
+            "primary-fixed-dim": "#a7c8ff",
+            "on-tertiary-fixed": "#2c1600",
+            "primary": "#00386d",
+            "on-tertiary": "#ffffff",
+            "surface-dim": "#d0dbed",
+            "on-surface-variant": "#424750",
+            "surface-container-highest": "#d9e3f6",
+            "surface": "#f8f9ff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#ffb5a0",
+            "outline-variant": "#c3c6d1",
+            "tertiary-fixed": "#ffdcbd",
+            "tertiary-container": "#744300",
+            "inverse-on-surface": "#eaf1ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "margin": "1rem",
+            "gutter": "0.75rem",
+            "space-sm": "0.5rem",
+            "space-xl": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Noto Sans TC"],
+            "label-md": ["Noto Sans TC"],
+            "headline-md": ["Noto Sans TC"],
+            "mono-data": ["Noto Sans TC"],
+            "body-md-strong": ["Noto Sans TC"],
+            "headline-sm": ["Noto Sans TC"],
+            "label-sm": ["Noto Sans TC"],
+            "headline-lg": ["Noto Sans TC"],
+            "body-md": ["Noto Sans TC"],
+            "body-lg": ["Noto Sans TC"]
+          },
+          "fontSize": {
+            "label-lg": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "mono-data": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-md-strong": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-lg": ["17px", { "lineHeight": "26px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-background flex flex-col relative pb-24">
+<header class="sticky top-0 z-40 bg-surface-container-lowest shadow-sm flex justify-between items-center w-full px-4 h-14">
+<div class="flex items-center gap-2.5 min-w-0">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight shrink-0">我的任務</h1>
+<button aria-label="切換案場" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low text-primary-container font-label-md text-label-md min-h-[48px] active:scale-98 transition-all duration-150 truncate" type="button">
+<span class="truncate">信義A區商辦</span>
+<span class="material-symbols-outlined text-[18px] shrink-0" data-icon="swap_horiz">swap_horiz</span>
+</button>
+</div>
+<button aria-label="搜尋案件" class="flex items-center justify-center min-h-[48px] min-w-[48px] -mr-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low active:scale-98 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[24px]" data-icon="search">search</span>
+</button>
+</header>
+<nav aria-label="任務狀態篩選" class="sticky top-14 z-30 bg-background/95 backdrop-blur-sm px-4 py-2.5">
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="filter-tabs">
+<button class="filter-tab shrink-0 min-h-[48px] px-3.5 rounded-lg font-label-md text-label-md bg-primary-container text-on-primary flex items-center gap-1.5 transition-all duration-150 active:scale-98" data-filter="overdue" type="button">
+<span>逾期</span>
+<span class="font-mono-data text-mono-data tabular-nums">2</span>
+</button>
+<button class="filter-tab shrink-0 min-h-[48px] px-3.5 rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant flex items-center gap-1.5 transition-all duration-150 active:scale-98" data-filter="today" type="button">
+<span>今天</span>
+<span class="font-mono-data text-mono-data tabular-nums">3</span>
+</button>
+<button class="filter-tab shrink-0 min-h-[48px] px-3.5 rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant flex items-center gap-1.5 transition-all duration-150 active:scale-98" data-filter="returned" type="button">
+<span>被退回</span>
+<span class="font-mono-data text-mono-data tabular-nums">1</span>
+</button>
+<button class="filter-tab shrink-0 min-h-[48px] px-3.5 rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant flex items-center gap-1.5 transition-all duration-150 active:scale-98" data-filter="blocked" type="button">
+<span>卡關需檢視</span>
+<span class="font-mono-data text-mono-data tabular-nums">1</span>
+</button>
+<button class="filter-tab shrink-0 min-h-[48px] px-3.5 rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant flex items-center gap-1.5 transition-all duration-150 active:scale-98" data-filter="all" type="button">
+<span>全部</span>
+<span class="font-mono-data text-mono-data tabular-nums">12</span>
+</button>
+</div>
+</nav>
+<main class="flex-1 px-4 pt-1 pb-6 flex flex-col gap-3">
+<article class="case-card bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-4 flex flex-col gap-2.5 active:scale-[0.99] transition-transform duration-150 cursor-pointer" data-status="overdue">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="font-mono-data text-mono-data tabular-nums text-on-surface-variant">#128</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error-container text-error font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="flag" data-weight="fill" style="font-variation-settings: 'FILL' 1;">flag</span>
+<span>緊急</span>
+</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="pending">pending</span>
+<span>處理中</span>
+</span>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-body-md-strong text-body-md-strong text-on-surface">2F / 北側機房 / 冰水主機區</h2>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">冰水主機管線法蘭滲水，影響配電盤安全</p>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-outline-variant/50">
+<div class="flex items-center gap-2">
+<span class="font-mono-data text-mono-data tabular-nums text-outline">2025-05-12</span>
+<span class="font-label-md text-label-md text-error">逾期 3 天</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">宏達機電</span>
+</div>
+</article>
+<article class="case-card bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-4 flex flex-col gap-2.5 active:scale-[0.99] transition-transform duration-150 cursor-pointer" data-status="returned">
+<div class="flex items-center justify-between gap-2">
+<span class="font-mono-data text-mono-data tabular-nums text-on-surface-variant">#119</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="pending">pending</span>
+<span>處理中</span>
+</span>
+</div>
+<div class="bg-tertiary-fixed/50 border-l-4 border-tertiary-container px-3 py-2 rounded-r-lg">
+<p class="font-label-md text-label-md text-on-surface">退回原因：改善後照片角度過近，請重拍遠景</p>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-body-md-strong text-body-md-strong text-on-surface">3F / B區 / 會議室A</h2>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">北側牆面油漆起泡修補</p>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-outline-variant/50 gap-2">
+<div class="flex items-center gap-2 shrink-0">
+<span class="font-mono-data text-mono-data tabular-nums text-outline">2025-05-15</span>
+<span class="font-label-md text-label-md text-on-surface-variant">今天</span>
+<span class="font-label-md text-label-md text-outline">· 永豐裝修</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-on-tertiary-fixed-variant shrink-0">
+<span class="material-symbols-outlined text-[16px]" data-icon="no_photography">no_photography</span>
+<span>缺改善後照片</span>
+</span>
+</div>
+</article>
+<article class="case-card bg-surface-container-lowest border border-outline-variant border-l-4 border-l-secondary-container rounded-xl shadow-sm p-4 flex flex-col gap-2.5 active:scale-[0.99] transition-transform duration-150 cursor-pointer" data-status="blocked">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="font-mono-data text-mono-data tabular-nums text-on-surface-variant">#114</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary-fixed text-secondary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="block">block</span>
+<span>卡關中</span>
+</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="pending">pending</span>
+<span>處理中</span>
+</span>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-body-md-strong text-body-md-strong text-on-surface">B1 / 變電站</h2>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">緊急發電機排煙管保溫層脫落待修復，等待台電斷電協調</p>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-outline-variant/50">
+<div class="flex items-center gap-2">
+<span class="font-mono-data text-mono-data tabular-nums text-outline">2025-05-16</span>
+<span class="font-label-md text-label-md text-on-surface-variant">剩 1 天</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">建國機電</span>
+</div>
+</article>
+<article class="case-card bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-4 flex flex-col gap-2.5 active:scale-[0.99] transition-transform duration-150 cursor-pointer" data-status="today">
+<div class="flex items-center justify-between gap-2">
+<span class="font-mono-data text-mono-data tabular-nums text-on-surface-variant">#132</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="fiber_new">fiber_new</span>
+<span>新建立</span>
+</span>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-body-md-strong text-body-md-strong text-on-surface">1F / 大廳東側</h2>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">玻璃帷幕單元接縫防水膠條氣密測試複驗</p>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-outline-variant/50">
+<div class="flex items-center gap-2">
+<span class="font-mono-data text-mono-data tabular-nums text-outline">2025-05-15</span>
+<span class="font-label-md text-label-md text-on-surface-variant">今天</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">大華帷幕</span>
+</div>
+</article>
+</main>
+<button aria-label="新增回報" class="fixed bottom-20 right-4 z-40 bg-primary-container text-on-primary rounded-lg min-h-[48px] px-4 shadow-md flex items-center gap-1.5 font-label-lg text-label-lg hover:bg-primary active:scale-98 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="add">add</span>
+<span>回報</span>
+</button>
+<nav aria-label="主導覽列" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-surface-container-lowest shadow-md flex justify-around items-center px-2 py-1">
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-lg px-3 py-1.5 min-h-[48px] min-w-[48px] active:scale-98 transition-all duration-150" href="#tasks">
+<span class="material-symbols-outlined text-[22px]" data-icon="assignment" data-weight="fill" style="font-variation-settings: 'FILL' 1;">assignment</span>
+<span class="font-label-sm text-label-sm mt-0.5">我的任務</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 min-h-[48px] min-w-[48px] hover:bg-surface-container-low hover:text-on-surface active:scale-98 transition-all duration-150" href="#report">
+<span class="material-symbols-outlined text-[22px]" data-icon="add_a_photo">add_a_photo</span>
+<span class="font-label-sm text-label-sm mt-0.5">回報</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 min-h-[48px] min-w-[48px] hover:bg-surface-container-low hover:text-on-surface active:scale-98 transition-all duration-150" href="#handover">
+<span class="material-symbols-outlined text-[22px]" data-icon="fact_check">fact_check</span>
+<span class="font-label-sm text-label-sm mt-0.5">點交</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 min-h-[48px] min-w-[48px] hover:bg-surface-container-low hover:text-on-surface active:scale-98 transition-all duration-150" href="#notifications">
+<span class="material-symbols-outlined text-[22px]" data-icon="notifications">notifications</span>
+<span class="font-label-sm text-label-sm mt-0.5">通知</span>
+</a>
+</nav>
+</div>
+<script>
+    const tabs = document.querySelectorAll('.filter-tab');
+    const cards = document.querySelectorAll('.case-card');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('bg-primary-container', 'text-on-primary');
+          t.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border', 'border-outline-variant');
+        });
+        tab.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border', 'border-outline-variant');
+        tab.classList.add('bg-primary-container', 'text-on-primary');
+
+        const filter = tab.getAttribute('data-filter');
+        cards.forEach(card => {
+          if (filter === 'all' || card.getAttribute('data-status') === filter) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  </script>
+</body></html>

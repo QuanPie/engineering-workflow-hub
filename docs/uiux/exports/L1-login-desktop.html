@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW"><head>
+<meta charset="utf-8"/>
+<title>工程進度與工作流管理平台 - 登入</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#f8f9ff",
+            "on-primary-container": "#9cc2ff",
+            "on-surface": "#121c2a",
+            "on-surface-variant": "#424750",
+            "primary-fixed-dim": "#a7c8ff",
+            "tertiary": "#542f00",
+            "surface-variant": "#d9e3f6",
+            "secondary-fixed": "#a8edff",
+            "inverse-primary": "#a7c8ff",
+            "tertiary-fixed": "#ffdcbd",
+            "surface-bright": "#f8f9ff",
+            "surface-dim": "#d0dbed",
+            "on-secondary-fixed-variant": "#004e5b",
+            "on-tertiary-fixed-variant": "#693c00",
+            "inverse-on-surface": "#eaf1ff",
+            "tertiary-container": "#744300",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#d9e3f6",
+            "inverse-surface": "#27313f",
+            "secondary": "#006878",
+            "on-background": "#121c2a",
+            "primary-container": "#1e4f8a",
+            "outline": "#737781",
+            "on-primary-fixed-variant": "#124782",
+            "surface-container-high": "#dee9fc",
+            "primary": "#00386d",
+            "on-tertiary-container": "#ffb059",
+            "on-secondary": "#ffffff",
+            "on-error": "#ffffff",
+            "surface-container": "#e6eeff",
+            "on-primary-fixed": "#001c3b",
+            "outline-variant": "#c3c6d1",
+            "surface-container-low": "#eff4ff",
+            "primary-fixed": "#d5e3ff",
+            "on-primary": "#ffffff",
+            "surface-tint": "#325f9b",
+            "secondary-container": "#92eaff",
+            "on-secondary-fixed": "#001f26",
+            "on-error-container": "#93000a",
+            "surface": "#f8f9ff",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#2c1600",
+            "tertiary-fixed-dim": "#ffb86e",
+            "error": "#ba1a1a",
+            "on-secondary-container": "#006b7c",
+            "secondary-fixed-dim": "#7bd3e8",
+            "on-tertiary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "mono-md": ["JetBrains Mono"],
+            "body-md": ["Noto Sans TC"],
+            "label-lg": ["Noto Sans TC"],
+            "label-sm": ["Noto Sans TC"],
+            "label-md": ["Noto Sans TC"],
+            "headline-sm": ["Noto Sans TC"],
+            "body-sm": ["Noto Sans TC"],
+            "body-lg": ["Noto Sans TC"],
+            "headline-lg": ["Noto Sans TC"],
+            "headline-md": ["Noto Sans TC"],
+            "title-md": ["Noto Sans TC"]
+          },
+          "fontSize": {
+            "mono-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#F5F7FA] text-[#1F2937] antialiased h-screen overflow-hidden">
+<main class="flex h-full w-full">
+<!-- 左側（45%）品牌面板 -->
+<div class="w-[45%] bg-[#1E4F8A] text-white flex flex-col justify-between p-12 relative overflow-hidden">
+<!-- 幾何微光裝飾背景 -->
+<div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+<!-- 頂部品牌資訊 -->
+<div class="relative z-10">
+<div class="inline-flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-lg mb-6 backdrop-blur-sm border border-white/10">
+<span class="material-symbols-outlined text-inverse-primary text-xl">domain</span>
+<span class="text-label-sm tracking-wider text-inverse-primary">營建工程管理系統</span>
+</div>
+<h1 class="font-headline-lg text-white mb-3">工程進度與工作流管理平台</h1>
+<p class="font-body-lg text-inverse-primary opacity-90">案件追蹤・責任歸屬・驗收點交</p>
+</div>
+<!-- 中間重點特色清單 -->
+<div class="relative z-10 space-y-6 my-auto">
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0 border border-white/10">
+<span class="material-symbols-outlined text-inverse-primary">photo_camera</span>
+</div>
+<div>
+<h3 class="font-title-md text-white mb-1">現場回報 1 分鐘，拍照上傳即時同步</h3>
+<p class="font-body-md text-inverse-primary opacity-80">前線人員可透過行動裝置快速紀錄工地現況，第一時間上傳雲端資料庫。</p>
+</div>
+</div>
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0 border border-white/10">
+<span class="material-symbols-outlined text-inverse-primary">verified_user</span>
+</div>
+<div>
+<h3 class="font-title-md text-white mb-1">狀態與稽核可追溯，責任歸屬明確</h3>
+<p class="font-body-md text-inverse-primary opacity-80">每一筆工項異動皆記錄完整歷程，杜絕模糊地帶，確保工程品質與合約規範。</p>
+</div>
+</div>
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0 border border-white/10">
+<span class="material-symbols-outlined text-inverse-primary">notifications_active</span>
+</div>
+<div>
+<h3 class="font-title-md text-white mb-1">智慧通知與卡關預警，減少訊息漏接</h3>
+<p class="font-body-md text-inverse-primary opacity-80">系統自動偵測延宕風險並推播警示，主動提醒相關負責人及時處理。</p>
+</div>
+</div>
+</div>
+<!-- 底部版權 -->
+<div class="relative z-10 text-xs text-inverse-primary opacity-60">
+        © 2026 Engineering Workflow &amp; Progress Platform. All rights reserved.
+      </div>
+</div>
+<!-- 右側（55%）登入卡片區域 -->
+<div class="w-[55%] flex items-center justify-center p-8 bg-[#F5F7FA] overflow-y-auto">
+<div class="w-full max-w-[460px] bg-white rounded-lg border border-[#D7DEE7] p-8 shadow-sm">
+<div class="mb-6">
+<h2 class="font-headline-md text-[#1F2937] mb-1">登入系統</h2>
+<p class="font-body-md text-on-surface-variant">請選擇角色並輸入帳號密碼</p>
+</div>
+<!-- 角色切換 Segmented Control -->
+<div class="mb-6">
+<label class="block font-label-md text-[#1F2937] mb-2">選擇身分角色</label>
+<div class="grid grid-cols-3 gap-1 bg-[#F5F7FA] p-1 rounded-lg border border-[#D7DEE7]">
+<button class="py-2.5 px-3 rounded font-label-md bg-[#1E4F8A] text-white text-center transition-all shadow-sm" type="button">PM（專案經理）</button>
+<button class="py-2.5 px-3 rounded font-label-md text-on-surface-variant hover:text-[#1F2937] text-center transition-all" type="button">工程師</button>
+<button class="py-2.5 px-3 rounded font-label-md text-on-surface-variant hover:text-[#1F2937] text-center transition-all" type="button">系統管理員</button>
+</div>
+<p class="text-xs text-on-surface-variant mt-1.5">甲方/監造為外部角色，不需登入</p>
+</div>
+<!-- 登入表單 -->
+<form class="space-y-4" onsubmit="event.preventDefault();">
+<div>
+<label class="block font-label-md text-[#1F2937] mb-1.5">帳號</label>
+<div class="relative flex items-center">
+<span class="absolute left-3.5 text-on-surface-variant material-symbols-outlined text-lg">person</span>
+<input class="w-full h-[48px] pl-11 pr-4 bg-white border border-[#D7DEE7] rounded-lg font-body-md text-[#1F2937] focus:outline-none focus:border-[#1E4F8A] focus:ring-1 focus:ring-[#1E4F8A]" placeholder="請輸入手機號碼或 Email" type="text"/>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-[#1F2937] mb-1.5">密碼</label>
+<div class="relative flex items-center">
+<span class="absolute left-3.5 text-on-surface-variant material-symbols-outlined text-lg">lock</span>
+<input class="w-full h-[48px] pl-11 pr-11 bg-white border border-[#D7DEE7] rounded-lg font-body-md text-[#1F2937] focus:outline-none focus:border-[#1E4F8A] focus:ring-1 focus:ring-[#1E4F8A]" placeholder="請輸入登入密碼" type="password"/>
+<button class="absolute right-3.5 text-on-surface-variant hover:text-[#1F2937] flex items-center" type="button">
+<span class="material-symbols-outlined text-lg">visibility</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between py-1">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input class="w-5 h-5 rounded border-[#D7DEE7] text-[#1E4F8A] focus:ring-[#1E4F8A]" type="checkbox"/>
+<span class="font-body-md text-[#1F2937]">記住我</span>
+</label>
+<a class="font-label-md text-[#1E4F8A] hover:underline" href="#">忘記密碼？</a>
+</div>
+<button class="w-full h-[48px] bg-[#1E4F8A] hover:bg-[#184270] text-white font-label-lg rounded-lg transition-colors flex items-center justify-center gap-2 shadow-sm" type="submit">
+<span>登入</span>
+<span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+</form>
+<!-- 卡片底部資訊 -->
+<div class="mt-8 pt-4 border-t border-[#D7DEE7] text-center">
+<span class="text-xs text-on-surface-variant tracking-wide">v0.1 MVP ・ 操作留存稽核紀錄</span>
+</div>
+</div>
+</div>
+</main>
+</body></html>

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>D1 PM 首頁 - 工程進度與工作流管理平台</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#744300",
+            "inverse-primary": "#a7c8ff",
+            "on-tertiary-fixed-variant": "#693c00",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#325f9b",
+            "surface": "#f8f9ff",
+            "on-secondary-container": "#006b7c",
+            "surface-bright": "#f8f9ff",
+            "surface-container-high": "#dee9fc",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#27313f",
+            "on-error": "#ffffff",
+            "outline": "#737781",
+            "on-tertiary-fixed": "#2c1600",
+            "secondary": "#006878",
+            "surface-variant": "#d9e3f6",
+            "primary": "#00386d",
+            "secondary-fixed-dim": "#7bd3e8",
+            "on-primary-container": "#9cc2ff",
+            "tertiary-fixed-dim": "#ffb86e",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#001f26",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed-variant": "#004e5b",
+            "on-error-container": "#93000a",
+            "background": "#f8f9ff",
+            "secondary-container": "#92eaff",
+            "outline-variant": "#c3c6d1",
+            "primary-fixed": "#d5e3ff",
+            "on-background": "#121c2a",
+            "on-surface": "#121c2a",
+            "surface-dim": "#d0dbed",
+            "on-primary": "#ffffff",
+            "on-tertiary-container": "#ffb059",
+            "on-primary-fixed-variant": "#124782",
+            "tertiary": "#542f00",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#d9e3f6",
+            "on-surface-variant": "#424750",
+            "secondary-fixed": "#a8edff",
+            "surface-container-low": "#eff4ff",
+            "surface-container-lowest": "#ffffff",
+            "primary-container": "#1e4f8a",
+            "tertiary-fixed": "#ffdcbd",
+            "on-primary-fixed": "#001c3b",
+            "primary-fixed-dim": "#a7c8ff",
+            "surface-container": "#e6eeff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Noto Sans TC"],
+            "headline-md": ["Noto Sans TC"],
+            "body-lg": ["Noto Sans TC"],
+            "headline-lg": ["Noto Sans TC"],
+            "label-md": ["Noto Sans TC"],
+            "mono-md": ["JetBrains Mono"],
+            "body-sm": ["Noto Sans TC"],
+            "title-md": ["Noto Sans TC"],
+            "body-md": ["Noto Sans TC"],
+            "label-lg": ["Noto Sans TC"],
+            "label-sm": ["Noto Sans TC"]
+          },
+          "fontSize": {
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }],
+            "mono-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased h-screen flex overflow-hidden">
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col w-64 h-full py-4 px-3 shrink-0">
+<div class="flex items-center gap-3 px-3 pb-4 mb-3 border-b border-outline-variant">
+<img class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" data-alt="A crisp, modern corporate architectural icon representing a high-rise commercial office building under construction, rendered in clean flat vector-style lines with Field Blue and slate grey tones on a bright white background, minimalist B2B software aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDd9D5FezgJdNVhD5c0TKURh0Yjw3tovoYP8JZ-NPdmE1kxysbNeDreNb5uYE273COy3mr13rboF6OtYftGpffGQzuMWnlefuxEKMlrHlaTwmpu6rZhhVTrF7OJYt16pGsQCwKAc92hgky7n0NTmodiJJRicR5eaiwhQxFMPDEosYyrD5PWQt0TZQlkvrNmE1lubw8jFB6Zaeh8tZCKY_Nyj0Ocrttr4nEdCa6E74gyQmbT9sXABZYINeThPNg"/>
+<div class="min-w-0">
+<div class="text-title-md font-title-md text-on-surface dark:text-inverse-on-surface truncate">工程進度與工作流管理平台</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">專案管理</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-fixed/50 text-primary-container font-bold transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="text-label-lg font-label-lg">首頁</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment</span>
+<span class="text-label-lg font-label-lg">Case</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">troubleshoot</span>
+<span class="text-label-lg font-label-lg">Triage</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">fact_check</span>
+<span class="text-label-lg font-label-lg">點交</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">list_alt</span>
+<span class="text-label-lg font-label-lg">工項單</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span class="text-label-lg font-label-lg">報表</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="text-label-lg font-label-lg">設定</span>
+</a>
+</nav>
+<div class="pt-3 border-t border-outline-variant px-3">
+<div class="text-label-sm font-label-sm text-on-surface-variant">系統狀態：正常運作</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">最後同步：14:32:08</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline shadow-sm dark:shadow-none flex justify-between items-center w-full px-6 h-16 shrink-0">
+<div class="flex items-center gap-4">
+<h1 class="text-headline-md font-headline-md text-on-surface tracking-tight">PM 首頁</h1>
+<div class="h-5 w-px bg-outline-variant"></div>
+<div class="relative">
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-body-md font-body-md text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container">domain</span>
+<span class="font-medium">案場：信義區 A1 商辦大樓</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative w-72">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg border border-outline-variant bg-surface text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" placeholder="搜尋案號、位置、描述或工程師..." type="text"/>
+</div>
+<button aria-label="notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<div class="flex items-center gap-2.5 pl-2 border-l border-outline-variant">
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="Professional headshot portrait of a Taiwanese male construction project manager in his late 30s wearing a crisp white collared shirt and navy blazer, neutral light grey studio background, natural even lighting, confident and reliable expression, corporate B2B profile photo style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC66-GLj_6QM1Y3iId8zrIBlnyCQKJNULDds8Vd7DWTXwyvb9bSmM53UedMnteXXA6JvZwZelAVXv43tsN5XWl0-XcIz3ycpdZftH6HxdngQZwTH5MFGSkIov4fGfeE5q0lLBrFfvzRcJqYLokeRHHbmJS2TFGpmkfCEMBxpfcUdgsExo6yw55d7U7lufTEHfUwoXyvOv_kF5Z7w4NJOCFD9m888INuH4X8A8cbyrlRAGfT0JRCydwzdUiTg0s"/>
+<div class="hidden xl:block leading-tight">
+<div class="text-label-md font-label-md text-on-surface">林志豪</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">專案經理 (PM)</div>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1 overflow-y-auto bg-surface p-6 space-y-6">
+<section>
+<div class="flex items-center justify-between mb-3">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">待我處理</h2>
+<span class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">共 11 項待辦</span>
+</div>
+<div class="grid grid-cols-4 gap-4">
+<a class="group bg-surface-container-lowest border border-outline-variant rounded-[10px] p-4 shadow-sm hover:border-primary-container transition-colors duration-150 flex flex-col justify-between" href="#">
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] text-label-sm font-label-sm font-semibold" style="background-color: #F2EFF7; color: #6B5B95;">
+<span class="material-symbols-outlined text-[15px]">hourglass_top</span>
+                待確認
+              </span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary-container">arrow_forward</span>
+</div>
+<div class="text-headline-lg font-headline-lg text-on-surface tabular-nums my-1">2</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant">Bot 建立，等待 Triage</div>
+</a>
+<a class="group bg-surface-container-lowest border border-outline-variant rounded-[10px] p-4 shadow-sm hover:border-primary-container transition-colors duration-150 flex flex-col justify-between" href="#">
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] text-label-sm font-label-sm font-semibold" style="background-color: #E6F4F6; color: #00798C;">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+                待內部驗證
+              </span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary-container">arrow_forward</span>
+</div>
+<div class="text-headline-lg font-headline-lg text-on-surface tabular-nums my-1">5</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant">工程師已提交</div>
+</a>
+<a class="group bg-surface-container-lowest border border-outline-variant rounded-[10px] p-4 shadow-sm hover:border-primary-container transition-colors duration-150 flex flex-col justify-between" href="#">
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] text-label-sm font-label-sm font-semibold" style="background-color: #FBE9E7; color: #D84315;">
+<span class="material-symbols-outlined text-[15px]">block</span>
+                卡關需檢視
+              </span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary-container">arrow_forward</span>
+</div>
+<div class="text-headline-lg font-headline-lg text-on-surface tabular-nums my-1">3</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant">超過 N 天無更新</div>
+</a>
+<a class="group bg-surface-container-lowest border border-outline-variant rounded-[10px] p-4 shadow-sm hover:border-primary-container transition-colors duration-150 flex flex-col justify-between" href="#">
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] text-label-sm font-label-sm font-semibold" style="background-color: #FFF4E5; color: #B26A00;">
+<span class="material-symbols-outlined text-[15px]">event_available</span>
+                預定點交待登記
+              </span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary-container">arrow_forward</span>
+</div>
+<div class="text-headline-lg font-headline-lg text-on-surface tabular-nums my-1">1</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant">預定日已到</div>
+</a>
+</div>
+</section>
+<section class="bg-surface-container-lowest border border-outline-variant rounded-[10px] shadow-sm overflow-hidden">
+<div class="flex items-center justify-between px-5 py-3.5 border-b border-outline-variant">
+<div class="flex items-center gap-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">緊急與急件</h2>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-label-sm font-label-sm tabular-nums" style="background-color: #FDEBEC; color: #C62828;">5 筆需優先處理</span>
+</div>
+<a class="text-label-md font-label-md text-primary-container hover:underline flex items-center gap-1" href="#">
+            查看全部
+            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-label-md font-label-md text-on-surface-variant">
+<th class="py-2.5 px-4 w-36">案號</th>
+<th class="py-2.5 px-4 w-36">位置</th>
+<th class="py-2.5 px-4">描述</th>
+<th class="py-2.5 px-4 w-28">優先級</th>
+<th class="py-2.5 px-4 w-32">預計改善日</th>
+<th class="py-2.5 px-4 w-28 text-right">逾期天數</th>
+<th class="py-2.5 px-4 w-32">負責工程師</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-md font-body-md">
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150 h-[52px]">
+<td class="px-4 font-mono-md text-mono-md tabular-nums text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]" style="color: #C62828; font-variation-settings: 'FILL' 1;">flag</span>
+<span>A1-2405-018</span>
+</div>
+</td>
+<td class="px-4 text-on-surface">2F 北側機房</td>
+<td class="px-4 text-on-surface truncate max-w-xs">冰水主機管線法蘭滲水，影響配電盤安全</td>
+<td class="px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-label-sm font-label-sm font-semibold" style="background-color: #FDEBEC; color: #C62828;">
+<span class="material-symbols-outlined text-[14px]">priority_high</span>
+                    緊急
+                  </span>
+</td>
+<td class="px-4 tabular-nums text-on-surface">2025-05-12</td>
+<td class="px-4 text-right tabular-nums font-semibold" style="color: #C62828;">+4 天</td>
+<td class="px-4 text-on-surface">陳建宏</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150 h-[52px]">
+<td class="px-4 font-mono-md text-mono-md tabular-nums text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]" style="color: #C62828; font-variation-settings: 'FILL' 1;">flag</span>
+<span>A1-2405-024</span>
+</div>
+</td>
+<td class="px-4 text-on-surface">B1 變電站</td>
+<td class="px-4 text-on-surface truncate max-w-xs">緊急發電機排煙管保溫層脫落待修復</td>
+<td class="px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-label-sm font-label-sm font-semibold" style="background-color: #FDEBEC; color: #C62828;">
+<span class="material-symbols-outlined text-[14px]">priority_high</span>
+                    緊急
+                  </span>
+</td>
+<td class="px-4 tabular-nums text-on-surface">2025-05-14</td>
+<td class="px-4 text-right tabular-nums font-semibold" style="color: #C62828;">+2 天</td>
+<td class="px-4 text-on-surface">張家豪</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150 h-[52px]">
+<td class="px-4 font-mono-md text-mono-md tabular-nums text-on-surface">A1-2405-031</td>
+<td class="px-4 text-on-surface">2F 辦公區 A</td>
+<td class="px-4 text-on-surface truncate max-w-xs">輕鋼架天花板風口與消防灑水頭間距不足</td>
+<td class="px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-label-sm font-label-sm font-semibold" style="background-color: #FFF4E5; color: #B26A00;">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+                    急件
+                  </span>
+</td>
+<td class="px-4 tabular-nums text-on-surface">2025-05-13</td>
+<td class="px-4 text-right tabular-nums font-semibold" style="color: #C62828;">+3 天</td>
+<td class="px-4 text-on-surface">李佳穎</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150 h-[52px]">
+<td class="px-4 font-mono-md text-mono-md tabular-nums text-on-surface">A1-2405-042</td>
+<td class="px-4 text-on-surface">3F 梯廳</td>
+<td class="px-4 text-on-surface truncate max-w-xs">石材牆面收邊矽利康未施作，影響點交</td>
+<td class="px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-label-sm font-label-sm font-semibold" style="background-color: #FFF4E5; color: #B26A00;">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+                    急件
+                  </span>
+</td>
+<td class="px-4 tabular-nums text-on-surface">2025-05-15</td>
+<td class="px-4 text-right tabular-nums font-semibold" style="color: #C62828;">+1 天</td>
+<td class="px-4 text-on-surface">王柏翰</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150 h-[52px]">
+<td class="px-4 font-mono-md text-mono-md tabular-nums text-on-surface">A1-2405-049</td>
+<td class="px-4 text-on-surface">1F 大廳東側</td>
+<td class="px-4 text-on-surface truncate max-w-xs">玻璃帷幕單元接縫防水膠條氣密測試未過</td>
+<td class="px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-label-sm font-label-sm font-semibold" style="background-color: #FFF4E5; color: #B26A00;">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+                    急件
+                  </span>
+</td>
+<td class="px-4 tabular-nums text-on-surface">2025-05-16</td>
+<td class="px-4 text-right tabular-nums text-on-surface-variant">0 天</td>
+<td class="px-4 text-on-surface">陳建宏</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section>
+<h2 class="text-headline-sm font-headline-sm text-on-surface mb-3">總覽</h2>
+<div class="grid grid-cols-3 gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-[10px] p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-title-md font-title-md text-on-surface">工程師負荷</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant">進行中 / 逾期</span>
+</div>
+<div class="space-y-3.5">
+<div>
+<div class="flex justify-between text-body-sm font-body-sm mb-1">
+<span class="font-medium text-on-surface">陳建宏</span>
+<span class="tabular-nums text-on-surface-variant">14 件 (<span class="font-semibold" style="color: #C62828;">3 逾期</span>)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary-container" style="width: 68%;"></div>
+<div class="h-full" style="width: 18%; background-color: #C62828;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-sm font-body-sm mb-1">
+<span class="font-medium text-on-surface">李佳穎</span>
+<span class="tabular-nums text-on-surface-variant">11 件 (<span class="font-semibold" style="color: #C62828;">1 逾期</span>)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary-container" style="width: 62%;"></div>
+<div class="h-full" style="width: 8%; background-color: #C62828;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-sm font-body-sm mb-1">
+<span class="font-medium text-on-surface">張家豪</span>
+<span class="tabular-nums text-on-surface-variant">9 件 (<span class="font-semibold" style="color: #C62828;">2 逾期</span>)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary-container" style="width: 44%;"></div>
+<div class="h-full" style="width: 14%; background-color: #C62828;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-sm font-body-sm mb-1">
+<span class="font-medium text-on-surface">王柏翰</span>
+<span class="tabular-nums text-on-surface-variant">7 件 (<span class="font-semibold" style="color: #C62828;">1 逾期</span>)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary-container" style="width: 38%;"></div>
+<div class="h-full" style="width: 7%; background-color: #C62828;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-[10px] p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-title-md font-title-md text-on-surface">案場狀態分佈</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">總計 128 件</span>
+</div>
+<div class="w-full h-4 rounded-md overflow-hidden flex mb-5 border border-outline-variant/50">
+<div style="width: 5%; background-color: #6B5B95;" title="待確認"></div>
+<div style="width: 10%; background-color: #1E6FD9;" title="新建立"></div>
+<div style="width: 24%; background-color: #B26A00;" title="處理中"></div>
+<div style="width: 12%; background-color: #00798C;" title="待內部驗證"></div>
+<div style="width: 22%; background-color: #3A8F5C;" title="內部結案"></div>
+<div style="width: 20%; background-color: #1B5E3A;" title="外部結案"></div>
+<div style="width: 7%; background-color: #6B7280;" title="已合併"></div>
+</div>
+<div class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-body-sm font-body-sm">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color: #6B5B95;"></span>
+<span class="material-symbols-outlined text-[14px]" style="color: #6B5B95;">hourglass_top</span>
+                    待確認
+                  </span>
+<span class="tabular-nums font-medium text-on-surface">6</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color: #1E6FD9;"></span>
+<span class="material-symbols-outlined text-[14px]" style="color: #1E6FD9;">fiber_new</span>
+                    新建立
+                  </span>
+<span class="tabular-nums font-medium text-on-surface">13</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color: #B26A00;"></span>
+<span class="material-symbols-outlined text-[14px]" style="color: #B26A00;">engineering</span>
+                    處理中
+                  </span>
+<span class="tabular-nums font-medium text-on-surface">31</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color: #00798C;"></span>
+<span class="material-symbols-outlined text-[14px]" style="color: #00798C;">verified</span>
+                    待內部驗證
+                  </span>
+<span class="tabular-nums font-medium text-on-surface">15</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color: #3A8F5C;"></span>
+<span class="material-symbols-outlined text-[14px]" style="color: #3A8F5C;">check_circle</span>
+                    內部結案
+                  </span>
+<span class="tabular-nums font-medium text-on-surface">28</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color: #1B5E3A;"></span>
+<span class="material-symbols-outlined text-[14px]" style="color: #1B5E3A;">task_alt</span>
+                    外部結案
+                  </span>
+<span class="tabular-nums font-medium text-on-surface">26</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color: #6B7280;"></span>
+<span class="material-symbols-outlined text-[14px]" style="color: #6B7280;">merge</span>
+                    已合併
+                  </span>
+<span class="tabular-nums font-medium text-on-surface">9</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-[10px] p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-title-md font-title-md text-on-surface">區域點交準備度</h3>
+<a class="text-label-sm font-label-sm text-primary-container hover:underline" href="#">點交排程</a>
+</div>
+<div class="space-y-3">
+<div class="p-3.5 rounded-lg border border-outline-variant bg-surface">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-lg font-label-lg text-on-surface">2F 第一階段</span>
+<span class="text-label-sm font-label-sm font-semibold tabular-nums px-2 py-0.5 rounded" style="background-color: #FFF4E5; color: #B26A00;">距預定日 12 天</span>
+</div>
+<div class="w-full h-2 rounded-full overflow-hidden flex mb-2.5 bg-surface-container">
+<div style="width: 58%; background-color: #3A8F5C;"></div>
+<div style="width: 24%; background-color: #B26A00;"></div>
+<div style="width: 18%; background-color: #C62828;"></div>
+</div>
+<div class="flex items-center gap-4 text-label-sm font-label-sm tabular-nums text-on-surface-variant">
+<span>未結案 <strong class="text-on-surface">8</strong></span>
+<span>逾期 <strong style="color: #C62828;">3</strong></span>
+<span>卡關 <strong style="color: #D84315;">2</strong></span>
+</div>
+</div>
+<div class="p-3.5 rounded-lg border border-outline-variant bg-surface">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-lg font-label-lg text-on-surface">3F 機電區</span>
+<span class="text-label-sm font-label-sm font-semibold tabular-nums px-2 py-0.5 rounded bg-surface-container text-primary-container">距預定日 18 天</span>
+</div>
+<div class="w-full h-2 rounded-full overflow-hidden flex mb-2.5 bg-surface-container">
+<div style="width: 72%; background-color: #3A8F5C;"></div>
+<div style="width: 20%; background-color: #B26A00;"></div>
+<div style="width: 8%; background-color: #C62828;"></div>
+</div>
+<div class="flex items-center gap-4 text-label-sm font-label-sm tabular-nums text-on-surface-variant">
+<span>未結案 <strong class="text-on-surface">5</strong></span>
+<span>逾期 <strong style="color: #C62828;">1</strong></span>
+<span>卡關 <strong style="color: #D84315;">0</strong></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</body></html>

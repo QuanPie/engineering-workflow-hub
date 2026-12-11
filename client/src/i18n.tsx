@@ -1,0 +1,722 @@
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { translateUiString } from "./uiPhrases";
+
+export type Locale = "zh-TW" | "en" | "vi";
+
+export const LOCALE_OPTIONS: { code: Locale; label: string; short: string }[] = [
+  { code: "zh-TW", label: "繁體中文", short: "中文" },
+  { code: "en", label: "English", short: "EN" },
+  { code: "vi", label: "Tiếng Việt", short: "VI" },
+];
+
+const STORAGE_KEY = "eng_lang";
+
+type Dict = Record<string, string>;
+
+const MESSAGES: Record<Locale, Dict> = {
+  "zh-TW": {
+    "app.title": "工程進度與工作流管理平台",
+    "app.shortTitle": "工程進度管理平台",
+    "app.subtitle": "營建工程管理系統",
+    "app.tagline": "案件追蹤・責任歸屬・驗收點交",
+    "nav.home": "首頁",
+    "nav.cases": "Case 清單",
+    "nav.tasks": "我的任務",
+    "nav.engineer": "工程師首頁",
+    "nav.map": "平面圖",
+    "nav.report": "快速回報",
+    "nav.thirdParty": "第三方入口",
+    "nav.admin": "設定",
+    "nav.flowHelp": "流程與權限說明",
+    "nav.feedback": "意見回饋 / 問題回報",
+    "nav.more": "其他",
+    "auth.login": "登入系統",
+    "auth.logout": "登出",
+    "auth.signIn": "登入",
+    "auth.signingIn": "登入中...",
+    "auth.prompt": "請輸入您的帳號與密碼",
+    "auth.role.pm": "工程主管",
+    "auth.role.engineer": "工程師",
+    "auth.role.admin": "系統管理員",
+    "auth.role.third_party": "第三方角色",
+    "auth.account": "帳號",
+    "auth.accountPlaceholder": "請輸入手機號碼或 Email",
+    "auth.password": "密碼",
+    "auth.passwordPlaceholder": "請輸入登入密碼",
+    "auth.rememberMe": "記住我",
+    "auth.forgotPassword": "忘記密碼？",
+    "login.feat1.title": "現場回報 1 分鐘，拍照上傳即時同步",
+    "login.feat1.desc": "前線人員可透過行動裝置快速紀錄工地現況，第一時間上傳雲端資料庫。",
+    "login.feat2.title": "狀態與稽核可追溯，責任歸屬明確",
+    "login.feat2.desc": "每一筆工項異動皆記錄完整歷程，杜絕模糊地帶，確保工程品質與合約規範。",
+    "login.feat3.title": "智慧通知與卡關預警，減少訊息漏接",
+    "login.feat3.desc": "系統自動偵測延宕風險並推播警示，主動提醒相關負責人及時處理。",
+    "login.externalDivider": "外部單位 / 第三方入口",
+    "login.thirdPartyBtn": "第三方角色登入入口",
+    "login.thirdPartyHint": "第三方角色登入入口需由專案邀請連結或存取碼進入（開發測試可由下方快速登入進入）",
+    "login.lineBtn": "使用 LINE 帳號登入（即將推出）",
+    "login.quickLogin": "開發測試快速登入：",
+    "login.footer": "v0.1 MVP ・ 操作留存稽核紀錄",
+    "status.pending_triage": "待確認",
+    "status.new": "新建立",
+    "status.processing": "處理中",
+    "status.submitted": "待內部驗證",
+    "status.internally_closed": "內部結案",
+    "status.externally_closed": "外部結案",
+    "status.merged": "已合併",
+    "status.pending_dispatch": "待派工",
+    "status.in_progress": "處理中",
+    "status.blocked": "卡關中",
+    "status.pending_verification": "待驗證",
+    "status.returned": "被退回",
+    "status.closed": "已結案",
+    "status.voided": "已作廢",
+    "dash.title": "工程主管首頁",
+    "dash.today": "今日",
+    "dash.pending": "待處理",
+    "dash.emergency": "緊急與急件",
+    "dash.overdue": "逾期",
+    "dash.open": "未結案",
+    "dash.unit": "件",
+    "dash.listView": "列表檢視",
+    "dash.mapView": "平面圖檢視",
+    "dash.refresh": "重新整理",
+    "dash.refreshing": "更新中...",
+    "dash.pipe.report": "通報建案",
+    "dash.pipe.dispatch": "審核進入",
+    "dash.pipe.fix": "處理中",
+    "dash.pipe.verify": "待驗證",
+    "dash.pipe.internalClose": "內部結案",
+    "dash.pipe.handover": "外部點交",
+    "dash.owner.reporter": "第三方/工程師",
+    "dash.owner.pm": "工程主管",
+    "dash.owner.field": "工程師/承攬商",
+    "dash.owner.pmReview": "工程主管審核",
+    "dash.owner.client": "甲方確認",
+    "dash.filterResult": "流程篩選結果",
+    "dash.viewAllCases": "前往 Case 清單檢視全部 →",
+    "dash.noCasesInStage": "此階段目前無停留案件。",
+    "cases.title": "Case 清單",
+    "cases.clearFilters": "清除篩選",
+    "cases.createNew": "＋ 建立缺失",
+    "cases.col.caseNo": "案號",
+    "cases.col.location": "主要區域",
+    "cases.col.desc": "描述",
+    "cases.col.status": "狀態",
+    "cases.col.trade": "工種",
+    "cases.col.priority": "優先級",
+    "cases.col.engineer": "負責工程師",
+    "cases.col.dueDate": "預計改善日",
+    "cases.col.visibility": "可見範圍",
+    "cases.all": "全部",
+    "map.title": "平面圖進度總覽",
+    "map.subtitle": "依區域編號與樓層圖面檢視各機房／區間缺失分布與點交進度",
+    "map.manageLocations": "管理區域編號",
+    "map.selectedZone": "選定區域",
+    "map.filterInList": "前往清單篩選 →",
+    "map.noOpen": "目前無未結案項目",
+    "tasks.title": "我的任務",
+    "tasks.tab.overdue": "逾期",
+    "tasks.tab.today": "今天",
+    "tasks.tab.returned": "被退回",
+    "tasks.tab.stale": "卡關需檢視",
+    "tasks.tab.open": "全部",
+    "tasks.allEngineers": "全部工程師",
+    "tasks.location": "位置",
+    "tasks.searchPlaceholder": "搜尋案號、位置、缺失描述或承攬商...",
+    "tasks.empty": "目前沒有待辦任務",
+    "tasks.loading": "載入任務清單中...",
+    "tasks.reportFab": "回報",
+    "tasks.reportDefect": "回報缺失",
+    "tasks.emergency": "緊急",
+    "tasks.blocked": "卡關中",
+    "tasks.missingAfterPhoto": "缺改善後照片",
+    "tasks.action.blocker": "登記卡關",
+    "tasks.action.upload": "上傳照片",
+    "tasks.action.submit": "提交驗證",
+    "tasks.noDueDate": "未排日期",
+    "tasks.today": "今天",
+    "tasks.overduePrefix": "逾期",
+    "tasks.remainPrefix": "剩",
+    "tasks.daysUnit": "天",
+    "tasks.totalPrefix": "共",
+    "tasks.totalUnit": "筆任務",
+    "tasks.sort.location": "依照位置",
+    "tasks.sort.time": "依照時間",
+    "tasks.sort.priority": "依照優先",
+    "report.title": "回報缺失",
+    "report.back": "返回",
+    "report.pickPhoto": "拍照或從相簿選擇照片",
+    "report.location": "位置",
+    "report.mode.select": "搜尋區域",
+    "report.mode.unknown": "不知道編號",
+    "report.searchPlaceholder": "點此選擇，或輸入名稱／編號搜尋（例：發電機房、泵浦、P018）",
+    "report.recent": "最近使用",
+    "report.change": "更換",
+    "report.detailNote": "細部位置補充（選填）",
+    "report.unknownBanner":
+      "若圖面上有此區域但系統尚未建檔，或現場不確定編號，請直接輸入位置描述（可附上圖面編號）。案件將標記「位置待確認」，由工程主管於後台補建正式區域並綁定。",
+    "report.description": "缺失描述",
+    "report.descriptionPlaceholder": "一句話說明問題",
+    "report.reporter": "提出方",
+    "report.moreFields": "事後再補（緊急程度、工種、現象）",
+    "report.submit": "送出",
+    "report.submitting": "送出中...",
+    "portal.title": "第三方案件通報與進度入口",
+    "portal.roleBadge": "角色：第三方（受限）",
+    "portal.subtitle": "僅提供缺失通報與授權範圍進度檢視；確認簽核、派工與結案由我方工程主管統一處理。",
+    "portal.newReport": "＋ 缺失通報",
+    "portal.stat.total": "授權範圍總案件",
+    "portal.stat.open": "處理中",
+    "portal.stat.closed": "已點交結案",
+    "portal.listTitle": "授權進度清單（對外狀態）",
+    "portal.searchPlaceholder": "搜尋案號或缺失描述...",
+    "portal.backToPortal": "返回第三方進度入口",
+    "common.language": "語言",
+    "common.retry": "重試",
+    "common.clear": "清除",
+    "common.loading": "載入中...",
+  },
+  en: {
+    "app.title": "Engineering Workflow & Progress Platform",
+    "app.shortTitle": "Engineering Platform",
+    "app.subtitle": "Construction Management System",
+    "app.tagline": "Issue Tracking · Accountability · Handover",
+    "nav.home": "Dashboard",
+    "nav.cases": "Cases",
+    "nav.tasks": "My Tasks",
+    "nav.engineer": "Engineer",
+    "nav.map": "Floorplan",
+    "nav.report": "Quick Report",
+    "nav.thirdParty": "Third-Party",
+    "nav.admin": "Settings",
+    "nav.flowHelp": "Workflow & Roles",
+    "nav.feedback": "Feedback / Report Bug",
+    "nav.more": "More",
+    "auth.login": "Sign In",
+    "auth.logout": "Log Out",
+    "auth.signIn": "Sign In",
+    "auth.signingIn": "Signing in...",
+    "auth.prompt": "Enter your account and password",
+    "auth.role.pm": "Engineering Manager",
+    "auth.role.engineer": "Engineer",
+    "auth.role.admin": "Admin",
+    "auth.role.third_party": "Third Party",
+    "auth.account": "Account",
+    "auth.accountPlaceholder": "Enter phone number or Email",
+    "auth.password": "Password",
+    "auth.passwordPlaceholder": "Enter password",
+    "auth.rememberMe": "Remember me",
+    "auth.forgotPassword": "Forgot password?",
+    "login.feat1.title": "1-Minute Field Reporting with Instant Photo Sync",
+    "login.feat1.desc": "Field staff can capture site issues on mobile and sync directly to the cloud.",
+    "login.feat2.title": "Traceable Status & Audit Trail, Clear Accountability",
+    "login.feat2.desc": "Every status change is logged to ensure construction quality and contract compliance.",
+    "login.feat3.title": "Smart Alerts & Blocker Warnings",
+    "login.feat3.desc": "Automatically detects delay risks and notifies responsible engineers in time.",
+    "login.externalDivider": "External / Third-Party Portal",
+    "login.thirdPartyBtn": "Third-Party Portal Sign In",
+    "login.thirdPartyHint": "Third-party access requires a project invite link or access code (use Quick Login below for dev testing).",
+    "login.lineBtn": "Sign in with LINE (Coming Soon)",
+    "login.quickLogin": "Dev Quick Login:",
+    "login.footer": "v0.1 MVP · All actions are audit-logged",
+    "status.pending_triage": "Pending Triage",
+    "status.new": "New",
+    "status.processing": "In Progress",
+    "status.submitted": "Pending Review",
+    "status.internally_closed": "Internally Closed",
+    "status.externally_closed": "Closed",
+    "status.merged": "Merged",
+    "status.pending_dispatch": "Pending Dispatch",
+    "status.in_progress": "In Progress",
+    "status.blocked": "Blocked",
+    "status.pending_verification": "Pending Verification",
+    "status.returned": "Returned",
+    "status.closed": "Closed",
+    "status.voided": "Voided",
+    "dash.title": "Manager Dashboard",
+    "dash.today": "Today",
+    "dash.pending": "Pending",
+    "dash.emergency": "Urgent",
+    "dash.overdue": "Overdue",
+    "dash.open": "Open",
+    "dash.unit": "",
+    "dash.listView": "List View",
+    "dash.mapView": "Floorplan View",
+    "dash.refresh": "Refresh",
+    "dash.refreshing": "Refreshing...",
+    "dash.pipe.report": "Reported",
+    "dash.pipe.dispatch": "Dispatch",
+    "dash.pipe.fix": "Field Work",
+    "dash.pipe.verify": "Verification",
+    "dash.pipe.internalClose": "Internal Close",
+    "dash.pipe.handover": "Handover",
+    "dash.owner.reporter": "3rd Party / Eng",
+    "dash.owner.pm": "Eng. Manager",
+    "dash.owner.field": "Eng / Contractor",
+    "dash.owner.pmReview": "Manager Review",
+    "dash.owner.client": "Client Sign-off",
+    "dash.filterResult": "Stage Filter",
+    "dash.viewAllCases": "View all in Case List →",
+    "dash.noCasesInStage": "No cases in this stage.",
+    "cases.title": "Case List",
+    "cases.clearFilters": "Clear Filters",
+    "cases.createNew": "+ New Case",
+    "cases.col.caseNo": "Case #",
+    "cases.col.location": "Location",
+    "cases.col.desc": "Description",
+    "cases.col.status": "Status",
+    "cases.col.trade": "Trade",
+    "cases.col.priority": "Priority",
+    "cases.col.engineer": "Engineer",
+    "cases.col.dueDate": "Due Date",
+    "cases.col.visibility": "Visibility",
+    "cases.all": "All",
+    "map.title": "Floorplan Progress Overview",
+    "map.subtitle": "View open issues and handover progress by zone code and floor",
+    "map.manageLocations": "Manage Zones",
+    "map.selectedZone": "Selected Zone",
+    "map.filterInList": "Filter in Case List →",
+    "map.noOpen": "No open cases",
+    "tasks.title": "My Tasks",
+    "tasks.tab.overdue": "Overdue",
+    "tasks.tab.today": "Today",
+    "tasks.tab.returned": "Returned",
+    "tasks.tab.stale": "Stale / Blocked",
+    "tasks.tab.open": "All",
+    "tasks.allEngineers": "All Engineers",
+    "tasks.location": "Location",
+    "tasks.searchPlaceholder": "Search case #, location, description, contractor...",
+    "tasks.empty": "No pending tasks",
+    "tasks.loading": "Loading tasks...",
+    "tasks.reportFab": "Report",
+    "tasks.reportDefect": "Report Issue",
+    "tasks.emergency": "Urgent",
+    "tasks.blocked": "Blocked",
+    "tasks.missingAfterPhoto": "Missing after photo",
+    "tasks.action.blocker": "Log Blocker",
+    "tasks.action.upload": "Upload Photo",
+    "tasks.action.submit": "Submit Review",
+    "tasks.noDueDate": "No due date",
+    "tasks.today": "Today",
+    "tasks.overduePrefix": "Overdue",
+    "tasks.remainPrefix": "Due in",
+    "tasks.daysUnit": "d",
+    "tasks.totalPrefix": "Total",
+    "tasks.totalUnit": "tasks",
+    "tasks.sort.location": "By Location",
+    "tasks.sort.time": "By Due Date",
+    "tasks.sort.priority": "By Priority",
+    "report.title": "Quick Report",
+    "report.back": "Back",
+    "report.pickPhoto": "Take Photo or Choose from Gallery",
+    "report.location": "Location",
+    "report.mode.select": "Search Zone",
+    "report.mode.unknown": "Unknown Code",
+    "report.searchPlaceholder": "Click or type zone name / code (e.g. P018)...",
+    "report.recent": "Recent",
+    "report.change": "Change",
+    "report.detailNote": "Detailed location note (optional)",
+    "report.unknownBanner":
+      "If the zone is not yet in the system or you don't know the code, describe the location (include drawing code if known). The Engineering Manager will map it later.",
+    "report.description": "Issue Description",
+    "report.descriptionPlaceholder": "Describe the issue briefly",
+    "report.reporter": "Reported By",
+    "report.moreFields": "Optional details (Urgency, Trade, Symptom)",
+    "report.submit": "Submit",
+    "report.submitting": "Submitting...",
+    "portal.title": "Third-Party Issue & Progress Portal",
+    "portal.roleBadge": "Role: Third Party (Restricted)",
+    "portal.subtitle":
+      "Report issues and track authorized progress. Approval, dispatch, and closure are handled by the Engineering Manager.",
+    "portal.newReport": "+ Report Issue",
+    "portal.stat.total": "Authorized Cases",
+    "portal.stat.open": "In Progress",
+    "portal.stat.closed": "Closed",
+    "portal.listTitle": "Authorized Progress List (External)",
+    "portal.searchPlaceholder": "Search case # or description...",
+    "portal.backToPortal": "Back to Portal",
+    "common.language": "Language",
+    "common.retry": "Retry",
+    "common.clear": "Clear",
+    "common.loading": "Loading...",
+  },
+  vi: {
+    "app.title": "Nền tảng Quản lý Tiến độ & Quy trình Công trình",
+    "app.shortTitle": "Quản lý Công trình",
+    "app.subtitle": "Hệ thống Quản lý Xây dựng",
+    "app.tagline": "Theo dõi sự cố · Trách nhiệm · Nghiệm thu",
+    "nav.home": "Tổng quan",
+    "nav.cases": "Danh sách",
+    "nav.tasks": "Nhiệm vụ của tôi",
+    "nav.engineer": "Kỹ sư",
+    "nav.map": "Mặt bằng",
+    "nav.report": "Báo cáo nhanh",
+    "nav.thirdParty": "Cổng bên thứ 3",
+    "nav.admin": "Cài đặt",
+    "nav.flowHelp": "Quy trình & Phân quyền",
+    "nav.feedback": "Phản hồi / Báo lỗi",
+    "nav.more": "Khác",
+    "auth.login": "Đăng nhập hệ thống",
+    "auth.logout": "Đăng xuất",
+    "auth.signIn": "Đăng nhập",
+    "auth.signingIn": "Đang đăng nhập...",
+    "auth.prompt": "Vui lòng nhập tài khoản và mật khẩu",
+    "auth.role.pm": "Quản lý Kỹ thuật",
+    "auth.role.engineer": "Kỹ sư",
+    "auth.role.admin": "Quản trị viên",
+    "auth.role.third_party": "Bên thứ ba",
+    "auth.account": "Tài khoản",
+    "auth.accountPlaceholder": "Nhập số điện thoại hoặc Email",
+    "auth.password": "Mật khẩu",
+    "auth.passwordPlaceholder": "Nhập mật khẩu đăng nhập",
+    "auth.rememberMe": "Ghi nhớ đăng nhập",
+    "auth.forgotPassword": "Quên mật khẩu?",
+    "login.feat1.title": "Báo cáo hiện trường 1 phút, đồng bộ ảnh tức thì",
+    "login.feat1.desc": "Nhân viên hiện trường ghi nhận tình trạng công trình nhanh qua di động và đồng bộ ngay.",
+    "login.feat2.title": "Theo dõi trạng thái & lịch sử rõ ràng, minh bạch trách nhiệm",
+    "login.feat2.desc": "Mọi thay đổi đều được lưu lịch sử đầy đủ, đảm bảo chất lượng và tuân thủ hợp đồng.",
+    "login.feat3.title": "Cảnh báo thông minh & phát hiện vướng mắc kịp thời",
+    "login.feat3.desc": "Hệ thống tự động phát hiện rủi ro trễ hạn và nhắc nhở người phụ trách xử lý.",
+    "login.externalDivider": "Đơn vị ngoài / Cổng bên thứ ba",
+    "login.thirdPartyBtn": "Đăng nhập Cổng bên thứ ba",
+    "login.thirdPartyHint": "Truy cập bên thứ ba cần liên kết mời hoặc mã truy cập (dùng Đăng nhập nhanh bên dưới để thử nghiệm).",
+    "login.lineBtn": "Đăng nhập bằng LINE (Sắp ra mắt)",
+    "login.quickLogin": "Đăng nhập nhanh (Thử nghiệm):",
+    "login.footer": "v0.1 MVP · Mọi thao tác đều được ghi nhật ký kiểm tra",
+    "status.pending_triage": "Chờ phân loại",
+    "status.new": "Mới tạo",
+    "status.processing": "Đang xử lý",
+    "status.submitted": "Chờ duyệt nội bộ",
+    "status.internally_closed": "Đóng nội bộ",
+    "status.externally_closed": "Đã nghiệm thu",
+    "status.merged": "Đã gộp",
+    "status.pending_dispatch": "Chờ phân công",
+    "status.in_progress": "Đang xử lý",
+    "status.blocked": "Đang vướng",
+    "status.pending_verification": "Chờ xác minh",
+    "status.returned": "Bị trả lại",
+    "status.closed": "Đã đóng",
+    "status.voided": "Đã hủy",
+    "dash.title": "Trang chủ Quản lý",
+    "dash.today": "Hôm nay",
+    "dash.pending": "Chờ xử lý",
+    "dash.emergency": "Khẩn cấp",
+    "dash.overdue": "Quá hạn",
+    "dash.open": "Chưa đóng",
+    "dash.unit": "vụ",
+    "dash.listView": "Danh sách",
+    "dash.mapView": "Sơ đồ mặt bằng",
+    "dash.refresh": "Làm mới",
+    "dash.refreshing": "Đang cập nhật...",
+    "dash.pipe.report": "Báo cáo lỗi",
+    "dash.pipe.dispatch": "Phân công",
+    "dash.pipe.fix": "Sửa chữa",
+    "dash.pipe.verify": "Chờ duyệt",
+    "dash.pipe.internalClose": "Đóng nội bộ",
+    "dash.pipe.handover": "Nghiệm thu",
+    "dash.owner.reporter": "Bên thứ 3 / Kỹ sư",
+    "dash.owner.pm": "Quản lý Kỹ thuật",
+    "dash.owner.field": "Kỹ sư / Nhà thầu",
+    "dash.owner.pmReview": "Quản lý duyệt",
+    "dash.owner.client": "Chủ đầu tư xác nhận",
+    "dash.filterResult": "Kết quả lọc giai đoạn",
+    "dash.viewAllCases": "Xem tất cả trong Danh sách →",
+    "dash.noCasesInStage": "Hiện không có vụ việc ở giai đoạn này.",
+    "cases.title": "Danh sách vụ việc",
+    "cases.clearFilters": "Xóa bộ lọc",
+    "cases.createNew": "+ Tạo vụ việc",
+    "cases.col.caseNo": "Mã vụ việc",
+    "cases.col.location": "Khu vực chính",
+    "cases.col.desc": "Mô tả",
+    "cases.col.status": "Trạng thái",
+    "cases.col.trade": "Hạng mục",
+    "cases.col.priority": "Ưu tiên",
+    "cases.col.engineer": "Kỹ sư phụ trách",
+    "cases.col.dueDate": "Hạn hoàn thành",
+    "cases.col.visibility": "Phạm vi",
+    "cases.all": "Tất cả",
+    "map.title": "Tổng quan tiến độ Mặt bằng",
+    "map.subtitle": "Xem phân bố sự cố và tiến độ nghiệm thu theo mã khu vực",
+    "map.manageLocations": "Quản lý khu vực",
+    "map.selectedZone": "Khu vực đã chọn",
+    "map.filterInList": "Lọc trong danh sách →",
+    "map.noOpen": "Hiện không có vụ việc chưa đóng",
+    "tasks.title": "Nhiệm vụ của tôi",
+    "tasks.tab.overdue": "Quá hạn",
+    "tasks.tab.today": "Hôm nay",
+    "tasks.tab.returned": "Bị trả lại",
+    "tasks.tab.stale": "Cần kiểm tra",
+    "tasks.tab.open": "Tất cả",
+    "tasks.allEngineers": "Tất cả kỹ sư",
+    "tasks.location": "Vị trí",
+    "tasks.searchPlaceholder": "Tìm mã vụ việc, vị trí, mô tả, nhà thầu...",
+    "tasks.empty": "Hiện không có nhiệm vụ",
+    "tasks.loading": "Đang tải danh sách nhiệm vụ...",
+    "tasks.reportFab": "Báo cáo",
+    "tasks.reportDefect": "Báo cáo lỗi",
+    "tasks.emergency": "Khẩn cấp",
+    "tasks.blocked": "Đang vướng",
+    "tasks.missingAfterPhoto": "Thiếu ảnh sau sửa chữa",
+    "tasks.action.blocker": "Báo vướng mắc",
+    "tasks.action.upload": "Tải ảnh lên",
+    "tasks.action.submit": "Gửi duyệt",
+    "tasks.noDueDate": "Chưa có hạn",
+    "tasks.today": "Hôm nay",
+    "tasks.overduePrefix": "Quá hạn",
+    "tasks.remainPrefix": "Còn",
+    "tasks.daysUnit": "ngày",
+    "tasks.totalPrefix": "Tổng",
+    "tasks.totalUnit": "nhiệm vụ",
+    "tasks.sort.location": "Theo vị trí",
+    "tasks.sort.time": "Theo thời gian",
+    "tasks.sort.priority": "Theo ưu tiên",
+    "report.title": "Báo cáo lỗi",
+    "report.back": "Quay lại",
+    "report.pickPhoto": "Chụp ảnh hoặc chọn từ thư viện",
+    "report.location": "Vị trí",
+    "report.mode.select": "Tìm khu vực",
+    "report.mode.unknown": "Không rõ mã",
+    "report.searchPlaceholder": "Chọn hoặc nhập tên / mã khu vực (VD: P018)...",
+    "report.recent": "Gần đây",
+    "report.change": "Đổi",
+    "report.detailNote": "Ghi chú vị trí chi tiết (tùy chọn)",
+    "report.unknownBanner":
+      "Nếu khu vực chưa có trên hệ thống hoặc không rõ mã, hãy mô tả vị trí (kèm mã bản vẽ nếu có). Quản lý Kỹ thuật sẽ cập nhật sau.",
+    "report.description": "Mô tả lỗi",
+    "report.descriptionPlaceholder": "Mô tả ngắn gọn vấn đề",
+    "report.reporter": "Bên báo cáo",
+    "report.moreFields": "Bổ sung sau (Mức độ, Hạng mục, Hiện tượng)",
+    "report.submit": "Gửi báo cáo",
+    "report.submitting": "Đang gửi...",
+    "portal.title": "Cổng Báo cáo & Theo dõi Bên thứ ba",
+    "portal.roleBadge": "Vai trò: Bên thứ ba (Giới hạn)",
+    "portal.subtitle":
+      "Chỉ hỗ trợ báo cáo lỗi và xem tiến độ được ủy quyền; duyệt và đóng vụ việc do Quản lý Kỹ thuật xử lý.",
+    "portal.newReport": "+ Báo cáo lỗi",
+    "portal.stat.total": "Tổng số vụ việc",
+    "portal.stat.open": "Đang xử lý",
+    "portal.stat.closed": "Đã nghiệm thu",
+    "portal.listTitle": "Danh sách tiến độ được ủy quyền",
+    "portal.searchPlaceholder": "Tìm mã vụ việc hoặc mô tả...",
+    "portal.backToPortal": "Quay lại cổng bên thứ ba",
+    "common.language": "Ngôn ngữ",
+    "common.retry": "Thử lại",
+    "common.clear": "Xóa",
+    "common.loading": "Đang tải...",
+  },
+};
+
+interface I18nContextValue {
+  locale: Locale;
+  setLocale: (l: Locale) => void;
+  t: (key: string) => string;
+}
+
+const I18nContext = createContext<I18nContextValue>({
+  locale: "zh-TW",
+  setLocale: () => {},
+  t: (k) => k,
+});
+
+function detectInitialLocale(): Locale {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "zh-TW" || saved === "en" || saved === "vi") return saved;
+  } catch {
+    /* noop */
+  }
+  return "zh-TW";
+}
+
+const originalTextMap = new WeakMap<Text, string>();
+const originalAttrMap = new WeakMap<Element, { placeholder?: string; title?: string }>();
+
+function shouldSkipElement(el: Element | null): boolean {
+  if (!el) return true;
+  const tag = el.tagName;
+  if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || tag === "CODE" || tag === "PRE") {
+    return true;
+  }
+  if (el.classList?.contains("material-symbols-outlined")) return true;
+  if (el.hasAttribute("data-no-i18n")) return true;
+  return false;
+}
+
+function applyLocaleToSubtree(root: Node, locale: Locale) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  let node: Node | null = walker.currentNode;
+  while (node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const textNode = node as Text;
+      const parent = textNode.parentElement;
+      if (!shouldSkipElement(parent)) {
+        const cur = textNode.nodeValue ?? "";
+        if (cur.trim()) {
+          let orig = originalTextMap.get(textNode);
+          if (orig === undefined) {
+            // Only record original when it actually matches a known static UI phrase
+            if (
+              /[\u4e00-\u9fff]/.test(cur) &&
+              (translateUiString(cur, "en") !== cur || translateUiString(cur, "vi") !== cur)
+            ) {
+              orig = cur;
+              originalTextMap.set(textNode, orig);
+            }
+          }
+          if (orig !== undefined) {
+            const target = translateUiString(orig, locale);
+            if (textNode.nodeValue !== target) {
+              textNode.nodeValue = target;
+            }
+          }
+        }
+      }
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const el = node as Element;
+      if (!shouldSkipElement(el)) {
+        const ph = el.getAttribute("placeholder");
+        if (ph !== null) {
+          const rec = originalAttrMap.get(el) ?? {};
+          if (rec.placeholder === undefined && /[\u4e00-\u9fff]/.test(ph)) {
+            rec.placeholder = ph;
+            originalAttrMap.set(el, rec);
+          }
+          if (rec.placeholder !== undefined) {
+            const nextPh = translateUiString(rec.placeholder, locale);
+            if (ph !== nextPh) el.setAttribute("placeholder", nextPh);
+          }
+        }
+      }
+    }
+    node = walker.nextNode();
+  }
+}
+
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>(detectInitialLocale);
+
+  const setLocale = (next: Locale) => {
+    setLocaleState(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* noop */
+    }
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    applyLocaleToSubtree(document.body, locale);
+
+    if (locale === "zh-TW") return;
+
+    let rafId = 0;
+    const observer = new MutationObserver(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        applyLocaleToSubtree(document.body, locale);
+      });
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [locale]);
+
+  const t = (key: string) => MESSAGES[locale][key] ?? MESSAGES["zh-TW"][key] ?? key;
+
+  return (
+    <I18nContext.Provider value={{ locale, setLocale, t }}>
+      {children}
+    </I18nContext.Provider>
+  );
+}
+
+export function useI18n() {
+  return useContext(I18nContext);
+}
+
+export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+  const { locale, setLocale, t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  const current = LOCALE_OPTIONS.find((o) => o.code === locale) ?? LOCALE_OPTIONS[0];
+
+  return (
+    <div ref={ref} data-no-i18n className="relative inline-block">
+      <button
+        type="button"
+        aria-label={t("common.language")}
+        aria-expanded={open}
+        onClick={() => {
+          if (!open && ref.current) {
+            const rect = ref.current.getBoundingClientRect();
+            setAlignRight(window.innerWidth - rect.left < 160);
+          }
+          setOpen((v) => !v);
+        }}
+        className="inline-flex items-center gap-1.5 h-8 rounded-lg border border-border bg-surface px-2.5 text-xs font-normal text-ink hover:border-primary/50 hover:bg-surface-muted/40 transition-colors cursor-pointer"
+      >
+        <span className="material-symbols-outlined !text-[14px] leading-none text-primary shrink-0 inline-flex items-center">
+          language
+        </span>
+        <span className="text-xs font-normal leading-none whitespace-nowrap">
+          {compact ? current.short : current.label}
+        </span>
+        <span className="material-symbols-outlined !text-[14px] leading-none text-ink-muted shrink-0 inline-flex items-center">
+          {open ? "expand_less" : "expand_more"}
+        </span>
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className={`absolute ${alignRight ? "right-0" : "left-0"} mt-1.5 w-36 rounded-lg border border-border bg-surface shadow-lg py-1 z-50`}
+        >
+          {LOCALE_OPTIONS.map((opt) => {
+            const active = opt.code === locale;
+            return (
+              <button
+                key={opt.code}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setLocale(opt.code);
+                  setOpen(false);
+                }}
+                className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between transition-colors ${
+                  active
+                    ? "bg-primary-light text-primary font-semibold"
+                    : "text-ink hover:bg-surface-muted"
+                }`}
+              >
+                <span>{opt.label}</span>
+                {active && (
+                  <span className="material-symbols-outlined text-[15px] text-primary">check</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

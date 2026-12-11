@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>工程進度與工作流管理平台｜Stitch UI/UX Demo（WebView）</title>
+<style>
+  :root{--blue:#1E4F8A;--blue2:#184270;--bg:#F5F7FA;--surface:#fff;--ink:#1F2937;--muted:#6B7280;--line:#D7DEE7;--warn:#FFF8E6;--warnb:#B26A00;--ok:#1F7A45;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);}
+  .top{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:10;}
+  .brand{font-weight:700;font-size:16px;color:var(--blue);} .brand span{color:var(--muted);font-weight:500;font-size:13px;margin-left:8px;}
+  .spacer{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;color:var(--muted);}
+  .wrap{max-width:1480px;margin:0 auto;padding:20px;}
+  .controls{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-start;margin-bottom:14px;}
+  .group{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .label{font-size:13px;color:var(--muted);margin-right:4px;font-weight:700;white-space:nowrap;}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;min-height:40px;line-height:1.2;}
+  .btn:hover{border-color:#94A3B8;}
+  .btn.active{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700;}
+  .btn.role-eng.active{background:#B26A00;border-color:#B26A00;}
+  .btn.screen{padding:8px 12px;font-size:13px;}
+  .btn.screen.active{background:#EDF4FB;color:var(--blue);border-color:#9DB7D5;box-shadow:inset 0 0 0 1px #9DB7D5;}
+  .btn.screen.active.eng{background:#FFF8EE;color:#8A4B00;border-color:#E8C98F;box-shadow:inset 0 0 0 1px #E8C98F;}
+  .screen-row{width:100%;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;padding-top:10px;border-top:1px dashed var(--line);}
+  .note{background:var(--warn);border:1px solid #F3E2A3;border-left:4px solid var(--warnb);padding:10px 12px;border-radius:6px;font-size:13px;color:#5C4300;margin-bottom:14px;line-height:1.7;}
+  .stage{display:flex;gap:20px;align-items:flex-start;justify-content:center;min-height:70vh;}
+  .frame-shell{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(31,41,55,.08);overflow:hidden;transition:width .2s ease;max-width:100%;}
+  .frame-head{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:#FBFCFD;flex-wrap:wrap;}
+  .dot{width:10px;height:10px;border-radius:50%;background:#D7DEE7;}
+  .frame-title{font-size:13px;font-weight:700;color:var(--ink);} .frame-sub{font-size:12px;color:var(--muted);}
+  .frame-body{background:#E9EDF2;display:flex;justify-content:center;padding:0;}
+  .mode-mobile .frame-shell{width:430px;}
+  .mode-mobile .frame-body{padding:16px 0;min-height:780px;}
+  .phone{width:390px;height:844px;border:0;background:#fff;border-radius:28px;box-shadow:0 0 0 8px #1F2937,0 8px 24px rgba(0,0,0,.18);overflow:hidden;}
+  .mode-desktop .frame-shell{width:100%;max-width:1400px;}
+  .mode-desktop .frame-body{padding:0;min-height:720px;}
+  .desktop{width:100%;height:860px;border:0;background:#fff;}
+  iframe{display:block;}
+  .meta{margin-top:16px;font-size:13px;color:var(--muted);line-height:1.8;}
+  .meta code{background:#EEF2F6;padding:2px 6px;border-radius:4px;font-size:12px;}
+  a{color:var(--blue);}
+  .kvs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .kv{font-size:12px;padding:4px 8px;background:#F3F4F6;border:1px solid var(--line);border-radius:6px;color:#4B5563;}
+  .kv b{color:var(--ink);}
+  .legend{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+  .card h4{margin:0 0 6px 0;font-size:13px;color:var(--ink);}
+  .card ul{margin:0;padding-left:18px;color:#4B5563;font-size:12px;line-height:1.8;}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:#F8FAFC;color:#475569;margin-left:6px;vertical-align:middle;}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">工程進度與工作流管理平台 <span>Stitch UI/UX Demo（WebView 預覽）</span></div>
+    <div class="spacer"></div>
+    <div class="pill">Stitch Project <code style="font-size:12px">77478897664656699</code></div>
+  </div>
+  <div class="wrap">
+    <div class="note">
+      這是 <b>Stitch MCP 生成的 UI/UX 畫面</b>（依 <code>docs/uiux/DESIGN.md</code> + <code>docs/03-specifications/stitch-uiux-prompts-v0.1.md</code>），用於預覽版面/元件/角色權限呈現。資料為示意。
+      下方可切換 <b>角色（PM / 工程師）</b>、<b>裝置（手機 / 電腦 WebView）</b> 與 <b>畫面</b>。甲方/監造為 v1 外部角色（不登入，本 demo 不提供操作台）。
+    </div>
+
+    <div class="controls">
+      <div class="group">
+        <span class="label">角色</span>
+        <button class="btn active" id="role-pm" onclick="setRole('pm')">PM（專案經理）</button>
+        <button class="btn role-eng" id="role-eng" onclick="setRole('engineer')">工程師</button>
+      </div>
+      <div class="group">
+        <span class="label">裝置 WebView</span>
+        <button class="btn" id="dev-mobile" onclick="setDevice('mobile')">手機（390×844）</button>
+        <button class="btn active" id="dev-desktop" onclick="setDevice('desktop')">電腦（1440×900）</button>
+      </div>
+      <div class="group" style="margin-left:auto">
+        <a class="btn" href="https://stitch.withgoogle.com/projects/77478897664656699" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;">在 Stitch 開啟原始稿 ↗</a>
+        <a class="btn" href="http://localhost:5173/login" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;">開啟本機可操作 MVP ↗</a>
+      </div>
+      <div class="screen-row">
+        <span class="label">畫面</span>
+        <div id="screen-buttons" class="group" style="gap:6px;"></div>
+      </div>
+    </div>
+
+    <div class="stage mode-desktop" id="stage">
+      <div class="frame-shell">
+        <div class="frame-head">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="frame-title" id="frame-title"></span>
+          <span class="frame-sub" id="frame-sub"></span>
+        </div>
+        <div class="frame-body" id="frame-body">
+          <iframe id="frame" class="desktop" src="" title="Stitch screen preview"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="meta">
+      <div><b>目前畫面：</b><span id="meta-name"></span></div>
+      <div class="kvs">
+        <span class="kv"><b>裝置</b> <span id="meta-device"></span></span>
+        <span class="kv"><b>角色</b> <span id="meta-role"></span></span>
+        <span class="kv"><b>Stitch Screen</b> <code id="meta-screen"></code></span>
+        <span class="kv"><b>檔案</b> <code id="meta-file"></code></span>
+      </div>
+      <div id="meta-note" style="margin-top:10px;"></div>
+
+      <div class="legend">
+        <div class="card">
+          <h4>PM（專案經理）<span class="tag">可派工/驗證/結案</span></h4>
+          <ul>
+            <li>桌機主流程：D1 首頁（待我處理/急件/總覽）→ D2 Case 清單 → D4 Case 詳情（派工/退回/結案/證據）。</li>
+            <li>手機：可快速查看/回報（M2），其餘以桌機為主。</li>
+            <li>權限：可編輯全部案件、驗收通過/退回、強制結案（需理由）。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>工程師<span class="tag">回報/補證據/提交/卡關</span></h4>
+          <ul>
+            <li>手機主流程：M1 我的任務 → M2 快速回報 → M3 Case 詳情（開始/卡關）→ M4 提交驗證。</li>
+            <li>桌機：可用 D2 檢視清單；現場操作以手機為主。</li>
+            <li>權限：僅能編輯自己負責案件；不可自行標完成（需提交驗證）。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>其他角色（依 spec）<span class="tag">v1 權限邊界</span></h4>
+          <ul>
+            <li>甲方/監造：外部角色，不登入；透過連結/通知檢視（本 demo 不提供操作台）。</li>
+            <li>專案內專家：可填寫專家意見（寫入權限），屬專案角色。</li>
+            <li>系統管理員：管理帳號/角色/專案設定（後台，非 MVP 主畫面）。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+const SCREENS = {
+  pm: [
+    { id:'D1', label:'D1 PM 首頁', file:'D1-pm-home.html', device:'desktop', screen:'b3c2fc46722841a3b28b98c685f79565',
+      note:'PM 桌機首頁：待我處理、緊急與急件（SLA 倒數/逾期）、今日總覽（工程師負荷/狀態分布/區域點交準備度）。' },
+    { id:'D2', label:'D2 Case 清單', file:'D2-case-list.html', device:'desktop', screen:'96aa4971a0484e96af60963beb05c454',
+      note:'PM 桌機 Case 清單：狀態分頁（全部/待驗收/進行中/逾期）、篩選、表格、批次指派、匯出。' },
+    { id:'D4', label:'D4 Case 詳情（PM 版）', file:'D4-pm-case-detail.html', device:'desktop', screen:'c46007f2b48a41c0956ab1b127d15fcf',
+      note:'PM 桌機 Case 詳情：狀態時間軸、右側固定操作區（派工/驗收通過/退回修正/強制結案）、證據區、稽核歷程；含退回理由 Modal。' },
+    { id:'M2', label:'M2 快速回報（手機）', file:'M2-quick-report.html', device:'mobile', screen:'9e229024f72b4248938b3f488b61cdcf',
+      note:'PM 也可用手機快速回報現場問題（共用入口）；此為手機稿在手機 WebView 預覽。' },
+  ],
+  engineer: [
+    { id:'M1', label:'M1 我的任務', file:'M1-my-tasks.html', device:'mobile', screen:'5d77a0acd95f41b787774f1fad481f04',
+      note:'工程師手機首頁：今日任務/待處理/已完成分頁、任務卡（狀態/逾期/待補件）、搜尋、底部導覽；含卡關回報 Bottom Sheet。' },
+    { id:'M2', label:'M2 快速回報', file:'M2-quick-report.html', device:'mobile', screen:'9e229024f72b4248938b3f488b61cdcf',
+      note:'工程師現場 1 分鐘回報：照片上傳、位置、描述、提出方；重複偵測為不阻擋提示；底部固定送出。' },
+    { id:'M3', label:'M3 Case 詳情（工程師）', file:'M3-engineer-case-detail.html', device:'mobile', screen:'6482bdec6eb54145b38111c643fe6a2f',
+      note:'工程師手機 Case 詳情：狀態/期限、現場照片、退回原因（醒目）、基本資訊；底部固定操作（開始施工/我卡關了）。' },
+    { id:'M4', label:'M4 提交驗證', file:'M4-submit-verification.html', device:'mobile', screen:'9cfb1458f06b40cf9a9a70f5f3eb7d6c',
+      note:'工程師提交驗收：完工照片（至少 1 張）、完工說明、核對清單（照片/位置/描述）；送出後進入待驗收並通知 PM。' },
+    { id:'D2', label:'D2 Case 清單（桌機）', file:'D2-case-list.html', device:'desktop', screen:'96aa4971a0484e96af60963beb05c454',
+      note:'工程師桌機檢視清單（唯讀/僅自己案件範圍）；派工/驗收/結案等 PM 操作在權限上不開放給工程師。' },
+  ]
+};
+
+let state = { role:'pm', device:'desktop', screenIndex:0 };
+
+function setRole(r){
+  state.role = r;
+  // pick default screen for role/device
+  const list = SCREENS[state.role];
+  let idx = list.findIndex(s => s.device === state.device);
+  if (idx < 0) idx = 0;
+  state.screenIndex = idx;
+  // align device to selected screen for clarity
+  state.device = list[idx].device;
+  sync();
+}
+function setDevice(d){
+  state.device = d;
+  // keep current screen if same device, else switch to first matching
+  const list = SCREENS[state.role];
+  const cur = list[state.screenIndex];
+  if (!cur || cur.device !== d) {
+    let idx = list.findIndex(s => s.device === d);
+    if (idx < 0) idx = 0;
+    state.screenIndex = idx;
+    // if no screen for that device, keep screen's device
+    state.device = list[state.screenIndex].device;
+  }
+  sync();
+}
+function setScreen(i){
+  state.screenIndex = i;
+  state.device = SCREENS[state.role][i].device;
+  sync();
+}
+function sync(){
+  const list = SCREENS[state.role];
+  if (state.screenIndex >= list.length) state.screenIndex = 0;
+  const s = list[state.screenIndex];
+  // role/device buttons
+  document.getElementById('role-pm').classList.toggle('active', state.role==='pm');
+  document.getElementById('role-eng').classList.toggle('active', state.role==='engineer');
+  document.getElementById('dev-mobile').classList.toggle('active', state.device==='mobile');
+  document.getElementById('dev-desktop').classList.toggle('active', state.device==='desktop');
+  // screen buttons
+  const wrap = document.getElementById('screen-buttons');
+  wrap.innerHTML = '';
+  list.forEach((item, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn screen' + (i===state.screenIndex ? ' active' : '') + (state.role==='engineer' ? ' eng' : '');
+    b.textContent = item.label + (item.device !== state.device && i===state.screenIndex ? '' : '');
+    b.onclick = () => setScreen(i);
+    b.title = item.device === 'mobile' ? '手機 WebView' : '電腦 WebView';
+    wrap.appendChild(b);
+  });
+  // frame
+  const stage = document.getElementById('stage');
+  stage.className = 'stage ' + (state.device==='mobile' ? 'mode-mobile' : 'mode-desktop');
+  const frame = document.getElementById('frame');
+  frame.className = state.device==='mobile' ? 'phone' : 'desktop';
+  frame.src = s.file;
+  frame.title = s.label;
+  document.getElementById('frame-title').textContent = s.label;
+  const devLabel = state.device==='mobile' ? '手機 WebView（390×844）' : '電腦 WebView（1440×900）';
+  const roleLabel = state.role==='pm' ? 'PM' : '工程師';
+  document.getElementById('frame-sub').textContent = devLabel + '｜角色：' + roleLabel;
+  document.getElementById('meta-name').textContent = s.label;
+  document.getElementById('meta-device').textContent = devLabel;
+  document.getElementById('meta-role').textContent = roleLabel + (state.role==='pm' ? '（可派工/驗收/結案）' : '（回報/補證據/提交/卡關；僅自己案件）');
+  document.getElementById('meta-screen').textContent = s.screen;
+  document.getElementById('meta-file').textContent = 'docs/uiux/exports/' + s.file;
+  document.getElementById('meta-note').innerHTML = '<b>說明：</b>' + s.note + ' <span style="color:#6B7280">（Stitch 生成稿，示意資料；權限以 spec v0.4 為準）</span>';
+}
+sync();
+</script>
+</body>
+</html>

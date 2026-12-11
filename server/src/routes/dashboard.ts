@@ -1,0 +1,204 @@
+import { Router } from "express";
+import { db } from "../db.js";
+import {
+  STALE_PROCESSING_DAYS,
+  STALE_SUBMITTED_DAYS,
+  daysOverdue,
+  getActiveBlockerCountMap,
+  getLastActivityMap,
+  getPrimaryLocationMap,
+  isEmergencyOrUrgent,
+  isOverdueCase,
+  isStaleNeedingReview,
+} from "../lib/activity.js";
+
+export const router = Router();
+
+const OPEN_STATUSES = ["pending_triage", "new", "processing", "submitted", "internally_closed"];
+
+// GET /api/dashboard/stats
+// Spec PM 首頁: 待我處理 / 緊急與急件 / 逾期 / 總覽(工程師負載、全場狀態分布、區域點交準備度)
+router.get("/stats", (_req, res) => {
+  const today = new Date().toISOString().slice(0, 10);
+  const activity = getLastActivityMap();
+  const locationMap = getPrimaryLocationMap();
+  const blockerCountMap = getActiveBlockerCountMap();
+
+  const allCases = db.prepare("SELECT * FROM cases ORDER BY updated_at DESC").all() as any[];
+  const openRows = allCases.filter((c) => OPEN_STATUSES.includes(c.status));
+
+  const byStatus: Record<string, number> = {};
+  for (const c of openRows) {
+    byStatus[c.status] = (byStatus[c.status] ?? 0) + 1;
+  }
+
+  const allByStatus: Record<string, number> = {};
+  for (const c of allCases) {
+    allByStatus[c.status] = (allByStatus[c.status] ?? 0) + 1;
+  }
+
+  const pendingTriage = openRows.filter((c) => c.status === "pending_triage");
+  const awaitingInternal = openRows.filter((c) => c.status === "submitted");
+  const needsBlockerReview = openRows.filter((c) => isStaleNeedingReview(c, activity.get(c.id)));
+
+  // 待我處理 = 待確認 ∪ Submitted 待內部驗證 ∪ 卡關需檢視（去重）
+  const pendingIds = new Set<string>();
+  const pendingMe: any[] = [];
+  for (const c of [...pendingTriage, ...awaitingInternal, ...needsBlockerReview]) {
+    if (pendingIds.has(c.id)) continue;
+    pendingIds.add(c.id);
+    pendingMe.push(c);
+  }
+
+  // 預定點交待登記結果 (handovers status = 'planned' and planned_date <= today)
+  const plannedHandovers = db
+    .prepare("SELECT * FROM handovers WHERE status = 'planned' ORDER BY planned_date ASC")
+    .all() as any[];
+  const pendingHandoverList = plannedHandovers.filter(
+    (h) => h.planned_date && String(h.planned_date).slice(0, 10) <= today,
+  );
+
+  // 緊急與急件（被標為緊急者、優先級「急」者，及其中逾期者）
+  const emergencies = openRows
+    .filter((c) => isEmergencyOrUrgent(c))
+    .sort((a, b) => {
+      // 緊急 > 逾期 > 急件
+      if (a.is_emergency !== b.is_emergency) return b.is_emergency - a.is_emergency;
+      const ao = isOverdueCase(a, today) ? 1 : 0;
+      const bo = isOverdueCase(b, today) ? 1 : 0;
+      if (ao !== bo) return bo - ao;
+      return String(a.due_date ?? "9999").localeCompare(String(b.due_date ?? "9999"));
+    });
+  const emergencyOverdue = emergencies.filter((c) => isOverdueCase(c, today));
+
+  // 逾期（未外部結案、未合併且已過預計改善日）
+  const overdueAll = openRows
+    .filter((c) => isOverdueCase(c, today))
+    .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+
+  // 工程師負載（每人未結案件數、逾期數）
+  const engineerLoadMap = new Map<string, { open: number; overdue: number }>();
+  for (const c of openRows) {
+    const eng = c.responsible_engineer_id ?? "unassigned";
+    const cur = engineerLoadMap.get(eng) ?? { open: 0, overdue: 0 };
+    cur.open += 1;
+    if (isOverdueCase(c, today)) cur.overdue += 1;
+    engineerLoadMap.set(eng, cur);
+  }
+
+  const openBlockers = (
+    db.prepare("SELECT COUNT(*) AS n FROM case_blockers WHERE ended_at IS NULL").get() as any
+  )?.n;
+
+  // 區域點交準備度（真實資料，無資料時回空陣列）
+  const plannedIds = plannedHandovers.map((h) => h.id);
+  const handoverCasesMap = new Map<string, any[]>();
+  if (plannedIds.length > 0) {
+    const placeholders = plannedIds.map(() => "?").join(",");
+    const hcRows = db
+      .prepare(
+        `SELECT hc.handover_id, c.status, c.due_date, c.id
+         FROM handover_cases hc JOIN cases c ON c.id = hc.case_id
+         WHERE hc.handover_id IN (${placeholders}) AND hc.in_scope = 1`,
+      )
+      .all(...plannedIds) as any[];
+    for (const row of hcRows) {
+      const list = handoverCasesMap.get(row.handover_id) ?? [];
+      list.push(row);
+      handoverCasesMap.set(row.handover_id, list);
+    }
+  }
+
+  const handoverReadiness = plannedHandovers.map((h) => {
+    const hCases = handoverCasesMap.get(h.id) ?? [];
+    const statusCounts: Record<string, number> = {};
+    let openCount = 0;
+    let overdueCount = 0;
+    let blockedCount = 0;
+    for (const hc of hCases) {
+      statusCounts[hc.status] = (statusCounts[hc.status] ?? 0) + 1;
+      if (hc.status !== "externally_closed" && hc.status !== "merged") openCount += 1;
+      if (isOverdueCase(hc, today)) overdueCount += 1;
+      if ((blockerCountMap.get(hc.id) ?? 0) > 0) blockedCount += 1;
+    }
+    const planned = h.planned_date ? String(h.planned_date).slice(0, 10) : null;
+    const daysUntil = planned
+      ? Math.ceil((new Date(`${planned}T00:00:00Z`).getTime() - new Date(`${today}T00:00:00Z`).getTime()) / 86400000)
+      : null;
+    return {
+      id: h.id,
+      name: h.name,
+      planned_date: planned,
+      days_until: daysUntil,
+      total_cases: hCases.length,
+      open_count: openCount,
+      overdue_count: overdueCount,
+      blocked_count: blockedCount,
+      status_counts: statusCounts,
+    };
+  });
+
+  const summarizeCase = (c: any) => ({
+    id: c.id,
+    case_no: c.case_no,
+    description: c.description,
+    status: c.status,
+    priority: c.priority,
+    is_emergency: c.is_emergency,
+    due_date: c.due_date,
+    days_overdue: isOverdueCase(c, today) ? daysOverdue(c.due_date, today) : 0,
+    responsible_engineer_id: c.responsible_engineer_id,
+    contractor_party_id: c.contractor_party_id,
+    location_name: locationMap.get(c.id) ?? null,
+    active_blocker_count: blockerCountMap.get(c.id) ?? 0,
+    last_activity_at: activity.get(c.id) ?? c.created_at,
+    visibility: c.visibility,
+  });
+
+  const stats = {
+    today,
+    thresholds: {
+      stale_processing_days: STALE_PROCESSING_DAYS,
+      stale_submitted_days: STALE_SUBMITTED_DAYS,
+    },
+    pending_me: {
+      total: pendingMe.length,
+      pending_triage: pendingTriage.length,
+      awaiting_internal_verify: awaitingInternal.length,
+      needs_blocker_review: needsBlockerReview.length,
+      pending_handover_results: pendingHandoverList.length,
+    },
+    emergencies: {
+      total: emergencies.length,
+      overdue: emergencyOverdue.length,
+    },
+    overdue: {
+      total: overdueAll.length,
+    },
+    open: {
+      total: openRows.length,
+      total_all: allCases.length,
+      by_status: byStatus,
+      all_by_status: allByStatus,
+      open_blockers: Number(openBlockers ?? 0),
+    },
+    lists: {
+      pending_triage: pendingTriage.slice(0, 50).map(summarizeCase),
+      pending_me: pendingMe.slice(0, 50).map(summarizeCase),
+      awaiting_internal_verify: awaitingInternal.slice(0, 50).map(summarizeCase),
+      needs_blocker_review: needsBlockerReview.slice(0, 50).map(summarizeCase),
+      emergencies: emergencies.slice(0, 50).map(summarizeCase),
+      overdue: overdueAll.slice(0, 50).map(summarizeCase),
+    },
+    engineer_load: [...engineerLoadMap.entries()]
+      .map(([engineer_id, v]) => ({
+        engineer_id,
+        open_count: v.open,
+        overdue_count: v.overdue,
+      }))
+      .sort((a, b) => b.open_count - a.open_count),
+    handovers: handoverReadiness,
+  };
+
+  res.json({ data: stats });
+});

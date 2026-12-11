@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>提交 #128 給 PM 驗證 - 工程進度與工作流管理平台</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed-variant": "#872000",
+            "on-tertiary-fixed-variant": "#693c00",
+            "outline-variant": "#c3c6d1",
+            "on-secondary-fixed": "#3b0900",
+            "tertiary-container": "#744300",
+            "tertiary-fixed-dim": "#ffb86e",
+            "on-primary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#581200",
+            "error": "#ba1a1a",
+            "inverse-primary": "#a7c8ff",
+            "secondary-fixed-dim": "#ffb5a0",
+            "surface": "#f8f9ff",
+            "primary-fixed": "#d5e3ff",
+            "background": "#f8f9ff",
+            "secondary-container": "#fe5e2f",
+            "primary": "#00386d",
+            "inverse-surface": "#27313f",
+            "surface-container-high": "#dee9fc",
+            "outline": "#737781",
+            "on-background": "#121c2a",
+            "surface-variant": "#d9e3f6",
+            "secondary-fixed": "#ffdbd1",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#325f9b",
+            "error-container": "#ffdad6",
+            "primary-container": "#1e4f8a",
+            "on-primary-fixed": "#001c3b",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-container": "#e6eeff",
+            "on-error-container": "#93000a",
+            "surface-bright": "#f8f9ff",
+            "tertiary": "#542f00",
+            "on-tertiary-container": "#ffb059",
+            "on-tertiary-fixed": "#2c1600",
+            "surface-dim": "#d0dbed",
+            "secondary": "#b12d00",
+            "surface-container-highest": "#d9e3f6",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed-dim": "#a7c8ff",
+            "on-surface": "#121c2a",
+            "on-surface-variant": "#424750",
+            "tertiary-fixed": "#ffdcbd",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#124782",
+            "surface-container-low": "#eff4ff",
+            "on-primary-container": "#9cc2ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "0.75rem",
+            "margin": "1rem",
+            "space-lg": "1rem",
+            "space-xs": "0.25rem",
+            "space-xl": "1.5rem",
+            "space-md": "0.75rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "body-md": ["Noto Sans TC"],
+            "headline-sm": ["Noto Sans TC"],
+            "headline-md": ["Noto Sans TC"],
+            "mono-data": ["Noto Sans TC"],
+            "body-lg": ["Noto Sans TC"],
+            "label-lg": ["Noto Sans TC"],
+            "body-md-strong": ["Noto Sans TC"],
+            "label-sm": ["Noto Sans TC"],
+            "label-md": ["Noto Sans TC"],
+            "headline-lg": ["Noto Sans TC"]
+          },
+          "fontSize": {
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "mono-data": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["17px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "label-lg": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-md-strong": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-surface flex flex-col relative shadow-sm">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest shadow-sm flex justify-between items-center w-full px-4 h-14">
+<div class="flex items-center gap-2">
+<button aria-label="返回" class="flex items-center justify-center min-h-[48px] min-w-[48px] -ml-3 rounded-lg text-on-surface hover:bg-surface-container-low active:scale-98 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight tabular-nums">提交 #128 給 PM 驗證</h1>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 overflow-y-auto px-4 pt-4 pb-32 space-y-4">
+<!-- 1. Required Checklist Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-[10px] shadow-sm p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">提交前檢核</h2>
+<span class="font-mono-data text-mono-data text-on-surface-variant tabular-nums">1/2 已備齊</span>
+</div>
+<!-- Item 1: 改善前照片 -->
+<div class="border border-outline-variant rounded-lg p-3 space-y-2">
+<div class="flex items-center justify-between min-h-[32px]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-body-md-strong text-body-md-strong text-on-surface">改善前照片</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">
+              已有
+            </span>
+</div>
+<div class="pt-1 border-t border-outline-variant/60">
+<button class="inline-flex items-center gap-1 min-h-[48px] text-primary-container font-label-md text-label-md hover:underline focus:outline-none" id="toggle-reason-btn" type="button">
+<span>沒有改善前照片？填寫理由</span>
+<span class="material-symbols-outlined text-[18px]" id="toggle-reason-icon">expand_more</span>
+</button>
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-2.5 mt-1" id="reason-preview">
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-1">未拍攝理由（選填）</p>
+<input class="w-full h-11 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container" type="text" value="緊急事件，當時無法拍攝"/>
+</div>
+</div>
+</div>
+<!-- Item 2: 改善後照片 -->
+<button class="w-full text-left border border-error/40 bg-error-container/30 rounded-lg p-3 min-h-[48px] flex items-center justify-between gap-3 hover:bg-error-container/50 active:scale-98 transition-all duration-150" type="button">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-error text-[20px] mt-0.5" style="font-variation-settings: 'FILL' 1;">cancel</span>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-body-md-strong text-body-md-strong text-on-surface">改善後照片</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm">缺少</span>
+</div>
+<p class="font-label-md text-label-md text-error mt-0.5">請上傳改善後照片</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-error text-[20px]">add_a_photo</span>
+</button>
+</section>
+<!-- 2. Photo Organization Area -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-[10px] shadow-sm p-4 space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">照片整理</h2>
+<span class="font-mono-data text-mono-data text-on-surface-variant tabular-nums">共 2 張</span>
+</div>
+<!-- Photo 1 -->
+<div class="border border-outline-variant rounded-lg p-3 space-y-3">
+<div class="relative w-full h-44 rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A close-up documentary photograph of a concrete interior wall on a construction site showing a visible hairline crack near a corner. Natural daylight illuminates the raw gray concrete texture, highlighting dust and structural markings. Pragmatic, sharp, high-clarity field inspection style with neutral tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfWBSYdP3BUBQQXR4guMxl2gjpOwaNw8GJ1Q1vqGYnJunt8MuHD7GG0Q6Zw0EkBmSIPR8dq7KIZ--1fLkUM-IZEU30Ov8n8k0W-5R-quO8FoQkImJ2ttVY_JKYDw9yw2zt9MOtxRNHJTUBSguoiG1frTkTCH0bhAFy6eKrIbTElrshPjl-q2_2dZlyb-04-636clBi3ruhTMyorJXwWTyczDUZ00fCHFer4Qgsq5lEDn5xs-sKSF8unTPoXEo"/>
+<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-on-surface/75 text-on-primary font-mono-data text-label-sm tabular-nums">#1</span>
+</div>
+<!-- Phase Selector Pills -->
+<div class="space-y-1.5">
+<span class="block font-label-md text-label-md text-on-surface-variant">工程階段</span>
+<div class="grid grid-cols-4 gap-1.5" data-phase-group="photo-1">
+<button class="phase-pill min-h-[48px] rounded-lg font-label-md text-label-md bg-primary-container text-on-primary border border-primary-container transition-colors" data-phase="改善前" type="button">改善前</button>
+<button class="phase-pill min-h-[48px] rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors" data-phase="施作中" type="button">施作中</button>
+<button class="phase-pill min-h-[48px] rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors" data-phase="改善後" type="button">改善後</button>
+<button class="phase-pill min-h-[48px] rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors" data-phase="其他" type="button">其他</button>
+</div>
+</div>
+<!-- Star Toggle -->
+<div class="flex items-center justify-between pt-1">
+<button aria-pressed="true" class="star-toggle inline-flex items-center gap-1.5 min-h-[48px] px-3 rounded-lg border border-primary-container bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>代表照片</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">將顯示於案件封面</span>
+</div>
+<!-- Caption Input -->
+<div>
+<input class="w-full h-11 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary-container" placeholder="輸入照片說明..." type="text" value="3F 會議室A 北側牆面裂縫"/>
+</div>
+</div>
+<!-- Photo 2 -->
+<div class="border border-outline-variant rounded-lg p-3 space-y-3">
+<div class="relative w-full h-44 rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A clear documentary field photograph of exposed steel rebar and PVC conduit pipes inside an unfinished concrete ceiling slab on a construction site. Bright industrial work lights illuminate the metallic rebar grid and utility piping. Pragmatic, sharp engineering inspection photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1jQdPhwa2I0g81Wv6_nzG3Qozs5RXT1fJ15ZjSt5-brgptcBopeBJZRD62XmcWDD8LR1kiHqhPjQ1OP92XAC8nfNiRBi9HcxnjbjQWr3YIkf4g2tqNdXvkBj8Hdo2fRwMNgSDNg3MB9672r9aQwOB7pFTbl4Kn2ubRtaRvMAqcaBxOOdcxFnrw6yO4MfyBF2uuwdFPAb6ylaCYRGwfXrE40FRq5pc8EOasXt5hESOZYe26wLf3rhswneIK8Q"/>
+<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-on-surface/75 text-on-primary font-mono-data text-label-sm tabular-nums">#2</span>
+</div>
+<!-- Phase Selector Pills -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="block font-label-md text-label-md text-on-surface-variant">工程階段</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant bg-tertiary-fixed px-2 py-0.5 rounded">對外匯出不會輸出</span>
+</div>
+<div class="grid grid-cols-4 gap-1.5" data-phase-group="photo-2">
+<button class="phase-pill min-h-[48px] rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors" data-phase="改善前" type="button">改善前</button>
+<button class="phase-pill min-h-[48px] rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors" data-phase="施作中" type="button">施作中</button>
+<button class="phase-pill min-h-[48px] rounded-lg font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors" data-phase="改善後" type="button">改善後</button>
+<button class="phase-pill min-h-[48px] rounded-lg font-label-md text-label-md bg-primary-container text-on-primary border border-primary-container transition-colors" data-phase="其他" type="button">其他</button>
+</div>
+</div>
+<!-- Star Toggle -->
+<div class="flex items-center justify-between pt-1">
+<button aria-pressed="false" class="star-toggle inline-flex items-center gap-1.5 min-h-[48px] px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">star</span>
+<span>代表照片</span>
+</button>
+</div>
+<!-- Caption Input -->
+<div>
+<input class="w-full h-11 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary-container" placeholder="輸入照片說明..." type="text" value=""/>
+</div>
+</div>
+</section>
+<!-- 3. Optional Field Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-[10px] shadow-sm p-4 space-y-2">
+<label class="block font-label-md text-label-md text-on-surface" for="completion-time">
+          承攬商告知完成時間
+        </label>
+<div class="relative flex items-center">
+<input class="w-full h-12 pl-3 pr-12 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 cursor-pointer focus:outline-none focus:border-primary-container tabular-nums" id="completion-time" placeholder="選擇日期與時間" readonly="" type="text"/>
+<span class="material-symbols-outlined absolute right-3 text-on-surface-variant pointer-events-none">schedule</span>
+</div>
+</section>
+</main>
+<!-- Bottom Fixed Bar -->
+<footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-surface-container-lowest border-t border-outline-variant px-4 pt-2.5 pb-4 shadow-[0_-2px_8px_rgba(31,41,55,0.08)] space-y-2">
+<p class="text-center font-label-md text-label-md text-error">還缺：改善後照片</p>
+<button class="w-full min-h-[48px] rounded-lg bg-surface-dim text-on-surface-variant/60 font-label-lg text-label-lg cursor-not-allowed" disabled="" type="button">
+        提交驗證
+      </button>
+</footer>
+</div>
+<script>
+    // Toggle collapsed/optional reason field
+    const toggleReasonBtn = document.getElementById('toggle-reason-btn');
+    const reasonPreview = document.getElementById('reason-preview');
+    const toggleReasonIcon = document.getElementById('toggle-reason-icon');
+
+    toggleReasonBtn.addEventListener('click', () => {
+      const isHidden = reasonPreview.classList.toggle('hidden');
+      toggleReasonIcon.textContent = isHidden ? 'chevron_right' : 'expand_more';
+    });
+
+    // Phase selector single-select pills
+    document.querySelectorAll('[data-phase-group]').forEach(group => {
+      const pills = group.querySelectorAll('.phase-pill');
+      pills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          pills.forEach(p => {
+            p.classList.remove('bg-primary-container', 'text-on-primary', 'border-primary-container');
+            p.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant');
+          });
+          pill.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant');
+          pill.classList.add('bg-primary-container', 'text-on-primary', 'border-primary-container');
+        });
+      });
+    });
+
+    // Star toggle
+    document.querySelectorAll('.star-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isPressed = btn.getAttribute('aria-pressed') === 'true';
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (isPressed) {
+          btn.setAttribute('aria-pressed', 'false');
+          btn.classList.remove('border-primary-container', 'bg-primary-fixed', 'text-on-primary-fixed-variant');
+          btn.classList.add('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface-variant');
+          icon.style.fontVariationSettings = "'FILL' 0";
+        } else {
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.remove('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface-variant');
+          btn.classList.add('border-primary-container', 'bg-primary-fixed', 'text-on-primary-fixed-variant');
+          icon.style.fontVariationSettings = "'FILL' 1";
+        }
+      });
+    });
+  </script>
+</body></html>

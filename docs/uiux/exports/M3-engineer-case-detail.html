@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>M3 Case 詳情（工程師版） - 工程進度與工作流管理平台</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#00386d",
+            "on-error-container": "#93000a",
+            "surface-tint": "#325f9b",
+            "on-tertiary-fixed-variant": "#693c00",
+            "on-secondary": "#ffffff",
+            "on-error": "#ffffff",
+            "primary-container": "#1e4f8a",
+            "surface-bright": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#124782",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed-variant": "#872000",
+            "surface-container-low": "#eff4ff",
+            "tertiary-fixed": "#ffdcbd",
+            "outline-variant": "#c3c6d1",
+            "on-surface-variant": "#424750",
+            "primary-fixed": "#d5e3ff",
+            "on-primary-container": "#9cc2ff",
+            "primary-fixed-dim": "#a7c8ff",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d9e3f6",
+            "inverse-primary": "#a7c8ff",
+            "error": "#ba1a1a",
+            "on-secondary-container": "#581200",
+            "tertiary-container": "#744300",
+            "outline": "#737781",
+            "surface-dim": "#d0dbed",
+            "surface-container-high": "#dee9fc",
+            "secondary-fixed-dim": "#ffb5a0",
+            "on-surface": "#121c2a",
+            "on-primary-fixed": "#001c3b",
+            "inverse-surface": "#27313f",
+            "on-secondary-fixed": "#3b0900",
+            "surface-container-lowest": "#ffffff",
+            "background": "#f8f9ff",
+            "secondary": "#b12d00",
+            "surface-container-highest": "#d9e3f6",
+            "secondary-fixed": "#ffdbd1",
+            "secondary-container": "#fe5e2f",
+            "tertiary": "#542f00",
+            "inverse-on-surface": "#eaf1ff",
+            "on-background": "#121c2a",
+            "on-tertiary-fixed": "#2c1600",
+            "surface": "#f8f9ff",
+            "on-tertiary-container": "#ffb059",
+            "tertiary-fixed-dim": "#ffb86e",
+            "surface-container": "#e6eeff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1rem",
+            "gutter": "0.75rem",
+            "space-xl": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Noto Sans TC"],
+            "label-sm": ["Noto Sans TC"],
+            "label-md": ["Noto Sans TC"],
+            "headline-md": ["Noto Sans TC"],
+            "body-md": ["Noto Sans TC"],
+            "label-lg": ["Noto Sans TC"],
+            "body-md-strong": ["Noto Sans TC"],
+            "mono-data": ["Noto Sans TC"],
+            "body-lg": ["Noto Sans TC"],
+            "headline-sm": ["Noto Sans TC"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-md-strong": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "mono-data": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["17px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col max-w-[390px] mx-auto relative shadow-sm">
+<!-- Sticky Top App Bar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest border-b border-outline-variant shadow-sm w-full">
+<div class="flex items-center justify-between px-2 h-14">
+<div class="flex items-center gap-1">
+<button aria-label="返回" class="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" onclick="history.back()" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<span class="font-headline-sm text-headline-sm font-bold tabular-nums text-on-surface tracking-tight">#128</span>
+<span class="ml-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+<span>處理中</span>
+</span>
+</div>
+<div class="flex items-center gap-2 pr-2">
+<span class="inline-flex items-center gap-0.5 text-error font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">flag</span>
+<span>緊急</span>
+</span>
+<span class="inline-flex items-center gap-0.5 text-primary-container font-label-md text-label-md font-medium">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>共享</span>
+</span>
+</div>
+</div>
+</header>
+<!-- Main Scrollable Content -->
+<main class="flex-1 px-space-lg py-space-lg space-y-space-md pb-28">
+<!-- 1. Area Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<div class="flex flex-wrap items-center gap-2">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-md text-label-md font-semibold">
+<span>3F / B區 / 機房A</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary font-label-sm text-label-sm">主要</span>
+</div>
+<div class="inline-flex items-center px-3 py-1 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant font-label-md text-label-md">
+<span>3F / 走廊</span>
+</div>
+</div>
+<p class="mt-2.5 font-label-md text-label-md text-on-surface-variant">
+        位置說明：靠近消防箱右側牆面
+      </p>
+</section>
+<!-- 2. Description & Remedy Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm space-y-3">
+<div>
+<h2 class="font-label-md text-label-md text-on-surface-variant">問題說明</h2>
+<p class="mt-0.5 font-body-md-strong text-body-md-strong text-on-surface">牆面滲水，油漆已剝落</p>
+</div>
+<div class="border-t border-outline-variant pt-3">
+<h2 class="font-label-md text-label-md text-on-surface-variant">改善對策</h2>
+<p class="mt-0.5 font-body-md text-body-md text-on-surface">重新防水施作後補漆</p>
+</div>
+<div class="border-t border-outline-variant pt-3">
+<h2 class="font-label-md text-label-md text-on-surface-variant">備註</h2>
+<p class="mt-0.5 font-body-md text-body-md text-on-surface-variant">需先確認上方管線</p>
+</div>
+</section>
+<!-- 3. Metrics Row (3-column grid, tabular-nums) -->
+<section class="grid grid-cols-3 gap-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 shadow-sm flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">距預計改善日</span>
+<span class="mt-1 font-headline-md text-headline-md tabular-nums text-primary-container">2天</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 shadow-sm flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">提出至今天數</span>
+<span class="mt-1 font-headline-md text-headline-md tabular-nums text-on-surface">8天</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 shadow-sm flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">卡關中</span>
+<span class="mt-1 font-headline-md text-headline-md tabular-nums text-on-surface">否</span>
+</div>
+</section>
+<!-- 4. Contractor Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex items-center justify-between gap-3">
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">責任廠商</span>
+<p class="font-body-md-strong text-body-md-strong text-on-surface truncate">宏達機電工程行</p>
+<p class="font-label-md text-label-md text-on-surface-variant mt-0.5">聯絡人：王大明</p>
+</div>
+<a class="shrink-0 min-h-[48px] px-4 inline-flex items-center justify-center gap-1.5 rounded-lg bg-surface-container-lowest border border-primary-container text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low active:scale-95 transition-all" href="tel:0912345678">
+<span class="material-symbols-outlined text-[20px]">call</span>
+<span>致電</span>
+</a>
+</section>
+<!-- 5. Due Date Row/Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">預計改善日</span>
+<span class="font-mono-data text-mono-data tabular-nums text-on-surface font-semibold">目前 12/15（最初 12/08）</span>
+</section>
+<!-- 6. Blocker Card -->
+<section class="bg-secondary-fixed border border-secondary rounded-xl p-space-lg shadow-sm space-y-3">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest border border-secondary text-secondary font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+<span>卡關中</span>
+</span>
+</div>
+<div class="grid grid-cols-2 gap-y-2 gap-x-3 text-on-secondary-container">
+<div class="col-span-2">
+<span class="font-label-sm text-label-sm opacity-80 block">原因</span>
+<span class="font-body-md-strong text-body-md-strong">等待前置工序</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm opacity-80 block">卡在誰</span>
+<span class="font-body-md text-body-md font-medium">水電工種</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm opacity-80 block">預計可開始日</span>
+<span class="font-mono-data text-mono-data tabular-nums font-semibold">12/14</span>
+</div>
+</div>
+<button class="w-full min-h-[48px] inline-flex items-center justify-center rounded-lg bg-surface-container-lowest border border-secondary text-secondary font-label-lg text-label-lg hover:bg-surface-container-low active:scale-95 transition-all" onclick="showToast('已送出結束卡關狀態更新')" type="button">
+        結束卡關
+      </button>
+</section>
+<!-- 7. Photos Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm space-y-4">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">現場照片</h2>
+<!-- 改善前 -->
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant block mb-2">改善前</span>
+<div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+<img class="w-16 h-16 rounded-lg object-cover border border-outline-variant shrink-0" data-alt="A close-up construction site inspection photograph showing water seepage and peeling white paint on a concrete interior wall near a red fire hydrant cabinet. Bright, clear daylight-balanced site lighting with sharp focus on the damp plaster surface, pragmatic documentary style, neutral gray and white tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzSGGCAqpQVgn8jvoM5jTXpfVzbw3IBXbaeyAZULz2ZGkh43mczCRvJJDhdvlhJBKMpQwP0NZWDV_ytulsYZ3utNhtKkagTigAg-LImiqwXeqLTBvc4mHys83V8p7M2neXljfmsRqcxtSjf0AWU-kw6MjZggFK7PY4IMTEWm7jSIzjuZKHvaVKaQbBZf0pQA3imKl19LkuF0osc9UdmF9IadqT2MEdgI2fr-c3tbS3EhoqSBBeO6d3ddHNnUw"/>
+<img class="w-16 h-16 rounded-lg object-cover border border-outline-variant shrink-0" data-alt="A wide-angle construction site photograph of an indoor mechanical room corridor showing moisture stains along the lower concrete wall beside electrical conduits. Clean, utilitarian lighting, sharp details, realistic field engineering documentation aesthetic in light neutral tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSEYR4bao3uzWQSE7J-2Vy9_-GE5PT2Lh1czrHSNfmJvD1EbQCTEICue3sTETaJk_-lATQOB5GoGuVnzbMmFxINn-Q0KZcJqFkSKHrGG6ORmdgsaKWOxTk0PbsfZCMBErENRsFm1DpBuzdonSnP1jcg1--z8XTiOV146uDLCXNE2NNYi04nv1LI4PWkP9leOFq8Kc6AQWgvuTgimhj81w1YaHRYuxkBZVNcP5it-LE8d58Sd-6VFqHDIVnfZA"/>
+<button aria-label="新增改善前照片" class="w-16 h-16 min-w-[48px] min-h-[48px] rounded-lg border border-dashed border-primary-container bg-surface-container-low text-primary-container flex items-center justify-center shrink-0 hover:bg-surface-container active:scale-95 transition-all" onclick="showToast('開啟相機：改善前照片')" type="button">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+<!-- 施作中 -->
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant block mb-2">施作中</span>
+<div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+<img class="w-16 h-16 rounded-lg object-cover border border-outline-variant shrink-0" data-alt="A construction site progress photograph showing a scraped concrete wall with gray waterproof coating being applied by a worker using a roller. Crisp, pragmatic field documentation lighting, clean neutral palette with industrial concrete textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYDGDTilTnW9Xz4RNpom5SmZRKMKLdPBKRqu53SCbl-T4iDOQ_aLXeggCVi51Z5IwcGPblAKagkb0oZQOv1U4ttce9d2IRk2LKBE_zysl8IPic1cLYQcDxrNyFZ95nv6LCB8F88BswVMwNCyB-qaAUZ9h5875loS0f3PebOWIWxqIRUyCXhTGX4NukVBPHHt1ndHBjhuTlRE4enVjHLAWThXnZ-e_cb6SgunF9TMtQnpC0Tq-ZgaA6kwPXaHc"/>
+<button aria-label="新增施作中照片" class="w-16 h-16 min-w-[48px] min-h-[48px] rounded-lg border border-dashed border-primary-container bg-surface-container-low text-primary-container flex items-center justify-center shrink-0 hover:bg-surface-container active:scale-95 transition-all" onclick="showToast('開啟相機：施作中照片')" type="button">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+<!-- 改善後 -->
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant block mb-2">改善後</span>
+<div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+<button aria-label="新增改善後照片" class="w-16 h-16 min-w-[48px] min-h-[48px] rounded-lg border border-dashed border-primary-container bg-surface-container-low text-primary-container flex items-center justify-center shrink-0 hover:bg-surface-container active:scale-95 transition-all" onclick="showToast('開啟相機：改善後照片')" type="button">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+<!-- 其他 -->
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant block mb-2">其他</span>
+<div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+<button aria-label="新增其他照片" class="w-16 h-16 min-w-[48px] min-h-[48px] rounded-lg border border-dashed border-primary-container bg-surface-container-low text-primary-container flex items-center justify-center shrink-0 hover:bg-surface-container active:scale-95 transition-all" onclick="showToast('開啟相機：其他照片')" type="button">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 8. Timeline Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-4">處理歷程</h2>
+<ol class="relative border-l border-outline-variant ml-2.5 space-y-5">
+<li class="pl-5 relative">
+<span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary-container ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between gap-2">
+<span class="font-label-md text-label-md text-on-surface font-semibold">上傳施作中照片 (1張)</span>
+<span class="font-mono-data text-label-sm tabular-nums text-on-surface-variant">12/13 14:20</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">操作者：林志明（現場工程師）</p>
+</li>
+<li class="pl-5 relative">
+<span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between gap-2">
+<span class="font-label-md text-label-md text-secondary font-semibold">登記卡關：等待前置工序</span>
+<span class="font-mono-data text-label-sm tabular-nums text-on-surface-variant">12/11 09:45</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">操作者：王大明（宏達機電工程行）</p>
+</li>
+<li class="pl-5 relative">
+<span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between gap-2">
+<span class="font-label-md text-label-md text-on-surface font-semibold">狀態變更為「處理中」</span>
+<span class="font-mono-data text-label-sm tabular-nums text-on-surface-variant">12/08 16:10</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">操作者：林志明（現場工程師）</p>
+</li>
+<li class="pl-5 relative">
+<span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between gap-2">
+<span class="font-label-md text-label-md text-on-surface font-semibold">建立缺失單 #128</span>
+<span class="font-mono-data text-label-sm tabular-nums text-on-surface-variant">12/07 11:05</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">操作者：陳品管（品保工程師）</p>
+</li>
+</ol>
+</section>
+</main>
+<!-- Bottom Fixed Action Bar -->
+<footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-surface-container-lowest border-t border-outline-variant shadow-md px-3 py-2.5">
+<div class="grid grid-cols-3 gap-2">
+<button class="min-h-[48px] px-2 rounded-lg bg-surface-container-lowest border border-primary-container text-primary-container font-label-md text-label-md font-semibold flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-all" onclick="showToast('開啟登記卡關表單')" type="button">
+        登記卡關
+      </button>
+<button class="min-h-[48px] px-2 rounded-lg bg-surface-container-lowest border border-primary-container text-primary-container font-label-md text-label-md font-semibold flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-all" onclick="showToast('開啟照片上傳')" type="button">
+        上傳照片
+      </button>
+<button class="min-h-[48px] px-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center hover:bg-primary active:scale-95 transition-all" onclick="showToast('已提交驗證')" type="button">
+        提交驗證
+      </button>
+</div>
+</footer>
+<!-- Toast Feedback -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-lg bg-inverse-surface text-inverse-on-surface font-label-md text-label-md shadow-lg whitespace-nowrap" id="toast">
+<span id="toast-msg"></span>
+</div>
+<script>
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+  </script>
+</body></html>

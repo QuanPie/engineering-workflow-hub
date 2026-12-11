@@ -1,0 +1,244 @@
+import type { Case, CaseDetail, DashboardStats, LocationItem } from "./types";
+
+export function toEvidenceUrl(storagePath?: string | null): string {
+  if (!storagePath) return "";
+  if (
+    storagePath.startsWith("http://") ||
+    storagePath.startsWith("https://") ||
+    storagePath.startsWith("/uploads/")
+  ) {
+    return storagePath;
+  }
+  return `/uploads/${storagePath.replace(/^\/+/, "")}`;
+}
+
+export async function api<T>(path: string, opts?: RequestInit): Promise<T> {
+  const headers = new Headers(opts?.headers);
+  const token = localStorage.getItem("eng_token");
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (opts?.body && !(opts.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  const res = await fetch(path, { ...opts, headers });
+  const data = (await res.json().catch(() => ({}))) as any;
+  if (!res.ok) {
+    throw new Error(data?.message ?? data?.error ?? `HTTP ${res.status}`);
+  }
+  return data as T;
+}
+
+export type UserRole = "admin" | "pm" | "engineer" | "third_party";
+
+export const saveToken = (t: string) => localStorage.setItem("eng_token", t);
+export const saveActor = (a: string) => localStorage.setItem("eng_actor", a);
+export const saveRole = (r: string) => localStorage.setItem("eng_role", r);
+export const getRole = (): UserRole | null => {
+  const r = localStorage.getItem("eng_role");
+  if (r === "admin" || r === "pm" || r === "engineer" || r === "third_party") return r;
+  const actor = localStorage.getItem("eng_actor");
+  if (!actor) return null;
+  if (actor.startsWith("admin")) return "admin";
+  if (actor === "pm" || actor === "u_1" || actor.startsWith("pm")) return "pm";
+  if (actor === "third_party") return "third_party";
+  return "engineer";
+};
+export const clearAuth = () => {
+  localStorage.removeItem("eng_token");
+  localStorage.removeItem("eng_actor");
+  localStorage.removeItem("eng_role");
+};
+
+export const login = async (actor_id: string) => {
+  const r = await api<{ data: { token: string; actor: string; role: UserRole } }>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ actor_id }),
+  });
+  saveToken(r.data.token);
+  saveActor(r.data.actor);
+  saveRole(r.data.role);
+  if (r.data.role === "engineer") {
+    localStorage.setItem("eng_id", r.data.actor);
+  }
+  return r.data;
+};
+
+export const logout = async () => {
+  const token = localStorage.getItem("eng_token");
+  try {
+    await api("/api/auth/logout", { method: "POST", body: JSON.stringify({ token }) });
+  } catch {
+    /* noop */
+  }
+  clearAuth();
+};
+
+export const listCases = (params?: Record<string, string>) => {
+  const clean: Record<string, string> = {};
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      if (v) clean[k] = v;
+    }
+  }
+  const qs = Object.keys(clean).length ? `?${new URLSearchParams(clean)}` : "";
+  return api<{ data: Case[]; count: number }>(`/api/cases${qs}`);
+};
+
+export const getCase = async (id: string) => {
+  const r = await api<{ data: CaseDetail }>(`/api/cases/${id}`);
+  return r.data;
+};
+
+export const getDashboardStats = async () => {
+  const r = await api<{ data: DashboardStats }>("/api/dashboard/stats");
+  return r.data;
+};
+
+export const createCase = (body: any) =>
+  api<{ data: Case }>("/api/cases", { method: "POST", body: JSON.stringify(body) });
+
+export const assignCase = (id: string, body: any) =>
+  api<{ data: Case }>(`/api/cases/${id}/assign`, { method: "POST", body: JSON.stringify(body) });
+
+export const submitCase = (id: string, body?: any) =>
+  api<{ data: Case }>(`/api/cases/${id}/submit`, { method: "POST", body: JSON.stringify(body ?? {}) });
+
+export const internalCloseCase = (id: string, body?: any) =>
+  api<{ data: Case }>(`/api/cases/${id}/internal-close`, { method: "POST", body: JSON.stringify(body ?? {}) });
+
+export const returnCase = (id: string, body: any) =>
+  api<{ data: Case }>(`/api/cases/${id}/return`, { method: "POST", body: JSON.stringify(body) });
+
+export const handoverCase = (id: string, body: any) =>
+  api<{ data: Case }>(`/api/cases/${id}/handover`, { method: "POST", body: JSON.stringify(body) });
+
+export const listHandovers = () => api<{ data: any[] }>("/api/handovers");
+export const getHandover = (id: string) => api<{ data: any }>(`/api/handovers/${id}`);
+export const createHandover = (body: {
+  name: string;
+  planned_date?: string;
+  case_ids?: string[];
+  assignee_ids?: string[];
+}) => api<{ data: any }>("/api/handovers", { method: "POST", body: JSON.stringify(body) });
+export const addHandoverCases = (id: string, case_ids: string[]) =>
+  api<{ data: any }>(`/api/handovers/${id}/cases`, {
+    method: "POST",
+    body: JSON.stringify({ case_ids }),
+  });
+export const assignHandoverEngineers = (id: string, assignee_ids: string[]) =>
+  api<{ data: any }>(`/api/handovers/${id}/assignees`, {
+    method: "POST",
+    body: JSON.stringify({ assignee_ids }),
+  });
+export const submitHandoverResult = (
+  id: string,
+  results: Array<{ case_id: string; result: "pass" | "fail"; note?: string }>,
+) =>
+  api<{ data: any }>(`/api/handovers/${id}/result`, {
+    method: "POST",
+    body: JSON.stringify({ results }),
+  });
+
+export const mergeCase = (id: string, body: { duplicate_of_case_id: string; changed_by?: string }) =>
+  api<{ data: Case }>(`/api/cases/${id}/merge`, { method: "POST", body: JSON.stringify(body) });
+
+export const rejectCase = (id: string, body: { action: "void" | "return"; reason: string; changed_by?: string }) =>
+  api<{ data: Case }>(`/api/cases/${id}/reject`, { method: "POST", body: JSON.stringify(body) });
+
+export const addUpdate = (id: string, body: any) =>
+  api<{ data: any }>(`/api/cases/${id}/updates`, { method: "POST", body: JSON.stringify(body) });
+
+export const addBlocker = (id: string, body: any) =>
+  api<{ data: any }>(`/api/cases/${id}/blockers`, { method: "POST", body: JSON.stringify(body) });
+
+export const endBlocker = (id: string, blockerId: string, body?: any) =>
+  api<{ data: any }>(`/api/cases/${id}/blockers/${blockerId}/end`, {
+    method: "POST",
+    body: JSON.stringify(body ?? {}),
+  });
+
+export const patchCase = (id: string, body: any) =>
+  api<{ data: Case }>(`/api/cases/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+
+export async function uploadEvidence(opts: {
+  caseId: string;
+  file: File;
+  phase: string;
+  caption?: string;
+  is_representative?: boolean;
+  uploaded_by?: string;
+}) {
+  const fd = new FormData();
+  fd.append("file", opts.file);
+  fd.append("case_id", opts.caseId);
+  fd.append("phase", opts.phase);
+  if (opts.caption) fd.append("caption", opts.caption);
+  if (opts.is_representative) fd.append("is_representative", "1");
+  fd.append("uploaded_by", opts.uploaded_by ?? "engineer");
+  return api<{ data: any }>("/api/evidence/upload", { method: "POST", body: fd });
+}
+
+export const updateEvidenceLink = (
+  evidenceId: string,
+  body: { case_id: string; phase?: string; is_representative?: boolean; caption?: string; changed_by?: string },
+) => api<{ data: any }>(`/api/evidence/${evidenceId}/link`, { method: "PATCH", body: JSON.stringify(body) });
+
+export const voidEvidence = (evidenceId: string, body: { reason: string; changed_by?: string }) =>
+  api<{ data: any }>(`/api/evidence/${evidenceId}/void`, { method: "POST", body: JSON.stringify(body) });
+
+export const unlinkEvidence = (evidenceId: string, body: { case_id: string; changed_by?: string; reason?: string }) =>
+  api<{ data: any }>(`/api/evidence/${evidenceId}/unlink`, { method: "POST", body: JSON.stringify(body) });
+
+export const listLocations = async () => {
+  const r = await api<{ data: LocationItem[] }>("/api/locations");
+  return r.data;
+};
+
+export const createLocation = (body: { name: string; project_id?: string; drawing_code?: string; aliases?: string; location_type?: string }) =>
+  api<{ data: LocationItem }>("/api/locations", { method: "POST", body: JSON.stringify(body) });
+
+export const updateLocation = (id: string, body: { name?: string; aliases?: string; location_type?: string }) =>
+  api<{ data: LocationItem }>(`/api/locations/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+
+export const attachCaseLocation = (caseId: string, body: { location_id: string; is_primary?: boolean }) =>
+  api<{ data: any }>(`/api/cases/${caseId}/locations`, { method: "POST", body: JSON.stringify(body) });
+
+export interface ContractorItem {
+  id: string;
+  name: string;
+  tax_id: string | null;
+  contact_name: string | null;
+  contact_phone: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const listContractors = () =>
+  api<{ data: ContractorItem[] }>("/api/contractors");
+
+export const createContractor = (body: {
+  name: string;
+  tax_id?: string | null;
+  contact_name?: string | null;
+  contact_phone?: string | null;
+}) =>
+  api<{ data: ContractorItem }>("/api/contractors", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export const updateContractor = (
+  id: string,
+  body: {
+    name?: string;
+    tax_id?: string | null;
+    contact_name?: string | null;
+    contact_phone?: string | null;
+  }
+) =>
+  api<{ data: ContractorItem }>(`/api/contractors/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+
+export const deleteContractor = (id: string) =>
+  api<{ ok: boolean }>(`/api/contractors/${id}`, { method: "DELETE" });

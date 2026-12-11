@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Case #128 詳情（PM 版） - 工程進度與工作流管理平台</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#eff4ff",
+            "on-background": "#121c2a",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#006b7c",
+            "on-error-container": "#93000a",
+            "surface": "#f8f9ff",
+            "inverse-primary": "#a7c8ff",
+            "outline-variant": "#c3c6d1",
+            "on-tertiary-container": "#ffb059",
+            "surface-container-lowest": "#ffffff",
+            "surface-container": "#e6eeff",
+            "secondary": "#006878",
+            "tertiary": "#542f00",
+            "primary": "#00386d",
+            "primary-fixed-dim": "#a7c8ff",
+            "inverse-surface": "#27313f",
+            "on-tertiary-fixed": "#2c1600",
+            "on-primary-container": "#9cc2ff",
+            "outline": "#737781",
+            "error-container": "#ffdad6",
+            "surface-container-high": "#dee9fc",
+            "surface-tint": "#325f9b",
+            "tertiary-container": "#744300",
+            "on-surface-variant": "#424750",
+            "tertiary-fixed-dim": "#ffb86e",
+            "surface-bright": "#f8f9ff",
+            "surface-variant": "#d9e3f6",
+            "on-tertiary-fixed-variant": "#693c00",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "primary-container": "#1e4f8a",
+            "surface-dim": "#d0dbed",
+            "tertiary-fixed": "#ffdcbd",
+            "background": "#f8f9ff",
+            "secondary-fixed-dim": "#7bd3e8",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#a8edff",
+            "on-primary-fixed-variant": "#124782",
+            "primary-fixed": "#d5e3ff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed-variant": "#004e5b",
+            "on-secondary-fixed": "#001f26",
+            "surface-container-highest": "#d9e3f6",
+            "on-primary": "#ffffff",
+            "on-surface": "#121c2a",
+            "secondary-container": "#92eaff",
+            "on-primary-fixed": "#001c3b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "mono-md": [
+              "JetBrains Mono"
+            ],
+            "headline-md": [
+              "Noto Sans TC"
+            ],
+            "headline-lg": [
+              "Noto Sans TC"
+            ],
+            "body-md": [
+              "Noto Sans TC"
+            ],
+            "body-sm": [
+              "Noto Sans TC"
+            ],
+            "label-lg": [
+              "Noto Sans TC"
+            ],
+            "label-md": [
+              "Noto Sans TC"
+            ],
+            "title-md": [
+              "Noto Sans TC"
+            ],
+            "headline-sm": [
+              "Noto Sans TC"
+            ],
+            "body-lg": [
+              "Noto Sans TC"
+            ],
+            "label-sm": [
+              "Noto Sans TC"
+            ]
+          },
+          "fontSize": {
+            "mono-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "500"
+              }
+            ],
+            "headline-md": [
+              "22px",
+              {
+                "lineHeight": "30px",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-lg": [
+              "28px",
+              {
+                "lineHeight": "38px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-sm": [
+              "13px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-lg": [
+              "15px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "600"
+              }
+            ],
+            "label-md": [
+              "13px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "600"
+              }
+            ],
+            "title-md": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-sm": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            ]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<!-- Top Bar (Sticky) -->
+<header class="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant px-5 py-3 flex items-center justify-between gap-4">
+<!-- Left: Back, Case No, Status, Emergency, Visibility -->
+<div class="flex items-center gap-3 flex-wrap">
+<button class="inline-flex items-center gap-1.5 px-3 h-12 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+<span>返回</span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<h1 class="font-mono-md text-headline-md font-bold text-on-surface tabular-nums tracking-tight">#128</h1>
+<!-- Status Chip: 待內部驗證 -->
+<span class="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md bg-secondary-fixed/50 text-secondary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>待內部驗證</span>
+</span>
+<!-- Emergency Flag -->
+<span class="inline-flex items-center gap-1 px-2.5 h-7 rounded-md bg-error-container text-error font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">flag</span>
+<span>緊急</span>
+</span>
+<!-- Visibility Toggle Badge -->
+<button class="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md bg-surface-container-low border border-outline-variant text-primary-container font-label-sm text-label-sm font-semibold hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">share</span>
+<span>共享</span>
+</button>
+</div>
+<!-- Right: Action Buttons (>= 48px height, radius 8px) -->
+<div class="flex items-center gap-2.5 shrink-0">
+<button class="inline-flex items-center justify-center px-5 h-12 rounded-lg bg-surface-container-lowest border border-primary-container text-primary-container font-label-md text-label-md hover:bg-surface-container-low transition-colors" type="button">
+        派工
+      </button>
+<button class="inline-flex items-center justify-center px-5 h-12 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors" type="button">
+        內部結案
+      </button>
+<button class="inline-flex items-center justify-center px-5 h-12 rounded-lg bg-error-container border border-error text-error font-label-md text-label-md ring-2 ring-error/30 transition-colors" type="button">
+        退回
+      </button>
+<button class="inline-flex items-center justify-center px-5 h-12 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors" type="button">
+        合併
+      </button>
+<div class="relative group">
+<button class="inline-flex items-center justify-center px-5 h-12 rounded-lg bg-surface-variant/60 border border-outline-variant text-outline font-label-md text-label-md cursor-not-allowed" disabled="" type="button">
+          排入點交
+        </button>
+<div class="hidden group-hover:block absolute right-0 top-full mt-1.5 w-48 px-3 py-2 rounded-lg bg-inverse-surface text-inverse-on-surface font-label-sm text-label-sm shadow-md z-40">
+          需先完成內部結案後方可排入點交
+        </div>
+</div>
+</div>
+</header>
+<!-- Main Three-Column Layout -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto p-5 flex flex-col lg:flex-row gap-4 items-start">
+<!-- Left Column (55% width) -->
+<section class="w-full lg:w-[55%] flex flex-col gap-4">
+<!-- Card 1: 位置與區域 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm">
+<h2 class="font-title-md text-title-md text-on-surface mb-3">位置與區域</h2>
+<div class="flex flex-wrap items-center gap-2 mb-3">
+<span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-primary-container/30 text-on-surface font-label-md text-label-md">
+<span>3F / B區 / 會議室A</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary font-label-sm text-label-sm">主要</span>
+</span>
+<span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant font-label-md text-label-md">
+            3F / 走廊
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          位置備註：北側落地窗旁輕隔間與天花板交接處
+        </p>
+</div>
+<!-- Card 2: 問題與處置說明 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col gap-4">
+<h2 class="font-title-md text-title-md text-on-surface">問題與處置說明</h2>
+<div>
+<h3 class="font-label-md text-label-md text-on-surface-variant mb-1">問題說明</h3>
+<p class="font-body-md text-body-md text-on-surface">會議室A北側牆面油漆起泡並有輕微滲水痕跡，疑似窗框接縫矽利康未施作確實。</p>
+</div>
+<div class="border-t border-outline-variant pt-3">
+<h3 class="font-label-md text-label-md text-on-surface-variant mb-1">改善方式</h3>
+<p class="font-body-md text-body-md text-on-surface">刮除起泡油漆層，檢查並重打窗框外側耐候矽利康，待乾燥後重新批土刷漆兩道。</p>
+</div>
+<div class="border-t border-outline-variant pt-3">
+<h3 class="font-label-md text-label-md text-on-surface-variant mb-1">備註</h3>
+<p class="font-body-md text-body-md text-on-surface">需於本週五前完成，避免影響下週業主初驗。</p>
+</div>
+</div>
+<!-- Card 3: 現場照片（4 個分組） -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col gap-5">
+<h2 class="font-title-md text-title-md text-on-surface">現場照片（4 個分組）</h2>
+<!-- Group 1: 改善前 -->
+<div>
+<div class="flex items-center justify-between mb-2.5">
+<h3 class="font-label-md text-label-md text-on-surface">改善前 <span class="font-mono-md text-on-surface-variant tabular-nums ml-1">(2)</span></h3>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface">
+<div class="relative aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Documentary construction site inspection photo showing bubbling white interior wall paint and subtle water seepage stains near an aluminum window frame corner in a modern commercial office meeting room, bright natural daylight, crisp sharp focus, neutral corporate engineering aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCl0moJ2YdKQaw6IB4-nvf9-tM_oPQaRjh_D5QRxRopvI-zYMeCBy3DUMxEtfxKBkc99Vrly8i8XuuLL_i6ntSDBULzOGAXfA8E7IwO1q1it_v0KxCHo60K-XW39XtPYpHVgi32aTIT6Hm0OaCMjY10Aw23jjOjfFLqHtUH4vj4wG4KLbYSdRaj6nj2XuvtfvnVGNoMzlO2kaHoWLh4BqaTJkIaomc60HsZI_kV-AWVjRhLiXF29dgr_ooaWQo"/>
+<button class="absolute top-2 left-2 w-8 h-8 rounded-md bg-inverse-surface/75 text-on-primary flex items-center justify-center" title="設為代表照片" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+</div>
+<div class="px-2.5 py-2 flex items-center justify-between bg-surface-container-lowest border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-primary-container font-semibold">代表照片</span>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-error hover:bg-error-container/50 transition-colors" type="button">作廢</button>
+</div>
+</div>
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface">
+<div class="relative aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Close-up construction inspection photograph of a north-facing floor-to-ceiling window frame joint with deteriorated silicone sealant and minor dampness on adjacent drywall partition, bright even lighting, realistic documentary photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB97Pri6I7tLH-70rr-DpBIvgqyJ5qSBMXT88DnFRFMk5Rw_owevUGjJrgOYTiVMhZUv5MmfGbCID9IPkUg4DEuWmgspbCoTH0iVeNTKx2zmOMNR-KPSFQkucDJW8I6TgjgHTDGjAB6HnuvMEFfryepq1Z7DK7RxswhWdfoymgs2bIoxK88ret4Ms6V-ZjVfKQV7vCTRo3zuWWbdmFWXb4AfwS79pY5fwuHWjbGuwWP-t6abplXr9cIoedcCyk"/>
+<button class="absolute top-2 left-2 w-8 h-8 rounded-md bg-inverse-surface/60 text-on-primary flex items-center justify-center hover:bg-inverse-surface/80" title="設為代表照片" type="button">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+</div>
+<div class="px-2.5 py-2 flex items-center justify-between bg-surface-container-lowest border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">12/08 09:15</span>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-error hover:bg-error-container/50 transition-colors" type="button">作廢</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Group 2: 施作中 -->
+<div class="border-t border-outline-variant pt-4">
+<div class="flex items-center justify-between mb-2.5">
+<h3 class="font-label-md text-label-md text-on-surface">施作中 <span class="font-mono-md text-on-surface-variant tabular-nums ml-1">(2)</span></h3>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface">
+<div class="relative aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Construction worker scraping off blistered paint from an interior office wall next to a window frame using a metal putty knife, clean site conditions, bright daylight, realistic Taiwanese construction site documentation photo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB30jKBxArd1JUsMzii9Zj-6sBOcCxUl46mCUps-XhUB7cDzedqxzp1_hZhthqwYpblVgJ_L_RtYYVQ17flcKct2aK9YU55dVkN5n2Mkz2r-akpPwG6ezx-tF2ZEdOk4qZQIbCMhErv8tqtiZMXwktw_Di0ZlIR0nGMkRbngq0P5rBZj_yJwmBzM11m5ZTm8vsCq9k09kUd38JlotEHUfoQeB2DU-bMRr042xadDlNFN_0raLSmzZlFBGm2OlM"/>
+<button class="absolute top-2 left-2 w-8 h-8 rounded-md bg-inverse-surface/60 text-on-primary flex items-center justify-center hover:bg-inverse-surface/80" title="設為代表照片" type="button">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+</div>
+<div class="px-2.5 py-2 flex items-center justify-between bg-surface-container-lowest border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">12/11 14:20</span>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-error hover:bg-error-container/50 transition-colors" type="button">作廢</button>
+</div>
+</div>
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface">
+<div class="relative aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Technician applying fresh weatherproof silicone caulk along the exterior aluminum window frame perimeter with a caulking gun, clear daylight, sharp detail, pragmatic construction progress photo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDn7AjmFACtFZ9v17RmR2HmaXLUklXUuoCDUOl84BdrxXLCJfNRBHz2sBiDvXDfXvEvoMBcELdc6zM1JtwW7rUxcQAq3iuGo2UT8c1_F42xezG0oHG6X7OpenmKYyOh628ixcPo5QHMfChpTaQARrIw6VqNEj_ENd0ckglE8aQOQ-3z7gKe18mc4rTzFBwVXTNRtRG9Na_iiwKptzSPVNcIdi_zu6-6tXyb-nmtQpaz_p8_O9R9lrXxCYxH0k8"/>
+<button class="absolute top-2 left-2 w-8 h-8 rounded-md bg-inverse-surface/60 text-on-primary flex items-center justify-center hover:bg-inverse-surface/80" title="設為代表照片" type="button">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+</div>
+<div class="px-2.5 py-2 flex items-center justify-between bg-surface-container-lowest border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">12/12 10:05</span>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-error hover:bg-error-container/50 transition-colors" type="button">作廢</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Group 3: 改善後 -->
+<div class="border-t border-outline-variant pt-4">
+<div class="flex items-center justify-between mb-2.5">
+<h3 class="font-label-md text-label-md text-on-surface">改善後 <span class="font-mono-md text-on-surface-variant tabular-nums ml-1">(2)</span></h3>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface">
+<div class="relative aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Completed interior meeting room wall freshly painted in matte white, smooth even surface next to a clean aluminum window frame, bright natural lighting, realistic post-repair construction verification photo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6kUQMnhrKyTrhKeZYL7zFUOcPeGf2vzgB4_WovQ4gkkcwspaSYlI6b6eMY6Or66I3MLsWJhDLUUw2AmYJ7XMCB9i5fy4agSxrELQQk7vpGVnFhSKUZjIDIg5oTueL-t_3AX29YdetyM74wQBw-UBxiP472AUsE84QBeEabmBam_Cu1F2Ur3xCYOnKh-PrMLcnEBFqRfl9m8tnabBMNcTxWdt3k6GJYPTC717_k4IMGa2aeH3LuRl4tvVadnY"/>
+<button class="absolute top-2 left-2 w-8 h-8 rounded-md bg-inverse-surface/60 text-on-primary flex items-center justify-center hover:bg-inverse-surface/80" title="設為代表照片" type="button">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+</div>
+<div class="px-2.5 py-2 flex items-center justify-between bg-surface-container-lowest border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">12/14 16:30</span>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-error hover:bg-error-container/50 transition-colors" type="button">作廢</button>
+</div>
+</div>
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface">
+<div class="relative aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Close-up view of newly applied exterior window frame silicone bead, showing slight uneven edge near the corner joint, bright daylight, realistic construction QA inspection photograph." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnGaXqhjDWAtXoNrU0yAc1aV8NE8XmjzgXrEU_atb3IMiA6Z4aECr1-liTjd6CRzQpbD8DZgu-rQQiH5mFyaRAHWU8VKSEFF0x3T_s5E_9cQNV67VDYbttiG35-hUJvurK21YE6p3knKyYY35aNS1EPH_IBcOmx3hnJHAgVD8jk5261gpRovkHrZHMkE6ZZTHkBuh-xiu6MkPoR7hj6AKw_8pdW_X5dfofxAtP4o8lJSey8Yo_623QdA75oC4"/>
+<button class="absolute top-2 left-2 w-8 h-8 rounded-md bg-inverse-surface/60 text-on-primary flex items-center justify-center hover:bg-inverse-surface/80" title="設為代表照片" type="button">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+</div>
+<div class="px-2.5 py-2 flex items-center justify-between bg-surface-container-lowest border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">12/14 16:32</span>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-error hover:bg-error-container/50 transition-colors" type="button">作廢</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Group 4: 其他 -->
+<div class="border-t border-outline-variant pt-4">
+<div class="flex items-center gap-2 mb-2.5">
+<h3 class="font-label-md text-label-md text-on-surface">其他 <span class="font-mono-md text-on-surface-variant tabular-nums ml-1">(1)</span></h3>
+<span class="px-2 py-0.5 rounded bg-surface-variant text-on-surface-variant font-label-sm text-label-sm">對外匯出不輸出</span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface">
+<div class="relative aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Architectural floor plan markup on a tablet screen showing the north wall of Meeting Room A on the third floor, clean technical drawing, bright office lighting, realistic engineering documentation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwHEXEVlMOcjx36y8NgBilV28HmsDVvabi-HJjZhpimrhW1ttfQdzEdq-BdTsm8yGF8NoscFiYN0FY_GT2J3uMLwTEfjzNU4pcLPW55fUIqCJp_-MG1Ibnf4MWPemEfIJKunw02ClN__AG6FS4fgahhW2Y-HK8i7K3C0cdUGSBbs0--e-IOo8VlLqA9kzqbwVfqDpuKLRZQBPZaE55z0ZAHlk9UGezmMxiv_rvdXrkUR8IvqNaiO2IY-sv77M"/>
+<button class="absolute top-2 left-2 w-8 h-8 rounded-md bg-inverse-surface/60 text-on-primary flex items-center justify-center hover:bg-inverse-surface/80" title="設為代表照片" type="button">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+</div>
+<div class="px-2.5 py-2 flex items-center justify-between bg-surface-container-lowest border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">12/08 09:20</span>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-error hover:bg-error-container/50 transition-colors" type="button">作廢</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4: 關聯 Case -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm">
+<h2 class="font-title-md text-title-md text-on-surface mb-3">關聯 Case</h2>
+<div class="flex flex-wrap gap-2">
+<a class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-primary-container font-label-md text-label-md hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">replay</span>
+<span>重開 <span class="font-mono-md tabular-nums">#094</span></span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-primary-container font-label-md text-label-md hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">account_tree</span>
+<span>被工序觸發 <span class="font-mono-md tabular-nums">#112</span>（天花板封板前檢查）</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-primary-container font-label-md text-label-md hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>重複 <span class="font-mono-md tabular-nums">#131</span></span>
+</a>
+</div>
+</div>
+<!-- Card 5: 時間軸 | 稽核紀錄 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm">
+<div class="flex items-center gap-6 border-b border-outline-variant mb-4">
+<button class="pb-3 border-b-2 border-primary-container text-primary-container font-title-md text-title-md" type="button">時間軸</button>
+<button class="pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-title-md text-title-md" type="button">稽核紀錄</button>
+</div>
+<div class="relative pl-5 border-l-2 border-outline-variant flex flex-col gap-4">
+<div class="relative">
+<span class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<div class="flex items-baseline gap-2 flex-wrap">
+<span class="font-mono-md text-body-sm text-outline tabular-nums">12/14 16:40</span>
+<span class="font-label-md text-label-md text-on-surface">工程師 陳建宏</span>
+<span class="font-body-md text-body-md text-on-surface-variant">提交改善後照片並申請內部驗證</span>
+</div>
+</div>
+<div class="relative">
+<span class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline-variant"></span>
+<div class="flex items-baseline gap-2 flex-wrap">
+<span class="font-mono-md text-body-sm text-outline tabular-nums">12/12 10:15</span>
+<span class="font-label-md text-label-md text-on-surface">永固防水工程有限公司</span>
+<span class="font-body-md text-body-md text-on-surface-variant">上傳施作中照片（2 張）並更新進度</span>
+</div>
+</div>
+<div class="relative">
+<span class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline-variant"></span>
+<div class="flex items-baseline gap-2 flex-wrap">
+<span class="font-mono-md text-body-sm text-outline tabular-nums">12/09 11:00</span>
+<span class="font-label-md text-label-md text-on-surface">PM 系統紀錄</span>
+<span class="font-body-md text-body-md text-on-surface-variant">預計改善日展延至 12/15（原定 12/08）</span>
+</div>
+</div>
+<div class="relative">
+<span class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline-variant"></span>
+<div class="flex items-baseline gap-2 flex-wrap">
+<span class="font-mono-md text-body-sm text-outline tabular-nums">12/08 09:20</span>
+<span class="font-label-md text-label-md text-on-surface">品管主任 李文傑</span>
+<span class="font-body-md text-body-md text-on-surface-variant">建立 Case #128 並指派予陳建宏</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Middle Column (25% width): 處理資訊 -->
+<aside class="w-full lg:w-[25%] flex flex-col gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col gap-4">
+<h2 class="font-title-md text-title-md text-on-surface">處理資訊</h2>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">負責工程師</label>
+<select class="w-full h-11 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+<option selected="">陳建宏</option>
+<option>林志明</option>
+<option>張雅婷</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">承攬商</label>
+<select class="w-full h-11 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+<option selected="">永固防水工程有限公司</option>
+<option>大安裝修工程行</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">承攬商聯絡人</label>
+<input class="w-full h-11 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md tabular-nums" readonly="" type="text" value="林師傅 (0912-345-678)"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">預計改善日</label>
+<div class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest flex flex-col gap-1.5">
+<span class="font-body-md text-body-md text-on-surface tabular-nums">目前 12/15（最初 12/08）</span>
+<span class="inline-flex items-center self-start px-2 py-0.5 rounded bg-error-container text-error font-label-sm text-label-sm tabular-nums">
+              已展延 1 次 / 逾期 +2 天
+            </span>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">優先級</label>
+<div class="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-surface-container-low border border-outline-variant">
+<button class="h-9 rounded-md bg-primary-container text-on-primary font-label-md text-label-md" type="button">急</button>
+<button class="h-9 rounded-md text-on-surface-variant hover:bg-surface-container font-label-md text-label-md" type="button">一般</button>
+<button class="h-9 rounded-md text-on-surface-variant hover:bg-surface-container font-label-md text-label-md" type="button">低</button>
+</div>
+</div>
+<div class="pt-1">
+<label class="flex items-center gap-3 cursor-pointer select-none">
+<input checked="" class="w-5 h-5 rounded border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-error">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">flag</span>
+<span>緊急標記</span>
+</span>
+</label>
+</div>
+</div>
+<!-- Three durations card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col gap-3">
+<h2 class="font-title-md text-title-md text-on-surface">處理歷時</h2>
+<div class="flex items-center justify-between py-1.5 border-b border-outline-variant">
+<span class="font-body-sm text-body-sm text-on-surface-variant">施工處理</span>
+<span class="font-mono-md text-mono-md text-on-surface tabular-nums font-bold">5 天</span>
+</div>
+<div class="flex items-center justify-between py-1.5 border-b border-outline-variant">
+<span class="font-body-sm text-body-sm text-on-surface-variant">內部驗證等待</span>
+<span class="font-mono-md text-mono-md text-on-surface tabular-nums font-bold">1 天</span>
+</div>
+<div class="flex items-center justify-between py-1.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant">外部確認等待</span>
+<span class="font-mono-md text-mono-md text-outline tabular-nums">—</span>
+</div>
+</div>
+</aside>
+<!-- Right Column (20% width): 專家意見 -->
+<aside class="w-full lg:w-[20%] flex flex-col gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col gap-4">
+<div class="flex flex-col gap-2.5">
+<h2 class="font-title-md text-title-md text-on-surface">專家意見</h2>
+<button class="w-full h-11 rounded-lg bg-surface-container-lowest border border-primary-container text-primary-container font-label-md text-label-md hover:bg-surface-container-low transition-colors" type="button">
+            邀請專家意見
+          </button>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Expert 1 -->
+<div class="p-3.5 rounded-lg bg-surface border border-outline-variant flex flex-col gap-2">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<span class="font-label-md text-label-md text-on-surface">王結構技師</span>
+<span class="px-2 py-0.5 rounded bg-error-container text-error font-label-sm text-label-sm font-semibold">建議退回</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              窗框外側矽利康收邊仍有局部氣孔，建議退回要求重新施作並補拍近照。
+            </p>
+<div class="flex items-center gap-1 text-outline font-label-sm text-label-sm pt-1">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>內部</span>
+</div>
+</div>
+<!-- Expert 2 -->
+<div class="p-3.5 rounded-lg bg-surface border border-outline-variant flex flex-col gap-2">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<span class="font-label-md text-label-md text-on-surface">李品管主任</span>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed/50 text-secondary font-label-sm text-label-sm font-semibold">建議通過</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              室內油漆面平整度已達標準，若防水確認無虞可予通過。
+            </p>
+<div class="flex items-center gap-1 text-outline font-label-sm text-label-sm pt-1">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>內部</span>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- Modal Dialog Overlay: 退回 Case #128 -->
+<div aria-labelledby="reject-modal-title" aria-modal="true" class="fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-4" role="dialog">
+<div class="w-full max-w-lg bg-surface-container-lowest border border-outline-variant rounded-xl shadow-xl overflow-hidden flex flex-col">
+<!-- Modal Header -->
+<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="reject-modal-title">退回 Case <span class="font-mono-md tabular-nums">#128</span></h2>
+<button aria-label="關閉" class="w-9 h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-low flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-6 flex flex-col gap-4">
+<!-- Field 1: 退回原因 * -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1.5">
+            退回原因 <span class="text-error">*</span>
+</label>
+<select class="w-full h-12 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+<option selected="">施工不良</option>
+<option>照片不符規定</option>
+<option>未依圖說施作</option>
+<option>其他</option>
+</select>
+</div>
+<!-- Field 2: 責任歸屬 * -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1.5">
+            責任歸屬 <span class="text-error">*</span>
+</label>
+<select class="w-full h-12 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+<option selected="">永固防水工程有限公司</option>
+<option>待查</option>
+<option>設計變更</option>
+</select>
+<!-- Inline non-blocking hint -->
+<div class="mt-2 px-3 py-2 rounded-lg bg-tertiary-fixed/40 border-l-4 border-tertiary-container text-on-tertiary-fixed-variant font-body-sm text-body-sm">
+            預設帶入：施工不良 → 該 Case 的承攬商（永固防水工程有限公司）
+          </div>
+</div>
+<!-- Field 3: 退回說明 -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1.5">退回說明</label>
+<textarea class="w-full p-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container" rows="3">窗框外側矽利康收邊仍有局部氣孔，請重新施作並補拍近距離改善後照片。</textarea>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="px-6 py-4 bg-surface border-t border-outline-variant flex items-center justify-end gap-3">
+<button class="inline-flex items-center justify-center px-5 h-12 rounded-lg bg-surface-container-lowest border border-primary-container text-primary-container font-label-md text-label-md hover:bg-surface-container-low transition-colors" type="button">
+          取消
+        </button>
+<button class="inline-flex items-center justify-center px-6 h-12 rounded-lg bg-error text-on-error font-label-md text-label-md hover:bg-on-error-container transition-colors" type="button">
+          確認退回
+        </button>
+</div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,210 @@
+import React from "react";
+
+export interface PipelineStage {
+  key: string;
+  label: string;
+  owner: string;
+  count: number;
+  blockedCount?: number;
+}
+
+interface WorkflowPipelineProps {
+  stages: PipelineStage[];
+  activeKey: string | null;
+  onSelect: (key: string | null) => void;
+}
+
+export function WorkflowPipeline({
+  stages,
+  activeKey,
+  onSelect,
+}: WorkflowPipelineProps) {
+  return (
+    <section className="bg-white rounded-xl border border-[#C3C6D1] p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-base font-bold text-[#121C2A]">
+            專案流程管線（點擊節點篩選案件）
+          </h2>
+          <p className="text-xs text-[#424750]">
+            即時檢視各階段停留件數與負責角色，快速找出瓶頸
+          </p>
+        </div>
+        {activeKey && (
+          <button
+            type="button"
+            onClick={() => onSelect(null)}
+            className="text-xs font-semibold text-[#1E4F8A] hover:underline px-2 py-1"
+          >
+            清除篩選（顯示全部）
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        {stages.map((stage, idx) => {
+          const isActive = activeKey === stage.key;
+          return (
+            <button
+              key={stage.key}
+              type="button"
+              onClick={() => onSelect(isActive ? null : stage.key)}
+              className={`relative text-left rounded-lg p-3 border transition-all min-h-[84px] flex flex-col justify-between ${
+                isActive
+                  ? "bg-[#EFF4FF] border-[#1E4F8A] ring-2 ring-[#1E4F8A]/25"
+                  : "bg-[#F8F9FF] border-[#C3C6D1] hover:border-[#1E4F8A]/60 hover:bg-white"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-xs font-semibold text-[#424750]">
+                  {idx + 1}. {stage.label}
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between mt-1">
+                <span className="text-2xl font-bold font-mono-num text-[#121C2A]">
+                  {stage.count}
+                </span>
+                <span className="text-[11px] font-medium text-[#424750]">
+                  {stage.owner}
+                </span>
+              </div>
+              {stage.blockedCount && stage.blockedCount > 0 ? (
+                <div className="mt-1 text-[11px] font-semibold text-amber-800 bg-amber-100 rounded px-1.5 py-0.5 inline-block w-fit">
+                  ▲ 含 {stage.blockedCount} 件卡關
+                </div>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function WorkflowPipelineStepper({
+  stages,
+  onSelect,
+}: {
+  stages: PipelineStage[];
+  onSelect: (key: string | null) => void;
+}) {
+  return (
+    <section className="bg-white rounded-xl border border-[#C3C6D1] p-4 sm:p-5 space-y-4">
+      <div>
+        <h2 className="text-base font-bold text-ink">
+          專案流程管線（點擊節點檢視案件）
+        </h2>
+        <p className="text-xs text-ink-muted">
+          即時檢視各關卡件數與負責角色，點擊節點直接前往 Case 清單
+        </p>
+      </div>
+
+      {/* 桌機版：水平 5 節點（sm 以上顯示） */}
+      <div className="hidden sm:block py-2 -mx-4 sm:-mx-5 overflow-x-auto">
+        <div className="grid grid-cols-5 gap-0.5 min-w-[480px] items-stretch">
+          {stages.map((stage, idx) => {
+            const hasCases = stage.count > 0;
+            return (
+              <button
+                key={stage.key}
+                type="button"
+                onClick={() => onSelect(stage.key)}
+                className="group relative flex flex-col items-center gap-2 text-center focus:outline-none cursor-pointer rounded-xl py-2 transition-colors hover:bg-surface-muted/70"
+              >
+                {/* 圓球上方：大數字 (1.25x = 30px) ＋ 右下角「件」單位 */}
+                <div className="inline-flex items-baseline justify-center gap-0.5 mb-1.5">
+                  <span
+                    className={`font-mono-num text-[30px] leading-none font-bold transition-colors group-hover:text-primary ${
+                      hasCases ? "text-primary" : "text-[#6B7280]"
+                    }`}
+                  >
+                    {stage.count}
+                  </span>
+                  <span className="text-xs font-medium text-[#6B7280] group-hover:text-primary transition-colors">件</span>
+                </div>
+
+                {/* 圓球與水平連線（對齊 CaseDetail Stepper：白底無填色圓球；第 1 關左側延伸線暗示前置通報建案流程） */}
+                <div className="relative w-full flex items-center justify-center">
+                  {idx === 0 && (
+                    <div className="absolute top-1/2 -translate-y-1/2 right-1/2 w-1/2 h-0.5 bg-gradient-to-r from-[#D5D8E0]/20 to-[#D5D8E0]" />
+                  )}
+                  {idx < stages.length - 1 && (
+                    <div className="absolute top-1/2 -translate-y-1/2 left-1/2 w-full h-0.5 bg-[#D5D8E0]" />
+                  )}
+                  <span className="relative z-10 w-6 h-6 rounded-full font-mono-num text-xs font-bold flex items-center justify-center bg-surface text-ink border border-[#D5D8E0] transition-all duration-150 group-hover:scale-110 group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-sm">
+                    {idx + 1}
+                  </span>
+                </div>
+
+                {/* 圓球下面：描述（關卡名稱）與角色 */}
+                <div className="space-y-0.5 px-1">
+                  <div className="text-xs sm:text-[13px] font-bold text-ink group-hover:text-primary">
+                    {stage.label}
+                  </div>
+                  <div className="text-[11px] text-[#6B7280]">{stage.owner}</div>
+                  {stage.blockedCount && stage.blockedCount > 0 ? (
+                    <div className="mt-0.5 text-[10px] font-semibold text-amber-800 bg-amber-100 rounded px-1.5 py-0.5 inline-block">
+                      ▲ {stage.blockedCount} 卡關
+                    </div>
+                  ) : null}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 手機版：垂直流程時間軸（僅 <640px 顯示） */}
+      <div className="sm:hidden">
+        {stages.map((stage, idx) => {
+          const hasCases = stage.count > 0;
+          return (
+            <button
+              key={`mobile-v-${stage.key}`}
+              type="button"
+              onClick={() => onSelect(stage.key)}
+              className="group w-full flex items-stretch gap-3 text-left focus:outline-none"
+            >
+              {/* 左側直向連線與圓球（確保相鄰節點線軸無縫連接） */}
+              <div className="relative flex flex-col items-center justify-center w-7 shrink-0">
+                {idx === 0 && (
+                  <>
+                    <div className="absolute top-0 bottom-1/2 w-0.5 bg-gradient-to-b from-[#D5D8E0]/20 to-[#D5D8E0]" />
+                    <div className="absolute top-1/2 bottom-0 w-0.5 bg-[#D5D8E0]" />
+                  </>
+                )}
+                {idx > 0 && idx < stages.length - 1 && (
+                  <div className="absolute top-0 bottom-0 w-0.5 bg-[#D5D8E0]" />
+                )}
+                {idx === stages.length - 1 && (
+                  <div className="absolute top-0 bottom-1/2 w-0.5 bg-[#D5D8E0]" />
+                )}
+                <span className="relative z-10 w-6 h-6 rounded-full font-mono-num text-xs font-bold flex items-center justify-center bg-surface text-ink border border-[#D5D8E0] group-active:bg-primary group-active:text-white group-active:border-primary">
+                  {idx + 1}
+                </span>
+              </div>
+
+              {/* 右側寬敞橫向列 */}
+              <div className="flex-1 my-1 px-3 py-2.5 rounded-xl border border-[#D5D8E0] bg-canvas/60 group-active:bg-surface-muted flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-ink truncate">{stage.label}</div>
+                  <div className="text-[11px] text-[#6B7280] truncate">{stage.owner}</div>
+                </div>
+                <div className="flex items-baseline gap-0.5 shrink-0">
+                  <span
+                    className={`font-mono-num text-2xl leading-none font-bold ${
+                      hasCases ? "text-primary" : "text-[#6B7280]"
+                    }`}
+                  >
+                    {stage.count}
+                  </span>
+                  <span className="text-xs font-medium text-[#6B7280]">件</span>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

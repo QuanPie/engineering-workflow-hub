@@ -1,0 +1,426 @@
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { getCase, listCases, logout, toEvidenceUrl } from "../api";
+import type { Case, CaseDetail, EvidenceItem } from "../types";
+import { StatusBadge } from "../components/StatusBadge";
+import { LanguageSwitcher, useI18n } from "../i18n";
+import { useEscapeKey } from "../hooks/useEscapeKey";
+import { StitchSelect } from "../components/StitchSelect";
+import { CaseAuditLog } from "../components/CaseAuditLog";
+
+function mapExternalStatus(status: string): string {
+  if (status === "externally_closed") return "closed";
+  if (status === "merged") return "voided";
+  if (status === "new") return "pending_dispatch";
+  return "in_progress";
+}
+
+export default function ThirdPartyPortal() {
+  const navigate = useNavigate();
+  const { t } = useI18n();
+  const [cases, setCases] = useState<Case[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [keyword, setKeyword] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [previewPhoto, setPreviewPhoto] = useState<{ url: string; caption?: string } | null>(null);
+
+  useEscapeKey(Boolean(previewPhoto), () => setPreviewPhoto(null));
+  useEscapeKey(Boolean(selectedCase) && !previewPhoto, () => setSelectedCase(null));
+
+  const openDetail = async (id: string) => {
+    setDetailLoading(true);
+    try {
+      const detail = await getCase(id);
+      setSelectedCase(detail);
+    } catch {
+      /* noop */
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    listCases({ visibility: "shared" })
+      .then((res) => setCases(res.data ?? []))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleLogout = async () => {
+    await logout();
+    localStorage.removeItem("eng_role");
+    navigate("/login", { replace: true });
+  };
+
+  const openCount = cases.filter(
+    (c) => c.status !== "externally_closed" && c.status !== "merged"
+  ).length;
+  const closedCount = cases.filter((c) => c.status === "externally_closed").length;
+
+  const filteredCases = cases.filter((c) => {
+    const extStatus = mapExternalStatus(c.status);
+    if (statusFilter !== "all" && extStatus !== statusFilter) return false;
+    if (keyword.trim()) {
+      const q = keyword.trim().toLowerCase();
+      return (
+        c.case_no?.toLowerCase().includes(q) ||
+        c.description?.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  return (
+    <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
+      {/* 頂部身分與受限提示 */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-2xl font-bold text-[#121C2A]">{t("portal.title")}</h1>
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              {t("portal.roleBadge")}
+            </span>
+          </div>
+          <p className="text-sm text-[#424750] mt-1">
+            {t("portal.subtitle")}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <LanguageSwitcher compact />
+          <Link
+            to="/report"
+            className="h-8 px-3.5 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-xs font-semibold inline-flex items-center justify-center shadow-sm transition-colors"
+          >
+            {t("portal.newReport")}
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="h-8 px-3 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-[#121C2A] text-xs font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
+          >
+            {t("auth.logout")}
+          </button>
+        </div>
+      </div>
+
+      {/* 統計摘要 */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-white rounded-xl border border-[#C3C6D1] p-4">
+          <div className="text-xs font-semibold text-[#424750]">授權範圍總案件</div>
+          <div className="text-2xl font-bold font-mono-num text-[#121C2A] mt-1">
+            {cases.length}
+          </div>
+        </div>
+        <div className="bg-white rounded-xl border border-[#C3C6D1] p-4">
+          <div className="text-xs font-semibold text-[#424750]">處理中</div>
+          <div className="text-2xl font-bold font-mono-num text-[#1E4F8A] mt-1">
+            {openCount}
+          </div>
+        </div>
+        <div className="bg-white rounded-xl border border-[#C3C6D1] p-4">
+          <div className="text-xs font-semibold text-[#424750]">已點交結案</div>
+          <div className="text-2xl font-bold font-mono-num text-emerald-700 mt-1">
+            {closedCount}
+          </div>
+        </div>
+      </div>
+
+      {/* 授權案件清單（唯讀，無簽核/退回/結案按鈕） */}
+      <div className="bg-white rounded-xl border border-[#C3C6D1]">
+        <div className="px-4 py-3 border-b border-[#C3C6D1] bg-[#F8F9FF] rounded-t-xl flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-bold text-[#121C2A]">授權進度清單（對外狀態）</h2>
+            <span className="text-xs font-mono-num text-[#424750]">
+              共 {filteredCases.length} 筆
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="搜尋案號或缺失描述..."
+              className="h-9 px-3 rounded-lg border border-[#C3C6D1] bg-white text-xs text-[#121C2A] w-48 focus:outline-none focus:border-[#1E4F8A]"
+            />
+            <StitchSelect
+              ariaLabel="狀態篩選"
+              value={statusFilter}
+              onChange={setStatusFilter}
+              className="w-36"
+              buttonClassName="h-9 px-2.5 text-xs"
+              options={[
+                { value: "all", label: "狀態：全部" },
+                { value: "pending_dispatch", label: "待派工" },
+                { value: "in_progress", label: "改善處理中" },
+                { value: "closed", label: "已結案" },
+              ]}
+            />
+            {(keyword || statusFilter !== "all") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setKeyword("");
+                  setStatusFilter("all");
+                }}
+                className="h-9 px-2.5 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs text-[#424750]"
+              >
+                清除
+              </button>
+            )}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="p-6 text-sm text-[#424750]">載入中...</div>
+        ) : filteredCases.length === 0 ? (
+          <div className="p-8 text-center text-sm text-[#424750]">
+            沒有符合篩選條件的案件
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 border-b border-[#C3C6D1] text-xs text-[#424750]">
+                <tr>
+                  <th className="px-4 py-3">案號</th>
+                  <th className="px-4 py-3">缺失描述</th>
+                  <th className="px-4 py-3">對外進度狀態</th>
+                  <th className="px-4 py-3">通報時間</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredCases.map((c) => (
+                  <tr
+                    key={c.id}
+                    onClick={() => openDetail(c.id)}
+                    className="hover:bg-[#F8F9FF] cursor-pointer transition-colors"
+                  >
+                    <td className="px-4 py-3 font-mono-num font-bold text-[#1E4F8A] hover:underline">
+                      {c.case_no}
+                    </td>
+                    <td className="px-4 py-3 text-[#121C2A]">{c.description}</td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={mapExternalStatus(c.status)} />
+                    </td>
+                    <td className="px-4 py-3 font-mono-num text-xs text-[#424750]">
+                      {c.reported_at ? String(c.reported_at).slice(0, 10) : "-"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* 載入中提示 */}
+      {detailLoading && (
+        <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center">
+          <div className="bg-white rounded-xl px-5 py-3 text-sm text-[#121C2A] shadow-lg">
+            載入案件詳情中...
+          </div>
+        </div>
+      )}
+
+      {/* 第三方唯讀案件詳情彈窗（僅顯示對外資訊與改善前後照片） */}
+      {selectedCase && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelectedCase(null)}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[85vh] bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-[#C3C6D1] bg-[#F8F9FF] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="font-mono-num text-lg font-bold text-[#1E4F8A]">
+                  {selectedCase.case_no}
+                </span>
+                <StatusBadge status={mapExternalStatus(selectedCase.status)} />
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCase(null)}
+                className="px-3 py-1.5 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#121C2A] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                關閉
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-5 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F8F9FF] rounded-lg border border-[#C3C6D1]/70 p-3.5 text-xs">
+                <div>
+                  <span className="text-[#424750] block">主要區域</span>
+                  <span className="font-semibold text-[#121C2A]">
+                    {selectedCase.primary_location_name ?? selectedCase.location_detail ?? "—"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[#424750] block">通報日期 / 預計改善日</span>
+                  <span className="font-mono-num font-semibold text-[#121C2A]">
+                    {selectedCase.reported_at ? String(selectedCase.reported_at).slice(0, 10) : "—"} /{" "}
+                    {selectedCase.due_date ? String(selectedCase.due_date).slice(0, 10) : "—"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-xs font-semibold text-[#424750]">缺失內容描述</div>
+                <div className="text-[#121C2A] leading-relaxed font-medium">
+                  {selectedCase.description}
+                </div>
+                {selectedCase.improvement_method && (
+                  <div className="pt-2 border-t border-slate-100">
+                    <span className="text-xs font-semibold text-[#424750] block mb-0.5">改善方式</span>
+                    <div className="text-[#121C2A]">{selectedCase.improvement_method}</div>
+                  </div>
+                )}
+              </div>
+
+              {/* 僅顯示改善前／施作中／改善後有效照片（不含內部「其他」照片） */}
+              {(() => {
+                const publicPhotos = (selectedCase.evidences ?? []).filter(
+                  (e: EvidenceItem) => !e.voided && e.phase !== "other"
+                );
+                const beforePhotos = publicPhotos.filter((e: EvidenceItem) => e.phase === "before");
+                const afterPhotos = publicPhotos.filter((e: EvidenceItem) => e.phase === "after");
+                return (
+                  <div className="space-y-3 pt-2 border-t border-[#C3C6D1]/60">
+                    <div className="text-xs font-semibold text-[#424750]">
+                      現場照片（共 {publicPhotos.length} 張）
+                    </div>
+                    {publicPhotos.length === 0 ? (
+                      <div className="text-xs text-[#424750] py-4 text-center bg-[#F8F9FF] rounded-lg">
+                        目前尚無公開照片
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <div className="text-xs font-semibold text-[#121C2A]">
+                            改善前（{beforePhotos.length} 張）
+                          </div>
+                          {beforePhotos.map((ev: EvidenceItem) => (
+                            <img
+                              key={ev.id}
+                              src={toEvidenceUrl(ev.storage_path)}
+                              alt={ev.caption ?? "改善前"}
+                              onClick={() =>
+                                setPreviewPhoto({
+                                  url: toEvidenceUrl(ev.storage_path),
+                                  caption: ev.caption ?? "改善前",
+                                })
+                              }
+                              className="w-full h-40 object-cover rounded-lg border border-[#C3C6D1] cursor-pointer hover:opacity-90 transition-opacity"
+                            />
+                          ))}
+                          {beforePhotos.length === 0 && (
+                            <div className="text-xs text-[#424750]">尚無照片</div>
+                          )}
+                        </div>
+                        <div className="space-y-2">
+                          <div className="text-xs font-semibold text-[#121C2A]">
+                            改善後（{afterPhotos.length} 張）
+                          </div>
+                          {afterPhotos.map((ev: EvidenceItem) => (
+                            <img
+                              key={ev.id}
+                              src={toEvidenceUrl(ev.storage_path)}
+                              alt={ev.caption ?? "改善後"}
+                              onClick={() =>
+                                setPreviewPhoto({
+                                  url: toEvidenceUrl(ev.storage_path),
+                                  caption: ev.caption ?? "改善後",
+                                })
+                              }
+                              className="w-full h-40 object-cover rounded-lg border border-[#C3C6D1] cursor-pointer hover:opacity-90 transition-opacity"
+                            />
+                          ))}
+                          {afterPhotos.length === 0 && (
+                            <div className="text-xs text-[#424750]">尚無照片</div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              <CaseAuditLog
+                logs={selectedCase.audit_logs ?? []}
+                title="關鍵事件與卡關"
+                keyEventsOnly
+              />
+
+              {/* 進度紀錄 */}
+              <div className="space-y-2.5 pt-3 border-t border-[#C3C6D1]/60">
+                <div className="text-xs font-semibold text-[#424750]">
+                  進度紀錄（{(selectedCase.updates ?? []).length}）
+                </div>
+                {(selectedCase.updates ?? []).length === 0 ? (
+                  <div className="text-xs text-[#424750] py-3 text-center bg-[#F8F9FF] rounded-lg">
+                    尚無進度紀錄
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {(selectedCase.updates ?? []).map((u: any) => (
+                      <div
+                        key={u.id}
+                        className="px-3 py-2 rounded-lg border border-[#C3C6D1]/60 bg-[#F8F9FF] text-xs space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#424750]">
+                          <span className="font-semibold text-[#121C2A]">
+                            {u.entered_by ?? u.author_name ?? u.author_id ?? "系統"}
+                          </span>
+                          <span className="font-mono-num whitespace-nowrap">
+                            {u.created_at ? String(u.created_at).slice(0, 16).replace("T", " ") : "—"}
+                          </span>
+                        </div>
+                        <div className="text-[#121C2A] leading-relaxed whitespace-pre-wrap">
+                          {u.body ?? u.note ?? ""}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 圖片點擊放大預覽 */}
+      {previewPhoto && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPreviewPhoto(null)}
+        >
+          <div
+            className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={previewPhoto.url}
+              alt={previewPhoto.caption ?? "現場照片預覽"}
+              className="max-h-[80vh] w-auto max-w-full rounded-xl shadow-2xl object-contain bg-black"
+            />
+            <div className="flex items-center justify-between w-full max-w-md px-2 text-white text-xs">
+              <span className="truncate">{previewPhoto.caption ?? "現場照片"}</span>
+              <button
+                type="button"
+                onClick={() => setPreviewPhoto(null)}
+                className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                關閉預覽
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

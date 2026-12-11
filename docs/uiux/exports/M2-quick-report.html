@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>回報缺失 - 工程進度與工作流管理平台</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#872000",
+            "inverse-on-surface": "#eaf1ff",
+            "on-primary-container": "#9cc2ff",
+            "on-secondary": "#ffffff",
+            "outline": "#737781",
+            "on-primary-fixed": "#001c3b",
+            "surface-dim": "#d0dbed",
+            "secondary-fixed": "#ffdbd1",
+            "on-surface-variant": "#424750",
+            "tertiary-fixed-dim": "#ffb86e",
+            "on-background": "#121c2a",
+            "tertiary-fixed": "#ffdcbd",
+            "surface-bright": "#f8f9ff",
+            "primary": "#00386d",
+            "on-primary-fixed-variant": "#124782",
+            "secondary-container": "#fe5e2f",
+            "primary-fixed-dim": "#a7c8ff",
+            "tertiary": "#542f00",
+            "surface-container-lowest": "#ffffff",
+            "secondary": "#b12d00",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed": "#3b0900",
+            "outline-variant": "#c3c6d1",
+            "on-tertiary-fixed-variant": "#693c00",
+            "surface-variant": "#d9e3f6",
+            "error": "#ba1a1a",
+            "primary-container": "#1e4f8a",
+            "surface-tint": "#325f9b",
+            "surface-container": "#e6eeff",
+            "on-surface": "#121c2a",
+            "inverse-primary": "#a7c8ff",
+            "surface-container-low": "#eff4ff",
+            "surface-container-highest": "#d9e3f6",
+            "surface": "#f8f9ff",
+            "on-error": "#ffffff",
+            "background": "#f8f9ff",
+            "primary-fixed": "#d5e3ff",
+            "secondary-fixed-dim": "#ffb5a0",
+            "error-container": "#ffdad6",
+            "on-tertiary-container": "#ffb059",
+            "inverse-surface": "#27313f",
+            "on-tertiary-fixed": "#2c1600",
+            "on-secondary-container": "#581200",
+            "tertiary-container": "#744300",
+            "surface-container-high": "#dee9fc",
+            "on-error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem",
+            "space-lg": "1rem",
+            "gutter": "0.75rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Noto Sans TC"],
+            "body-md": ["Noto Sans TC"],
+            "label-md": ["Noto Sans TC"],
+            "headline-md": ["Noto Sans TC"],
+            "mono-data": ["Noto Sans TC"],
+            "headline-sm": ["Noto Sans TC"],
+            "body-md-strong": ["Noto Sans TC"],
+            "label-sm": ["Noto Sans TC"],
+            "headline-lg": ["Noto Sans TC"],
+            "body-lg": ["Noto Sans TC"]
+          },
+          "fontSize": {
+            "label-lg": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "mono-data": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "body-md-strong": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-lg": ["17px", { "lineHeight": "26px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-background flex flex-col relative pb-[144px]">
+<!-- 1. TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest shadow-sm flex justify-between items-center w-full px-4 h-14">
+<div class="flex items-center gap-2">
+<button aria-label="返回" class="min-h-[48px] min-w-[48px] -ml-3 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low active:scale-98 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-headline-sm font-headline-sm text-on-surface font-bold tracking-tight">回報缺失</h1>
+</div>
+<button class="min-h-[48px] px-3 -mr-2 flex items-center gap-1 rounded-lg text-primary font-label-md text-label-md hover:bg-surface-container-low active:scale-98 transition-all duration-150" type="button">
+<span>信義A區商辦</span>
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-4 space-y-4">
+<!-- 2. Photo Area -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 shadow-sm space-y-3">
+<div class="grid grid-cols-2 gap-3">
+<button class="min-h-[48px] bg-primary-container text-on-primary rounded-lg flex items-center justify-center gap-2 font-label-lg text-label-lg active:scale-98 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">photo_camera</span>
+<span>拍照</span>
+</button>
+<button class="min-h-[48px] bg-surface-container-lowest border border-primary-container text-primary-container rounded-lg flex items-center justify-center gap-2 font-label-lg text-label-lg hover:bg-surface-container-low active:scale-98 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">photo_library</span>
+<span>從相簿選</span>
+</button>
+</div>
+<!-- Selected Thumbnails Row -->
+<div class="flex gap-3 overflow-x-auto pt-1 pb-1">
+<!-- Thumbnail 1: Normal -->
+<div class="relative w-24 h-24 shrink-0 rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A close-up realistic field photograph of a newly poured concrete wall in a commercial building under construction, showing minor surface hairline cracks and formwork marks. Bright daylight illuminates the raw gray concrete texture. Clean, pragmatic documentation style matching a corporate light-mode construction management UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjpQfFZ8A36wH3uBuwEneTObAjiJKvk9MEuyUuxhBVwJMccpE9hefSXNKPrVx32MuW1IxWxEcpB9jKzpwBLy9eEL7zvN8gEdwWmIb3cYde39i1Ft33vM3FCLklPkAPHAq79SSr98vtL6hACmFQW3O2sGweLboSAEaCKIFvdDsnKWF50wwuR-_YWQFsQ-ORxMr5Uy9NmrRwqsqnvCIet6v03dMJjwejC8m0udUflYNBmXt2whRBNDsbbcK_wSk"/>
+<span class="absolute bottom-1 left-1 bg-inverse-surface/85 text-inverse-on-surface text-label-sm font-label-sm px-1.5 py-0.5 rounded">改善前</span>
+</div>
+<!-- Thumbnail 2: Missing timestamp badge -->
+<div class="relative w-24 h-24 shrink-0 rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A realistic construction site photo showing exposed electrical conduit pipes and a junction box mounted on an unfinished interior drywall partition. Crisp natural lighting, neutral gray and metallic tones, utilitarian documentation aesthetic for a modern engineering app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVwXKCGPjwvAJ5jHC82U8B4Xz66aQPQAtB0LCzg63WT4TvR4NjUgz7ZOLiaucT7RVvRIFJluS501JV-tmdnLTFiZPC73Q609p_gXkw-w7wLlnr3S-j8p0bDaf7IHQsqzgEkObwLhv8l4Wyc2eNk9UmHpxU4gnvo0dRcNdf_k445s7m0bzw8ADvF645Q9Bva4U2Tw_ztFb-gHxUG_TRCVBmGf5s2p_of7zKMyGhoJSCgDS7SGplWT9wnBQno6w"/>
+<span class="absolute top-1 right-1 bg-tertiary-fixed text-tertiary text-label-sm font-label-sm px-1.5 py-0.5 rounded border border-tertiary-container/30">無拍攝時間</span>
+<span class="absolute bottom-1 left-1 bg-inverse-surface/85 text-inverse-on-surface text-label-sm font-label-sm px-1.5 py-0.5 rounded">改善前</span>
+</div>
+<!-- Thumbnail 3: Upload Failed State with Retry -->
+<div class="relative w-24 h-24 shrink-0 rounded-lg overflow-hidden border border-error bg-error-container flex flex-col items-center justify-center p-1.5 text-center" id="failed-thumb">
+<span class="material-symbols-outlined text-error text-[20px]">error</span>
+<span class="text-label-sm font-label-sm text-on-error-container leading-tight mt-0.5">上傳失敗</span>
+<button class="mt-1 px-2.5 py-1 bg-error text-on-error rounded text-label-sm font-label-sm min-h-[28px] active:scale-95 transition-transform" onclick="retryUpload(this)" type="button">
+              重試
+            </button>
+</div>
+</div>
+</section>
+<!-- 3. Field "位置" (Required) -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 shadow-sm space-y-3">
+<div class="flex items-center justify-between">
+<label class="text-label-md font-label-md text-on-surface">
+            位置 <span class="text-error">*</span>
+</label>
+<button class="text-label-sm font-label-sm text-primary underline" onclick="toggleRequiredDemo()" type="button">
+            切換已選/未選狀態
+          </button>
+</div>
+<button class="w-full min-h-[48px] px-3 rounded-lg border border-outline-variant bg-surface-container-lowest flex items-center justify-between text-left hover:bg-surface-container-low active:scale-99 transition-all" onclick="openLocationModal()" type="button">
+<span class="text-body-md font-body-md text-on-surface-variant">選擇樓層 / 區域 / 空間</span>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</button>
+<!-- Selected Location Chips -->
+<div class="flex flex-wrap gap-2" id="location-chips">
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed text-label-md font-label-md">
+<span class="bg-primary-container text-on-primary text-label-sm font-label-sm px-1.5 py-0.5 rounded">主要</span>
+<span>3F / B區 / 會議室A</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-label-md font-label-md">
+<span>3F / 走廊</span>
+</div>
+</div>
+</section>
+<!-- 5. Inline Non-Blocking Hint (Appears after location selected) -->
+<section class="bg-tertiary-fixed border-l-4 border-tertiary-container rounded-r-xl p-3.5 shadow-sm space-y-3" id="inline-hint">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary-container text-[20px] mt-0.5 shrink-0">info</span>
+<p class="text-label-md font-label-md text-on-surface tabular-nums">
+              此區域有 3 件未結案、1 件近期已結案
+            </p>
+</div>
+<button aria-label="展開或收合相似案件" class="min-h-[48px] min-w-[48px] -my-2 -mr-2 flex items-center justify-center text-tertiary rounded-lg hover:bg-tertiary-fixed-dim/30" onclick="toggleHintList()" type="button">
+<span class="material-symbols-outlined" id="hint-chevron">expand_less</span>
+</button>
+</div>
+<!-- Expanded Case List -->
+<div class="space-y-2 pt-1" id="hint-list">
+<div class="bg-surface-container-lowest rounded-lg p-2.5 border border-outline-variant flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="font-mono-data text-mono-data text-on-surface-variant tabular-nums">#2025-0412</div>
+<div class="text-body-md font-body-md text-on-surface truncate">會議室A北側牆面油漆起泡</div>
+</div>
+<span class="shrink-0 px-2 py-1 rounded bg-tertiary-fixed text-tertiary text-label-sm font-label-sm">處理中</span>
+</div>
+<div class="bg-surface-container-lowest rounded-lg p-2.5 border border-outline-variant flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="font-mono-data text-mono-data text-on-surface-variant tabular-nums">#2025-0398</div>
+<div class="text-body-md font-body-md text-on-surface truncate">天花板出風口收邊縫隙過大</div>
+</div>
+<span class="shrink-0 px-2 py-1 rounded bg-tertiary-fixed text-tertiary text-label-sm font-label-sm">處理中</span>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1">
+<button class="min-h-[48px] px-3 rounded-lg bg-surface-container-lowest border border-primary-container text-primary-container font-label-md text-label-md hover:bg-surface-container-low active:scale-98 transition-all" type="button">
+              是同一件，併入
+            </button>
+<button class="min-h-[48px] px-3 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md active:scale-98 transition-all" onclick="dismissHint()" type="button">
+              不同件，繼續
+            </button>
+</div>
+</div>
+</section>
+<!-- 4. Description -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 shadow-sm space-y-2">
+<label class="block text-label-md font-label-md text-on-surface" for="defect-desc">
+          問題說明 <span class="text-error">*</span>
+</label>
+<textarea class="w-full min-h-[48px] px-3 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container resize-none" id="defect-desc" placeholder="一句話說明問題" rows="1"></textarea>
+</section>
+<!-- 6. Reporter "提出方" Dropdown -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 shadow-sm space-y-2">
+<label class="block text-label-md font-label-md text-on-surface" for="reporter-select">
+          提出方
+        </label>
+<div class="relative">
+<select class="w-full min-h-[48px] px-3 pr-10 rounded-lg border border-outline-variant bg-surface-container-lowest text-body-md font-body-md text-on-surface appearance-none focus:border-primary-container focus:ring-1 focus:ring-primary-container" id="reporter-select">
+<option selected="" value="我方">我方</option>
+<option value="甲方">甲方</option>
+<option value="監造">監造</option>
+<option value="平行包">平行包</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+</div>
+</section>
+<!-- 7. Collapsed Section "事後再補" -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+<button class="w-full min-h-[48px] px-4 py-3 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" onclick="toggleLaterSection()" type="button">
+<span class="text-label-lg font-label-lg text-on-surface">事後再補</span>
+<span class="material-symbols-outlined text-on-surface-variant" id="later-chevron">expand_more</span>
+</button>
+<div class="hidden px-4 pb-4 pt-1 space-y-4 border-t border-outline-variant" id="later-content">
+<!-- Trade (Pre-filled) -->
+<div class="space-y-1.5 pt-2">
+<label class="block text-label-md font-label-md text-on-surface">工種</label>
+<input class="w-full min-h-[48px] px-3 rounded-lg border border-outline-variant bg-surface-container-low text-body-md font-body-md text-on-surface" readonly="" type="text" value="泥作工程"/>
+</div>
+<!-- Symptom Quick Chips -->
+<div class="space-y-2">
+<label class="block text-label-md font-label-md text-on-surface">現象快選</label>
+<div class="flex flex-wrap gap-2">
+<button class="min-h-[48px] px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface hover:bg-surface-container-low" type="button">漏水</button>
+<button class="min-h-[48px] px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface hover:bg-surface-container-low" type="button">功能異常</button>
+<button class="min-h-[48px] px-3.5 rounded-lg border border-primary-container bg-primary-fixed text-on-primary-fixed text-label-md font-label-md" type="button">破損</button>
+<button class="min-h-[48px] px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface hover:bg-surface-container-low" type="button">收尾整理不良</button>
+<button class="min-h-[48px] px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface hover:bg-surface-container-low" type="button">未施作／遺漏</button>
+<button class="min-h-[48px] px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface hover:bg-surface-container-low" type="button">其他</button>
+</div>
+</div>
+<!-- Priority -->
+<div class="space-y-1.5">
+<label class="block text-label-md font-label-md text-on-surface">優先順序</label>
+<select class="w-full min-h-[48px] px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-body-md font-body-md text-on-surface">
+<option selected="" value="一般">一般</option>
+<option value="高">高</option>
+<option value="低">低</option>
+</select>
+</div>
+</div>
+</section>
+</main>
+<!-- 8. Bottom FIXED Action Bar above Bottom Nav -->
+<div class="fixed bottom-[64px] left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface-container-lowest px-4 py-2.5 shadow-md z-40">
+<button class="w-full min-h-[48px] rounded-lg bg-surface-dim text-on-surface-variant font-label-lg text-label-lg cursor-not-allowed transition-colors" disabled="" id="submit-btn" type="button">
+        送出
+      </button>
+<p class="text-label-sm font-label-sm text-error text-center mt-1" id="missing-hint">
+        還缺：位置
+      </p>
+</div>
+<!-- 9. Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 flex justify-around items-center px-2 py-1 bg-surface-container-lowest shadow-md">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 min-h-[48px] min-w-[48px] hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">assignment</span>
+<span class="text-label-sm font-label-sm mt-0.5">我的任務</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-lg px-3 py-1.5 min-h-[48px] min-w-[48px] transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_a_photo</span>
+<span class="text-label-sm font-label-sm mt-0.5">回報</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 min-h-[48px] min-w-[48px] hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span class="text-label-sm font-label-sm mt-0.5">點交</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 min-h-[48px] min-w-[48px] hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">notifications</span>
+<span class="text-label-sm font-label-sm mt-0.5">通知</span>
+</a>
+</nav>
+<!-- Location Picker Modal (Hidden by default) -->
+<div class="hidden fixed inset-0 z-50 bg-on-surface/40 flex items-end justify-center" id="location-modal">
+<div class="w-full max-w-[390px] bg-surface-container-lowest rounded-t-xl p-4 space-y-3 max-h-[707px] flex flex-col">
+<div class="flex items-center justify-between">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">選擇位置</h2>
+<button class="min-h-[48px] min-w-[48px] flex items-center justify-center text-on-surface-variant rounded-lg hover:bg-surface-container-low" onclick="closeLocationModal()" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full min-h-[48px] pl-10 pr-3 rounded-lg border border-outline-variant bg-surface-container-low text-body-md font-body-md text-on-surface" placeholder="搜尋樓層或空間名稱" type="text"/>
+</div>
+<div class="space-y-2 overflow-y-auto flex-1">
+<div class="text-label-sm font-label-sm text-on-surface-variant">最近使用</div>
+<button class="w-full min-h-[48px] px-3 rounded-lg border border-outline-variant flex items-center justify-between text-body-md font-body-md text-on-surface hover:bg-surface-container-low" onclick="closeLocationModal()" type="button">
+<span>3F / B區 / 會議室A</span>
+<span class="material-symbols-outlined text-primary">check</span>
+</button>
+<button class="w-full min-h-[48px] px-3 rounded-lg border border-outline-variant flex items-center justify-between text-body-md font-body-md text-on-surface hover:bg-surface-container-low" onclick="closeLocationModal()" type="button">
+<span>3F / 走廊</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+    function toggleHintList() {
+      const list = document.getElementById('hint-list');
+      const chevron = document.getElementById('hint-chevron');
+      list.classList.toggle('hidden');
+      chevron.textContent = list.classList.contains('hidden') ? 'expand_more' : 'expand_less';
+    }
+
+    function dismissHint() {
+      document.getElementById('inline-hint').classList.add('hidden');
+    }
+
+    function toggleLaterSection() {
+      const content = document.getElementById('later-content');
+      const chevron = document.getElementById('later-chevron');
+      content.classList.toggle('hidden');
+      chevron.textContent = content.classList.contains('hidden') ? 'expand_more' : 'expand_less';
+    }
+
+    function retryUpload(btn) {
+      btn.textContent = '重傳中...';
+      setTimeout(() => {
+        const container = document.getElementById('failed-thumb');
+        container.className = 'relative w-24 h-24 shrink-0 rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low';
+        container.innerHTML = '<img src="placeholder" data-alt="A realistic field photograph of an interior drywall corner bead installation in a modern office building under construction, showing clean plastering and minor dust. Natural indoor site lighting, neutral tones, pragmatic engineering documentation style." class="w-full h-full object-cover"><span class="absolute bottom-1 left-1 bg-inverse-surface/85 text-inverse-on-surface text-label-sm font-label-sm px-1.5 py-0.5 rounded">改善前</span>';
+      }, 600);
+    }
+
+    function openLocationModal() {
+      document.getElementById('location-modal').classList.remove('hidden');
+    }
+
+    function closeLocationModal() {
+      document.getElementById('location-modal').classList.add('hidden');
+    }
+
+    let isMissing = true;
+    function toggleRequiredDemo() {
+      isMissing = !isMissing;
+      const chips = document.getElementById('location-chips');
+      const hint = document.getElementById('inline-hint');
+      const submitBtn = document.getElementById('submit-btn');
+      const missingHint = document.getElementById('missing-hint');
+
+      if (isMissing) {
+        chips.classList.add('hidden');
+        hint.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.className = 'w-full min-h-[48px] rounded-lg bg-surface-dim text-on-surface-variant font-label-lg text-label-lg cursor-not-allowed transition-colors';
+        missingHint.classList.remove('hidden');
+      } else {
+        chips.classList.remove('hidden');
+        hint.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.className = 'w-full min-h-[48px] rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg active:scale-98 transition-all';
+        missingHint.classList.add('hidden');
+      }
+    }
+  </script>
+</body></html>

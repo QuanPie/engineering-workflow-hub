@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>D2 Case 清單 - 工程進度與工作流管理平台</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#00386d",
+            "tertiary-container": "#744300",
+            "secondary-container": "#92eaff",
+            "on-surface-variant": "#424750",
+            "primary-container": "#1e4f8a",
+            "error": "#ba1a1a",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed-variant": "#004e5b",
+            "surface-variant": "#d9e3f6",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#eff4ff",
+            "tertiary-fixed-dim": "#ffb86e",
+            "surface-dim": "#d0dbed",
+            "on-background": "#121c2a",
+            "on-tertiary-fixed-variant": "#693c00",
+            "surface-bright": "#f8f9ff",
+            "on-tertiary-container": "#ffb059",
+            "primary-fixed-dim": "#a7c8ff",
+            "surface-container-high": "#dee9fc",
+            "tertiary": "#542f00",
+            "secondary-fixed-dim": "#7bd3e8",
+            "outline": "#737781",
+            "surface-container": "#e6eeff",
+            "primary-fixed": "#d5e3ff",
+            "secondary": "#006878",
+            "background": "#f8f9ff",
+            "on-surface": "#121c2a",
+            "on-secondary-container": "#006b7c",
+            "inverse-on-surface": "#eaf1ff",
+            "on-tertiary-fixed": "#2c1600",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#124782",
+            "secondary-fixed": "#a8edff",
+            "outline-variant": "#c3c6d1",
+            "inverse-primary": "#a7c8ff",
+            "surface": "#f8f9ff",
+            "on-secondary": "#ffffff",
+            "surface-tint": "#325f9b",
+            "surface-container-highest": "#d9e3f6",
+            "on-secondary-fixed": "#001f26",
+            "on-primary-fixed": "#001c3b",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#27313f",
+            "on-error": "#ffffff",
+            "on-primary-container": "#9cc2ff",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed": "#ffdcbd"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Noto Sans TC"],
+            "title-md": ["Noto Sans TC"],
+            "headline-lg": ["Noto Sans TC"],
+            "label-md": ["Noto Sans TC"],
+            "headline-sm": ["Noto Sans TC"],
+            "mono-md": ["JetBrains Mono"],
+            "label-lg": ["Noto Sans TC"],
+            "body-lg": ["Noto Sans TC"],
+            "label-sm": ["Noto Sans TC"],
+            "body-md": ["Noto Sans TC"],
+            "body-sm": ["Noto Sans TC"]
+          },
+          "fontSize": {
+            "headline-md": ["22px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "mono-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background h-screen flex overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col w-64 h-full py-4 px-3 shrink-0 z-20">
+<!-- Project Header -->
+<div class="flex items-center gap-3 px-3 pb-4 mb-3 border-b border-outline-variant">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center shrink-0 overflow-hidden">
+<img alt="專案頭像" class="w-full h-full object-cover" data-alt="A clean architectural photograph of a modern commercial office building facade in Taipei under bright daylight, featuring sleek glass and steel geometric lines, minimalist corporate aesthetic, high contrast, sharp focus, neutral slate and field blue tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKGvEYG6L6MohLE58G35c_CXhJN32a21MoAxp42hZ-S_DZXBKQBdl7E4ywdWsODIWqHeYcC4u9uZJb5gosPY04YCbGCcVzxU5D0FtOtZCKilxF6wtjNFZ0WSJYh7ggsnszPL0fFjfI4P8JB6mk4WAELMeZLPhBtO4ALKWqHiWKS-p4C326g0IFquB8S-9BtDkIonvxM6IyXbgQ3vZT-TdLfwUV_LNBsDEpDGV3ajGlde06xKUWPuaH6dHSXRw"/>
+</div>
+<div class="min-w-0">
+<div class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface truncate">工程進度與工作流管理平台</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant truncate">專案管理</div>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex-1 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="home">home</span>
+<span>首頁</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-container-low text-primary dark:text-inverse-primary font-bold transition-colors duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="assignment" style="font-variation-settings: 'FILL' 1;">assignment</span>
+<span>Case</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="troubleshoot">troubleshoot</span>
+<span>Triage</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="fact_check">fact_check</span>
+<span>點交</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="list_alt">list_alt</span>
+<span>工項單</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="bar_chart">bar_chart</span>
+<span>報表</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+<span>設定</span>
+</a>
+</nav>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none flex justify-between items-center w-full px-6 h-16 shrink-0 z-10">
+<!-- Left: Product Name & Project Switcher -->
+<div class="flex items-center gap-4">
+<h1 class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">工程進度與工作流管理平台</h1>
+<span class="text-outline-variant">|</span>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors duration-150 text-on-surface font-label-md text-label-md" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="apartment">apartment</span>
+<span>案場：信義區 A1 商辦大樓</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+<!-- Right: Search, Notifications, Profile -->
+<div class="flex items-center gap-4">
+<div class="relative w-72">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" data-icon="search">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg border border-outline-variant bg-surface-container-lowest font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" placeholder="搜尋案號、區域、描述或承攬商..." type="text"/>
+</div>
+<button aria-label="通知" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<div class="flex items-center gap-2.5 pl-2 border-l border-outline-variant">
+<img alt="使用者頭像" class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="A professional corporate headshot of a Taiwanese male project manager in his late 30s wearing a crisp navy polo shirt, neutral light gray studio background, confident and reliable expression, natural soft lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAH-ICgc-4w1s5vRbFyvFbRf4DZdzFX3lgO2nhve6a3ykgpBSsH15TQf1xngysli41DocK94rFRPoubA9DdDybptHhrcO9qgfVVRdC1afxf_AaIrEqxQs6GZVX_03FYYhj9VcWnfBEkhQ-VLeb9wkwpMdpO3hJcaAfEHQKybbTcGFP4JCTbZgtMHjPVuH5ngO1iiqIvWgA-fgXkkEABoWm-E5gIP7EPIByj-kyRMonJJsLWKy6JYfWg1KR1sDE"/>
+<div class="leading-tight">
+<div class="font-label-md text-label-md text-on-surface">林志豪</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">專案經理 PM</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Scrollable Main Content -->
+<main class="flex-1 overflow-y-auto p-6 pb-28 space-y-4">
+<!-- Page Title & Summary -->
+<div class="flex items-center justify-between">
+<div class="flex items-baseline gap-3">
+<h2 class="font-headline-md text-headline-md text-on-surface">D2 Case 清單</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">共 142 筆案件（顯示 1–8 筆）</span>
+</div>
+</div>
+<!-- 1. Top Filter Row -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm space-y-3">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<!-- Dropdowns / Multi-selects -->
+<div class="flex flex-wrap items-center gap-2">
+<button class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span>狀態</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+<button class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span>工種</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+<button class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span>現象</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+<button class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span>原因</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+<button class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span>承攬商</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+<button class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span>負責工程師</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+<button class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span>區域</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+<button class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span>優先級</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+<!-- Right Side Secondary Button -->
+<button class="h-10 px-4 rounded-lg border border-primary-container bg-surface-container-lowest text-primary-container hover:bg-surface-container-low font-label-md text-label-md flex items-center gap-1.5 transition-colors shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="bookmark_add">bookmark_add</span>
+<span>儲存為檢視</span>
+</button>
+</div>
+<!-- Toggle Chips -->
+<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant mr-1">快速篩選：</span>
+<button class="filter-chip h-8 px-3 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-error" data-icon="flag">flag</span>
+<span>僅緊急</span>
+</button>
+<button class="filter-chip h-8 px-3 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-error" data-icon="schedule">schedule</span>
+<span>僅逾期</span>
+</button>
+<button class="filter-chip h-8 px-3 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-tertiary-container" data-icon="block">block</span>
+<span>僅卡關中</span>
+</button>
+<button class="filter-chip h-8 px-3 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" data-icon="category">category</span>
+<span>僅未分類</span>
+</button>
+</div>
+</section>
+<!-- 2. Dismissible Info Banner -->
+<div class="bg-tertiary-fixed/50 border-l-4 border-tertiary-container rounded-r-lg px-4 py-3 flex items-center justify-between gap-4" id="unclassified-banner">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-tertiary-container shrink-0" data-icon="info">info</span>
+<div class="flex items-baseline gap-2 flex-wrap">
+<span class="font-label-lg text-label-lg text-tertiary font-bold tabular-nums">未分類 12 件</span>
+<span class="font-body-sm text-body-sm text-on-tertiary-fixed-variant">目前有 12 件現場回報尚未完成工種與原因歸類，建議於 Triage 進行分流。</span>
+</div>
+</div>
+<button aria-label="關閉提示" class="p-1 rounded-lg text-tertiary hover:bg-tertiary-fixed transition-colors" onclick="document.getElementById('unclassified-banner').style.display='none'" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+</button>
+</div>
+<!-- 3. High-Density Scannable Data Table -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant font-label-md text-label-md text-on-surface-variant">
+<th class="py-3 pl-4 pr-2 w-10">
+<input class="w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container cursor-pointer" id="select-all" type="checkbox"/>
+</th>
+<th class="py-3 px-3 whitespace-nowrap">案號</th>
+<th class="py-3 px-3 whitespace-nowrap">主要區域</th>
+<th class="py-3 px-3 min-w-[220px]">描述</th>
+<th class="py-3 px-3 whitespace-nowrap">狀態</th>
+<th class="py-3 px-3 whitespace-nowrap">工種</th>
+<th class="py-3 px-3 whitespace-nowrap">承攬商</th>
+<th class="py-3 px-3 whitespace-nowrap">負責工程師</th>
+<th class="py-3 px-3 whitespace-nowrap">預計改善日</th>
+<th class="py-3 px-3 whitespace-nowrap">關注指標</th>
+<th class="py-3 pl-3 pr-4 whitespace-nowrap">可見範圍</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-sm text-body-sm text-on-surface">
+<!-- Row 1 (Checked, Emergency, Overdue) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-primary-fixed/15">
+<td class="py-3.5 pl-4 pr-2">
+<input checked="" class="row-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-error" data-icon="flag" style="font-variation-settings: 'FILL' 1;" title="緊急">flag</span>
+<span class="font-mono-md text-mono-md text-primary font-semibold tabular-nums">A1-2405-018</span>
+</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">12F 東側梯廳</td>
+<td class="py-3.5 px-3 max-w-[240px]">
+<div class="truncate" title="消防灑水幹管法蘭接頭滲水，需立即停水檢修並更換墊片">消防灑水幹管法蘭接頭滲水，需立即停水檢修並更換墊片</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-tertiary-fixed text-tertiary-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[15px]" data-icon="engineering">engineering</span>
+<span>處理中</span>
+</span>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">消防工程</td>
+<td class="py-3.5 px-3 whitespace-nowrap">永安消防機電</td>
+<td class="py-3.5 px-3 whitespace-nowrap">陳建宏</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="tabular-nums font-medium">2024/05/18</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">最初 05/12</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error-container text-error font-label-sm text-label-sm font-semibold tabular-nums">
+<span class="material-symbols-outlined text-[14px]" data-icon="warning">warning</span>
+<span>逾期 3 天</span>
+</span>
+</td>
+<td class="py-3.5 pl-3 pr-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-primary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="share">share</span>
+<span>共享</span>
+</span>
+</td>
+</tr>
+<!-- Row 2 (Checked, Blocker) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-primary-fixed/15">
+<td class="py-3.5 pl-4 pr-2">
+<input checked="" class="row-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-[18px]"></span>
+<span class="font-mono-md text-mono-md text-primary font-semibold tabular-nums">A1-2405-021</span>
+</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">8F B區會議室</td>
+<td class="py-3.5 px-3 max-w-[240px]">
+<div class="truncate" title="輕隔間石膏板接縫處出現縱向裂紋，待油漆進場前修補">輕隔間石膏板接縫處出現縱向裂紋，待油漆進場前修補</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-fixed text-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[15px]" data-icon="fiber_new">fiber_new</span>
+<span>新建立</span>
+</span>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">室內裝修</td>
+<td class="py-3.5 px-3 whitespace-nowrap">大華工程行</td>
+<td class="py-3.5 px-3 whitespace-nowrap">林佩珊</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="tabular-nums font-medium">2024/05/24</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">最初 05/20</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-tertiary-fixed text-tertiary-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]" data-icon="block">block</span>
+<span>卡關：待料</span>
+</span>
+</td>
+<td class="py-3.5 pl-3 pr-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+<span>內部</span>
+</span>
+</td>
+</tr>
+<!-- Row 3 (轉知追蹤 / Partner scope) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-[18px]"></span>
+<span class="font-mono-md text-mono-md text-primary font-semibold tabular-nums">A1-2405-024</span>
+</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">1F 大廳帷幕</td>
+<td class="py-3.5 px-3 max-w-[240px]">
+<div class="truncate" title="西向玻璃帷幕矽利康收邊氣泡，已轉知帷幕廠保固處理">西向玻璃帷幕矽利康收邊氣泡，已轉知帷幕廠保固處理</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-secondary-fixed text-secondary font-label-sm text-label-sm font-semibold">轉知追蹤</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">不列入工項單選取</span>
+</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[15px]" data-icon="hourglass_top">hourglass_top</span>
+<span>待確認</span>
+</span>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">帷幕牆工程</td>
+<td class="py-3.5 px-3 whitespace-nowrap">台玻帷幕</td>
+<td class="py-3.5 px-3 whitespace-nowrap">張家豪</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="tabular-nums font-medium">2024/05/28</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">最初 05/28</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">剩餘 7 天</span>
+</td>
+<td class="py-3.5 pl-3 pr-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-primary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="share">share</span>
+<span>共享</span>
+</span>
+</td>
+</tr>
+<!-- Row 4 (Emergency, 待內部驗證) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-error" data-icon="flag" style="font-variation-settings: 'FILL' 1;" title="緊急">flag</span>
+<span class="font-mono-md text-mono-md text-primary font-semibold tabular-nums">A1-2405-019</span>
+</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">B2 變電室</td>
+<td class="py-3.5 px-3 max-w-[240px]">
+<div class="truncate" title="高壓配電盤接地線端子壓接鬆動，已完成復鎖待複驗">高壓配電盤接地線端子壓接鬆動，已完成復鎖待複驗</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-secondary-fixed text-secondary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[15px]" data-icon="verified">verified</span>
+<span>待內部驗證</span>
+</span>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">電氣工程</td>
+<td class="py-3.5 px-3 whitespace-nowrap">宏泰電機</td>
+<td class="py-3.5 px-3 whitespace-nowrap">陳建宏</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="tabular-nums font-medium">2024/05/21</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">最初 05/19</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">今日到期</span>
+</td>
+<td class="py-3.5 pl-3 pr-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+<span>內部</span>
+</span>
+</td>
+</tr>
+<!-- Row 5 (Overdue, 處理中) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-[18px]"></span>
+<span class="font-mono-md text-mono-md text-primary font-semibold tabular-nums">A1-2405-015</span>
+</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">15F 空調機房</td>
+<td class="py-3.5 px-3 max-w-[240px]">
+<div class="truncate" title="冰水主機避震器固定螺栓未達扭力標準，需重新校驗">冰水主機避震器固定螺栓未達扭力標準，需重新校驗</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-tertiary-fixed text-tertiary-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[15px]" data-icon="engineering">engineering</span>
+<span>處理中</span>
+</span>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">空調工程</td>
+<td class="py-3.5 px-3 whitespace-nowrap">東元冷凍空調</td>
+<td class="py-3.5 px-3 whitespace-nowrap">王志明</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="tabular-nums font-medium">2024/05/16</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">最初 05/14</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error-container text-error font-label-sm text-label-sm font-semibold tabular-nums">
+<span class="material-symbols-outlined text-[14px]" data-icon="warning">warning</span>
+<span>逾期 5 天</span>
+</span>
+</td>
+<td class="py-3.5 pl-3 pr-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-primary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="share">share</span>
+<span>共享</span>
+</span>
+</td>
+</tr>
+<!-- Row 6 (內部結案) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-[18px]"></span>
+<span class="font-mono-md text-mono-md text-primary font-semibold tabular-nums">A1-2405-011</span>
+</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">5F 男廁</td>
+<td class="py-3.5 px-3 max-w-[240px]">
+<div class="truncate" title="感應式小便斗沖水閥靈敏度異常，已更換感應模組">感應式小便斗沖水閥靈敏度異常，已更換感應模組</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-secondary-container/40 text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[15px]" data-icon="check_circle">check_circle</span>
+<span>內部結案</span>
+</span>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">給排水工程</td>
+<td class="py-3.5 px-3 whitespace-nowrap">順興水電</td>
+<td class="py-3.5 px-3 whitespace-nowrap">林佩珊</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="tabular-nums font-medium">2024/05/15</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">最初 05/15</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant">已完成</span>
+</td>
+<td class="py-3.5 pl-3 pr-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+<span>內部</span>
+</span>
+</td>
+</tr>
+<!-- Row 7 (外部結案) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-[18px]"></span>
+<span class="font-mono-md text-mono-md text-primary font-semibold tabular-nums">A1-2405-008</span>
+</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">B1 車道入口</td>
+<td class="py-3.5 px-3 max-w-[240px]">
+<div class="truncate" title="地坪環氧樹脂止滑漆面局部剝落，業主已驗收通過">地坪環氧樹脂止滑漆面局部剝落，業主已驗收通過</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-secondary-container/60 text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[15px]" data-icon="task_alt">task_alt</span>
+<span>外部結案</span>
+</span>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">地坪工程</td>
+<td class="py-3.5 px-3 whitespace-nowrap">立邦塗裝</td>
+<td class="py-3.5 px-3 whitespace-nowrap">張家豪</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="tabular-nums font-medium">2024/05/10</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">最初 05/10</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant">已完成</span>
+</td>
+<td class="py-3.5 pl-3 pr-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-primary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="share">share</span>
+<span>共享</span>
+</span>
+</td>
+</tr>
+<!-- Row 8 (已合併) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pl-4 pr-2">
+<input class="row-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-[18px]"></span>
+<span class="font-mono-md text-mono-md text-primary font-semibold tabular-nums">A1-2405-004</span>
+</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">3F 弱電間</td>
+<td class="py-3.5 px-3 max-w-[240px]">
+<div class="truncate" title="網路線槽蓋板缺件，已併入 A1-2405-002 統一處理">網路線槽蓋板缺件，已併入 A1-2405-002 統一處理</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[15px]" data-icon="merge">merge</span>
+<span>已合併</span>
+</span>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">弱電工程</td>
+<td class="py-3.5 px-3 whitespace-nowrap">中華系統整合</td>
+<td class="py-3.5 px-3 whitespace-nowrap">王志明</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<div class="tabular-nums font-medium">2024/05/08</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">最初 05/08</div>
+</td>
+<td class="py-3.5 px-3 whitespace-nowrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant">—</span>
+</td>
+<td class="py-3.5 pl-3 pr-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+<span>內部</span>
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- 5. Fixed Bottom Batch Action Bar -->
+<div class="fixed bottom-0 left-64 right-0 bg-surface-container-lowest border-t border-outline-variant shadow-lg px-6 py-3 flex items-center justify-between z-30" id="batch-action-bar">
+<div class="flex items-center gap-3">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm tabular-nums" id="selected-count-badge">2</span>
+<span class="font-label-lg text-label-lg text-on-surface tabular-nums" id="selected-count-text">已選取 2 筆</span>
+<button class="font-label-md text-label-md text-primary-container hover:underline ml-2" id="clear-selection-btn" type="button">取消選取</button>
+</div>
+<div class="flex items-center gap-3">
+<button class="h-12 px-5 rounded-lg border border-primary-container bg-surface-container-lowest text-primary-container hover:bg-surface-container-low font-label-lg text-label-lg flex items-center gap-2 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="print">print</span>
+<span>列印工項單</span>
+</button>
+<button class="h-12 px-5 rounded-lg border border-primary-container bg-surface-container-lowest text-primary-container hover:bg-surface-container-low font-label-lg text-label-lg flex items-center gap-2 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="playlist_add">playlist_add</span>
+<span>加入點交批次</span>
+</button>
+<button class="h-12 px-5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg flex items-center gap-2 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="assignment_ind">assignment_ind</span>
+<span>派工</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+    const checkboxes = document.querySelectorAll('.row-checkbox');
+    const selectAll = document.getElementById('select-all');
+    const batchBar = document.getElementById('batch-action-bar');
+    const countBadge = document.getElementById('selected-count-badge');
+    const countText = document.getElementById('selected-count-text');
+    const clearBtn = document.getElementById('clear-selection-btn');
+
+    function updateBatchBar() {
+      const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+      countBadge.textContent = checkedCount;
+      countText.textContent = `已選取 ${checkedCount} 筆`;
+      batchBar.style.display = checkedCount > 0 ? 'flex' : 'none';
+      checkboxes.forEach(cb => {
+        const row = cb.closest('tr');
+        if (cb.checked) {
+          row.classList.add('bg-primary-fixed/15');
+        } else {
+          row.classList.remove('bg-primary-fixed/15');
+        }
+      });
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateBatchBar));
+
+    selectAll.addEventListener('change', (e) => {
+      checkboxes.forEach(cb => cb.checked = e.target.checked);
+      updateBatchBar();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      checkboxes.forEach(cb => cb.checked = false);
+      selectAll.checked = false;
+      updateBatchBar();
+    });
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('bg-primary-fixed');
+        chip.classList.toggle('border-primary-container');
+        chip.classList.toggle('text-primary');
+      });
+    });
+  </script>
+</body></html>

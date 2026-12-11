@@ -1,0 +1,167 @@
+export interface Case {
+  id: string;
+  tenant_id: string;
+  case_no: string;
+  case_type: string;
+  trade_id: string | null;
+  symptom_id: string | null;
+  cause_id: string | null;
+  classification_source: string;
+  priority: string;
+  initial_due_date: string | null;
+  due_date: string | null;
+  is_emergency: number;
+  emergency_suggested: number;
+  description: string;
+  improvement_method: string | null;
+  remark: string | null;
+  status: string;
+  source_batch_id: string | null;
+  external_ref: string | null;
+  location_detail: string | null;
+  no_before_photo_reason: string | null;
+  reporter_party_id: string | null;
+  reporter_person_id: string | null;
+  occurred_at: string | null;
+  reported_at: string | null;
+  responsible_engineer_id: string | null;
+  contractor_party_id: string | null;
+  contractor_contact_id: string | null;
+  responsible_party_id: string | null;
+  asset_tag: string | null;
+  contractor_reported_at: string | null;
+  submitted_at: string | null;
+  internally_closed_at: string | null;
+  externally_closed_at: string | null;
+  lifecycle_stage: string | null;
+  visibility: string;
+  entered_by: string | null;
+  on_behalf_of: string | null;
+  created_at: string;
+  updated_at: string;
+  primary_location_name?: string | null;
+  primary_location_code?: string | null;
+  primary_location_aliases?: string | null;
+  active_blocker_count?: number;
+  before_photo_count?: number;
+  after_photo_count?: number;
+  last_activity_at?: string | null;
+}
+
+export interface TimelineItem {
+  at: string;
+  kind: string;
+  label: string;
+  meta?: any;
+}
+
+export interface EvidenceItem {
+  id: string;
+  project_id: string;
+  storage_path: string;
+  file_hash: string | null;
+  taken_at: string | null;
+  time_source: string;
+  uploaded_at: string;
+  uploaded_by: string | null;
+  voided: number;
+  void_reason: string | null;
+  phase: "before" | "during" | "after" | "other";
+  is_representative: number;
+  caption: string | null;
+  sort_order: number;
+}
+
+export interface AuditLogItem {
+  id: string;
+  actor_id: string;
+  entity_type: string;
+  entity_id: string;
+  action: string;
+  old_value: string | null;
+  new_value: string | null;
+  reason: string | null;
+  occurred_at: string;
+}
+
+export interface CaseDetail extends Case {
+  locations: any[];
+  updates: any[];
+  blockers: any[];
+  decisions: any[];
+  history: any[];
+  evidences: EvidenceItem[];
+  related: any[];
+  audit_logs?: AuditLogItem[];
+  timeline?: TimelineItem[];
+}
+
+export interface DashboardCaseSummary {
+  id: string;
+  case_no: string;
+  description: string;
+  status: string;
+  priority: string;
+  is_emergency: number;
+  due_date: string | null;
+  days_overdue: number;
+  responsible_engineer_id: string | null;
+  contractor_party_id: string | null;
+  location_name: string | null;
+  active_blocker_count: number;
+  last_activity_at: string | null;
+  visibility: string;
+}
+
+export interface HandoverReadiness {
+  id: string;
+  name: string;
+  planned_date: string | null;
+  days_until: number | null;
+  total_cases: number;
+  open_count: number;
+  overdue_count: number;
+  blocked_count: number;
+  status_counts: Record<string, number>;
+}
+
+export interface DashboardStats {
+  today: string;
+  thresholds: { stale_processing_days: number; stale_submitted_days: number };
+  pending_me: {
+    total: number;
+    pending_triage: number;
+    awaiting_internal_verify: number;
+    needs_blocker_review: number;
+    pending_handover_results: number;
+  };
+  emergencies: { total: number; overdue: number };
+  overdue: { total: number };
+  open: {
+    total: number;
+    total_all: number;
+    by_status: Record<string, number>;
+    all_by_status: Record<string, number>;
+    open_blockers: number;
+  };
+  lists: {
+    pending_triage: DashboardCaseSummary[];
+    pending_me: DashboardCaseSummary[];
+    awaiting_internal_verify: DashboardCaseSummary[];
+    needs_blocker_review: DashboardCaseSummary[];
+    emergencies: DashboardCaseSummary[];
+    overdue: DashboardCaseSummary[];
+  };
+  engineer_load: { engineer_id: string; open_count: number; overdue_count: number }[];
+  handovers: HandoverReadiness[];
+}
+
+export interface LocationItem {
+  id: string;
+  project_id: string;
+  parent_id: string | null;
+  drawing_code: string | null;
+  name: string;
+  aliases?: string;
+  location_type: string;
+}

@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #1E4F8A;
+  --color-primary-hover: #163C6B;
+  --color-primary-light: #E6EEFF;
+  --color-canvas: #F8F9FF;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EFF4FF;
+  --color-ink: #121C2A;
+  --color-ink-muted: #424750;
+  --color-border: #C3C6D1;
+  --color-danger: #BA1A1A;
+  --color-danger-bg: #FFDAD6;
+  --color-warning: #B26A00;
+  --color-warning-bg: #FFDCBD;
+  --color-success: #146C2E;
+  --color-success-bg: #D7F5DF;
+}
+
+@layer base {
+  body {
+    font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23424750' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 16px;
+  padding-right: 2.25rem !important;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+.font-mono-num {
+  font-variant-numeric: tabular-nums;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}

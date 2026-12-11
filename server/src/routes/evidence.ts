@@ -1,0 +1,182 @@
+import { Router } from "express";
+import multer from "multer";
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { db } from "../db.js";
+import { requireActor } from "../auth.js";
+import { UPLOAD_DIR } from "../config.js";
+import { audit, ts } from "../lib/activity.js";
+
+export const router = Router();
+
+if (!existsSync(UPLOAD_DIR)) mkdirSync(UPLOAD_DIR, { recursive: true });
+
+const VALID_PHASES = new Set(["before", "during", "after", "other"]);
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
+    filename: (_req, file, cb) => {
+      const ext = (file.originalname.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      cb(null, `${Date.now()}_${randomBytes(4).toString("hex")}.${ext}`);
+    },
+  }),
+  limits: { fileSize: 8 * 1024 * 1024 },
+});
+
+// POST /api/evidence/upload — multipart field "file"; body: case_id, phase, caption?, is_representative?, taken_at?
+router.post("/upload", requireActor, upload.single("file"), (req, res) => {
+  const f = (req as typeof req & { file?: { path: string; filename: string } }).file;
+  const caseId = String(req.body?.case_id ?? "");
+  const rawPhase = String(req.body?.phase ?? "");
+  const phase = VALID_PHASES.has(rawPhase) ? rawPhase : "other";
+  const isRepresentative = req.body?.is_representative === "true" || req.body?.is_representative === "1";
+  const caption = req.body?.caption ? String(req.body.caption) : null;
+  const uploadedBy: string = (req as any).actorInfo.actor;
+
+  if (!f) return res.status(400).json({ error: "no_file" });
+  if (!caseId) return res.status(400).json({ error: "validation_failed", message: "case_id required" });
+
+  const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(caseId) as any;
+  if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
+  if (c.status === "externally_closed" || c.status === "merged") {
+    return res.status(409).json({ error: "case_locked", message: "已外部結案或合併，不可上傳照片" });
+  }
+
+  const content = readFileSync(f.path);
+  const fileHash = createHash("sha256").update(content).digest("hex");
+  const evidenceId = `ev_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const now = ts();
+  const publicPath = `/uploads/${f.filename}`;
+  const takenAt = req.body?.taken_at ? String(req.body.taken_at) : null;
+  const timeSource = takenAt ? String(req.body?.time_source ?? "exif") : "unknown";
+
+  db.exec("BEGIN");
+  try {
+    db.prepare(
+      `INSERT INTO evidences (id, project_id, storage_path, file_hash, taken_at, time_source, uploaded_at, uploaded_by, voided, void_reason, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?)`,
+    ).run(
+      evidenceId,
+      c.tenant_id ?? "t_demo",
+      publicPath,
+      fileHash,
+      takenAt,
+      timeSource,
+      now,
+      uploadedBy,
+      now,
+      now,
+    );
+
+    db.prepare(
+      "INSERT INTO evidence_links (evidence_id, target_type, target_id, phase, is_representative, caption, sort_order, removed_at, removed_by) VALUES (?,?,?,?,?,?,0,NULL,NULL)",
+    ).run(evidenceId, "case", caseId, phase, isRepresentative ? 1 : 0, caption);
+
+    db.prepare("UPDATE cases SET updated_at = ? WHERE id = ?").run(now, caseId);
+    audit(uploadedBy, "evidence", caseId, "evidence_upload", null, phase, caption);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+
+  res.status(201).json({
+    data: {
+      evidence_id: evidenceId,
+      case_id: caseId,
+      phase,
+      is_representative: isRepresentative ? 1 : 0,
+      caption,
+      storage_path: publicPath,
+      url: publicPath,
+      file_hash: fileHash,
+      taken_at: takenAt,
+      time_source: timeSource,
+      uploaded_at: now,
+    },
+  });
+});
+
+// PATCH /api/evidence/:id/link — update phase, is_representative, caption for a case link
+router.patch("/:id/link", requireActor, (req, res) => {
+  const evidenceId = req.params.id;
+  const p = req.body ?? {};
+  const caseId = String(p.case_id ?? "");
+  if (!caseId) return res.status(422).json({ error: "validation_failed", message: "case_id required" });
+
+  const c = db.prepare("SELECT status FROM cases WHERE id = ?").get(caseId) as any;
+  if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
+  if (c.status === "externally_closed" || c.status === "merged") {
+    return res.status(409).json({ error: "case_locked", message: "已外部結案或合併，不可修改照片" });
+  }
+
+  const link = db
+    .prepare("SELECT * FROM evidence_links WHERE evidence_id = ? AND target_type = 'case' AND target_id = ? AND removed_at IS NULL")
+    .get(evidenceId, caseId) as any;
+  if (!link) return res.status(404).json({ error: "not_found", message: "evidence link not found" });
+
+  const nextPhase = p.phase !== undefined && VALID_PHASES.has(p.phase) ? p.phase : link.phase;
+  const nextRep = p.is_representative !== undefined ? (p.is_representative ? 1 : 0) : link.is_representative;
+  const nextCaption = p.caption !== undefined ? (p.caption ? String(p.caption) : null) : link.caption;
+
+  db.prepare(
+    "UPDATE evidence_links SET phase = ?, is_representative = ?, caption = ? WHERE evidence_id = ? AND target_type = 'case' AND target_id = ?",
+  ).run(nextPhase, nextRep, nextCaption, evidenceId, caseId);
+
+  if (nextPhase !== link.phase) {
+    const actor: string = (req as any).actorInfo.actor;
+    audit(actor, "evidence", caseId, "evidence_phase_change", link.phase, nextPhase, evidenceId);
+  }
+
+  res.json({
+    data: { evidence_id: evidenceId, target_id: caseId, phase: nextPhase, is_representative: nextRep, caption: nextCaption },
+  });
+});
+
+// POST /api/evidence/:id/void — soft void evidence (never hard-delete)
+router.post("/:id/void", requireActor, (req, res) => {
+  const evidenceId = req.params.id;
+  const p = req.body ?? {};
+  const reason = String(p.reason ?? "").trim();
+  if (!reason) return res.status(422).json({ error: "validation_failed", message: "作廢需填理由" });
+
+  const ev = db.prepare("SELECT * FROM evidences WHERE id = ?").get(evidenceId) as any;
+  if (!ev) return res.status(404).json({ error: "not_found" });
+
+  const link = db
+    .prepare("SELECT target_id FROM evidence_links WHERE evidence_id = ? AND target_type = 'case' AND removed_at IS NULL")
+    .get(evidenceId) as any;
+
+  const now = ts();
+  const actor: string = (req as any).actorInfo.actor;
+  db.prepare("UPDATE evidences SET voided = 1, void_reason = ?, updated_at = ? WHERE id = ?").run(reason, now, evidenceId);
+  audit(actor, "evidence", link?.target_id ?? evidenceId, "evidence_void", "active", "voided", reason);
+
+  res.json({ data: { id: evidenceId, voided: 1, void_reason: reason } });
+});
+
+// POST /api/evidence/:id/unlink — soft remove link from case (Spec v0.4: representative must be unmarked first)
+router.post("/:id/unlink", requireActor, (req, res) => {
+  const evidenceId = req.params.id;
+  const p = req.body ?? {};
+  const caseId = String(p.case_id ?? "");
+  if (!caseId) return res.status(422).json({ error: "validation_failed", message: "case_id required" });
+
+  const link = db
+    .prepare("SELECT * FROM evidence_links WHERE evidence_id = ? AND target_type = 'case' AND target_id = ? AND removed_at IS NULL")
+    .get(evidenceId, caseId) as any;
+  if (!link) return res.status(404).json({ error: "not_found" });
+  if (link.is_representative === 1) {
+    return res.status(409).json({ error: "representative_photo", message: "代表照片須先取消代表才能移除" });
+  }
+
+  const now = ts();
+  const actor: string = (req as any).actorInfo.actor;
+  db.prepare(
+    "UPDATE evidence_links SET removed_at = ?, removed_by = ? WHERE evidence_id = ? AND target_type = 'case' AND target_id = ?",
+  ).run(now, actor, evidenceId, caseId);
+  audit(actor, "evidence", caseId, "evidence_unlink", link.phase, "removed", p.reason ?? evidenceId);
+
+  res.json({ data: { evidence_id: evidenceId, case_id: caseId, removed_at: now } });
+});
