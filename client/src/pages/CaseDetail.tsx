@@ -916,14 +916,14 @@ export default function CaseDetail() {
                   setShowBlocker(true);
                 }
               }}
-              className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 ${
+              className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
                 activeBlockers.length > 0
-                  ? "border-success/50 bg-success-bg/60 hover:bg-success-bg text-success"
-                  : "border-warning/50 bg-warning-bg/60 hover:bg-warning-bg text-warning"
+                  ? "border-transparent bg-amber-700 text-white hover:bg-amber-800"
+                  : "border-warning/60 bg-white text-warning hover:bg-warning-bg/50"
               }`}
             >
               <span className="material-symbols-outlined !text-[15px]">
-                {activeBlockers.length > 0 ? "check_circle" : "block"}
+                {activeBlockers.length > 0 ? "lock_open" : "block"}
               </span>
               <span>{activeBlockers.length > 0 ? "結束卡關" : "登記卡關"}</span>
             </button>
@@ -3140,14 +3140,14 @@ export default function CaseDetail() {
                     setShowBlocker(true);
                   }
                 }}
-                className={`flex-1 h-11 rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-1 ${
+                className={`flex-1 h-11 rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
                   activeBlockers.length > 0
-                    ? "border-success/50 bg-success-bg/60 text-success"
-                    : "border-warning/50 bg-warning-bg/60 text-warning"
+                    ? "border-transparent bg-amber-700 text-white hover:bg-amber-800"
+                    : "border-warning/60 bg-white text-warning hover:bg-warning-bg/50"
                 }`}
               >
                 <span className="material-symbols-outlined !text-[18px]">
-                  {activeBlockers.length > 0 ? "check_circle" : "block"}
+                  {activeBlockers.length > 0 ? "lock_open" : "block"}
                 </span>
                 <span>{activeBlockers.length > 0 ? "結束卡關" : "登記卡關"}</span>
               </button>
