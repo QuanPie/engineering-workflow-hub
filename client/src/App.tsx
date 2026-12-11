@@ -16,6 +16,8 @@ import FloorplanOverview from "./pages/FloorplanOverview";
 import LocationSync from "./pages/LocationSync";
 import Feedback from "./pages/Feedback";
 import Handovers from "./pages/Handovers";
+import ExperimentalMcpLlm from "./pages/ExperimentalMcpLlm";
+import ExperimentalAiDispatch from "./pages/ExperimentalAiDispatch";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { FeedbackModal } from "./components/FeedbackModal";
 import { RoleFlowDrawer } from "./components/RoleFlowDrawer";
@@ -137,7 +139,8 @@ function Sidebar({
                     { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
                   ]
                 : [{ to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" }];
-            const isAdminSettingsActive = active && !loc.pathname.startsWith("/admin/areas");
+            const isAdminSettingsActive =
+              active && !loc.pathname.startsWith("/admin/areas") && !loc.pathname.startsWith("/admin/experimental");
             return (
               <SidebarAdminDropdown
                 key={item.to}
@@ -170,13 +173,19 @@ function Sidebar({
         })}
         {role === "admin" && (
           <SidebarAdminDropdown
-            active={loc.pathname.startsWith("/admin/areas") || loc.pathname.startsWith("/map")}
+            active={
+              loc.pathname.startsWith("/admin/areas") ||
+              loc.pathname.startsWith("/admin/experimental") ||
+              loc.pathname.startsWith("/map")
+            }
             pathname={loc.pathname}
-            label="實驗性功能"
+            label={t("nav.experimentalGroup")}
             icon="science"
             subItems={[
-              { to: "/admin/areas", label: "區域編號與 PDF/CAD", icon: "architecture" },
-              { to: "/map", label: "平面圖總覽", icon: "map" },
+              { to: "/admin/areas", label: t("nav.adminAreas"), icon: "architecture" },
+              { to: "/map", label: t("nav.floorplanOverview"), icon: "map" },
+              { to: "/admin/experimental/mcp-llm", label: t("nav.experimentalMcpLlm"), icon: "smart_toy" },
+              { to: "/admin/experimental/ai-dispatch-assistant", label: t("nav.experimentalAiDispatch"), icon: "auto_awesome" },
             ]}
           />
         )}
@@ -362,7 +371,9 @@ function MobileBottomNav({
         {primaryItems.map((item) => {
           const active =
             item.to === "/admin"
-              ? item.match(loc.pathname) && !loc.pathname.startsWith("/admin/areas")
+              ? item.match(loc.pathname) &&
+                !loc.pathname.startsWith("/admin/areas") &&
+                !loc.pathname.startsWith("/admin/experimental")
               : item.match(loc.pathname);
           if (item.to === "/admin") {
             return (
@@ -510,7 +521,7 @@ function MobileBottomNav({
                   className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
                 >
                   <span className="material-symbols-outlined text-[20px] text-primary">science</span>
-                  <span>實驗性功能：區域編號與 PDF/CAD</span>
+                  <span>{t("experimental.badge")}：{t("nav.adminAreas")}</span>
                 </Link>
                 <Link
                   to="/map"
@@ -518,7 +529,23 @@ function MobileBottomNav({
                   className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
                 >
                   <span className="material-symbols-outlined text-[20px] text-primary">map</span>
-                  <span>實驗性功能：平面圖總覽</span>
+                  <span>{t("experimental.badge")}：{t("nav.floorplanOverview")}</span>
+                </Link>
+                <Link
+                  to="/admin/experimental/mcp-llm"
+                  onClick={() => setMoreOpen(false)}
+                  className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
+                >
+                  <span className="material-symbols-outlined text-[20px] text-primary">smart_toy</span>
+                  <span>{t("experimental.badge")}：{t("nav.experimentalMcpLlm")}</span>
+                </Link>
+                <Link
+                  to="/admin/experimental/ai-dispatch-assistant"
+                  onClick={() => setMoreOpen(false)}
+                  className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
+                >
+                  <span className="material-symbols-outlined text-[20px] text-primary">auto_awesome</span>
+                  <span>{t("experimental.badge")}：{t("nav.experimentalAiDispatch")}</span>
                 </Link>
               </>
             )}
@@ -805,6 +832,22 @@ export default function App() {
               element={
                 <RequireRole role={role} allowed={["pm", "admin", "engineer"]}>
                   <Feedback />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/admin/experimental/mcp-llm"
+              element={
+                <RequireRole role={role} allowed={["admin"]}>
+                  <ExperimentalMcpLlm />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/admin/experimental/ai-dispatch-assistant"
+              element={
+                <RequireRole role={role} allowed={["admin"]}>
+                  <ExperimentalAiDispatch />
                 </RequireRole>
               }
             />

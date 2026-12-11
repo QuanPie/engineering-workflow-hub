@@ -72,6 +72,7 @@
 * **Alert / Inline Hint（提示條）**：Warn Tint 底、左側琥珀條、圖示+文字；用於重複偵測、照片時間異常；**不阻擋操作**（非 modal）。【規格】
 * **Blocker Banner（卡關標記）**：Blocker Tint 底、橘色左側條、「卡關中」標籤，可展開原因/預計可開始日/結束卡關。【規格】
 * **Badges/Flags**：緊急=紅色旗幟圖示+「緊急」文字；優先級=急/一般/低（文字+色）；可見範圍=「內部」灰鎖頭 /「共享」藍分享圖示。【規格】
+* **Experimental Badge（實驗室膠囊標籤）**：頁面主標題旁的 pill 標籤，標示此頁屬實驗性質、非正式功能。樣式：`rounded-full`、`px-2.5 py-0.5`、`text-xs font-semibold`、Warn Tint 淡底（token `bg-warning-bg`）+ Warn Amber 文字（token `text-warning`），內含 `science` 圖示（14px）+「實驗室」文字（圖示＋文字，與 Status Chip 同一規則，不可只靠顏色區分）。使用位置：系統管理員「實驗室」區頁面（路由 `/admin/experimental/*`、僅 admin 可見），置於頁面主標題右側；新增實驗室頁面時沿用此標籤。【建議】
 * **Photo Slots（照片格）**：依階段分組（改善前/施作中/改善後/其他）；縮圖 72–96px、可標「代表照片」星號；缺照顯示虛線框+「＋」。無 EXIF 顯示「無拍攝時間」。 【規格】
 * **Timeline（時間軸）**：左側垂直線+節點，顯示時間（等寬）、事件類型、操作者；狀態變更/卡關/退回/照片上傳。
 * **Drawer/Modal**：手機用底部抽屜或右側抽屜（M5 卡關已用 drawer）；桌機用 modal（退回/內部結案確認）。抽屜保留上下文，不全屏跳轉（除非流程頁）。
