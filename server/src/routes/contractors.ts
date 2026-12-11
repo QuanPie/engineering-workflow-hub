@@ -6,18 +6,51 @@ import { audit, ts } from "../lib/activity.js";
 
 export const router = Router();
 
+function parseWorkTypes(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map((v) => String(v).trim()).filter(Boolean);
+  }
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map((v) => String(v).trim()).filter(Boolean);
+      }
+    } catch {
+      return raw
+        .split(",")
+        .map((v) => v.trim())
+        .filter(Boolean);
+    }
+  }
+  return [];
+}
+
+function serializeRow(row: any) {
+  if (!row) return row;
+  return {
+    id: row.id,
+    name: row.name,
+    contact_name: row.contact_name ?? null,
+    contact_phone: row.contact_phone ?? null,
+    work_types: parseWorkTypes(row.work_types),
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+}
+
 /**
  * 列出所有承包商（organizations）
  */
 router.get("/", requireActor, (_req, res) => {
   const rows = db
     .prepare(
-      `SELECT id, name, tax_id, contact_name, contact_phone, created_at, updated_at
+      `SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at
        FROM organizations
        ORDER BY created_at DESC, name ASC`
     )
     .all();
-  res.json({ data: rows });
+  res.json({ data: rows.map(serializeRow) });
 });
 
 /**
@@ -25,9 +58,9 @@ router.get("/", requireActor, (_req, res) => {
  */
 router.post("/", requireActor, requireRoles("admin", "pm"), (req, res) => {
   const name = String(req.body?.name ?? "").trim();
-  const taxId = req.body?.tax_id != null ? String(req.body.tax_id).trim() || null : null;
   const contactName = req.body?.contact_name != null ? String(req.body.contact_name).trim() || null : null;
   const contactPhone = req.body?.contact_phone != null ? String(req.body.contact_phone).trim() || null : null;
+  const workTypes = parseWorkTypes(req.body?.work_types);
   if (!name) {
     return res.status(400).json({ error: "name_required", message: "請輸入承包商名稱" });
   }
@@ -36,15 +69,15 @@ router.post("/", requireActor, requireRoles("admin", "pm"), (req, res) => {
   const now = ts();
 
   db.prepare(
-    `INSERT INTO organizations (id, name, tax_id, contact_name, contact_phone, created_at, updated_at)
+    `INSERT INTO organizations (id, name, contact_name, contact_phone, work_types, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).run(id, name, taxId, contactName, contactPhone, now, now);
+  ).run(id, name, contactName, contactPhone, JSON.stringify(workTypes), now, now);
 
   audit("organization", id, "created", "name", null, name, (req as any).actorInfo?.actor ?? "system");
   const created = db
-    .prepare(`SELECT id, name, tax_id, contact_name, contact_phone, created_at, updated_at FROM organizations WHERE id = ?`)
+    .prepare(`SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at FROM organizations WHERE id = ?`)
     .get(id);
-  return res.status(201).json({ data: created });
+  return res.status(201).json({ data: serializeRow(created) });
 });
 
 /**
@@ -53,18 +86,22 @@ router.post("/", requireActor, requireRoles("admin", "pm"), (req, res) => {
 router.patch("/:id", requireActor, requireRoles("admin", "pm"), (req, res) => {
   const { id } = req.params;
   const existing = db
-    .prepare(`SELECT id, name, tax_id, contact_name, contact_phone FROM organizations WHERE id = ?`)
-    .get(id) as { id: string; name: string; tax_id: string | null; contact_name: string | null; contact_phone: string | null } | undefined;
+    .prepare(`SELECT id, name, contact_name, contact_phone, work_types FROM organizations WHERE id = ?`)
+    .get(id) as
+    | {
+        id: string;
+        name: string;
+        contact_name: string | null;
+        contact_phone: string | null;
+        work_types: string | null;
+      }
+    | undefined;
 
   if (!existing) {
     return res.status(404).json({ error: "not_found" });
   }
 
   const name = req.body?.name !== undefined ? String(req.body.name).trim() : existing.name;
-  const taxId =
-    req.body?.tax_id !== undefined
-      ? String(req.body.tax_id ?? "").trim() || null
-      : existing.tax_id;
   const contactName =
     req.body?.contact_name !== undefined
       ? String(req.body.contact_name ?? "").trim() || null
@@ -73,6 +110,10 @@ router.patch("/:id", requireActor, requireRoles("admin", "pm"), (req, res) => {
     req.body?.contact_phone !== undefined
       ? String(req.body.contact_phone ?? "").trim() || null
       : existing.contact_phone;
+  const workTypes =
+    req.body?.work_types !== undefined
+      ? parseWorkTypes(req.body.work_types)
+      : parseWorkTypes(existing.work_types);
 
   if (!name) {
     return res.status(400).json({ error: "name_required", message: "承包商名稱不可為空" });
@@ -80,14 +121,14 @@ router.patch("/:id", requireActor, requireRoles("admin", "pm"), (req, res) => {
 
   const now = ts();
   db.prepare(
-    `UPDATE organizations SET name = ?, tax_id = ?, contact_name = ?, contact_phone = ?, updated_at = ? WHERE id = ?`
-  ).run(name, taxId, contactName, contactPhone, now, id);
+    `UPDATE organizations SET name = ?, contact_name = ?, contact_phone = ?, work_types = ?, updated_at = ? WHERE id = ?`
+  ).run(name, contactName, contactPhone, JSON.stringify(workTypes), now, id);
 
   audit("organization", id, "updated", "name", existing.name, name, (req as any).actorInfo?.actor ?? "system");
   const updated = db
-    .prepare(`SELECT id, name, tax_id, contact_name, contact_phone, created_at, updated_at FROM organizations WHERE id = ?`)
+    .prepare(`SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at FROM organizations WHERE id = ?`)
     .get(id);
-  return res.json({ data: updated });
+  return res.json({ data: serializeRow(updated) });
 });
 
 /**

@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS organizations (
   tax_id TEXT,
   contact_name TEXT,
   contact_phone TEXT,
+  work_types TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

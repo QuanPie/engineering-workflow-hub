@@ -124,22 +124,24 @@ function Sidebar({
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto">
-        {visibleItems.map((item) => {
+        {visibleItems
+          .filter((item) => !(role === "admin" && item.to === "/map"))
+          .map((item) => {
           const active = item.match(loc.pathname);
           if (item.to === "/admin") {
             const adminSubItems =
               role === "admin"
                 ? [
                     { to: "/admin/users", label: "使用者與帳號管理", icon: "group" },
-                    { to: "/admin/areas", label: "區域編號與 PDF/CAD", icon: "architecture" },
                     { to: "/admin/permissions", label: "頁面與操作權限", icon: "admin_panel_settings" },
                     { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
                   ]
                 : [{ to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" }];
+            const isAdminSettingsActive = active && !loc.pathname.startsWith("/admin/areas");
             return (
               <SidebarAdminDropdown
                 key={item.to}
-                active={active}
+                active={isAdminSettingsActive}
                 pathname={loc.pathname}
                 label={t(item.labelKey)}
                 subItems={adminSubItems}
@@ -166,6 +168,18 @@ function Sidebar({
             </Link>
           );
         })}
+        {role === "admin" && (
+          <SidebarAdminDropdown
+            active={loc.pathname.startsWith("/admin/areas") || loc.pathname.startsWith("/map")}
+            pathname={loc.pathname}
+            label="實驗性功能"
+            icon="science"
+            subItems={[
+              { to: "/admin/areas", label: "區域編號與 PDF/CAD", icon: "architecture" },
+              { to: "/map", label: "平面圖總覽", icon: "map" },
+            ]}
+          />
+        )}
       </nav>
 
       <div className="pt-2 px-2 space-y-2.5">
@@ -226,11 +240,13 @@ function SidebarAdminDropdown({
   active,
   pathname,
   label,
+  icon = "settings",
   subItems,
 }: {
   active: boolean;
   pathname: string;
   label: string;
+  icon?: string;
   subItems: { to: string; label: string; icon: string }[];
 }) {
   const [open, setOpen] = useState(active);
@@ -250,7 +266,7 @@ function SidebarAdminDropdown({
             className="material-symbols-outlined text-[20px]"
             style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
           >
-            settings
+            {icon}
           </span>
           <span>{label}</span>
         </span>
@@ -344,7 +360,10 @@ function MobileBottomNav({
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-border shadow-md flex justify-around items-stretch gap-1 px-2 py-1.5"
       >
         {primaryItems.map((item) => {
-          const active = item.match(loc.pathname);
+          const active =
+            item.to === "/admin"
+              ? item.match(loc.pathname) && !loc.pathname.startsWith("/admin/areas")
+              : item.match(loc.pathname);
           if (item.to === "/admin") {
             return (
               <button
@@ -424,7 +443,7 @@ function MobileBottomNav({
             className="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-xs font-semibold text-ink-muted px-2 pb-1">管理員設定</div>
+            <div className="text-xs font-semibold text-ink-muted px-2 pb-1">後台設定</div>
             <Link
               to="/admin/users"
               onClick={() => setAdminMenuOpen(false)}
@@ -434,20 +453,20 @@ function MobileBottomNav({
               <span>使用者與帳號管理</span>
             </Link>
             <Link
-              to="/admin/areas"
-              onClick={() => setAdminMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
-            >
-              <span className="material-symbols-outlined text-[20px] text-primary">architecture</span>
-              <span>區域編號與 PDF/CAD 同步</span>
-            </Link>
-            <Link
               to="/admin/permissions"
               onClick={() => setAdminMenuOpen(false)}
               className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
             >
               <span className="material-symbols-outlined text-[20px] text-primary">admin_panel_settings</span>
               <span>頁面與操作權限</span>
+            </Link>
+            <Link
+              to="/admin/contractors"
+              onClick={() => setAdminMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
+            >
+              <span className="material-symbols-outlined text-[20px] text-primary">engineering</span>
+              <span>承包商管理與維護</span>
             </Link>
           </div>
         </div>
@@ -463,7 +482,7 @@ function MobileBottomNav({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-xs font-semibold text-ink-muted px-2 pb-1">其他功能</div>
-            {(role === "pm" || role === "admin") && (
+            {role === "pm" && (
               <Link
                 to="/map"
                 onClick={() => setMoreOpen(false)}
@@ -472,6 +491,36 @@ function MobileBottomNav({
                 <span className="material-symbols-outlined text-[20px] text-primary">map</span>
                 <span>平面圖總覽</span>
               </Link>
+            )}
+            {role === "pm" && (
+              <Link
+                to="/admin/contractors"
+                onClick={() => setMoreOpen(false)}
+                className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
+              >
+                <span className="material-symbols-outlined text-[20px] text-primary">engineering</span>
+                <span>承包商管理與維護</span>
+              </Link>
+            )}
+            {role === "admin" && (
+              <>
+                <Link
+                  to="/admin/areas"
+                  onClick={() => setMoreOpen(false)}
+                  className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
+                >
+                  <span className="material-symbols-outlined text-[20px] text-primary">science</span>
+                  <span>實驗性功能：區域編號與 PDF/CAD</span>
+                </Link>
+                <Link
+                  to="/map"
+                  onClick={() => setMoreOpen(false)}
+                  className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
+                >
+                  <span className="material-symbols-outlined text-[20px] text-primary">map</span>
+                  <span>實驗性功能：平面圖總覽</span>
+                </Link>
+              </>
             )}
             {actor && (
               <button

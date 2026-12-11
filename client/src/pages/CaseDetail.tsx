@@ -137,6 +137,14 @@ export default function CaseDetail() {
   const [editCause, setEditCause] = useState("");
   const [editReporterParty, setEditReporterParty] = useState("我方");
   const [editPriority, setEditPriority] = useState("general");
+
+  // 編輯「處理資訊」
+  const [editingProcessing, setEditingProcessing] = useState(false);
+  const [editEngineerId, setEditEngineerId] = useState("");
+  const [editContractorPartyId, setEditContractorPartyId] = useState("");
+  const [editContractorContactId, setEditContractorContactId] = useState("");
+  const [editDueDate, setEditDueDate] = useState("");
+
   const [closeCause, setCloseCause] = useState(CAUSES[0]);
   const [closeReason, setCloseReason] = useState("");
 
@@ -153,6 +161,7 @@ export default function CaseDetail() {
 
   // 關卡 1 拒絕簽核（退回補件 / 作廢）彈窗
   const [rejectMode, setRejectMode] = useState<"void" | "return" | null>(null);
+  const [showTriageChoice, setShowTriageChoice] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
 
   // 合併重複案件彈窗（含位置＋描述相似建議）
@@ -282,6 +291,7 @@ export default function CaseDetail() {
     else if (showUploadModal) setShowUploadModal(false);
     else if (editingLocation) setEditingLocation(false);
     else if (editingProblem) setEditingProblem(false);
+    else if (editingProcessing) setEditingProcessing(false);
     else if (showMerge) setShowMerge(false);
     else if (handoverMode) setHandoverMode(null);
     else if (showInternalClose) setShowInternalClose(false);
@@ -834,7 +844,7 @@ export default function CaseDetail() {
             </p>
           </div>
           {isPM ? (
-            <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+            <div className="hidden md:flex flex-wrap items-center gap-2 min-w-0 max-w-full">
               <button
                 type="button"
                 onClick={() => {
@@ -900,7 +910,7 @@ export default function CaseDetail() {
             <button
               type="button"
               onClick={() => setShowBlocker(true)}
-              className="h-9 px-3 rounded-lg border border-warning/50 bg-warning-bg/60 hover:bg-warning-bg text-xs font-semibold text-warning inline-flex items-center gap-1"
+              className="hidden md:inline-flex h-9 px-3 rounded-lg border border-warning/50 bg-warning-bg/60 hover:bg-warning-bg text-xs font-semibold text-warning items-center gap-1"
             >
               <span className="material-symbols-outlined !text-[15px]">block</span>
               <span>登記卡關</span>
@@ -909,7 +919,13 @@ export default function CaseDetail() {
               <>
                 <button
                   type="button"
-                  onClick={() => setShowAssign(true)}
+                  onClick={() => {
+                    setEditEngineerId(c.responsible_engineer_id ?? "");
+                    setEditContractorPartyId(c.contractor_party_id ?? "");
+                    setEditContractorContactId((c.contractor_contact_id ?? "").replace(/[（）()]/g, "").trim());
+                    setEditDueDate(c.due_date ? String(c.due_date).slice(0, 10) : "");
+                    setEditingProcessing(true);
+                  }}
                   className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
                 >
                   變更派工
@@ -926,7 +942,7 @@ export default function CaseDetail() {
             <button
               type="button"
               onClick={() => navigate(`/cases/${c.id}/submit`)}
-              className={`h-9 px-4 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors ${
+              className={`hidden md:inline-flex h-9 px-4 rounded-lg text-xs font-semibold items-center gap-1 transition-colors ${
                 readyToSubmit
                   ? "bg-success hover:opacity-90 text-white"
                   : "bg-primary hover:bg-primary-hover text-white"
@@ -951,7 +967,7 @@ export default function CaseDetail() {
             </p>
           </div>
           {isPM ? (
-            <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+            <div className="hidden md:flex flex-wrap items-center gap-2 min-w-0 max-w-full">
               <button
                 type="button"
                 onClick={() => setShowReturn(true)}
@@ -1106,147 +1122,235 @@ export default function CaseDetail() {
       <div className="flex flex-col lg:flex-row gap-5 items-start">
         {/* 左欄：內容、位置、現場照片、進度紀錄 */}
         <section className="w-full lg:w-[58%] flex flex-col gap-4">
-          {/* 1. 位置與區域 */}
-          <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary text-[20px]">location_on</span>
-                <span>位置與區域</span>
-              </h2>
-              {canEditInfo && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const primaryLoc = c.locations?.find((l: any) => l.is_primary) ?? c.locations?.[0] ?? null;
-                    setEditLocationId(primaryLoc?.location_id ?? "");
-                    setEditLocationDetail(c.location_detail ?? "");
-                    setLocQuery("");
-                    setEditingLocation(true);
-                    if (allLocations.length === 0) {
-                      listLocations()
-                        .then((locs) => {
-                          setAllLocations(locs);
-                          if (!primaryLoc?.location_id && c.primary_location_name) {
-                            const matched = locs.find(
-                              (l) =>
-                                l.name === c.primary_location_name ||
-                                `${l.drawing_code ?? ""} ${l.name}`.trim() === c.primary_location_name,
-                            );
-                            if (matched) setEditLocationId(matched.id);
-                          }
-                        })
-                        .catch(() => {});
-                    } else if (!primaryLoc?.location_id && c.primary_location_name) {
-                      const matched = allLocations.find(
-                        (l) =>
-                          l.name === c.primary_location_name ||
-                          `${l.drawing_code ?? ""} ${l.name}`.trim() === c.primary_location_name,
-                      );
-                      if (matched) setEditLocationId(matched.id);
-                    }
-                  }}
-                  className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
-                >
-                  <span className="material-symbols-outlined !text-[15px]">edit</span>
-                  <span>編輯</span>
-                </button>
-              )}
+          {/* 1. 位置與區域、問題與處置說明、處理資訊（整合卡片） */}
+          <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-5">
+            {/* 位置與區域 */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary text-[20px]">location_on</span>
+                  <span>位置與區域</span>
+                </h2>
+                {canEditInfo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const primaryLoc = c.locations?.find((l: any) => l.is_primary) ?? c.locations?.[0] ?? null;
+                      setEditLocationId(primaryLoc?.location_id ?? "");
+                      setEditLocationDetail(c.location_detail ?? "");
+                      setLocQuery("");
+                      setEditingLocation(true);
+                      if (allLocations.length === 0) {
+                        listLocations()
+                          .then((locs) => {
+                            setAllLocations(locs);
+                            if (!primaryLoc?.location_id && c.primary_location_name) {
+                              const matched = locs.find(
+                                (l) =>
+                                  l.name === c.primary_location_name ||
+                                  `${l.drawing_code ?? ""} ${l.name}`.trim() === c.primary_location_name,
+                              );
+                              if (matched) setEditLocationId(matched.id);
+                            }
+                          })
+                          .catch(() => {});
+                      } else if (!primaryLoc?.location_id && c.primary_location_name) {
+                        const matched = allLocations.find(
+                          (l) =>
+                            l.name === c.primary_location_name ||
+                            `${l.drawing_code ?? ""} ${l.name}`.trim() === c.primary_location_name,
+                        );
+                        if (matched) setEditLocationId(matched.id);
+                      }
+                    }}
+                    className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined !text-[15px]">edit</span>
+                    <span>編輯</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                {(() => {
+                  const primaryLoc = c.locations?.find((l: any) => l.is_primary) ?? c.locations?.[0] ?? null;
+                  const primaryLabel =
+                    c.primary_location_name ||
+                    (primaryLoc
+                      ? [primaryLoc.drawing_code, primaryLoc.location_name].filter(Boolean).join(" ")
+                      : null);
+                  return (
+                    <span className="px-3 py-1 rounded-lg bg-primary-light text-primary text-sm font-semibold">
+                      {primaryLabel ?? "未指定主要區域"}
+                    </span>
+                  );
+                })()}
+                {c.location_detail && (
+                  <span className="text-sm text-ink-muted">詳細位置：{c.location_detail}</span>
+                )}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {(() => {
-                const primaryLoc = c.locations?.find((l: any) => l.is_primary) ?? c.locations?.[0] ?? null;
-                const primaryLabel =
-                  c.primary_location_name ||
-                  (primaryLoc
-                    ? [primaryLoc.drawing_code, primaryLoc.location_name].filter(Boolean).join(" ")
-                    : null);
-                return (
-                  <span className="px-3 py-1 rounded-lg bg-primary-light text-primary text-xs font-semibold">
-                    {primaryLabel ?? "未指定主要區域"}
+            {/* 問題與處置說明 */}
+            <div className="pt-4 border-t border-border/60 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary text-[20px]">description</span>
+                  <span>問題與處置說明</span>
+                </h2>
+                {canEditInfo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditDesc(c.description ?? "");
+                      setEditMethod(c.improvement_method ?? "");
+                      setEditRemark(c.remark ?? "");
+                      setEditTrade(c.trade_id ?? "");
+                      setEditSymptom(c.symptom_id ?? "");
+                      setEditCause(c.cause_id ?? "");
+                      setEditReporterParty(c.reporter_party_id ?? "我方");
+                      setEditPriority(c.priority ?? "general");
+                      setEditingProblem(true);
+                    }}
+                    className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined !text-[15px]">edit</span>
+                    <span>編輯</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="space-y-2 text-sm">
+                <div>
+                  <div className="text-xs text-ink-muted mb-0.5">缺失描述</div>
+                  <div className="text-ink font-medium leading-relaxed">{c.description}</div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60">
+                  <div>
+                    <span className="text-xs text-ink-muted">改善方法：</span>
+                    <span className="text-ink">{c.improvement_method ?? "—"}</span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-ink-muted">備註：</span>
+                    <span className="text-ink">{c.remark ?? "—"}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-border/60 text-sm">
+                <div>
+                  <span className="text-xs text-ink-muted block">工種</span>
+                  <span className="font-semibold text-ink">{c.trade_id ?? "—"}</span>
+                </div>
+                <div>
+                  <span className="text-xs text-ink-muted block">現象</span>
+                  <span className="font-semibold text-ink">{c.symptom_id ?? "—"}</span>
+                </div>
+                <div>
+                  <span className="text-xs text-ink-muted block">原因</span>
+                  <span className="font-semibold text-ink">{c.cause_id ?? "—"}</span>
+                </div>
+                <div>
+                  <span className="text-xs text-ink-muted block">提出方</span>
+                  <span className="font-semibold text-ink">{c.reporter_party_id ?? "我方"}</span>
+                </div>
+                <div>
+                  <span className="text-xs text-ink-muted block">提出日</span>
+                  <span className="font-mono-num font-semibold text-ink">
+                    {c.reported_at ? String(c.reported_at).slice(0, 10) : "—"}
                   </span>
-                );
-              })()}
-              {c.location_detail && (
-                <span className="text-sm text-ink-muted">詳細位置：{c.location_detail}</span>
-              )}
-            </div>
-          </div>
-
-          {/* 2. 問題與處置說明 */}
-          <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary text-[20px]">description</span>
-                <span>問題與處置說明</span>
-              </h2>
-              {canEditInfo && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditDesc(c.description ?? "");
-                    setEditMethod(c.improvement_method ?? "");
-                    setEditRemark(c.remark ?? "");
-                    setEditTrade(c.trade_id ?? "");
-                    setEditSymptom(c.symptom_id ?? "");
-                    setEditCause(c.cause_id ?? "");
-                    setEditReporterParty(c.reporter_party_id ?? "我方");
-                    setEditPriority(c.priority ?? "general");
-                    setEditingProblem(true);
-                  }}
-                  className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
-                >
-                  <span className="material-symbols-outlined !text-[15px]">edit</span>
-                  <span>編輯</span>
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-2 text-sm">
-              <div>
-                <div className="text-xs text-ink-muted mb-0.5">缺失描述</div>
-                <div className="text-ink font-medium leading-relaxed">{c.description}</div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60">
-                <div>
-                  <span className="text-xs text-ink-muted">改善方法：</span>
-                  <span className="text-ink">{c.improvement_method ?? "—"}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-ink-muted">備註：</span>
-                  <span className="text-ink">{c.remark ?? "—"}</span>
+                  <span className="text-xs text-ink-muted block">優先級</span>
+                  <span className="font-semibold text-ink">
+                    {c.priority === "general" ? "一般" : c.priority === "urgent" ? "急" : c.priority === "low" ? "低" : c.priority}
+                  </span>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-border/60 text-xs">
-              <div>
-                <span className="text-ink-muted block">工種</span>
-                <span className="font-semibold text-ink">{c.trade_id ?? "—"}</span>
+            {/* 處理資訊 */}
+            <div className="pt-4 border-t border-border/60 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary text-[20px]">engineering</span>
+                  <span>處理資訊</span>
+                </h2>
+                {canEditInfo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditEngineerId(c.responsible_engineer_id ?? "");
+                      setEditContractorPartyId(c.contractor_party_id ?? "");
+                      setEditContractorContactId((c.contractor_contact_id ?? "").replace(/[（）()]/g, "").trim());
+                      setEditDueDate(c.due_date ? String(c.due_date).slice(0, 10) : "");
+                      setEditingProcessing(true);
+                    }}
+                    className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined !text-[15px]">edit</span>
+                    <span>編輯</span>
+                  </button>
+                )}
               </div>
-              <div>
-                <span className="text-ink-muted block">現象</span>
-                <span className="font-semibold text-ink">{c.symptom_id ?? "—"}</span>
-              </div>
-              <div>
-                <span className="text-ink-muted block">原因</span>
-                <span className="font-semibold text-ink">{c.cause_id ?? "—"}</span>
-              </div>
-              <div>
-                <span className="text-ink-muted block">提出方</span>
-                <span className="font-semibold text-ink">{c.reporter_party_id ?? "我方"}</span>
-              </div>
-              <div>
-                <span className="text-ink-muted block">提出日</span>
-                <span className="font-mono-num font-semibold text-ink">
-                  {c.reported_at ? String(c.reported_at).slice(0, 10) : "—"}
-                </span>
-              </div>
-              <div>
-                <span className="text-ink-muted block">優先級</span>
-                <span className="font-semibold text-ink">
-                  {c.priority === "general" ? "一般" : c.priority === "urgent" ? "急" : c.priority === "low" ? "低" : c.priority}
-                </span>
+              <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm">
+                <div>
+                  <span className="text-xs text-ink-muted block">負責工程師</span>
+                  <span className="font-semibold text-ink">{c.responsible_engineer_id ?? "未指派"}</span>
+                </div>
+                {(() => {
+                  const matched = contractors.find(
+                    (o) => o.id === c.contractor_party_id || o.name === c.contractor_party_id
+                  );
+                  const contractorDisplayName = matched?.name?.trim() || c.contractor_party_id?.trim() || "—";
+                  const contactName = matched?.contact_name?.trim() || c.contractor_contact_id?.trim() || "—";
+                  const contactPhone = matched?.contact_phone?.trim() ?? "";
+                  return (
+                    <>
+                      <div>
+                        <span className="text-xs text-ink-muted block">承攬商</span>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="font-semibold text-ink">{contractorDisplayName}</span>
+                          {(contactPhone || c.contractor_party_id) && (
+                            <a
+                              href={`tel:${contactPhone || c.contractor_contact_id || "0900000000"}`}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-primary/40 bg-primary-light/50 text-primary text-[11px] font-semibold hover:bg-primary-light"
+                            >
+                              <span className="material-symbols-outlined !text-[13px]">call</span>
+                              <span>致電</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-xs text-ink-muted block">承攬負責人 / 聯繫方式</span>
+                        <span className="font-semibold text-ink">
+                          {contactName}
+                          {contactPhone ? ` / ${contactPhone}` : ""}
+                        </span>
+                      </div>
+                    </>
+                  );
+                })()}
+                <div>
+                  <span className="text-xs text-ink-muted block">預計改善日</span>
+                  <span className="font-mono-num font-semibold text-ink">
+                    {c.due_date ? String(c.due_date).slice(0, 10) : "—"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-xs text-ink-muted block">提交時間</span>
+                  <span className="font-mono-num text-ink-muted">
+                    {c.submitted_at ? String(c.submitted_at).slice(0, 10) : "—"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-xs text-ink-muted block">內部／外部結案</span>
+                  <span className="font-mono-num text-ink-muted">
+                    {c.internally_closed_at ? String(c.internally_closed_at).slice(0, 10) : "—"} /{" "}
+                    {c.externally_closed_at ? String(c.externally_closed_at).slice(0, 10) : "—"}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -1415,7 +1519,11 @@ export default function CaseDetail() {
             )}
           </div>
 
-          {/* 4. 進度紀錄（一句話回報） */}
+        </section>
+
+        {/* 右欄：進度紀錄、案件進程與稽核軌跡 */}
+        <aside className="w-full lg:w-[42%] flex flex-col gap-4">
+          {/* 1. 進度紀錄（一句話回報） */}
           <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-3">
             <h2 className="text-base font-semibold text-ink flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[20px]">chat</span>
@@ -1443,7 +1551,7 @@ export default function CaseDetail() {
                 目前狀態已鎖定新增進度（僅「處理中」可回報現場進度）。
               </div>
             )}
-            <ul className="divide-y divide-border/60 text-sm">
+            <ul className="divide-y divide-border/60 text-sm max-h-80 overflow-y-auto pr-1">
               {(c.updates ?? []).map((u: any) => (
                 <li key={u.id} className="py-2.5 flex items-baseline justify-between gap-3">
                   <span className="text-ink">{u.body}</span>
@@ -1456,76 +1564,6 @@ export default function CaseDetail() {
                 <li className="py-3 text-xs text-ink-muted">尚無進度紀錄</li>
               )}
             </ul>
-          </div>
-        </section>
-
-        {/* 右欄：處理資訊、卡關狀態、處理歷時與稽核軌跡 */}
-        <aside className="w-full lg:w-[42%] flex flex-col gap-4">
-          {/* 1. 處理資訊 */}
-          <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-3">
-            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[20px]">engineering</span>
-              <span>處理資訊</span>
-            </h2>
-            <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm">
-              <div>
-                <span className="text-xs text-ink-muted block">負責工程師</span>
-                <span className="font-semibold text-ink">{c.responsible_engineer_id ?? "未指派"}</span>
-              </div>
-              {(() => {
-                const matched = contractors.find(
-                  (o) => o.id === c.contractor_party_id || o.name === c.contractor_party_id
-                );
-                const contractorDisplayName = matched?.name ?? c.contractor_party_id ?? "—";
-                const contactName = matched?.contact_name ?? c.contractor_contact_id ?? "—";
-                const contactPhone = matched?.contact_phone ?? "";
-                return (
-                  <>
-                    <div>
-                      <span className="text-xs text-ink-muted block">承攬商</span>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="font-semibold text-ink">{contractorDisplayName}</span>
-                        {(contactPhone || c.contractor_party_id) && (
-                          <a
-                            href={`tel:${contactPhone || c.contractor_contact_id || "0900000000"}`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-primary/40 bg-primary-light/50 text-primary text-[11px] font-semibold hover:bg-primary-light"
-                          >
-                            <span className="material-symbols-outlined !text-[13px]">call</span>
-                            <span>致電</span>
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                    <div>
-                      <span className="text-xs text-ink-muted block">承攬負責人 / 聯繫方式</span>
-                      <span className="font-semibold text-ink">
-                        {contactName}
-                        {contactPhone ? `（${contactPhone}）` : ""}
-                      </span>
-                    </div>
-                  </>
-                );
-              })()}
-              <div>
-                <span className="text-xs text-ink-muted block">預計改善日</span>
-                <span className="font-mono-num font-semibold text-ink">
-                  {c.due_date ? String(c.due_date).slice(0, 10) : "—"}
-                </span>
-              </div>
-              <div>
-                <span className="text-xs text-ink-muted block">提交時間</span>
-                <span className="font-mono-num text-ink-muted">
-                  {c.submitted_at ? String(c.submitted_at).slice(0, 10) : "—"}
-                </span>
-              </div>
-              <div>
-                <span className="text-xs text-ink-muted block">內部／外部結案</span>
-                <span className="font-mono-num text-ink-muted">
-                  {c.internally_closed_at ? String(c.internally_closed_at).slice(0, 10) : "—"} /{" "}
-                  {c.externally_closed_at ? String(c.externally_closed_at).slice(0, 10) : "—"}
-                </span>
-              </div>
-            </div>
           </div>
 
           {/* 2. 案件進程步驟條（6 階段＋卡關整合展開）＋ 分色可篩選稽核軌跡 */}
@@ -1749,7 +1787,7 @@ export default function CaseDetail() {
                   </div>
 
                   {/* 統一黑色精簡稽核軌跡（含建案與匯入基準紀錄） */}
-                  <ul className="space-y-2.5 text-xs max-h-80 overflow-y-auto pr-1">
+                  <ul className="divide-y divide-border/60 text-sm max-h-80 overflow-y-auto pr-1">
                     {filteredLogs.map((log: any) => {
                       const isBlockerLog = log.action === "blocker_start" || log.action === "blocker_end";
 
@@ -1792,24 +1830,24 @@ export default function CaseDetail() {
                           onClick={() => {
                             if (isBlockerLog && activeBlockers.length > 0) setBlockerDetailOpen(true);
                           }}
-                          className={`border-l-2 border-ink/25 pl-3 py-0.5 ${
-                            isBlockerLog && activeBlockers.length > 0 ? "cursor-pointer hover:bg-surface-muted/60 rounded-r" : ""
+                          className={`py-2.5 flex items-baseline justify-between gap-3 ${
+                            isBlockerLog && activeBlockers.length > 0 ? "cursor-pointer hover:bg-surface-muted/60 rounded px-1 -mx-1" : ""
                           }`}
                         >
-                          <div className="font-semibold text-ink">
-                            {actionLabel}
+                          <div className="min-w-0">
+                            <div className="text-ink">{actionLabel}</div>
+                            {log.reason && (
+                              <div className="text-xs text-ink-muted mt-0.5">說明：{log.reason}</div>
+                            )}
                           </div>
-                          {log.reason && (
-                            <div className="text-ink-muted mt-0.5">說明：{log.reason}</div>
-                          )}
-                          <div className="text-ink-muted font-mono-num text-[11px]">
-                            {log.actor_id} · {String(log.occurred_at).slice(0, 19)}
-                          </div>
+                          <span className="text-xs font-mono-num text-ink-muted shrink-0">
+                            {log.actor_id} · {String(log.occurred_at).slice(0, 16)}
+                          </span>
                         </li>
                       );
                     })}
                     {filteredLogs.length === 0 && (
-                      <li className="text-ink-muted">尚無稽核紀錄</li>
+                      <li className="py-3 text-xs text-ink-muted">尚無稽核紀錄</li>
                     )}
                   </ul>
                 </>
@@ -1859,13 +1897,18 @@ export default function CaseDetail() {
                 <label className="block text-xs font-semibold text-ink mb-1">
                   承攬商 <span className="text-danger">*</span>
                 </label>
-                <input
-                  type="text"
-                  required={c.status !== "processing"}
+                <StitchSelect
+                  ariaLabel="承攬商"
                   value={assignContractor}
-                  onChange={(e) => setAssignContractor(e.target.value)}
-                  placeholder="例：宏達機電工程行"
-                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
+                  onChange={setAssignContractor}
+                  options={[
+                    { value: "", label: "未指定" },
+                    ...contractors.map((o) => ({ value: o.id, label: o.name })),
+                    ...(assignContractor &&
+                    !contractors.some((o) => o.id === assignContractor || o.name === assignContractor)
+                      ? [{ value: assignContractor, label: assignContractor }]
+                      : []),
+                  ]}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -2296,6 +2339,139 @@ export default function CaseDetail() {
                     });
                     setEditingProblem(false);
                     setMsg("已更新問題與處置說明");
+                    load();
+                  } catch (err) {
+                    setError(String((err as Error)?.message ?? err));
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+              >
+                儲存變更
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 編輯處理資訊 Pop-out 彈窗 */}
+      {editingProcessing && (
+        <div
+          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditingProcessing(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-ink">編輯處理資訊 — {c.case_no}</h3>
+              <button
+                type="button"
+                onClick={() => setEditingProcessing(false)}
+                className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div className="space-y-3 text-sm">
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1">
+                  負責工程師{!isPM && <span className="ml-1 text-ink-muted font-normal">（僅管理層可調整）</span>}
+                </label>
+                <StitchSelect
+                  ariaLabel="負責工程師"
+                  value={editEngineerId}
+                  onChange={setEditEngineerId}
+                  disabled={!isPM}
+                  options={[
+                    { value: "", label: "未指派" },
+                    { value: "eng_1", label: "eng_1（黃俊堅）" },
+                    { value: "eng_2", label: "eng_2（黃慶文）" },
+                    { value: "eng_3", label: "eng_3（張豪顯）" },
+                    { value: "eng_4", label: "eng_4（林志明）" },
+                    { value: "eng_5", label: "eng_5（陳冠宇）" },
+                    ...(editEngineerId &&
+                    !["eng_1", "eng_2", "eng_3", "eng_4", "eng_5"].includes(editEngineerId)
+                      ? [{ value: editEngineerId, label: editEngineerId }]
+                      : []),
+                  ]}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1">承攬商</label>
+                <StitchSelect
+                  ariaLabel="承攬商"
+                  value={editContractorPartyId}
+                  onChange={(nextId) => {
+                    setEditContractorPartyId(nextId);
+                    const matched = contractors.find((o) => o.id === nextId || o.name === nextId);
+                    if (!nextId) {
+                      setEditContractorContactId("");
+                    } else if (matched) {
+                      const contactParts = [
+                        matched.contact_name?.trim(),
+                        matched.contact_phone?.trim(),
+                      ].filter(Boolean);
+                      setEditContractorContactId(contactParts.join(" / "));
+                    }
+                  }}
+                  options={[
+                    { value: "", label: "未指定" },
+                    ...contractors.map((o) => ({ value: o.id, label: o.name })),
+                    ...(editContractorPartyId &&
+                    !contractors.some((o) => o.id === editContractorPartyId || o.name === editContractorPartyId)
+                      ? [{ value: editContractorPartyId, label: editContractorPartyId }]
+                      : []),
+                  ]}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1">承攬負責人 / 聯繫方式</label>
+                <input
+                  value={editContractorContactId}
+                  onChange={(e) => setEditContractorContactId(e.target.value)}
+                  placeholder="承攬負責人姓名或電話"
+                  className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1">預計改善日</label>
+                <input
+                  type="date"
+                  value={editDueDate}
+                  onChange={(e) => setEditDueDate(e.target.value)}
+                  className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingProcessing(false)}
+                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  setError(null);
+                  try {
+                    await patchCase(c.id, {
+                      ...(isPM ? { responsible_engineer_id: editEngineerId.trim() || null } : {}),
+                      contractor_party_id: editContractorPartyId.trim() || null,
+                      contractor_contact_id: editContractorContactId.trim() || null,
+                      due_date: editDueDate || null,
+                      changed_by: actor,
+                    });
+                    setEditingProcessing(false);
+                    setMsg("已更新處理資訊");
                     load();
                   } catch (err) {
                     setError(String((err as Error)?.message ?? err));
@@ -2832,17 +3008,88 @@ export default function CaseDetail() {
         </div>
       )}
 
+      {/* 選擇簽核判定彈窗（手機版關卡 1 快捷操作） */}
+      {showTriageChoice && (
+        <div
+          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowTriageChoice(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+          >
+            <h3 className="text-lg font-bold text-ink">選擇簽核判定 — {c.case_no}</h3>
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowTriageChoice(false);
+                  setShowAssign(true);
+                }}
+                className="w-full h-11 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+              >
+                <span className="material-symbols-outlined !text-[18px]">how_to_reg</span>
+                <span>確認簽核並派工</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowTriageChoice(false);
+                  setRejectMode("return");
+                  setRejectReason("");
+                }}
+                className="w-full h-11 px-4 rounded-lg border border-warning/60 bg-surface hover:bg-warning-bg/50 text-warning text-sm font-semibold"
+              >
+                退回補件
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowTriageChoice(false);
+                  setShowMerge(true);
+                }}
+                className="w-full h-11 px-4 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold"
+              >
+                判定重複
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowTriageChoice(false);
+                  setRejectMode("void");
+                  setRejectReason("");
+                }}
+                className="w-full h-11 px-4 rounded-lg border border-danger/50 bg-surface hover:bg-danger-bg/40 text-danger text-sm font-semibold"
+              >
+                作廢
+              </button>
+            </div>
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setShowTriageChoice(false)}
+                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+              >
+                取消
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* M3 手機版底部快捷操作列 */}
       {!isTerminal && (
         <div className="md:hidden fixed bottom-[72px] left-0 right-0 z-30 bg-surface/95 backdrop-blur-sm border-t border-border px-3 py-2 flex items-center gap-2 shadow-sm">
-          {isPM && (c.status === "new" || c.status === "pending_triage") ? (
+          {isPM && (c.status === "new" || c.status === "pending_triage" || c.status === "returned_triage") ? (
             <button
               type="button"
-              onClick={() => setShowAssign(true)}
+              onClick={() => setShowTriageChoice(true)}
               className="flex-1 h-11 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5"
             >
               <span className="material-symbols-outlined !text-[18px]">how_to_reg</span>
-              <span>確認簽核並進入追蹤</span>
+              <span>選擇簽核判定</span>
             </button>
           ) : isPM && c.status === "submitted" ? (
             <>

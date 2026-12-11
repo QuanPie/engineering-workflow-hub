@@ -231,6 +231,16 @@ export default function AdminSettings({
     },
   };
 
+  const [editingOverride, setEditingOverride] = useState(false);
+  const [draftOverride, setDraftOverride] = useState<Record<string, boolean> | null>(null);
+  const [confirmResetPerm, setConfirmResetPerm] = useState(false);
+
+  const handleSelectOverrideUser = (nextUserId: string) => {
+    setSelectedUserId(nextUserId);
+    setEditingOverride(false);
+    setDraftOverride(null);
+  };
+
   return (
     <div className="space-y-5 pb-12">
       <div>
@@ -391,7 +401,7 @@ export default function AdminSettings({
             </div>
           </div>
         </div>
-      ) : (
+      ) : tab === "areas" ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* 左側：區域編號與名稱清單 */}
           <div className="lg:col-span-5 bg-white rounded-xl border border-[#C3C6D1] p-4 space-y-4">
@@ -488,7 +498,7 @@ export default function AdminSettings({
             </div>
           </div>
         </div>
-      )}
+      ) : null}
 
       <ConfirmDialog
         open={Boolean(toggleTarget)}
@@ -638,12 +648,8 @@ export default function AdminSettings({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setPermissions(DEFAULT_PERMISSIONS);
-                  localStorage.setItem(PERM_STORAGE_KEY, JSON.stringify(DEFAULT_PERMISSIONS));
-                  setPermToast("已重設為系統預設權限矩陣");
-                }}
-                className="h-10 px-3.5 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#121C2A]"
+                onClick={() => setConfirmResetPerm(true)}
+                className="h-10 px-3.5 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#121C2A] cursor-pointer"
               >
                 重設預設
               </button>
@@ -731,62 +737,80 @@ export default function AdminSettings({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    {targetUser && overrideCount > 0 && (
+                    {!editingOverride ? (
                       <button
                         type="button"
                         onClick={() => {
-                          const next = { ...userOverrides };
-                          delete next[targetUser.id];
-                          setUserOverrides(next);
-                          localStorage.setItem(USER_PERM_OVERRIDE_KEY, JSON.stringify(next));
-                          setPermToast(`已將「${targetUser.name}」恢復為角色預設權限`);
+                          setDraftOverride({ ...(userOverrides[targetUser?.id ?? ""] ?? {}) });
+                          setEditingOverride(true);
                         }}
-                        className="h-9 px-3 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#424750]"
+                        className="h-9 px-4 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#121C2A] cursor-pointer"
                       >
-                        恢復角色預設
+                        編輯微調
                       </button>
+                    ) : (
+                      <>
+                        {targetUser && Object.keys(draftOverride ?? {}).length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setDraftOverride({})}
+                            className="h-9 px-3 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#424750] cursor-pointer"
+                          >
+                            恢復角色預設
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingOverride(false);
+                            setDraftOverride(null);
+                          }}
+                          className="h-9 px-3 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#424750] cursor-pointer"
+                        >
+                          取消
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!targetUser) return;
+                            const nextOverrides = { ...userOverrides };
+                            if (draftOverride && Object.keys(draftOverride).length > 0) {
+                              nextOverrides[targetUser.id] = draftOverride;
+                            } else {
+                              delete nextOverrides[targetUser.id];
+                            }
+                            setUserOverrides(nextOverrides);
+                            localStorage.setItem(USER_PERM_OVERRIDE_KEY, JSON.stringify(nextOverrides));
+                            setEditingOverride(false);
+                            setDraftOverride(null);
+                            setPermToast(`已儲存「${targetUser.name}」的個人權限微調`);
+                          }}
+                          className="h-9 px-4 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          儲存帳號微調
+                        </button>
+                      </>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        localStorage.setItem(USER_PERM_OVERRIDE_KEY, JSON.stringify(userOverrides));
-                        setPermToast(`已儲存「${targetUser?.name ?? ""}」的個人權限微調`);
-                      }}
-                      className="h-9 px-4 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-xs font-semibold"
-                    >
-                      儲存帳號微調
-                    </button>
                   </div>
                 </div>
 
-                {/* 使用者選擇 Chips */}
-                <div className="flex flex-wrap gap-2">
-                  {users.map((u) => {
-                    const active = targetUser?.id === u.id;
-                    const count = Object.keys(userOverrides[u.id] ?? {}).length;
-                    return (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => setSelectedUserId(u.id)}
-                        className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-2 transition-colors ${
-                          active
-                            ? "bg-[#EFF4FF] border-[#1E4F8A] text-[#1E4F8A]"
-                            : "bg-white border-[#C3C6D1] text-[#424750] hover:bg-slate-50"
-                        }`}
-                      >
-                        <span>{u.name}</span>
-                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-[#424750] text-[11px] font-normal">
-                          {u.role}
-                        </span>
-                        {count > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[#1E4F8A] text-white text-[10px] font-mono-num">
-                            +{count} 微調
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                {/* 使用者選擇下拉選單 */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-xs font-semibold text-[#424750]">選擇帳號：</span>
+                  <StitchSelect
+                    ariaLabel="選擇微調權限帳號"
+                    value={targetUser?.id ?? ""}
+                    onChange={handleSelectOverrideUser}
+                    className="w-72"
+                    buttonClassName="h-9 px-3 text-xs"
+                    options={users.map((u) => {
+                      const count = Object.keys(userOverrides[u.id] ?? {}).length;
+                      return {
+                        value: u.id,
+                        label: `${u.name}（${u.role}）${count > 0 ? ` · +${count} 微調` : ""}`,
+                      };
+                    })}
+                  />
                 </div>
 
                 {targetUser && (
@@ -807,35 +831,48 @@ export default function AdminSettings({
                       <tbody className="divide-y divide-[#C3C6D1]/50">
                         {permissions.map((row) => {
                           const baseAllowed = row.roles[targetUser.role];
+                          const activeMap = editingOverride ? (draftOverride ?? {}) : currentOverrides;
                           const hasOverride = Object.prototype.hasOwnProperty.call(
-                            currentOverrides,
+                            activeMap,
                             row.id,
                           );
-                          const effective = hasOverride ? currentOverrides[row.id] : baseAllowed;
+                          const effective = hasOverride ? activeMap[row.id] : baseAllowed;
                           return (
                             <tr key={row.id} className="hover:bg-[#F8F9FF]">
                               <td className="px-4 py-2.5 font-semibold text-[#121C2A] whitespace-nowrap">
                                 {row.page}
                               </td>
                               <td className="px-4 py-2.5 text-xs text-[#424750]">{row.action}</td>
-                              <td className="px-4 py-2.5 text-center text-xs text-[#424750]">
-                                {baseAllowed ? "允許" : "停用"}
+                              <td className="px-4 py-2.5 text-center">
+                                <input
+                                  type="checkbox"
+                                  checked={baseAllowed}
+                                  disabled
+                                  aria-label={`角色預設 ${targetUser.role}`}
+                                  className="h-4 w-4 rounded border-[#C3C6D1] accent-[#1E4F8A] opacity-60 cursor-not-allowed"
+                                />
                               </td>
                               <td className="px-4 py-2.5 text-center">
-                                <label className="inline-flex items-center gap-2 cursor-pointer">
+                                <label
+                                  className={`inline-flex items-center gap-2 ${
+                                    editingOverride ? "cursor-pointer" : "cursor-not-allowed opacity-70"
+                                  }`}
+                                >
                                   <input
                                     type="checkbox"
                                     checked={effective}
+                                    disabled={!editingOverride}
                                     onChange={() => {
+                                      if (!editingOverride) return;
                                       const nextVal = !effective;
-                                      setUserOverrides((prev) => {
-                                        const userMap = { ...(prev[targetUser.id] ?? {}) };
+                                      setDraftOverride((prev) => {
+                                        const userMap = { ...(prev ?? {}) };
                                         if (nextVal === baseAllowed) {
                                           delete userMap[row.id];
                                         } else {
                                           userMap[row.id] = nextVal;
                                         }
-                                        return { ...prev, [targetUser.id]: userMap };
+                                        return userMap;
                                       });
                                     }}
                                     className="w-4 h-4 rounded border-[#C3C6D1] text-[#1E4F8A] focus:ring-[#1E4F8A]"
@@ -875,6 +912,20 @@ export default function AdminSettings({
           </button>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmResetPerm}
+        title="確認重設預設權限"
+        description="確定要將所有角色的頁面與操作權限重設為系統預設值嗎？目前自訂的權限矩陣設定將會被覆蓋。"
+        confirmLabel="確認重設"
+        danger
+        onConfirm={() => {
+          setPermissions(DEFAULT_PERMISSIONS);
+          localStorage.setItem(PERM_STORAGE_KEY, JSON.stringify(DEFAULT_PERMISSIONS));
+          setConfirmResetPerm(false);
+          setPermToast("已重設為系統預設權限矩陣");
+        }}
+        onCancel={() => setConfirmResetPerm(false)}
+      />
     </div>
   );
 }

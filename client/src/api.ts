@@ -22,6 +22,14 @@ export async function api<T>(path: string, opts?: RequestInit): Promise<T> {
   const res = await fetch(path, { ...opts, headers });
   const data = (await res.json().catch(() => ({}))) as any;
   if (!res.ok) {
+    if (res.status === 401 && !path.startsWith("/api/auth/login")) {
+      localStorage.removeItem("eng_token");
+      localStorage.removeItem("eng_actor");
+      localStorage.removeItem("eng_role");
+      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+        window.location.href = "/login";
+      }
+    }
     throw new Error(data?.message ?? data?.error ?? `HTTP ${res.status}`);
   }
   return data as T;
@@ -205,9 +213,9 @@ export const attachCaseLocation = (caseId: string, body: { location_id: string; 
 export interface ContractorItem {
   id: string;
   name: string;
-  tax_id: string | null;
   contact_name: string | null;
   contact_phone: string | null;
+  work_types: string[];
   created_at: string;
   updated_at: string;
 }
@@ -217,9 +225,9 @@ export const listContractors = () =>
 
 export const createContractor = (body: {
   name: string;
-  tax_id?: string | null;
   contact_name?: string | null;
   contact_phone?: string | null;
+  work_types?: string[];
 }) =>
   api<{ data: ContractorItem }>("/api/contractors", {
     method: "POST",
@@ -230,9 +238,9 @@ export const updateContractor = (
   id: string,
   body: {
     name?: string;
-    tax_id?: string | null;
     contact_name?: string | null;
     contact_phone?: string | null;
+    work_types?: string[];
   }
 ) =>
   api<{ data: ContractorItem }>(`/api/contractors/${id}`, {
