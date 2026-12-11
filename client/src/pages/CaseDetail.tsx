@@ -909,11 +909,23 @@ export default function CaseDetail() {
           <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
             <button
               type="button"
-              onClick={() => setShowBlocker(true)}
-              className="hidden md:inline-flex h-9 px-3 rounded-lg border border-warning/50 bg-warning-bg/60 hover:bg-warning-bg text-xs font-semibold text-warning items-center gap-1"
+              onClick={() => {
+                if (activeBlockers.length > 0) {
+                  setEndBlockerTarget(activeBlockers[0]);
+                } else {
+                  setShowBlocker(true);
+                }
+              }}
+              className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 ${
+                activeBlockers.length > 0
+                  ? "border-success/50 bg-success-bg/60 hover:bg-success-bg text-success"
+                  : "border-warning/50 bg-warning-bg/60 hover:bg-warning-bg text-warning"
+              }`}
             >
-              <span className="material-symbols-outlined !text-[15px]">block</span>
-              <span>登記卡關</span>
+              <span className="material-symbols-outlined !text-[15px]">
+                {activeBlockers.length > 0 ? "check_circle" : "block"}
+              </span>
+              <span>{activeBlockers.length > 0 ? "結束卡關" : "登記卡關"}</span>
             </button>
             {isPM && (
               <>
@@ -941,8 +953,10 @@ export default function CaseDetail() {
             )}
             <button
               type="button"
+              disabled={activeBlockers.length > 0}
+              title={activeBlockers.length > 0 ? "卡關中無法提交驗證，請先結束卡關" : undefined}
               onClick={() => navigate(`/cases/${c.id}/submit`)}
-              className={`hidden md:inline-flex h-9 px-4 rounded-lg text-xs font-semibold items-center gap-1 transition-colors ${
+              className={`hidden md:inline-flex h-9 px-4 rounded-lg text-xs font-semibold items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 readyToSubmit
                   ? "bg-success hover:opacity-90 text-white"
                   : "bg-primary hover:bg-primary-hover text-white"
@@ -1757,9 +1771,9 @@ export default function CaseDetail() {
                     </div>
 
                     {hasActiveBlocker && blockerDetailOpen && (
-                      <div className="px-3 pb-3 pt-1 space-y-2 border-t border-orange-200/80 text-xs">
+                      <div className="px-3 pb-3 pt-2 space-y-2 border-t border-orange-200/80 text-xs">
                         {activeBlockers.map((b: any) => (
-                          <div key={b.id} className="bg-surface rounded-lg p-2.5 border border-orange-200 space-y-1.5">
+                          <div key={b.id} className="space-y-1">
                             <div className="font-semibold text-ink">
                               原因：{b.reason_category}
                               {b.note && <span className="font-normal text-ink-muted ml-1.5">（{b.note}）</span>}
@@ -1770,16 +1784,6 @@ export default function CaseDetail() {
                                 預計可開始日：{b.expected_resume_date ? String(b.expected_resume_date).slice(0, 10) : "—"}
                               </span>
                             </div>
-                            {canEditFieldWork && (
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => setEndBlockerTarget(b)}
-                                className="w-full h-8 rounded-md border border-orange-400 bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-semibold transition-colors disabled:opacity-50"
-                              >
-                                結束卡關
-                              </button>
-                            )}
                           </div>
                         ))}
                       </div>
@@ -1834,7 +1838,7 @@ export default function CaseDetail() {
                             isBlockerLog && activeBlockers.length > 0 ? "cursor-pointer hover:bg-surface-muted/60 rounded px-1 -mx-1" : ""
                           }`}
                         >
-                          <div className="min-w-0">
+                          <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
                             <div className="text-ink">{actionLabel}</div>
                             {log.reason && (
                               <div className="text-xs text-ink-muted mt-0.5">說明：{log.reason}</div>
@@ -3129,17 +3133,31 @@ export default function CaseDetail() {
             <>
               <button
                 type="button"
-                onClick={() => setShowBlocker(true)}
-                className="flex-1 h-11 rounded-lg border border-warning/50 bg-warning-bg/60 text-warning text-sm font-semibold inline-flex items-center justify-center gap-1"
+                onClick={() => {
+                  if (activeBlockers.length > 0) {
+                    setEndBlockerTarget(activeBlockers[0]);
+                  } else {
+                    setShowBlocker(true);
+                  }
+                }}
+                className={`flex-1 h-11 rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-1 ${
+                  activeBlockers.length > 0
+                    ? "border-success/50 bg-success-bg/60 text-success"
+                    : "border-warning/50 bg-warning-bg/60 text-warning"
+                }`}
               >
-                <span className="material-symbols-outlined !text-[18px]">block</span>
-                <span>登記卡關</span>
+                <span className="material-symbols-outlined !text-[18px]">
+                  {activeBlockers.length > 0 ? "check_circle" : "block"}
+                </span>
+                <span>{activeBlockers.length > 0 ? "結束卡關" : "登記卡關"}</span>
               </button>
               {c.status === "processing" && (
                 <button
                   type="button"
+                  disabled={activeBlockers.length > 0}
+                  title={activeBlockers.length > 0 ? "卡關中無法提交驗證，請先結束卡關" : undefined}
                   onClick={() => navigate(`/cases/${c.id}/submit`)}
-                  className="flex-1 h-11 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center justify-center gap-1"
+                  className="flex-1 h-11 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <span className="material-symbols-outlined !text-[18px]">task_alt</span>
                   <span>提交驗證</span>
