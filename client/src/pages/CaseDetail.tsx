@@ -918,7 +918,7 @@ export default function CaseDetail() {
               }}
               className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
                 activeBlockers.length > 0
-                  ? "border-transparent bg-amber-700 text-white hover:bg-amber-800"
+                  ? "border-amber-600 bg-white text-amber-600 hover:bg-amber-50"
                   : "border-warning/60 bg-white text-warning hover:bg-warning-bg/50"
               }`}
             >
@@ -3142,7 +3142,7 @@ export default function CaseDetail() {
                 }}
                 className={`flex-1 h-11 rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
                   activeBlockers.length > 0
-                    ? "border-transparent bg-amber-700 text-white hover:bg-amber-800"
+                    ? "border-amber-600 bg-white text-amber-600 hover:bg-amber-50"
                     : "border-warning/60 bg-white text-warning hover:bg-warning-bg/50"
                 }`}
               >
