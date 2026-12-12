@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { createHandover, listCases } from "../api";
+import { addHandoverCases, createHandover, listCases, listHandovers } from "../api";
 import type { Case } from "../types";
 import { StitchSelect } from "../components/StitchSelect";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
@@ -80,6 +80,16 @@ export default function CaseList() {
   const [page, setPage] = useState(1);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [handovers, setHandovers] = useState<any[]>([]);
+  const [handoverId, setHandoverId] = useState("");
+  const [showAddToHandover, setShowAddToHandover] = useState(false);
+  const [targetHandoverId, setTargetHandoverId] = useState("");
+  const [addingToHandover, setAddingToHandover] = useState(false);
+  const [showCreateHandover, setShowCreateHandover] = useState(false);
+  const [newHandoverName, setNewHandoverName] = useState("");
+  const [newHandoverDate, setNewHandoverDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [confirmingHandover, setConfirmingHandover] = useState(false);
+  const [creatingHandover, setCreatingHandover] = useState(false);
 
   useEffect(() => {
     setStatus(searchParams.get("status") ?? "");
@@ -106,6 +116,12 @@ export default function CaseList() {
       .then((r) => setCases(r.data ?? []))
       .catch((e) => setError(String((e as Error)?.message ?? e)));
   }, [status, tab, emergencyOnly]);
+
+  useEffect(() => {
+    listHandovers()
+      .then((r) => setHandovers(r.data ?? []))
+      .catch(() => {});
+  }, []);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -148,12 +164,16 @@ export default function CaseList() {
     if (overdueOnly) count++;
     if (blockedOnly) count++;
     if (unclassifiedOnly) count++;
+    if (handoverId) count++;
     if (hideExternallyClosed && status !== "externally_closed") count++;
     return count;
-  }, [status, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, hideExternallyClosed]);
+  }, [status, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, handoverId, hideExternallyClosed]);
 
   const filtered = useMemo(() => {
     let rows = cases;
+    if (handoverId) {
+      rows = rows.filter((c: any) => (c.handover_ids ?? []).includes(handoverId));
+    }
     if (keyword.trim()) {
       rows = rows.filter((c) =>
         matchesFuzzyQuery(keyword, [
@@ -203,11 +223,11 @@ export default function CaseList() {
       rows = rows.filter((c) => c.status !== "externally_closed");
     }
     return rows;
-  }, [cases, keyword, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, hideExternallyClosed, status, today]);
+  }, [cases, keyword, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, handoverId, hideExternallyClosed, status, today]);
 
   useEffect(() => {
     setPage(1);
-  }, [keyword, status, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, hideExternallyClosed]);
+  }, [keyword, status, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, handoverId, hideExternallyClosed]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = useMemo(() => {
@@ -222,6 +242,7 @@ export default function CaseList() {
     setTrade("");
     setSymptom("");
     setContractor("");
+    setHandoverId("");
     setPriority("");
     setEngineer("");
     setEmergencyOnly(false);
@@ -265,6 +286,19 @@ export default function CaseList() {
           </span>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setNewHandoverName("");
+              setNewHandoverDate(today);
+              setConfirmingHandover(false);
+              setShowCreateHandover(true);
+            }}
+            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold transition-colors"
+          >
+            <span className="material-symbols-outlined text-[18px]">inventory_2</span>
+            <span>新增點交批次</span>
+          </button>
           <Link
             to="/report"
             className="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors"
@@ -437,6 +471,19 @@ export default function CaseList() {
                   ...engineerOptions.map((eng) => ({ value: eng, label: eng })),
                 ]}
               />
+
+              <StitchSelect
+                ariaLabel="點交批次"
+                value={handoverId}
+                onChange={setHandoverId}
+                options={[
+                  { value: "", label: "點交批次：全部" },
+                  ...handovers.map((h) => ({
+                    value: h.id,
+                    label: `${h.name}${h.planned_date ? ` (${String(h.planned_date).slice(0, 10)})` : ""}`,
+                  })),
+                ]}
+              />
             </div>
 
             {/* Toggle Chips & Reset */}
@@ -564,6 +611,7 @@ export default function CaseList() {
                 <th className="py-3 px-3 whitespace-nowrap">優先級</th>
                 <th className="py-3 px-3 whitespace-nowrap">負責工程師</th>
                 <th className="py-3 px-3 whitespace-nowrap">預計改善日</th>
+                <th className="py-3 px-3 whitespace-nowrap">點交批次</th>
                 <th className="py-3 pl-3 pr-4 whitespace-nowrap min-w-[80px]">可見範圍</th>
               </tr>
             </thead>
@@ -654,6 +702,15 @@ export default function CaseList() {
                         <div className="text-[11px] text-ink-muted/80">最初 {initDueStr.slice(5)}</div>
                       )}
                     </td>
+                    <td className="py-3 px-3 text-xs text-ink-muted whitespace-nowrap">
+                      {(c as any).handover_names?.length > 0 ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded bg-surface-muted text-ink font-medium">
+                          {(c as any).handover_names.join("、")}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                     <td className="py-3 pl-3 pr-4 text-xs whitespace-nowrap min-w-[80px]">
                       <span
                         className={`inline-flex items-center gap-1 font-medium ${
@@ -671,7 +728,7 @@ export default function CaseList() {
               })}
               {paged.length === 0 && (
                 <tr>
-                  <td colSpan={11} className="py-10 text-center text-sm text-ink-muted">
+                  <td colSpan={12} className="py-10 text-center text-sm text-ink-muted">
                     沒有符合條件的 Case
                   </td>
                 </tr>
@@ -722,16 +779,9 @@ export default function CaseList() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={async () => {
-                const ids = Array.from(selectedIds);
-                try {
-                  const name = `點交批次 ${new Date().toISOString().slice(0, 10)} (${ids.length}件)`;
-                  await createHandover({ name, case_ids: ids });
-                  setToast(`已建立點交批次「${name}」（可至點交管理指派工程師與登記結果）`);
-                  setSelectedIds(new Set());
-                } catch (e) {
-                  setError(String((e as Error)?.message ?? e));
-                }
+              onClick={() => {
+                setTargetHandoverId(handovers[0]?.id ?? "");
+                setShowAddToHandover(true);
               }}
               className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors"
             >
@@ -747,6 +797,202 @@ export default function CaseList() {
           </div>
         </div>
       )}
+      {/* 加入點交批次彈窗 */}
+      {showAddToHandover && (
+        <div
+          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowAddToHandover(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+          >
+            <h3 className="text-lg font-bold text-ink">加入點交批次（已選 {selectedIds.size} 筆）</h3>
+            <div className="space-y-3 text-sm">
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1">選擇點交批次</label>
+                {handovers.length > 0 ? (
+                  <StitchSelect
+                    ariaLabel="選擇點交批次"
+                    value={targetHandoverId}
+                    onChange={setTargetHandoverId}
+                    options={handovers.map((h) => ({
+                      value: h.id,
+                      label: `${h.name}${h.planned_date ? ` (${String(h.planned_date).slice(0, 10)})` : ""}`,
+                    }))}
+                  />
+                ) : (
+                  <div className="text-xs text-ink-muted py-2">
+                    目前尚無點交批次，請先點擊右上角「新增點交批次」。
+                  </div>
+                )}
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddToHandover(false)}
+                  className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  disabled={addingToHandover || !targetHandoverId}
+                  onClick={async () => {
+                    setAddingToHandover(true);
+                    setError(null);
+                    try {
+                      const ids = Array.from(selectedIds);
+                      await addHandoverCases(targetHandoverId, ids);
+                      const [casesRes, handoversRes] = await Promise.all([listCases(), listHandovers()]);
+                      setCases(casesRes.data ?? []);
+                      setHandovers(handoversRes.data ?? []);
+                      const targetName = handovers.find((h) => h.id === targetHandoverId)?.name ?? targetHandoverId;
+                      setShowAddToHandover(false);
+                      setSelectedIds(new Set());
+                      setToast(`已將 ${ids.length} 筆案件加入「${targetName}」`);
+                    } catch (e) {
+                      setError(String((e as Error)?.message ?? e));
+                    } finally {
+                      setAddingToHandover(false);
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+                >
+                  {addingToHandover ? "加入中..." : "確認加入"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 新增點交批次彈窗（含名稱預設與防呆確認） */}
+      {showCreateHandover && (() => {
+        const defaultHandoverName = `${(newHandoverDate || today).replace(/-/g, "")}點交`;
+        const resolvedHandoverName = newHandoverName.trim() || defaultHandoverName;
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setShowCreateHandover(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+            >
+              <h3 className="text-lg font-bold text-ink">
+                {confirmingHandover ? "確認建立點交批次" : "新增點交批次"}
+              </h3>
+
+              {!confirmingHandover ? (
+                <div className="space-y-3 text-sm">
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1">
+                      群組（點交批次）名稱
+                    </label>
+                    <input
+                      type="text"
+                      value={newHandoverName}
+                      onChange={(e) => setNewHandoverName(e.target.value)}
+                      placeholder={`留空預設為「${defaultHandoverName}」`}
+                      className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1">
+                      預計點交時間
+                    </label>
+                    <input
+                      type="date"
+                      value={newHandoverDate}
+                      onChange={(e) => setNewHandoverDate(e.target.value)}
+                      className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateHandover(false)}
+                      className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+                    >
+                      取消
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingHandover(true)}
+                      className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold"
+                    >
+                      下一步
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4 text-sm">
+                  <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-ink-muted">點交批次名稱</span>
+                      {!newHandoverName.trim() && (
+                        <span className="px-2 py-0.5 rounded bg-primary-light text-primary text-[11px] font-semibold">
+                          自動帶入預設名稱
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-base font-bold text-ink">{resolvedHandoverName}</div>
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs">
+                      <span className="text-ink-muted">預計點交時間</span>
+                      <span className="font-mono-num font-semibold text-ink">
+                        {newHandoverDate || "未指定"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={creatingHandover}
+                      onClick={() => setConfirmingHandover(false)}
+                      className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-50"
+                    >
+                      返回修改
+                    </button>
+                    <button
+                      type="button"
+                      disabled={creatingHandover}
+                      onClick={async () => {
+                        setCreatingHandover(true);
+                        setError(null);
+                        try {
+                          const res = await createHandover({
+                            name: resolvedHandoverName,
+                            planned_date: newHandoverDate || undefined,
+                          });
+                          const listRes = await listHandovers();
+                          setHandovers(listRes.data ?? []);
+                          if (res?.data?.id) {
+                            setHandoverId(res.data.id);
+                          }
+                          setShowCreateHandover(false);
+                          setToast(`已建立點交批次「${resolvedHandoverName}」`);
+                        } catch (e) {
+                          setError(String((e as Error)?.message ?? e));
+                        } finally {
+                          setCreatingHandover(false);
+                        }
+                      }}
+                      className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+                    >
+                      {creatingHandover ? "建立中..." : "確認建立"}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

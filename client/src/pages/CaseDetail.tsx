@@ -11,8 +11,11 @@ import {
   handoverCase,
   internalCloseCase,
   listCases,
+  deleteHandover,
   listContractors,
+  listHandovers,
   listLocations,
+  updateHandover,
   type ContractorItem,
   mergeCase,
   patchCase,
@@ -158,10 +161,19 @@ export default function CaseDetail() {
   const [blockerDetailOpen, setBlockerDetailOpen] = useState(false);
   const [endBlockerTarget, setEndBlockerTarget] = useState<any | null>(null);
   const [auditFilter, setAuditFilter] = useState<"all" | "key">("all");
+  const [caseNoCopied, setCaseNoCopied] = useState(false);
 
   // 關卡 1 拒絕簽核（退回補件 / 作廢）彈窗
   const [rejectMode, setRejectMode] = useState<"void" | "return" | null>(null);
   const [showTriageChoice, setShowTriageChoice] = useState(false);
+
+  // 編輯點交批次彈窗
+  const [showHandoverManager, setShowHandoverManager] = useState(false);
+  const [handoversList, setHandoversList] = useState<any[]>([]);
+  const [editingHandoverId, setEditingHandoverId] = useState<string | null>(null);
+  const [editHandoverName, setEditHandoverName] = useState("");
+  const [editHandoverDate, setEditHandoverDate] = useState("");
+  const [deletingHandoverId, setDeletingHandoverId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
 
   // 合併重複案件彈窗（含位置＋描述相似建議）
@@ -611,6 +623,29 @@ export default function CaseDetail() {
           </Link>
           <span className="text-border">|</span>
           <h1 className="text-[22px] leading-[30px] font-bold font-mono-num text-ink">{c.case_no}</h1>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(c.case_no);
+                setCaseNoCopied(true);
+                window.setTimeout(() => setCaseNoCopied(false), 1500);
+              } catch {
+                setError("複製失敗，請手動複製案號");
+              }
+            }}
+            title={caseNoCopied ? "已複製" : "複製案號"}
+            aria-label="複製案號"
+            className={`inline-flex items-center justify-center h-7 w-7 -ml-1.5 rounded-md transition-colors ${
+              caseNoCopied
+                ? "text-success bg-success-bg"
+                : "text-ink-muted hover:text-primary hover:bg-surface-muted"
+            }`}
+          >
+            <span className="material-symbols-outlined !text-[16px]">
+              {caseNoCopied ? "check" : "content_copy"}
+            </span>
+          </button>
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
               STATUS_STYLE[c.status] ?? "bg-surface-muted text-ink-muted"
@@ -645,15 +680,23 @@ export default function CaseDetail() {
             </button>
           )}
 
-          <a
-            href={`/api/cases/${c.id}/export`}
-            target="_blank"
-            rel="noreferrer"
-            className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5"
-          >
-            <span className="material-symbols-outlined text-[16px]">download</span>
-            <span>匯出範本</span>
-          </a>
+          {isPM && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingHandoverId(null);
+                setDeletingHandoverId(null);
+                setShowHandoverManager(true);
+                listHandovers()
+                  .then((r) => setHandoversList(r.data ?? []))
+                  .catch(() => {});
+              }}
+              className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-[16px]">inventory_2</span>
+              <span>編輯點交批次</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -3078,6 +3121,173 @@ export default function CaseDetail() {
               >
                 取消
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 編輯點交批次彈窗 */}
+      {showHandoverManager && (
+        <div
+          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowHandoverManager(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-ink">編輯點交批次</h3>
+              <button
+                type="button"
+                onClick={() => setShowHandoverManager(false)}
+                className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+
+            <div className="overflow-y-auto space-y-2 pr-1">
+              {handoversList.length === 0 ? (
+                <div className="text-sm text-ink-muted py-6 text-center">尚無點交批次</div>
+              ) : (
+                handoversList.map((h) => (
+                  <div
+                    key={h.id}
+                    className="rounded-xl border border-border bg-surface p-3.5 space-y-2.5"
+                  >
+                    {editingHandoverId === h.id ? (
+                      <div className="space-y-2.5 text-sm">
+                        <div>
+                          <label className="block text-xs font-semibold text-ink mb-1">批次名稱</label>
+                          <input
+                            type="text"
+                            value={editHandoverName}
+                            onChange={(e) => setEditHandoverName(e.target.value)}
+                            className="w-full h-9 px-3 rounded-lg border border-border bg-surface text-sm text-ink"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-ink mb-1">預計點交時間</label>
+                          <input
+                            type="date"
+                            value={editHandoverDate}
+                            onChange={(e) => setEditHandoverDate(e.target.value)}
+                            className="w-full h-9 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num"
+                          />
+                        </div>
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setEditingHandoverId(null)}
+                            className="px-3 py-1.5 rounded-lg border border-border text-xs text-ink hover:bg-surface-muted"
+                          >
+                            取消
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy || !editHandoverName.trim()}
+                            onClick={async () => {
+                              setBusy(true);
+                              setError(null);
+                              try {
+                                await updateHandover(h.id, {
+                                  name: editHandoverName.trim(),
+                                  planned_date: editHandoverDate || null,
+                                });
+                                const r = await listHandovers();
+                                setHandoversList(r.data ?? []);
+                                setEditingHandoverId(null);
+                                setMsg("已更新點交批次");
+                              } catch (err) {
+                                setError(String((err as Error)?.message ?? err));
+                              } finally {
+                                setBusy(false);
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
+                          >
+                            儲存
+                          </button>
+                        </div>
+                      </div>
+                    ) : deletingHandoverId === h.id ? (
+                      <div className="space-y-2 text-xs">
+                        <div className="font-semibold text-danger">
+                          確定要刪除「{h.name}」？（不會刪除案件本身）
+                        </div>
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setDeletingHandoverId(null)}
+                            className="px-3 py-1.5 rounded-lg border border-border text-ink hover:bg-surface-muted"
+                          >
+                            取消
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={async () => {
+                              setBusy(true);
+                              setError(null);
+                              try {
+                                await deleteHandover(h.id);
+                                const r = await listHandovers();
+                                setHandoversList(r.data ?? []);
+                                setDeletingHandoverId(null);
+                                setMsg(`已刪除點交批次「${h.name}」`);
+                              } catch (err) {
+                                setError(String((err as Error)?.message ?? err));
+                              } finally {
+                                setBusy(false);
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-danger text-white font-semibold disabled:opacity-50"
+                          >
+                            確認刪除
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-ink truncate">{h.name}</div>
+                          <div className="text-xs text-ink-muted font-mono-num">
+                            預計點交：{h.planned_date ? String(h.planned_date).slice(0, 10) : "未指定"} ·{" "}
+                            {h.total_cases ?? 0} 筆案件
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDeletingHandoverId(null);
+                              setEditingHandoverId(h.id);
+                              setEditHandoverName(h.name ?? "");
+                              setEditHandoverDate(h.planned_date ? String(h.planned_date).slice(0, 10) : "");
+                            }}
+                            className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
+                          >
+                            編輯
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingHandoverId(null);
+                              setDeletingHandoverId(h.id);
+                            }}
+                            className="h-8 px-2.5 rounded-lg border border-danger/40 bg-surface hover:bg-danger-bg/40 text-xs font-medium text-danger"
+                          >
+                            刪除
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

@@ -133,6 +133,68 @@ router.post("/", requireRoles("pm", "admin"), (req, res) => {
   });
 });
 
+// PATCH /api/handovers/:id - 編輯點交批次名稱與預計點交日
+router.patch("/:id", requireRoles("pm", "admin"), (req, res) => {
+  const h = db.prepare("SELECT * FROM handovers WHERE id = ?").get(req.params.id) as any;
+  if (!h) return res.status(404).json({ error: "not_found" });
+
+  const b = req.body ?? {};
+  const name = b.name !== undefined ? String(b.name).trim() : h.name;
+  if (!name) {
+    return res.status(422).json({ error: "validation_failed", message: "name required" });
+  }
+  const plannedDate = b.planned_date !== undefined ? (b.planned_date || null) : h.planned_date;
+  const now = ts();
+  const actor: string = (req as any).actorInfo.actor;
+
+  db.prepare("UPDATE handovers SET name = ?, planned_date = ?, updated_at = ? WHERE id = ?").run(
+    name,
+    plannedDate,
+    now,
+    h.id,
+  );
+  audit(actor, "handover", h.id, "update_handover", h.name, name, null);
+  const updated = db.prepare("SELECT * FROM handovers WHERE id = ?").get(h.id);
+  res.json({ data: updated });
+});
+
+// DELETE /api/handovers/:id - 刪除點交批次（若已有外部點交通過案件則禁止刪除）
+router.delete("/:id", requireRoles("pm", "admin"), (req, res) => {
+  const h = db.prepare("SELECT * FROM handovers WHERE id = ?").get(req.params.id) as any;
+  if (!h) return res.status(404).json({ error: "not_found" });
+
+  const passedCount = (
+    db
+      .prepare(
+        `SELECT COUNT(*) AS cnt
+         FROM handover_cases hc
+         JOIN cases c ON c.id = hc.case_id
+         WHERE hc.handover_id = ? AND (hc.result = 'pass' OR c.status = 'externally_closed')`,
+      )
+      .get(h.id) as { cnt: number }
+  ).cnt;
+  if (passedCount > 0) {
+    return res.status(409).json({
+      error: "conflict",
+      message: "此點交批次已有案件完成外部點交，無法刪除",
+    });
+  }
+
+  const actor: string = (req as any).actorInfo.actor;
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM handover_cases WHERE handover_id = ?").run(h.id);
+    db.prepare("DELETE FROM handover_assignees WHERE handover_id = ?").run(h.id);
+    db.prepare("DELETE FROM handovers WHERE id = ?").run(h.id);
+    audit(actor, "handover", h.id, "delete_handover", h.name, null, null);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  res.json({ ok: true });
+});
+
 // POST /api/handovers/:id/cases - 將案件加入既有預定點交批次
 router.post("/:id/cases", requireRoles("pm", "admin"), (req, res) => {
   const h = db.prepare("SELECT * FROM handovers WHERE id = ?").get(req.params.id) as any;

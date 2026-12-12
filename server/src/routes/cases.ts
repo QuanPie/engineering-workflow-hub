@@ -162,6 +162,21 @@ router.get("/", (req, res) => {
   const locationMetaMap = getPrimaryLocationMetaMap();
   const blockerCountMap = getActiveBlockerCountMap();
   const evidenceCountMap = getEvidenceCountsMap();
+  const handoverMap = new Map<string, { ids: string[]; names: string[] }>();
+  for (const row of db
+    .prepare(
+      `SELECT hc.case_id, h.id AS handover_id, h.name AS handover_name
+       FROM handover_cases hc
+       JOIN handovers h ON h.id = hc.handover_id
+       WHERE hc.in_scope = 1
+       ORDER BY h.created_at DESC`,
+    )
+    .all() as Array<{ case_id: string; handover_id: string; handover_name: string }>) {
+    const entry = handoverMap.get(row.case_id) ?? { ids: [], names: [] };
+    entry.ids.push(row.handover_id);
+    entry.names.push(row.handover_name);
+    handoverMap.set(row.case_id, entry);
+  }
 
   if (tab === "stale") {
     rows = rows.filter((c) => isStaleNeedingReview(c, activityMap.get(c.id)));
@@ -179,6 +194,8 @@ router.get("/", (req, res) => {
       before_photo_count: ev.before,
       after_photo_count: ev.after,
       last_activity_at: activityMap.get(c.id) ?? c.created_at,
+      handover_ids: handoverMap.get(c.id)?.ids ?? [],
+      handover_names: handoverMap.get(c.id)?.names ?? [],
     };
   });
 

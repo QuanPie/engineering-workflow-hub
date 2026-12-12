@@ -283,7 +283,6 @@ export const UI_PHRASES: Record<string, Pair> = {
   "沒有改善前照片？填寫理由：": ["No before photo? Enter reason:", "Không có ảnh trước? Nhập lý do:"],
   "承攬商告知完成時間（選填）": ["Contractor Reported Time (optional)", "Thời gian nhà thầu báo xong (tùy chọn)"],
   "提交中...": ["Submitting...", "Đang gửi..."],
-  "匯出範本": ["Export Template", "Mẫu xuất file"],
 
   // Blockers & Trades & Symptoms
   "登記卡關": ["Log Blocker", "Báo vướng mắc"],

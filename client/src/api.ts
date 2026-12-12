@@ -127,6 +127,10 @@ export const createHandover = (body: {
   case_ids?: string[];
   assignee_ids?: string[];
 }) => api<{ data: any }>("/api/handovers", { method: "POST", body: JSON.stringify(body) });
+export const updateHandover = (id: string, body: { name?: string; planned_date?: string | null }) =>
+  api<{ data: any }>(`/api/handovers/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteHandover = (id: string) =>
+  api<{ ok: boolean }>(`/api/handovers/${id}`, { method: "DELETE" });
 export const addHandoverCases = (id: string, case_ids: string[]) =>
   api<{ data: any }>(`/api/handovers/${id}/cases`, {
     method: "POST",
