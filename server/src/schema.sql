@@ -282,6 +282,8 @@ CREATE TABLE IF NOT EXISTS work_order_cases (
   PRIMARY KEY (work_order_id, case_id)
 );
 
+-- handovers.status: planned | completed | cancelled
+-- case_decisions.handover_case_id stores handovers.id (with case_id it identifies one handover_cases row)
 CREATE TABLE IF NOT EXISTS handovers (
   id TEXT PRIMARY KEY,
   project_id TEXT NOT NULL,
@@ -309,6 +311,8 @@ CREATE TABLE IF NOT EXISTS handover_cases (
   in_scope INTEGER NOT NULL DEFAULT 1,
   result TEXT,
   note TEXT,
+  removed_at TEXT,
+  removed_by TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (handover_id, case_id)
@@ -420,6 +424,7 @@ CREATE INDEX IF NOT EXISTS idx_case_updates_case ON case_updates(case_id);
 CREATE INDEX IF NOT EXISTS idx_case_blockers_case_ended ON case_blockers(case_id, ended_at);
 CREATE INDEX IF NOT EXISTS idx_case_status_history_case ON case_status_history(case_id);
 CREATE INDEX IF NOT EXISTS idx_evidence_links_target ON evidence_links(target_type, target_id, removed_at);
+CREATE INDEX IF NOT EXISTS idx_handovers_status ON handovers(status);
 CREATE INDEX IF NOT EXISTS idx_handover_cases_handover ON handover_cases(handover_id);
 CREATE INDEX IF NOT EXISTS idx_handover_cases_case ON handover_cases(case_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id);

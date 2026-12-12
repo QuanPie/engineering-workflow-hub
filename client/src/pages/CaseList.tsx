@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { addHandoverCases, createHandover, listCases, listHandovers } from "../api";
-import type { Case } from "../types";
+import { addHandoverCases, createHandover, listCases, listHandovers, removeHandoverCase } from "../api";
+import type { Case, HandoverSummary } from "../types";
+import { HandoverBatchBanner } from "../components/handover/HandoverBatchBanner";
+import { HandoverResultModal } from "../components/handover/HandoverResultModal";
+import { HandoverManagerModal } from "../components/handover/HandoverBatchModals";
 import { StitchSelect } from "../components/StitchSelect";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 
@@ -80,19 +83,25 @@ export default function CaseList() {
   const [page, setPage] = useState(1);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [handovers, setHandovers] = useState<any[]>([]);
-  const [handoverId, setHandoverId] = useState("");
+  const [handovers, setHandovers] = useState<HandoverSummary[]>([]);
+  const [handoverId, setHandoverId] = useState(searchParams.get("handoverId") ?? "");
+  const [showHandoverManager, setShowHandoverManager] = useState(false);
+  const [resultHandoverId, setResultHandoverId] = useState<string | null>(null);
   const [showAddToHandover, setShowAddToHandover] = useState(false);
+  const [showRemoveFromHandover, setShowRemoveFromHandover] = useState(false);
   const [targetHandoverId, setTargetHandoverId] = useState("");
   const [addingToHandover, setAddingToHandover] = useState(false);
   const [showCreateHandover, setShowCreateHandover] = useState(false);
   const [newHandoverName, setNewHandoverName] = useState("");
-  const [newHandoverDate, setNewHandoverDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [newHandoverDate, setNewHandoverDate] = useState("");
+  const [newHandoverSigner, setNewHandoverSigner] = useState("");
   const [confirmingHandover, setConfirmingHandover] = useState(false);
   const [creatingHandover, setCreatingHandover] = useState(false);
 
   useEffect(() => {
     setStatus(searchParams.get("status") ?? "");
+    const ho = searchParams.get("handoverId");
+    if (ho !== null) setHandoverId(ho);
     setTab(searchParams.get("tab") ?? "");
     setKeyword(searchParams.get("q") ?? "");
     setContractor(searchParams.get("contractor") ?? "");
@@ -171,8 +180,10 @@ export default function CaseList() {
 
   const filtered = useMemo(() => {
     let rows = cases;
-    if (handoverId) {
-      rows = rows.filter((c: any) => (c.handover_ids ?? []).includes(handoverId));
+    if (handoverId === "__any__") {
+      rows = rows.filter((c) => (c.handover_ids ?? []).length > 0);
+    } else if (handoverId) {
+      rows = rows.filter((c) => (c.handover_ids ?? []).includes(handoverId));
     }
     if (keyword.trim()) {
       rows = rows.filter((c) =>
@@ -219,7 +230,7 @@ export default function CaseList() {
     }
     if (blockedOnly) rows = rows.filter((c) => (c.active_blocker_count ?? 0) > 0);
     if (unclassifiedOnly) rows = rows.filter((c) => !c.trade_id && !c.symptom_id);
-    if (hideExternallyClosed && status !== "externally_closed") {
+    if (hideExternallyClosed && status !== "externally_closed" && !handoverId) {
       rows = rows.filter((c) => c.status !== "externally_closed");
     }
     return rows;
@@ -288,16 +299,11 @@ export default function CaseList() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => {
-              setNewHandoverName("");
-              setNewHandoverDate(today);
-              setConfirmingHandover(false);
-              setShowCreateHandover(true);
-            }}
+            onClick={() => setShowHandoverManager(true)}
             className="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">inventory_2</span>
-            <span>新增點交批次</span>
+            <span>編輯點交批次</span>
           </button>
           <Link
             to="/report"
@@ -405,20 +411,22 @@ export default function CaseList() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5">
               <StitchSelect
                 ariaLabel="狀態"
+                prefix="狀態"
                 value={status}
                 onChange={setStatus}
                 options={[
-                  { value: "", label: "狀態：全部" },
+                  { value: "", label: "全部" },
                   ...Object.entries(STATUS_META).map(([k, v]) => ({ value: k, label: v.label })),
                 ]}
               />
 
               <StitchSelect
                 ariaLabel="工種"
+                prefix="工種"
                 value={trade}
                 onChange={setTrade}
                 options={[
-                  { value: "", label: "工種：全部" },
+                  { value: "", label: "全部" },
                   ...["水", "配電", "電通訊", "空調", "消防", "土水", "裝修", "清潔", "設備", "其他"].map((t) => ({
                     value: t,
                     label: t,
@@ -428,10 +436,11 @@ export default function CaseList() {
 
               <StitchSelect
                 ariaLabel="現象"
+                prefix="現象"
                 value={symptom}
                 onChange={setSymptom}
                 options={[
-                  { value: "", label: "現象：全部" },
+                  { value: "", label: "全部" },
                   ...["漏水", "功能異常", "破損", "收尾整理不良", "未施作／遺漏", "其他"].map((s) => ({
                     value: s,
                     label: s,
@@ -441,10 +450,11 @@ export default function CaseList() {
 
               <StitchSelect
                 ariaLabel="承攬商"
+                prefix="承攬商"
                 value={contractor}
                 onChange={setContractor}
                 options={[
-                  { value: "", label: "承攬商：全部" },
+                  { value: "", label: "全部" },
                   ...contractorOptions.map((item) => ({ value: item, label: item })),
                   ...(hasUnassignedContractor ? [{ value: UNASSIGNED_CONTRACTOR, label: "未指定承攬商" }] : []),
                 ]}
@@ -452,10 +462,11 @@ export default function CaseList() {
 
               <StitchSelect
                 ariaLabel="優先級"
+                prefix="優先級"
                 value={priority}
                 onChange={setPriority}
                 options={[
-                  { value: "", label: "優先級：全部" },
+                  { value: "", label: "全部" },
                   { value: "急", label: "急" },
                   { value: "一般", label: "一般" },
                   { value: "低", label: "低" },
@@ -464,20 +475,23 @@ export default function CaseList() {
 
               <StitchSelect
                 ariaLabel="負責工程師"
+                prefix="工程師"
                 value={engineer}
                 onChange={setEngineer}
                 options={[
-                  { value: "", label: "工程師：全部" },
+                  { value: "", label: "全部" },
                   ...engineerOptions.map((eng) => ({ value: eng, label: eng })),
                 ]}
               />
 
               <StitchSelect
                 ariaLabel="點交批次"
+                prefix="點交批次"
                 value={handoverId}
                 onChange={setHandoverId}
                 options={[
-                  { value: "", label: "點交批次：全部" },
+                  { value: "", label: "全部" },
+                  { value: "__any__", label: "所有點交批次" },
                   ...handovers.map((h) => ({
                     value: h.id,
                     label: `${h.name}${h.planned_date ? ` (${String(h.planned_date).slice(0, 10)})` : ""}`,
@@ -589,6 +603,21 @@ export default function CaseList() {
       )}
 
       {/* 3. High-Density Scannable Data Table (Stitch D2) */}
+      {/* 選定點交批次摘要橫幅 */}
+      {handoverId && handovers.find((h) => h.id === handoverId) && (
+        <HandoverBatchBanner
+          handover={handovers.find((h) => h.id === handoverId)!}
+          onEdit={() => setShowHandoverManager(true)}
+          onRecordResult={() => setResultHandoverId(handoverId)}
+          onClear={() => {
+            setHandoverId("");
+            const next = new URLSearchParams(searchParams);
+            next.delete("handoverId");
+            setSearchParams(next);
+          }}
+        />
+      )}
+
       <section className="bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
@@ -780,13 +809,23 @@ export default function CaseList() {
             <button
               type="button"
               onClick={() => {
-                setTargetHandoverId(handovers[0]?.id ?? "");
+                setTargetHandoverId("");
                 setShowAddToHandover(true);
               }}
               className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors"
             >
               加入點交批次
             </button>
+            {handoverId && handovers.find((h) => h.id === handoverId)?.status === "planned" && (
+              <button
+                type="button"
+                disabled={addingToHandover}
+                onClick={() => setShowRemoveFromHandover(true)}
+                className="px-4 py-2 rounded-lg border border-danger/40 text-danger hover:bg-danger-bg text-xs font-semibold transition-colors disabled:opacity-50"
+              >
+                移出此批次
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}
@@ -813,21 +852,37 @@ export default function CaseList() {
             <div className="space-y-3 text-sm">
               <div>
                 <label className="block text-xs font-semibold text-ink mb-1">選擇點交批次</label>
-                {handovers.length > 0 ? (
-                  <StitchSelect
-                    ariaLabel="選擇點交批次"
-                    value={targetHandoverId}
-                    onChange={setTargetHandoverId}
-                    options={handovers.map((h) => ({
-                      value: h.id,
-                      label: `${h.name}${h.planned_date ? ` (${String(h.planned_date).slice(0, 10)})` : ""}`,
-                    }))}
-                  />
-                ) : (
-                  <div className="text-xs text-ink-muted py-2">
-                    目前尚無點交批次，請先點擊右上角「新增點交批次」。
-                  </div>
-                )}
+                {(() => {
+                  const selectedCases = cases.filter((c) => selectedIds.has(c.id));
+                  const plannedIds = new Set(handovers.filter((h) => h.status === "planned").map((h) => h.id));
+                  const allAlreadyInPlanned =
+                    selectedCases.length > 0 &&
+                    selectedCases.every((c) => (c.handover_ids ?? []).some((hid) => plannedIds.has(hid)));
+                  const available = allAlreadyInPlanned
+                    ? []
+                    : handovers.filter((h) => h.status === "planned");
+                  if (available.length === 0) {
+                    return (
+                      <div className="text-xs text-ink-muted py-2">
+                        {plannedIds.size > 0
+                          ? "所選案件皆已加入預定點交批次（同一案件不可同時屬於多個預定批次）。"
+                          : "目前尚無預定中的點交批次，請先點擊右上角「編輯點交批次」新增。"}
+                      </div>
+                    );
+                  }
+                  return (
+                    <StitchSelect
+                      ariaLabel="選擇點交批次"
+                      placeholder="請選擇點交批次"
+                      value={targetHandoverId}
+                      onChange={setTargetHandoverId}
+                      options={available.map((h) => ({
+                        value: h.id,
+                        label: `${h.name}${h.planned_date ? ` (${String(h.planned_date).slice(0, 10)})` : ""}`,
+                      }))}
+                    />
+                  );
+                })()}
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
@@ -845,14 +900,21 @@ export default function CaseList() {
                     setError(null);
                     try {
                       const ids = Array.from(selectedIds);
-                      await addHandoverCases(targetHandoverId, ids);
+                      const addRes = await addHandoverCases(targetHandoverId, ids);
                       const [casesRes, handoversRes] = await Promise.all([listCases(), listHandovers()]);
                       setCases(casesRes.data ?? []);
                       setHandovers(handoversRes.data ?? []);
                       const targetName = handovers.find((h) => h.id === targetHandoverId)?.name ?? targetHandoverId;
                       setShowAddToHandover(false);
                       setSelectedIds(new Set());
-                      setToast(`已將 ${ids.length} 筆案件加入「${targetName}」`);
+                      const rejected = addRes.data.rejected ?? [];
+                      if (rejected.length > 0) {
+                        setToast(
+                          `已加入 ${addRes.data.added} 筆至「${targetName}」，${rejected.length} 筆被略過（${rejected[0].reason}）`,
+                        );
+                      } else {
+                        setToast(`已將 ${addRes.data.added} 筆案件加入「${targetName}」`);
+                      }
                     } catch (e) {
                       setError(String((e as Error)?.message ?? e));
                     } finally {
@@ -904,13 +966,32 @@ export default function CaseList() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-ink mb-1">
-                      預計點交時間
+                      預計點交時間 *
                     </label>
                     <input
                       type="date"
+                      required
                       value={newHandoverDate}
                       onChange={(e) => setNewHandoverDate(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+                      onClick={(e) => e.currentTarget.showPicker?.()}
+                      className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1">
+                      點交簽署人（暫定）
+                    </label>
+                    <StitchSelect
+                      ariaLabel="點交簽署人"
+                      value={newHandoverSigner}
+                      onChange={setNewHandoverSigner}
+                      options={[
+                        { value: "", label: "未指定" },
+                        { value: "王監造", label: "王監造" },
+                        { value: "陳主任", label: "陳主任" },
+                        { value: "林經理", label: "林經理" },
+                        { value: "業主代表", label: "業主代表" },
+                      ]}
                     />
                   </div>
                   <div className="flex justify-end gap-2 pt-2">
@@ -923,8 +1004,9 @@ export default function CaseList() {
                     </button>
                     <button
                       type="button"
+                      disabled={!newHandoverDate}
                       onClick={() => setConfirmingHandover(true)}
-                      className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold"
+                      className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
                     >
                       下一步
                     </button>
@@ -945,7 +1027,13 @@ export default function CaseList() {
                     <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs">
                       <span className="text-ink-muted">預計點交時間</span>
                       <span className="font-mono-num font-semibold text-ink">
-                        {newHandoverDate || "未指定"}
+                        {newHandoverDate}
+                      </span>
+                    </div>
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs gap-2">
+                      <span className="text-ink-muted shrink-0">點交簽署人</span>
+                      <span className="font-semibold text-ink text-right">
+                        {newHandoverSigner || "未指定"}
                       </span>
                     </div>
                   </div>
@@ -967,13 +1055,11 @@ export default function CaseList() {
                         try {
                           const res = await createHandover({
                             name: resolvedHandoverName,
-                            planned_date: newHandoverDate || undefined,
+                            planned_date: newHandoverDate,
+                            assignee_ids: newHandoverSigner ? [newHandoverSigner] : [],
                           });
                           const listRes = await listHandovers();
                           setHandovers(listRes.data ?? []);
-                          if (res?.data?.id) {
-                            setHandoverId(res.data.id);
-                          }
                           setShowCreateHandover(false);
                           setToast(`已建立點交批次「${resolvedHandoverName}」`);
                         } catch (e) {
@@ -993,6 +1079,92 @@ export default function CaseList() {
           </div>
         );
       })()}
+      {/* 移出點交批次防呆確認彈窗 */}
+      {showRemoveFromHandover && handoverId && (
+        <div
+          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowRemoveFromHandover(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+          >
+            <h3 className="text-lg font-bold text-danger">確認移出點交批次</h3>
+            <p className="text-sm text-ink">
+              確定要將選取的 <span className="font-mono-num font-bold">{selectedIds.size}</span> 筆案件從「
+              <span className="font-semibold">{handovers.find((h) => h.id === handoverId)?.name ?? handoverId}</span>
+              」移出嗎？此操作將保留軟移除紀錄並寫入稽核軌跡。
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowRemoveFromHandover(false)}
+                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                disabled={addingToHandover}
+                onClick={async () => {
+                  setAddingToHandover(true);
+                  setError(null);
+                  try {
+                    const ids = Array.from(selectedIds);
+                    await Promise.all(ids.map((cid) => removeHandoverCase(handoverId, cid)));
+                    const [casesRes, handoversRes] = await Promise.all([listCases(), listHandovers()]);
+                    setCases(casesRes.data ?? []);
+                    setHandovers(handoversRes.data ?? []);
+                    setSelectedIds(new Set());
+                    setShowRemoveFromHandover(false);
+                    setToast(`已從點交批次移出 ${ids.length} 件案件`);
+                  } catch (err) {
+                    setError(String((err as Error)?.message ?? err));
+                  } finally {
+                    setAddingToHandover(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-danger hover:opacity-90 text-white text-sm font-semibold disabled:opacity-50"
+              >
+                {addingToHandover ? "移出中..." : "確認移出"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <HandoverResultModal
+        handoverId={resultHandoverId}
+        onClose={() => setResultHandoverId(null)}
+        onSuccess={async (message) => {
+          const [casesRes, handoversRes] = await Promise.all([listCases(), listHandovers()]);
+          setCases(casesRes.data ?? []);
+          setHandovers(handoversRes.data ?? []);
+          setToast(message);
+        }}
+      />
+
+      <HandoverManagerModal
+        open={showHandoverManager}
+        handovers={handovers}
+        onClose={() => setShowHandoverManager(false)}
+        onCreateClick={() => {
+          setShowHandoverManager(false);
+          setNewHandoverName("");
+          setNewHandoverDate("");
+          setNewHandoverSigner("");
+          setConfirmingHandover(false);
+          setShowCreateHandover(true);
+        }}
+        onUpdated={async (message) => {
+          const [casesRes, handoversRes] = await Promise.all([listCases(), listHandovers()]);
+          setCases(casesRes.data ?? []);
+          setHandovers(handoversRes.data ?? []);
+          setToast(message);
+        }}
+      />
     </div>
   );
 }

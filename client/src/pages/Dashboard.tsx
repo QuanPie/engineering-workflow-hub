@@ -246,7 +246,7 @@ export default function Dashboard() {
       label: "預定點交待登記",
       desc: "預定點交日已到，待登記結果",
       count: pending_me.pending_handover_results,
-      to: "/cases?status=internally_closed",
+      to: handovers?.[0]?.id ? `/cases?handoverId=${handovers[0].id}` : "/cases?status=internally_closed",
       tone: pending_me.pending_handover_results > 0 ? "text-primary bg-primary-light" : "text-ink-muted bg-surface-muted",
     },
   ];
@@ -715,12 +715,24 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="space-y-2.5">
-                {handovers.map((h: any) => (
-                  <div key={h.id} className="flex items-center justify-between text-xs border-b border-border/60 pb-2">
-                    <span className="font-medium text-ink">{h.name}</span>
-                    <span className="font-mono-num text-ink-muted">{h.planned_date ?? "-"}</span>
-                  </div>
-                ))}
+                {handovers.map((h: any) => {
+                  const isOverdue = Boolean(h.planned_date && String(h.planned_date).slice(0, 10) < today);
+                  return (
+                    <Link
+                      key={h.id}
+                      to={`/cases?handoverId=${h.id}`}
+                      className="flex items-center justify-between text-xs border-b border-border/60 py-2 px-2 -mx-2 rounded-lg hover:scale-[1.02] hover:bg-surface-muted/60 hover:text-primary transition-all"
+                    >
+                      <span className="font-medium text-ink">{h.name}</span>
+                      <span className="font-mono-num text-ink-muted">
+                        <span className={isOverdue ? "text-danger font-semibold" : ""}>
+                          {h.planned_date ?? "-"}
+                        </span>
+                        （{h.ready_count ?? 0}/{h.total_cases ?? 0}）
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -10,6 +10,7 @@ interface StitchSelectProps {
   onChange: (value: string) => void;
   options: StitchSelectOption[];
   placeholder?: string;
+  prefix?: string;
   ariaLabel?: string;
   className?: string;
   buttonClassName?: string;
@@ -23,6 +24,7 @@ export function StitchSelect({
   onChange,
   options,
   placeholder = "請選擇",
+  prefix,
   ariaLabel,
   className = "w-full",
   buttonClassName = "h-10 px-3 text-sm",
@@ -83,7 +85,7 @@ export function StitchSelect({
         } ${buttonClassName}`}
       >
         <span className={`truncate ${current ? "text-ink" : "text-ink-muted"}`}>
-          {current ? current.label : placeholder}
+          {current ? (prefix ? `${prefix}：${current.label}` : current.label) : placeholder}
         </span>
         <span
           className={`material-symbols-outlined text-[18px] text-ink-muted shrink-0 transition-transform ${

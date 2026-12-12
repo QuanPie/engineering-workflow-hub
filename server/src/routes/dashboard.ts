@@ -19,7 +19,7 @@ const OPEN_STATUSES = ["pending_triage", "new", "processing", "submitted", "inte
 // GET /api/dashboard/stats
 // Spec PM 首頁: 待我處理 / 緊急與急件 / 逾期 / 總覽(工程師負載、全場狀態分布、區域點交準備度)
 router.get("/stats", (_req, res) => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
   const activity = getLastActivityMap();
   const locationMap = getPrimaryLocationMap();
   const blockerCountMap = getActiveBlockerCountMap();
@@ -99,7 +99,7 @@ router.get("/stats", (_req, res) => {
       .prepare(
         `SELECT hc.handover_id, c.status, c.due_date, c.id
          FROM handover_cases hc JOIN cases c ON c.id = hc.case_id
-         WHERE hc.handover_id IN (${placeholders}) AND hc.in_scope = 1`,
+         WHERE hc.handover_id IN (${placeholders}) AND hc.in_scope = 1 AND hc.removed_at IS NULL`,
       )
       .all(...plannedIds) as any[];
     for (const row of hcRows) {
@@ -113,11 +113,13 @@ router.get("/stats", (_req, res) => {
     const hCases = handoverCasesMap.get(h.id) ?? [];
     const statusCounts: Record<string, number> = {};
     let openCount = 0;
+    let readyCount = 0;
     let overdueCount = 0;
     let blockedCount = 0;
     for (const hc of hCases) {
       statusCounts[hc.status] = (statusCounts[hc.status] ?? 0) + 1;
       if (hc.status !== "externally_closed" && hc.status !== "merged") openCount += 1;
+      if (hc.status === "internally_closed" || hc.status === "externally_closed") readyCount += 1;
       if (isOverdueCase(hc, today)) overdueCount += 1;
       if ((blockerCountMap.get(hc.id) ?? 0) > 0) blockedCount += 1;
     }
@@ -131,6 +133,7 @@ router.get("/stats", (_req, res) => {
       planned_date: planned,
       days_until: daysUntil,
       total_cases: hCases.length,
+      ready_count: readyCount,
       open_count: openCount,
       overdue_count: overdueCount,
       blocked_count: blockedCount,

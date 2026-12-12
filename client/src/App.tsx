@@ -15,7 +15,6 @@ import ThirdPartyPortal from "./pages/ThirdPartyPortal";
 import FloorplanOverview from "./pages/FloorplanOverview";
 import LocationSync from "./pages/LocationSync";
 import Feedback from "./pages/Feedback";
-import Handovers from "./pages/Handovers";
 import ExperimentalMcpLlm from "./pages/ExperimentalMcpLlm";
 import ExperimentalAiDispatch from "./pages/ExperimentalAiDispatch";
 import { ConfirmDialog } from "./components/ConfirmDialog";
@@ -729,11 +728,7 @@ export default function App() {
             />
             <Route
               path="/handovers"
-              element={
-                <RequireRole role={role} allowed={["pm", "admin"]}>
-                  <Handovers />
-                </RequireRole>
-              }
+              element={<Navigate to="/cases" replace />}
             />
             <Route
               path="/cases/:id"

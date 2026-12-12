@@ -174,3 +174,27 @@
 - [ ] 簽署人改為權限更高的對象：甲方／業主、監造（`project_contacts.can_sign_handover = 1` 下拉），或同單位上司核簽；甲方登入後改由其本人確認（規格書五章「點交結果確認」）
 - [ ] 預定點交日前 N 天、區域仍有未結案 Case 的通知（規格書通知規則）
 - [ ] 拆分超過 400 行的既有檔案：`CaseDetail.tsx`（3,382 行）、`CaseList.tsx`（998 行）、`routes/cases.ts`（824 行）
+
+---
+
+## 九、實測 Bug 蒐集與修復紀錄（2026-12-13）
+
+| # | 問題現象 | 根因 | 修復方式 |
+| :-- | :--- | :--- | :--- |
+| B1 | 點交清單內已內部結案的案件誤顯示為「免點交」 | `CaseDetail.tsx` 將 `!c.reporter_party_id` 也視為內部終態，且 `GET /api/cases/:id` 未回傳 `handover_ids` | `isInternalSelfClose` 改為僅限 `reporter_party_id === "我方"` 且無所屬批次；`GET /api/cases/:id` 補回傳 `handover_ids` 與 `handover_names` |
+| B2 | 在案件明細頁直接登記單案點交時，未先開過「編輯點交批次」會失敗或送到錯誤批次 | `handoversList` 未載入時為空陣列，且僅取第一筆 `planned` 批次而非該案實際所屬批次 | `handleHandoverSubmit` 若未載入則即時抓取 `listHandovers()`，並比對 `c.handover_ids` 鎖定本案所屬的 `planned` 批次 |
+| B3 | 首頁「預定點交待登記」凌晨跨日顯示為 `0` | `dashboard.ts` 使用 UTC 日期計算 `today`，台灣時間 `00:00–08:00` 會落後一天 | 改用 `Asia/Taipei` 本地日期計算 `today` |
+| B4 | 「編輯點交批次」下拉選單被捲動容器與下張卡片遮蓋，且關閉再開啟未重置狀態 | `overflow-y-auto` 裁切絕對定位選單，且未在 `open` 關閉時清除 `editingId` | 編輯時改 `overflow-visible`＋`relative z-20`，並於關閉時重置狀態 |
+| B5 | `CaseDetail` 關卡 4 橫幅顯示空白「提出方： 」 | `c.reporter_party_id` 為空時仍硬顯示括號文字 | 改為有值才顯示 `（提出方：...）` |
+| B6 | `CaseDetail` 內已加入批次的案件仍顯示「加入本案」且被拒時顯示綠色成功 Toast | 未檢查 `c.handover_ids` 與既有所屬 `planned` 批次，且被拒訊息誤用 `setMsg` | 已在此批次顯示「已在此批次」標籤，已屬其他預定批次則隱藏「加入本案」；被拒改用 `setError` 紅色提示 |
+| B7 | `CaseDetail` 稽核軌跡顯示原始英文事件鍵（`handover_added`、`evidence_upload` 等） | 缺少對應中文標籤映射 | 補齊 `handover_added`、`handover_removed`、`handover_cancelled`、`evidence_upload` 中文標籤 |
+| B8 | 「登記點交結果」彈窗選「未過退回」時，「未過原因類別」下拉最下方選項被捲動容器裁切 | 列表容器底部無預留空間 | 有任一列選擇 `fail` 時容器加上 `pb-44` 預留展開空間 |
+| B9 | 篩選特定點交批次（`?handoverId=`）時，表格預設隱藏已外部結案（通過）案件，與橫幅總件數對不上 | `hideExternallyClosed` 預設為 `true` 未排除特定批次視圖 | 選定特定 `handoverId` 時不隱藏 `externally_closed`，完整呈現批次內所有案件 |
+
+---
+
+## 十、點交流程釐清與待優化項目
+
+1. **案件明細頁（`CaseDetail`）與清單頁（`CaseList`）的「編輯點交批次」彈窗尚未完全共用**：目前 `CaseDetail.tsx` 仍使用舊版內嵌彈窗（無點交簽署人編輯、顯示「刪除」而非「取消批次」），後續應統一改掛共用的 `HandoverManagerModal` 並傳入 `caseId` 以消除重複程式碼。
+2. **混合選取「已入批＋未入批」案件加入批次的體驗**：目前批次勾選若同時選到「已在 `test2`」與「未入批」案件，下拉仍會列出 `test2` 並由後端部分略過；若希望更嚴格，可在選單旁標註「其中 N 件已在其他預定批次，送出時將自動略過」。
+3. **點交簽署人權限與身分**：目前暫以自由輸入＋暫定下拉名單運作，後續需對接 `project_contacts`（甲方／業主／監造）或同單位上司帳號，並在登記結果時自動帶入批次預設簽署人。

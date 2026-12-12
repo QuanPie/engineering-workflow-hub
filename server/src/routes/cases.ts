@@ -10,6 +10,8 @@ import {
   isStaleNeedingReview,
   ts,
 } from "../lib/activity.js";
+import { updateCaseStatus } from "../services/caseStatus.js";
+import { HandoverError, recordHandoverResults } from "../services/handoverService.js";
 
 export const router = Router();
 
@@ -26,45 +28,7 @@ function json(res: any, status = 200, body?: unknown) {
   res.status(status).json(body ?? { ok: true });
 }
 
-function updateStatus(caseId: string, toStatus: string, changedBy: string) {
-  const row = db.prepare("SELECT status, case_no FROM cases WHERE id = ?").get(caseId) as any;
-  const fromStatus = row?.status;
-  if (!row) return null;
-  if (fromStatus === toStatus) return row;
-
-  const now = ts();
-  const extra: string[] = ["status = ?", "updated_at = ?"];
-  const vals: any[] = [toStatus, now];
-  if (toStatus === "submitted") {
-    extra.push("submitted_at = ?");
-    vals.push(now);
-  }
-  if (toStatus === "internally_closed") {
-    extra.push("internally_closed_at = ?");
-    vals.push(now);
-  }
-  if (toStatus === "externally_closed") {
-    extra.push("externally_closed_at = ?");
-    vals.push(now);
-  }
-  vals.push(caseId);
-  db.prepare(`UPDATE cases SET ${extra.join(", ")} WHERE id = ?`).run(...vals);
-
-  db.prepare(
-    "INSERT INTO case_status_history (id, case_id, from_status, to_status, changed_by, changed_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  ).run(
-    `hist_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    caseId,
-    fromStatus,
-    toStatus,
-    changedBy,
-    now,
-    now,
-  );
-
-  audit(changedBy, "case", caseId, "status_change", fromStatus, toStatus, null);
-  return db.prepare("SELECT * FROM cases WHERE id = ?").get(caseId) as any;
-}
+const updateStatus = updateCaseStatus;
 
 function isPmActor(actor?: string): boolean {
   const a = (actor ?? "pm").trim().toLowerCase();
@@ -315,8 +279,32 @@ router.get("/:id", (req, res) => {
     ? [primaryLoc.drawing_code, primaryLoc.location_name].filter(Boolean).join(" ")
     : null;
 
+  const handoverRows = db
+    .prepare(
+      `SELECT h.id, h.name FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
+       WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status != 'cancelled'
+       ORDER BY h.created_at DESC`,
+    )
+    .all(id) as Array<{ id: string; name: string }>;
+  const handover_ids = handoverRows.map((r) => r.id);
+  const handover_names = handoverRows.map((r) => r.name);
+
   json(res, 200, {
-    data: { ...c, primary_location_name, locations, updates, blockers, decisions, history, evidences, related, audit_logs, timeline },
+    data: {
+      ...c,
+      primary_location_name,
+      locations,
+      updates,
+      blockers,
+      decisions,
+      history,
+      evidences,
+      related,
+      audit_logs,
+      timeline,
+      handover_ids,
+      handover_names,
+    },
   });
 });
 
@@ -409,6 +397,24 @@ router.get("/:id/export", (req, res) => {
     photos,
     timeline,
     audit_logs,
+    handover_ids: (
+      db
+        .prepare(
+          `SELECT h.id FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
+           WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status != 'cancelled'
+           ORDER BY h.created_at DESC`,
+        )
+        .all(id) as Array<{ id: string }>
+    ).map((r) => r.id),
+    handover_names: (
+      db
+        .prepare(
+          `SELECT h.name FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
+           WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status != 'cancelled'
+           ORDER BY h.created_at DESC`,
+        )
+        .all(id) as Array<{ name: string }>
+    ).map((r) => r.name),
   };
 
   json(res, 200, { data: data });
@@ -419,10 +425,13 @@ router.patch("/:id", (req, res) => {
   const id = req.params.id;
   const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(id) as any;
   if (!c) return json(res, 404, { error: "not_found" });
-  if (TERMINAL.has(c.status)) {
+  const p = req.body ?? {};
+  const isVisibilityOnly =
+    p.visibility !== undefined &&
+    Object.keys(p).every((k) => k === "visibility" || k === "changed_by");
+  if (TERMINAL.has(c.status) && !isVisibilityOnly) {
     return json(res, 409, { error: "case_locked", message: "已外部結案或合併，不可修改" });
   }
-  const p = req.body ?? {};
   const actor = p.changed_by ?? "pm";
   if (!actorCanEditCase(actor, c)) {
     return json(res, 403, { error: "forbidden", message: "工程師僅可編輯負責自己的案件" });
@@ -681,32 +690,32 @@ router.post("/:id/return", requireRoles("pm", "admin"), (req, res) => {
   json(res, 200, { data: updated });
 });
 
-// ---------- handover / externally close: internally_closed -> externally_closed ----------
+// ---------- handover / externally close: internally_closed -> externally_closed (via planned handover) ----------
 router.post("/:id/handover", requireRoles("pm", "admin"), (req, res) => {
   const id = req.params.id;
-  const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(id) as any;
-  if (!c) return json(res, 404, { error: "not_found" });
-  if (c.status !== "internally_closed") return json(res, 409, { error: "invalid_transition", current: c.status });
-
   const p = req.body ?? {};
-  const result = p.result === "fail" ? "fail" : "pass";
-  const now = ts();
-  if (result === "fail") {
-    db.prepare(
-      `INSERT INTO case_decisions (id, case_id, decision, source, rework_reason, attributed_party_id, attribution_status, handover_case_id, reason, decided_by, on_behalf_of, decided_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    ).run(
-      `dec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, id, "return", "external", p.rework_reason ?? null,
-      p.attributed_party_id ?? c.responsible_party_id, p.attribution_status ?? "assigned", p.handover_id ?? null,
-      p.reason ?? null, p.decided_by ?? "pm", p.on_behalf_of ?? null, now, now, now,
+  if (!p.handover_id) return json(res, 422, { error: "validation_failed", message: "handover_id required" });
+  try {
+    recordHandoverResults(
+      String(p.handover_id),
+      [
+        {
+          case_id: id,
+          result: p.result === "fail" ? "fail" : "pass",
+          note: p.reason,
+          rework_reason: p.rework_reason,
+        },
+      ],
+      String(p.on_behalf_of ?? ""),
+      (req as any).actorInfo.actor,
     );
-    audit(p.decided_by ?? p.changed_by ?? "pm", "case_decision", id, "handover_fail", "internally_closed", "processing", p.reason ?? null);
-    const updated = updateStatus(id, "processing", p.changed_by ?? "pm");
-    json(res, 200, { data: updated });
-  } else {
-    audit(p.decided_by ?? p.changed_by ?? "pm", "case_decision", id, "handover_pass", "internally_closed", "externally_closed", p.reason ?? null);
-    const updated = updateStatus(id, "externally_closed", p.changed_by ?? "pm");
-    json(res, 200, { data: updated });
+  } catch (err) {
+    if (err instanceof HandoverError) {
+      return json(res, err.status, { error: err.code, message: err.message, details: err.detail });
+    }
+    throw err;
   }
+  json(res, 200, { data: db.prepare("SELECT * FROM cases WHERE id = ?").get(id) });
 });
 
 // ---------- merge duplicate ----------

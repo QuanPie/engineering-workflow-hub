@@ -46,6 +46,8 @@ export interface Case {
   before_photo_count?: number;
   after_photo_count?: number;
   last_activity_at?: string | null;
+  handover_ids?: string[];
+  handover_names?: string[];
 }
 
 export interface TimelineItem {
@@ -94,6 +96,54 @@ export interface CaseDetail extends Case {
   related: any[];
   audit_logs?: AuditLogItem[];
   timeline?: TimelineItem[];
+}
+
+export interface HandoverSummary {
+  id: string;
+  project_id: string;
+  name: string;
+  scope_type: string;
+  status: "planned" | "completed" | "cancelled";
+  planned_date: string | null;
+  handover_date: string | null;
+  signed_by_person_id: string | null;
+  created_at: string;
+  updated_at: string;
+  total_cases: number;
+  ready_cases: number;
+  passed_cases: number;
+  failed_cases: number;
+  readiness_pct: number;
+  assignees: string[];
+}
+
+export interface HandoverCaseRow {
+  handover_id: string;
+  case_id: string;
+  in_scope: number;
+  result: "pass" | "fail" | null;
+  note: string | null;
+  case_no: string;
+  description: string;
+  case_status: string;
+  responsible_engineer_id: string | null;
+  due_date: string | null;
+}
+
+export interface HandoverDetail extends HandoverSummary {
+  cases: HandoverCaseRow[];
+}
+
+export interface HandoverResultInput {
+  case_id: string;
+  result: "pass" | "fail";
+  note?: string;
+  rework_reason?: string;
+}
+
+export interface AddHandoverCasesResult {
+  added: number;
+  rejected: Array<{ case_id: string; case_no: string | null; reason: string }>;
 }
 
 export interface DashboardCaseSummary {

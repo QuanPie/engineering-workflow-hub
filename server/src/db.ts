@@ -31,3 +31,9 @@ if (!handoverCaseCols.some((c) => c.name === "created_at")) {
 if (!handoverCaseCols.some((c) => c.name === "updated_at")) {
   db.exec("ALTER TABLE handover_cases ADD COLUMN updated_at TEXT NOT NULL DEFAULT '';");
 }
+if (!handoverCaseCols.some((c) => c.name === "removed_at")) {
+  db.exec("ALTER TABLE handover_cases ADD COLUMN removed_at TEXT;");
+}
+if (!handoverCaseCols.some((c) => c.name === "removed_by")) {
+  db.exec("ALTER TABLE handover_cases ADD COLUMN removed_by TEXT;");
+}

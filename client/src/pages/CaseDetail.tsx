@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   addBlocker,
+  addHandoverCases,
+  removeHandoverCase,
   addUpdate,
   assignCase,
   attachCaseLocation,
@@ -477,13 +479,22 @@ export default function CaseDetail() {
     setBusy(true);
     setError(null);
     try {
+      const list = handoversList.length > 0 ? handoversList : (await listHandovers()).data ?? [];
+      if (handoversList.length === 0) setHandoversList(list);
+      const plannedBatch = list.find(
+        (h) => h.status === "planned" && (c.handover_ids ?? []).includes(h.id),
+      );
+      if (!plannedBatch) {
+        setError("此案件尚未加入任何預定點交批次，請先點擊「編輯點交批次」加入後再登記結果");
+        setBusy(false);
+        return;
+      }
       await handoverCase(c.id, {
         result: handoverMode,
-        handover_id: "ho_demo",
+        handover_id: plannedBatch.id,
         on_behalf_of: handoverSigner.trim(),
         rework_reason: handoverMode === "fail" ? handoverFailReason : undefined,
         reason: handoverNote.trim() || undefined,
-        changed_by: actor,
       });
       setHandoverMode(null);
       setHandoverSigner("");
@@ -596,7 +607,9 @@ export default function CaseDetail() {
     ? Math.max(0, Math.floor((todayMs - new Date(`${reportedStr}T00:00:00Z`).getTime()) / 86400000))
     : null;
   const isInternalSelfClose =
-    c.status === "internally_closed" && (c.reporter_party_id === "我方" || !c.reporter_party_id);
+    c.status === "internally_closed" &&
+    c.reporter_party_id === "我方" &&
+    !(c.handover_ids && c.handover_ids.length > 0);
   const isTerminal =
     c.status === "externally_closed" || c.status === "merged" || c.status === "voided" || isInternalSelfClose;
   // 關卡 1（new/pending_triage）鎖定過多現場操作，僅於處理中或簽核退回補件時開放上傳照片
@@ -680,7 +693,7 @@ export default function CaseDetail() {
             </button>
           )}
 
-          {isPM && (
+          {isPM && !isTerminal && (
             <button
               type="button"
               onClick={() => {
@@ -691,7 +704,7 @@ export default function CaseDetail() {
                   .then((r) => setHandoversList(r.data ?? []))
                   .catch(() => {});
               }}
-              className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5"
+              className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-[16px]">inventory_2</span>
               <span>編輯點交批次</span>
@@ -722,10 +735,10 @@ export default function CaseDetail() {
                   ? 3
                   : c.status === "internally_closed"
                     ? isInternalSelfClose
-                      ? 5
-                      : 4
+                      ? 6
+                      : 5
                     : c.status === "externally_closed"
-                      ? 5
+                      ? 6
                       : 1;
 
           const steps = [
@@ -1058,11 +1071,11 @@ export default function CaseDetail() {
               <span>關卡 4：內部結案</span>
             </div>
             <p className="text-xs text-ink-muted">
-              待外部點交登記（提出方：{c.reporter_party_id}）；點交登記必填甲方簽署人，通過即進入鎖定終態，未過或二次破壞則退回處理中。
+              待外部點交登記{c.reporter_party_id ? `（提出方：${c.reporter_party_id}）` : ""}；點交登記必填甲方簽署人，通過即進入鎖定終態，未過或二次破壞則退回處理中。
             </p>
           </div>
           {isPM && (
-            <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+            <div className="hidden md:flex flex-wrap items-center gap-2 min-w-0 max-w-full">
               <button
                 type="button"
                 onClick={() => setHandoverMode("fail")}
@@ -1702,10 +1715,10 @@ export default function CaseDetail() {
                       ? 3
                       : c.status === "internally_closed"
                         ? isInternalSelfClose
-                          ? 5
-                          : 4
+                          ? 6
+                          : 5
                         : c.status === "externally_closed"
-                          ? 5
+                          ? 6
                           : 1;
 
               const steps = [
@@ -1865,7 +1878,15 @@ export default function CaseDetail() {
                                                 ? "外部點交通過（結案鎖定）"
                                                 : log.action === "handover_fail"
                                                   ? "外部點交未過（退回重工）"
-                                                  : log.action === "visibility_change"
+                                                  : log.action === "handover_added"
+                                                    ? "加入點交批次"
+                                                    : log.action === "handover_removed"
+                                                      ? "移出點交批次"
+                                                      : log.action === "handover_cancelled"
+                                                        ? "所屬點交批次已取消"
+                                                        : log.action === "evidence_upload"
+                                                          ? "上傳照片證據"
+                                                          : log.action === "visibility_change"
                                                     ? `可見範圍變更：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`
                                                     : log.action === "location_attach"
                                                       ? "綁定正式區域"
@@ -3260,28 +3281,65 @@ export default function CaseDetail() {
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDeletingHandoverId(null);
-                              setEditingHandoverId(h.id);
-                              setEditHandoverName(h.name ?? "");
-                              setEditHandoverDate(h.planned_date ? String(h.planned_date).slice(0, 10) : "");
-                            }}
-                            className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
-                          >
-                            編輯
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingHandoverId(null);
-                              setDeletingHandoverId(h.id);
-                            }}
-                            className="h-8 px-2.5 rounded-lg border border-danger/40 bg-surface hover:bg-danger-bg/40 text-xs font-medium text-danger"
-                          >
-                            刪除
-                          </button>
+                          {(c.handover_ids ?? []).includes(h.id) ? (
+                            <button
+                              type="button"
+                              disabled={busy || isTerminal || h.status !== "planned"}
+                              onClick={async () => {
+                                setBusy(true);
+                                setError(null);
+                                try {
+                                  await removeHandoverCase(h.id, c.id);
+                                  const r = await listHandovers();
+                                  setHandoversList(r.data ?? []);
+                                  setMsg(`已將本案從「${h.name}」移除`);
+                                  await load();
+                                } catch (err) {
+                                  setError(String((err as Error)?.message ?? err));
+                                } finally {
+                                  setBusy(false);
+                                }
+                              }}
+                              className="h-8 px-2.5 rounded-lg border border-danger/40 bg-surface hover:bg-danger-bg/40 text-xs font-medium text-danger disabled:opacity-50"
+                            >
+                              刪除
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={
+                                busy ||
+                                isTerminal ||
+                                h.status !== "planned" ||
+                                (c.handover_ids ?? []).some((hid) =>
+                                  handoversList.some((x) => x.id === hid && x.status === "planned"),
+                                )
+                              }
+                              onClick={async () => {
+                                setBusy(true);
+                                setError(null);
+                                try {
+                                  const addRes = await addHandoverCases(h.id, [c.id]);
+                                  const r = await listHandovers();
+                                  setHandoversList(r.data ?? []);
+                                  const rej = addRes.data.rejected?.[0];
+                                  if (rej) {
+                                    setError(`無法加入：${rej.reason}`);
+                                  } else {
+                                    setMsg(`已將本案加入「${h.name}」`);
+                                    await load();
+                                  }
+                                } catch (err) {
+                                  setError(String((err as Error)?.message ?? err));
+                                } finally {
+                                  setBusy(false);
+                                }
+                              }}
+                              className="h-8 px-2.5 rounded-lg border border-primary/40 bg-surface hover:bg-primary-light/50 text-xs font-medium text-primary disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-muted disabled:border-border disabled:hover:bg-surface-muted"
+                            >
+                              加入
+                            </button>
+                          )}
                         </div>
                       </div>
                     )}

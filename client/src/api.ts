@@ -1,4 +1,13 @@
-import type { Case, CaseDetail, DashboardStats, LocationItem } from "./types";
+import type {
+  AddHandoverCasesResult,
+  Case,
+  CaseDetail,
+  DashboardStats,
+  HandoverDetail,
+  HandoverResultInput,
+  HandoverSummary,
+  LocationItem,
+} from "./types";
 
 export function toEvidenceUrl(storagePath?: string | null): string {
   if (!storagePath) return "";
@@ -116,38 +125,59 @@ export const internalCloseCase = (id: string, body?: any) =>
 export const returnCase = (id: string, body: any) =>
   api<{ data: Case }>(`/api/cases/${id}/return`, { method: "POST", body: JSON.stringify(body) });
 
-export const handoverCase = (id: string, body: any) =>
-  api<{ data: Case }>(`/api/cases/${id}/handover`, { method: "POST", body: JSON.stringify(body) });
+export const handoverCase = (
+  id: string,
+  body: {
+    result: "pass" | "fail";
+    handover_id: string;
+    on_behalf_of: string;
+    rework_reason?: string;
+    reason?: string;
+  },
+) => api<{ data: Case }>(`/api/cases/${id}/handover`, { method: "POST", body: JSON.stringify(body) });
 
-export const listHandovers = () => api<{ data: any[] }>("/api/handovers");
-export const getHandover = (id: string) => api<{ data: any }>(`/api/handovers/${id}`);
+export const listHandovers = () => api<{ data: HandoverSummary[] }>("/api/handovers");
+export const getHandover = (id: string) => api<{ data: HandoverDetail }>(`/api/handovers/${id}`);
 export const createHandover = (body: {
   name: string;
   planned_date?: string;
   case_ids?: string[];
   assignee_ids?: string[];
-}) => api<{ data: any }>("/api/handovers", { method: "POST", body: JSON.stringify(body) });
+}) =>
+  api<{
+    data: {
+      id: string;
+      name: string;
+      planned_date: string | null;
+      case_count: number;
+      rejected?: AddHandoverCasesResult["rejected"];
+      assignees: string[];
+    };
+  }>("/api/handovers", { method: "POST", body: JSON.stringify(body) });
 export const updateHandover = (id: string, body: { name?: string; planned_date?: string | null }) =>
-  api<{ data: any }>(`/api/handovers/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+  api<{ data: HandoverSummary }>(`/api/handovers/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 export const deleteHandover = (id: string) =>
-  api<{ ok: boolean }>(`/api/handovers/${id}`, { method: "DELETE" });
+  api<{ data: { ok: boolean } }>(`/api/handovers/${id}`, { method: "DELETE" });
 export const addHandoverCases = (id: string, case_ids: string[]) =>
-  api<{ data: any }>(`/api/handovers/${id}/cases`, {
+  api<{ data: AddHandoverCasesResult }>(`/api/handovers/${id}/cases`, {
     method: "POST",
     body: JSON.stringify({ case_ids }),
   });
+export const removeHandoverCase = (id: string, caseId: string) =>
+  api<{ data: { ok: boolean } }>(`/api/handovers/${id}/cases/${caseId}`, { method: "DELETE" });
 export const assignHandoverEngineers = (id: string, assignee_ids: string[]) =>
-  api<{ data: any }>(`/api/handovers/${id}/assignees`, {
+  api<{ data: { ok: boolean; assignees: string[] } }>(`/api/handovers/${id}/assignees`, {
     method: "POST",
     body: JSON.stringify({ assignee_ids }),
   });
 export const submitHandoverResult = (
   id: string,
-  results: Array<{ case_id: string; result: "pass" | "fail"; note?: string }>,
+  results: HandoverResultInput[],
+  signer: string,
 ) =>
-  api<{ data: any }>(`/api/handovers/${id}/result`, {
+  api<{ data: { updated: number; completed: boolean } }>(`/api/handovers/${id}/result`, {
     method: "POST",
-    body: JSON.stringify({ results }),
+    body: JSON.stringify({ results, signer }),
   });
 
 export const mergeCase = (id: string, body: { duplicate_of_case_id: string; changed_by?: string }) =>
