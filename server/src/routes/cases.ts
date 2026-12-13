@@ -11,7 +11,11 @@ import {
   ts,
 } from "../lib/activity.js";
 import { updateCaseStatus } from "../services/caseStatus.js";
-import { HandoverError, recordHandoverResults } from "../services/handoverService.js";
+import {
+  HandoverError,
+  recordHandoverResults,
+  removeCaseFromPlannedHandovers,
+} from "../services/handoverService.js";
 
 export const router = Router();
 
@@ -281,13 +285,14 @@ router.get("/:id", (req, res) => {
 
   const handoverRows = db
     .prepare(
-      `SELECT h.id, h.name FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
+      `SELECT h.id, h.name, h.status, hc.result FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
        WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status != 'cancelled'
        ORDER BY h.created_at DESC`,
     )
-    .all(id) as Array<{ id: string; name: string }>;
+    .all(id) as Array<{ id: string; name: string; status: string; result: string | null }>;
   const handover_ids = handoverRows.map((r) => r.id);
   const handover_names = handoverRows.map((r) => r.name);
+  const activeHandover = handoverRows.find((r) => r.status === "planned" && !r.result) ?? null;
 
   json(res, 200, {
     data: {
@@ -304,6 +309,8 @@ router.get("/:id", (req, res) => {
       timeline,
       handover_ids,
       handover_names,
+      active_handover_id: activeHandover?.id ?? null,
+      active_handover_name: activeHandover?.name ?? null,
     },
   });
 });
@@ -554,30 +561,41 @@ router.post("/:id/reject", requireRoles("pm", "admin"), (req, res) => {
   }
 
   const now = ts();
-  const actorId = p.changed_by ?? "pm";
+  const actorId = (req as any).actorInfo?.actor ?? "pm";
   const nextStatus = action === "void" ? "voided" : "returned_triage";
 
-  db.prepare(
-    `INSERT INTO case_decisions (id, case_id, decision, source, rework_reason, attributed_party_id, attribution_status, handover_case_id, reason, decided_by, on_behalf_of, decided_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-  ).run(
-    `dec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    id,
-    action === "void" ? "void" : "return",
-    "triage",
-    action === "void" ? "主管作廢" : "簽核退回補件",
-    null,
-    "assigned",
-    null,
-    reason,
-    actorId,
-    p.on_behalf_of ?? null,
-    now,
-    now,
-    now,
-  );
-  audit(actorId, "case_decision", id, action === "void" ? "manager_void_case" : "manager_reject_return", c.status, nextStatus, reason);
+  let updated: any;
+  db.exec("BEGIN");
+  try {
+    db.prepare(
+      `INSERT INTO case_decisions (id, case_id, decision, source, rework_reason, attributed_party_id, attribution_status, handover_case_id, reason, decided_by, on_behalf_of, decided_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    ).run(
+      `dec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      id,
+      action === "void" ? "void" : "return",
+      "triage",
+      action === "void" ? "主管作廢" : "簽核退回補件",
+      null,
+      "assigned",
+      null,
+      reason,
+      actorId,
+      p.on_behalf_of ?? null,
+      now,
+      now,
+      now,
+    );
+    audit(actorId, "case_decision", id, action === "void" ? "manager_void_case" : "manager_reject_return", c.status, nextStatus, reason);
 
-  const updated = updateStatus(id, nextStatus, actorId);
+    updated = updateStatus(id, nextStatus, actorId);
+    if (nextStatus === "voided") {
+      removeCaseFromPlannedHandovers(id, actorId, "案件作廢自動移出");
+    }
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
   json(res, 200, { data: updated });
 });
 
@@ -728,10 +746,20 @@ router.post("/:id/merge", (req, res) => {
   const dupId = p.duplicate_of_case_id;
   if (!dupId) return json(res, 422, { error: "validation_failed", message: "duplicate_of_case_id required" });
 
-  db.prepare("INSERT INTO case_relations (id, case_id, related_case_id, relation_type, created_at) VALUES (?,?,?,?,?)").run(
-    `rel_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, id, dupId, "duplicate_of", ts(),
-  );
-  const updated = updateStatus(id, "merged", p.changed_by ?? "pm");
+  const actorId = (req as any).actorInfo?.actor ?? "pm";
+  let updated: any;
+  db.exec("BEGIN");
+  try {
+    db.prepare("INSERT INTO case_relations (id, case_id, related_case_id, relation_type, created_at) VALUES (?,?,?,?,?)").run(
+      `rel_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, id, dupId, "duplicate_of", ts(),
+    );
+    updated = updateStatus(id, "merged", actorId);
+    removeCaseFromPlannedHandovers(id, actorId, "案件合併自動移出");
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
   json(res, 200, { data: updated });
 });
 

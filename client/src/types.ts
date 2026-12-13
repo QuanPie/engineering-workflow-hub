@@ -48,6 +48,8 @@ export interface Case {
   last_activity_at?: string | null;
   handover_ids?: string[];
   handover_names?: string[];
+  active_handover_id?: string | null;
+  active_handover_name?: string | null;
 }
 
 export interface TimelineItem {

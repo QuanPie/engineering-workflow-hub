@@ -469,6 +469,15 @@ export default function CaseDetail() {
     }
   };
 
+  const openHandoverManager = () => {
+    setEditingHandoverId(null);
+    setDeletingHandoverId(null);
+    setShowHandoverManager(true);
+    listHandovers()
+      .then((r) => setHandoversList(r.data ?? []))
+      .catch(() => {});
+  };
+
   const handleHandoverSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!handoverMode) return;
@@ -476,22 +485,16 @@ export default function CaseDetail() {
       setError("點交登記必填：簽署人姓名");
       return;
     }
+    if (!c.active_handover_id) {
+      setError("此案件尚未加入任何預定點交批次，請先點擊「加入點交批次」後再登記結果");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const list = handoversList.length > 0 ? handoversList : (await listHandovers()).data ?? [];
-      if (handoversList.length === 0) setHandoversList(list);
-      const plannedBatch = list.find(
-        (h) => h.status === "planned" && (c.handover_ids ?? []).includes(h.id),
-      );
-      if (!plannedBatch) {
-        setError("此案件尚未加入任何預定點交批次，請先點擊「編輯點交批次」加入後再登記結果");
-        setBusy(false);
-        return;
-      }
       await handoverCase(c.id, {
         result: handoverMode,
-        handover_id: plannedBatch.id,
+        handover_id: c.active_handover_id,
         on_behalf_of: handoverSigner.trim(),
         rework_reason: handoverMode === "fail" ? handoverFailReason : undefined,
         reason: handoverNote.trim() || undefined,
@@ -609,9 +612,11 @@ export default function CaseDetail() {
   const isInternalSelfClose =
     c.status === "internally_closed" &&
     c.reporter_party_id === "我方" &&
+    !c.active_handover_id &&
     !(c.handover_ids && c.handover_ids.length > 0);
-  const isTerminal =
-    c.status === "externally_closed" || c.status === "merged" || c.status === "voided" || isInternalSelfClose;
+  const isHardTerminal =
+    c.status === "externally_closed" || c.status === "merged" || c.status === "voided";
+  const isTerminal = isHardTerminal || isInternalSelfClose;
   // 關卡 1（new/pending_triage）鎖定過多現場操作，僅於處理中或簽核退回補件時開放上傳照片
   const canUploadPhoto = c.status === "processing" || c.status === "returned_triage";
   const canEditInfo = ["new", "pending_triage", "returned_triage", "processing", "submitted"].includes(c.status);
@@ -693,17 +698,10 @@ export default function CaseDetail() {
             </button>
           )}
 
-          {isPM && !isTerminal && (
+          {isPM && !isHardTerminal && (
             <button
               type="button"
-              onClick={() => {
-                setEditingHandoverId(null);
-                setDeletingHandoverId(null);
-                setShowHandoverManager(true);
-                listHandovers()
-                  .then((r) => setHandoversList(r.data ?? []))
-                  .catch(() => {});
-              }}
+              onClick={openHandoverManager}
               className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-[16px]">inventory_2</span>
@@ -1065,33 +1063,60 @@ export default function CaseDetail() {
 
       {c.status === "internally_closed" && !isInternalSelfClose && (
         <div className="bg-emerald-50 border border-success/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="text-sm font-bold text-success flex items-center gap-1.5">
+          <div className="space-y-1">
+            <div className="text-sm font-bold text-success flex items-center gap-1.5 flex-wrap">
               <span className="material-symbols-outlined text-success text-[18px] shrink-0">event_available</span>
               <span>關卡 4：內部結案</span>
+              {c.active_handover_name ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface border border-success/30 text-xs font-medium text-ink">
+                  <span className="material-symbols-outlined !text-[14px] text-success">inventory_2</span>
+                  <span>所屬點交批次：{c.active_handover_name}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-bg text-warning text-xs font-medium">
+                  <span className="material-symbols-outlined !text-[14px]">info</span>
+                  <span>尚未排入預定點交批次</span>
+                </span>
+              )}
             </div>
             <p className="text-xs text-ink-muted">
-              待外部點交登記{c.reporter_party_id ? `（提出方：${c.reporter_party_id}）` : ""}；點交登記必填甲方簽署人，通過即進入鎖定終態，未過或二次破壞則退回處理中。
+              {c.active_handover_id
+                ? `待外部點交登記${c.reporter_party_id ? `（提出方：${c.reporter_party_id}）` : ""}；點交登記必填甲方簽署人，通過即進入鎖定終態，未過或二次破壞則退回處理中。`
+                : "請先將本案加入任一預定點交批次後，再進行外部點交結果登記。"}
             </p>
           </div>
           {isPM && (
             <div className="hidden md:flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-              <button
-                type="button"
-                onClick={() => setHandoverMode("fail")}
-                disabled={busy}
-                className="h-10 px-3.5 rounded-lg border border-danger text-danger bg-surface hover:bg-danger-bg/40 text-xs font-semibold"
-              >
-                點交未過（退回重工）
-              </button>
-              <button
-                type="button"
-                onClick={() => setHandoverMode("pass")}
-                disabled={busy}
-                className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold"
-              >
-                點交通過（外部結案）
-              </button>
+              {c.active_handover_id ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setHandoverMode("fail")}
+                    disabled={busy}
+                    className="h-10 px-3.5 rounded-lg border border-danger text-danger bg-surface hover:bg-danger-bg/40 text-xs font-semibold"
+                  >
+                    點交未過（退回重工）
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHandoverMode("pass")}
+                    disabled={busy}
+                    className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold"
+                  >
+                    點交通過（外部結案）
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openHandoverManager}
+                  disabled={busy}
+                  className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5"
+                >
+                  <span className="material-symbols-outlined !text-[16px]">inventory_2</span>
+                  <span>加入點交批次</span>
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -3281,10 +3306,10 @@ export default function CaseDetail() {
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          {(c.handover_ids ?? []).includes(h.id) ? (
+                          {c.active_handover_id === h.id ? (
                             <button
                               type="button"
-                              disabled={busy || isTerminal || h.status !== "planned"}
+                              disabled={busy || isHardTerminal || h.status !== "planned"}
                               onClick={async () => {
                                 setBusy(true);
                                 setError(null);
@@ -3309,11 +3334,9 @@ export default function CaseDetail() {
                               type="button"
                               disabled={
                                 busy ||
-                                isTerminal ||
+                                isHardTerminal ||
                                 h.status !== "planned" ||
-                                (c.handover_ids ?? []).some((hid) =>
-                                  handoversList.some((x) => x.id === hid && x.status === "planned"),
-                                )
+                                Boolean(c.active_handover_id)
                               }
                               onClick={async () => {
                                 setBusy(true);

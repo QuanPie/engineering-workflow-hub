@@ -66,7 +66,7 @@ export function addCasesToHandover(handoverId: string, caseIds: string[], actor:
       `SELECT hc.case_id, h.name
        FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
        WHERE hc.case_id IN (${placeholders(ids.length)}) AND hc.handover_id != ?
-         AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status = 'planned'`,
+         AND hc.in_scope = 1 AND hc.removed_at IS NULL AND hc.result IS NULL AND h.status = 'planned'`,
     )
     .all(...ids, h.id) as Array<{ case_id: string; name: string }>;
   const occupiedMap = new Map(occupied.map((o) => [o.case_id, o.name]));
@@ -128,6 +128,45 @@ export function removeCaseFromHandover(handoverId: string, caseId: string, actor
     audit(actor, "case", caseId, "handover_removed", h.name, null, null);
     audit(actor, "handover", h.id, "remove_case", caseId, null, null);
   });
+}
+
+export function removeCaseFromPlannedHandovers(caseId: string, actor: string, reason: string) {
+  const rows = db
+    .prepare(
+      `SELECT hc.handover_id, h.name
+       FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
+       WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND hc.result IS NULL AND h.status = 'planned'`,
+    )
+    .all(caseId) as Array<{ handover_id: string; name: string }>;
+  if (rows.length === 0) return;
+
+  const now = ts();
+  const removeStmt = db.prepare(
+    `UPDATE handover_cases SET in_scope = 0, removed_at = ?, removed_by = ?, updated_at = ?
+     WHERE handover_id = ? AND case_id = ?`,
+  );
+  const countStmt = db.prepare(
+    `SELECT
+       SUM(CASE WHEN result IS NULL THEN 1 ELSE 0 END) AS pending,
+       SUM(CASE WHEN result IS NOT NULL THEN 1 ELSE 0 END) AS recorded
+     FROM handover_cases
+     WHERE handover_id = ? AND in_scope = 1 AND removed_at IS NULL`,
+  );
+  const completeStmt = db.prepare(
+    `UPDATE handovers SET status = 'completed', handover_date = ?, updated_at = ? WHERE id = ?`,
+  );
+
+  for (const r of rows) {
+    removeStmt.run(now, actor, now, r.handover_id, caseId);
+    audit(actor, "case", caseId, "handover_removed", r.name, null, reason);
+    audit(actor, "handover", r.handover_id, "remove_case", caseId, null, reason);
+
+    const counts = countStmt.get(r.handover_id) as { pending: number | null; recorded: number | null };
+    if ((counts.recorded ?? 0) > 0 && (counts.pending ?? 0) === 0) {
+      completeStmt.run(now.slice(0, 10), now, r.handover_id);
+      audit(actor, "handover", r.handover_id, "complete_handover", "planned", "completed", reason);
+    }
+  }
 }
 
 export function cancelHandover(handoverId: string, actor: string) {
