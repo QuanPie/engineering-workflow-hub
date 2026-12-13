@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db } from "../db.js";
 import { requireActor, requireRoles } from "../auth.js";
+import { requireActorOrGuestCase } from "../services/guestReport.js";
 import { audit, ts } from "../lib/activity.js";
 
 export const router = Router();
@@ -113,7 +114,7 @@ router.patch("/locations/:id", requireRoles("pm", "admin"), (req, res) => {
 });
 
 // POST /api/cases/:id/locations — 將區域掛到 Case（可設主要區域）
-router.post("/cases/:id/locations", requireActor, (req, res) => {
+router.post("/cases/:id/locations", requireActorOrGuestCase((req) => req.params.id), (req, res) => {
   const { id } = req.params;
   const p = req.body ?? {};
   const locId = p.location_id;

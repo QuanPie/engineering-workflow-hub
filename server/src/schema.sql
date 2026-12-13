@@ -39,6 +39,11 @@ CREATE TABLE IF NOT EXISTS users (
   status TEXT NOT NULL DEFAULT 'active',
   is_tenant_admin INTEGER NOT NULL DEFAULT 0,
   is_system INTEGER NOT NULL DEFAULT 0,
+  display_name TEXT,
+  org TEXT,
+  role TEXT NOT NULL DEFAULT 'engineer',
+  ui_profile TEXT NOT NULL DEFAULT 'default',
+  password_hash TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

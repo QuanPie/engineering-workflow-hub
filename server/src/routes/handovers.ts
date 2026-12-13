@@ -1,12 +1,13 @@
 import { Router } from "express";
 import { db } from "../db.js";
-import { requireRoles } from "../auth.js";
+import { actorFromRequest, requireRoles } from "../auth.js";
 import { audit, ts } from "../lib/activity.js";
 import {
   HandoverError,
   addCasesToHandover,
   cancelHandover,
   getPlannedHandover,
+  isAssignedToHandover,
   recordHandoverResults,
   removeCaseFromHandover,
 } from "../services/handoverService.js";
@@ -14,6 +15,15 @@ import {
 export const router = Router();
 
 const actorOf = (req: any): string => req.actorInfo.actor;
+
+function requireHandoverVerifier(req: any, res: any, next: any) {
+  const info = actorFromRequest(req);
+  if (!info) return res.status(401).json({ error: "unauthorized", message: "需登入後使用此操作" });
+  const allowed = info.role === "pm" || info.role === "admin" || (info.external && isAssignedToHandover(info.actor, req.params.id));
+  if (!allowed) return res.status(403).json({ error: "forbidden", message: "權限不足：僅被指派的點交驗證人可登記結果" });
+  req.actorInfo = info;
+  next();
+}
 
 function handle(res: any, fn: () => unknown) {
   try {
@@ -27,10 +37,12 @@ function handle(res: any, fn: () => unknown) {
 }
 
 // GET /api/handovers - 列出所有點交批次與準備度統計
-router.get("/", (_req, res) => {
-  const rows = db
+router.get("/", (req, res) => {
+  const viewer = actorFromRequest(req);
+  const allRows = db
     .prepare("SELECT * FROM handovers WHERE status != 'cancelled' ORDER BY created_at DESC")
     .all() as any[];
+  const rows = viewer?.external ? allRows.filter((h) => isAssignedToHandover(viewer.actor, h.id)) : allRows;
 
   const casesByHandover = new Map<string, any[]>();
   const allHc = db
@@ -85,6 +97,10 @@ router.get("/", (_req, res) => {
 router.get("/:id", (req, res) => {
   const h = db.prepare("SELECT * FROM handovers WHERE id = ?").get(req.params.id) as any;
   if (!h) return res.status(404).json({ error: "not_found" });
+  const viewer = actorFromRequest(req);
+  if (viewer?.external && !isAssignedToHandover(viewer.actor, h.id)) {
+    return res.status(403).json({ error: "forbidden", message: "僅能檢視指派給自己的點交批次" });
+  }
 
   const cases = db
     .prepare(
@@ -226,7 +242,7 @@ router.post("/:id/assignees", requireRoles("pm", "admin"), (req, res) => {
 });
 
 // POST /api/handovers/:id/result - 登記點交結果（簽署人必填；通過 -> 外部結案 / 未過 -> 退回處理中）
-router.post("/:id/result", requireRoles("pm", "admin"), (req, res) => {
+router.post("/:id/result", requireHandoverVerifier, (req, res) => {
   handle(res, () => {
     const results = Array.isArray(req.body?.results) ? req.body.results : [];
     return recordHandoverResults(req.params.id, results, String(req.body?.signer ?? ""), actorOf(req));

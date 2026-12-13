@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { StitchSelect } from "../components/StitchSelect";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import { createUser, listUsers, updateUser, type AccountUser, type UserRole } from "../api";
 
 type RoleType = "管理員" | "工程主管" | "工程師" | "第三方";
 
@@ -98,6 +99,8 @@ const DEFAULT_PERMISSIONS: PermissionRow[] = [
   },
 ];
 
+type UiProfile = AccountUser["ui_profile"];
+
 interface UserRecord {
   id: string;
   name: string;
@@ -105,24 +108,42 @@ interface UserRecord {
   role: RoleType;
   org: string;
   active: boolean;
+  uiProfile: UiProfile;
 }
+
+const ROLE_TO_API: Record<RoleType, UserRole> = {
+  管理員: "admin",
+  工程主管: "pm",
+  工程師: "engineer",
+  第三方: "third_party",
+};
+const ROLE_FROM_API: Record<UserRole, RoleType> = {
+  admin: "管理員",
+  pm: "工程主管",
+  engineer: "工程師",
+  third_party: "第三方",
+};
+
+const toUserRecord = (u: AccountUser): UserRecord => ({
+  id: u.id,
+  name: u.display_name ?? u.login_id,
+  account: u.login_id,
+  role: ROLE_FROM_API[u.role],
+  org: u.org ?? "未指定",
+  active: u.status === "active",
+  uiProfile: u.ui_profile,
+});
+
+const PROFILE_OPTIONS = [
+  { value: "restricted", label: "受限第三方入口" },
+  { value: "engineer", label: "工程師介面（僅限派給自己的案件）" },
+];
 
 interface AreaRecord {
   code: string;
   name: string;
   mapped: boolean;
 }
-
-const INITIAL_USERS: UserRecord[] = [
-  { id: "admin_1", name: "系統管理員", account: "admin_1@localhost.com", role: "管理員", org: "我方工程部", active: true },
-  { id: "pm_1", name: "陳專案", account: "pm_1@localhost.com", role: "工程主管", org: "我方工程部", active: true },
-  { id: "eng_1", name: "王大明", account: "eng_1@localhost.com", role: "工程師", org: "我方工務組", active: true },
-  { id: "eng_2", name: "李小華", account: "eng_2@localhost.com", role: "工程師", org: "我方工務組", active: true },
-  { id: "eng_3", name: "張志豪", account: "eng_3@localhost.com", role: "工程師", org: "我方工務組", active: true },
-  { id: "eng_4", name: "陳建宏", account: "eng_4@localhost.com", role: "工程師", org: "我方工務組", active: true },
-  { id: "eng_5", name: "林家豪", account: "eng_5@localhost.com", role: "工程師", org: "我方工務組", active: true },
-  { id: "third_party", name: "第三方單位", account: "third_party@localhost.com", role: "第三方", org: "外部協力單位", active: true },
-];
 
 const INITIAL_AREAS: AreaRecord[] = [
   { code: "A-01", name: "一樓大廳東側", mapped: true },
@@ -137,7 +158,7 @@ export default function AdminSettings({
   section?: "users" | "areas" | "permissions";
 }) {
   const tab = section;
-  const [selectedUserId, setSelectedUserId] = useState<string>(INITIAL_USERS[2].id);
+  const [selectedUserId, setSelectedUserId] = useState<string>("eng_1");
   const [userOverrides, setUserOverrides] = useState<UserPermOverrides>(() => {
     try {
       const saved = localStorage.getItem(USER_PERM_OVERRIDE_KEY);
@@ -163,7 +184,36 @@ export default function AdminSettings({
     const t = window.setTimeout(() => setPermToast(null), 30000);
     return () => window.clearTimeout(t);
   }, [permToast]);
-  const [users, setUsers] = useState<UserRecord[]>(INITIAL_USERS);
+  const [users, setUsers] = useState<UserRecord[]>([]);
+  const [newPassword, setNewPassword] = useState("");
+  const [newProfile, setNewProfile] = useState<UiProfile>("restricted");
+  const [editUserProfile, setEditUserProfile] = useState<UiProfile>("default");
+  const [userError, setUserError] = useState<string | null>(null);
+
+  const reloadUsers = async () => {
+    try {
+      setUsers((await listUsers()).map(toUserRecord));
+    } catch (e: any) {
+      setUserError(String(e?.message ?? e));
+    }
+  };
+
+  useEffect(() => {
+    void reloadUsers();
+  }, []);
+
+  const runUserAction = async (action: () => Promise<unknown>, successMsg?: string) => {
+    setUserError(null);
+    try {
+      await action();
+      await reloadUsers();
+      if (successMsg) setPermToast(successMsg);
+      return true;
+    } catch (e: any) {
+      setUserError(String(e?.message ?? e));
+      return false;
+    }
+  };
   const [roleFilter, setRoleFilter] = useState<string>("全部");
   const [newName, setNewName] = useState("");
   const [newAccount, setNewAccount] = useState("");
@@ -187,22 +237,26 @@ export default function AdminSettings({
   const filteredUsers =
     roleFilter === "全部" ? users : users.filter((u) => u.role === roleFilter);
 
-  const addUser = (e: React.FormEvent) => {
+  const addUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || !newAccount.trim()) return;
-    setUsers((prev) => [
-      ...prev,
-      {
-        id: `u_${Date.now()}`,
-        name: newName.trim(),
-        account: newAccount.trim(),
-        role: newRole,
-        org: newOrg.trim() || "未指定",
-        active: true,
-      },
-    ]);
-    setNewName("");
-    setNewAccount("");
+    const ok = await runUserAction(
+      () =>
+        createUser({
+          display_name: newName.trim(),
+          login_id: newAccount.trim(),
+          role: ROLE_TO_API[newRole],
+          org: newOrg.trim(),
+          ui_profile: newRole === "第三方" ? newProfile : "default",
+          password: newPassword,
+        }),
+      `已新增帳號「${newName.trim()}」`,
+    );
+    if (ok) {
+      setNewName("");
+      setNewAccount("");
+      setNewPassword("");
+    }
   };
 
   const addArea = (e: React.FormEvent) => {
@@ -253,7 +307,7 @@ export default function AdminSettings({
           {/* 新增使用者表單 */}
           <form
             onSubmit={addUser}
-            className="bg-white rounded-xl border border-[#C3C6D1] p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+            className="bg-white rounded-xl border border-[#C3C6D1] p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
           >
             <div>
               <label className="block text-xs font-semibold text-[#121C2A] mb-1">姓名 *</label>
@@ -299,6 +353,27 @@ export default function AdminSettings({
                 className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-sm"
               />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#121C2A] mb-1">初始密碼 *（至少 6 碼）</label>
+              <input
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-sm"
+              />
+            </div>
+            {newRole === "第三方" && (
+              <div>
+                <label className="block text-xs font-semibold text-[#121C2A] mb-1">第三方介面</label>
+                <StitchSelect
+                  ariaLabel="第三方介面"
+                  value={newProfile}
+                  onChange={(v) => setNewProfile(v as UiProfile)}
+                  buttonClassName="h-11 px-3 text-sm"
+                  options={PROFILE_OPTIONS}
+                />
+              </div>
+            )}
             <button
               type="submit"
               className="min-h-[44px] rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-sm font-semibold px-4"
@@ -306,6 +381,9 @@ export default function AdminSettings({
               ＋ 新增帳號
             </button>
           </form>
+          {userError && (
+            <div className="rounded-lg border border-red-300 bg-red-50 text-[#BA1A1A] text-sm px-3 py-2">{userError}</div>
+          )}
 
           {/* 角色篩選 + 帳號清單 */}
           <div className="bg-white rounded-xl border border-[#C3C6D1] overflow-hidden">
@@ -352,6 +430,11 @@ export default function AdminSettings({
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EFF4FF] text-[#1E4F8A] border border-blue-200">
                           {u.role}
                         </span>
+                        {u.role === "第三方" && (
+                          <span className="ml-1.5 text-[11px] text-[#424750]">
+                            {u.uiProfile === "engineer" ? "工程師介面" : "受限入口"}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-[#424750]">{u.org}</td>
                       <td className="px-4 py-3">
@@ -375,6 +458,8 @@ export default function AdminSettings({
                               setEditUserAccount(u.account);
                               setEditUserRole(u.role);
                               setEditUserOrg(u.org);
+                              setEditUserProfile(u.uiProfile);
+                              setUserError(null);
                               setEditUserPassword("");
                             }}
                             className="px-3 py-1.5 rounded-md text-xs font-semibold border border-[#C3C6D1] bg-white hover:bg-slate-50 text-[#121C2A]"
@@ -512,8 +597,8 @@ export default function AdminSettings({
         danger={Boolean(toggleTarget?.active)}
         onConfirm={() => {
           if (!toggleTarget) return;
-          setUsers((prev) =>
-            prev.map((u) => (u.id === toggleTarget.id ? { ...u, active: !u.active } : u))
+          void runUserAction(() =>
+            updateUser(toggleTarget.id, { status: toggleTarget.active ? "disabled" : "active" }),
           );
           setToggleTarget(null);
         }}
@@ -533,25 +618,21 @@ export default function AdminSettings({
             onSubmit={(e) => {
               e.preventDefault();
               if (!editUserName.trim() || !editUserAccount.trim()) return;
-              setUsers((prev) =>
-                prev.map((u) =>
-                  u.id === editUserTarget.id
-                    ? {
-                        ...u,
-                        name: editUserName.trim(),
-                        account: editUserAccount.trim(),
-                        role: editUserRole,
-                        org: editUserOrg.trim() || "未指定",
-                      }
-                    : u,
-                ),
-              );
-              setPermToast(
-                editUserPassword.trim()
+              void runUserAction(
+                () =>
+                  updateUser(editUserTarget.id, {
+                    display_name: editUserName.trim(),
+                    org: editUserOrg.trim(),
+                    role: ROLE_TO_API[editUserRole],
+                    ui_profile: editUserRole === "第三方" ? editUserProfile : "default",
+                    ...(editUserPassword ? { password: editUserPassword } : {}),
+                  }),
+                editUserPassword
                   ? `已更新「${editUserName.trim()}」帳號資訊並重設密碼`
                   : `已更新「${editUserName.trim()}」帳號資訊`,
-              );
-              setEditUserTarget(null);
+              ).then((ok) => {
+                if (ok) setEditUserTarget(null);
+              });
             }}
             className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
           >
@@ -574,6 +655,7 @@ export default function AdminSettings({
                 <input
                   type="text"
                   required
+                  readOnly
                   value={editUserAccount}
                   onChange={(e) => setEditUserAccount(e.target.value)}
                   className="w-full h-10 rounded-lg border border-[#C3C6D1] bg-white px-3 text-sm font-mono-num"
@@ -604,6 +686,17 @@ export default function AdminSettings({
                   />
                 </div>
               </div>
+              {editUserRole === "第三方" && (
+                <div>
+                  <label className="block text-xs font-semibold text-[#121C2A] mb-1">第三方介面</label>
+                  <StitchSelect
+                    ariaLabel="編輯第三方介面"
+                    value={editUserProfile === "default" ? "restricted" : editUserProfile}
+                    onChange={(v) => setEditUserProfile(v as UiProfile)}
+                    options={PROFILE_OPTIONS}
+                  />
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold text-[#121C2A] mb-1">
                   重設密碼（選填，留空則不變更）

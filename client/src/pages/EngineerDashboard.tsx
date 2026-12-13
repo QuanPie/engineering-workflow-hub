@@ -1,12 +1,41 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { listCases } from "../api";
+import { isExternalUser, listCases } from "../api";
+import { ExternalHandoverPanel } from "../components/handover/ExternalHandoverPanel";
 import type { Case } from "../types";
 
 const OPEN_STATUSES = ["new", "processing", "submitted"];
 const CLOSED_STATUSES = ["internally_closed", "externally_closed"];
 
+function ExternalDashboard() {
+  const actor = localStorage.getItem("eng_actor") ?? "";
+  return (
+    <div className="pb-20 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[22px] leading-[30px] font-bold text-ink">第三方工作台</h1>
+          <p className="text-xs text-ink-muted mt-0.5">
+            點交簽核與問題通報 · <span className="font-mono-num font-semibold text-ink">{actor}</span>
+          </p>
+        </div>
+        <Link
+          to="/report"
+          className="min-h-[40px] inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors"
+        >
+          <span className="material-symbols-outlined text-[18px]">add_circle</span>
+          <span>快速通報</span>
+        </Link>
+      </div>
+      <ExternalHandoverPanel />
+    </div>
+  );
+}
+
 export default function EngineerDashboard() {
+  return isExternalUser() ? <ExternalDashboard /> : <InternalEngineerDashboard />;
+}
+
+function InternalEngineerDashboard() {
   const engId = localStorage.getItem("eng_actor") || localStorage.getItem("eng_id") || "eng_1";
   const [cases, setCases] = useState<Case[]>([]);
   const [returnedIds, setReturnedIds] = useState<Set<string>>(new Set());

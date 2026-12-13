@@ -4,6 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { db } from "../db.js";
 import { requireActor } from "../auth.js";
+import { requireActorOrGuestCase } from "../services/guestReport.js";
 import { UPLOAD_DIR } from "../config.js";
 import { audit, ts } from "../lib/activity.js";
 
@@ -25,7 +26,7 @@ const upload = multer({
 });
 
 // POST /api/evidence/upload — multipart field "file"; body: case_id, phase, caption?, is_representative?, taken_at?
-router.post("/upload", requireActor, upload.single("file"), (req, res) => {
+router.post("/upload", upload.single("file"), requireActorOrGuestCase((req) => String(req.body?.case_id ?? "")), (req, res) => {
   const f = (req as typeof req & { file?: { path: string; filename: string } }).file;
   const caseId = String(req.body?.case_id ?? "");
   const rawPhase = String(req.body?.phase ?? "");

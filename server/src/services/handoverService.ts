@@ -112,6 +112,29 @@ export function addCasesToHandover(handoverId: string, caseIds: string[], actor:
   return { added: accepted.length, rejected };
 }
 
+export function canExternalAccessCase(actor: string, caseId: string): boolean {
+  const row = db
+    .prepare(
+      `SELECT 1 FROM cases c
+       WHERE c.id = ? AND (
+         c.responsible_engineer_id = ?
+         OR EXISTS (
+           SELECT 1 FROM handover_cases hc
+           JOIN handover_assignees ha ON ha.handover_id = hc.handover_id
+           WHERE hc.case_id = c.id AND hc.removed_at IS NULL AND ha.engineer_id = ?
+         )
+       )`,
+    )
+    .get(caseId, actor, actor);
+  return Boolean(row);
+}
+
+export function isAssignedToHandover(actor: string, handoverId: string): boolean {
+  return Boolean(
+    db.prepare("SELECT 1 FROM handover_assignees WHERE handover_id = ? AND engineer_id = ?").get(handoverId, actor),
+  );
+}
+
 export function removeCaseFromHandover(handoverId: string, caseId: string, actor: string) {
   const h = getPlannedHandover(handoverId);
   const row = db

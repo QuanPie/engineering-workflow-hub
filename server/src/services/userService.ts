@@ -1,0 +1,168 @@
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { db } from "../db.js";
+import { ts } from "../lib/activity.js";
+import type { Role } from "../auth.js";
+
+export type UiProfile = "default" | "restricted" | "engineer";
+
+export interface UserRow {
+  id: string;
+  login_id: string;
+  display_name: string | null;
+  org: string | null;
+  role: Role;
+  ui_profile: UiProfile;
+  status: string;
+  password_hash: string | null;
+}
+
+export class UserError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const ROLES: Role[] = ["admin", "pm", "engineer", "third_party"];
+const SEED_PASSWORD = "123456";
+const MIN_PASSWORD_LENGTH = 6;
+
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}:${scryptSync(password, salt, 32).toString("hex")}`;
+}
+
+export function verifyPassword(password: string, stored: string | null): boolean {
+  if (!stored) return false;
+  const [salt, hash] = stored.split(":");
+  if (!salt || !hash) return false;
+  const expected = Buffer.from(hash, "hex");
+  const actual = scryptSync(password, salt, expected.length);
+  return timingSafeEqual(expected, actual);
+}
+
+const SEED_USERS: Array<{ id: string; name: string; role: Role; org: string; ui_profile: UiProfile }> = [
+  { id: "admin", name: "系統管理員", role: "admin", org: "我方工程部", ui_profile: "default" },
+  { id: "admin@site.local", name: "系統管理員", role: "admin", org: "我方工程部", ui_profile: "default" },
+  { id: "pm", name: "陳專案", role: "pm", org: "我方工程部", ui_profile: "default" },
+  { id: "pm.chen@site.local", name: "陳專案", role: "pm", org: "我方工程部", ui_profile: "default" },
+  { id: "u_1", name: "陳專案", role: "pm", org: "我方工程部", ui_profile: "default" },
+  { id: "eng_1", name: "王大明", role: "engineer", org: "我方工務組", ui_profile: "default" },
+  { id: "eng_2", name: "李小華", role: "engineer", org: "我方工務組", ui_profile: "default" },
+  { id: "eng_3", name: "張志豪", role: "engineer", org: "我方工務組", ui_profile: "default" },
+  { id: "eng_4", name: "陳建宏", role: "engineer", org: "我方工務組", ui_profile: "default" },
+  { id: "eng_5", name: "林家豪", role: "engineer", org: "我方工務組", ui_profile: "default" },
+  { id: "eng.wang@site.local", name: "王大明", role: "engineer", org: "我方工務組", ui_profile: "default" },
+  { id: "engineer", name: "王大明", role: "engineer", org: "我方工務組", ui_profile: "default" },
+  { id: "third_party", name: "第三方單位", role: "third_party", org: "外部協力單位", ui_profile: "restricted" },
+  { id: "partner.chang@ext.local", name: "張協力", role: "third_party", org: "外部協力單位", ui_profile: "restricted" },
+];
+
+export function ensureSeedUsers() {
+  const exists = db.prepare("SELECT 1 FROM users WHERE id = ?");
+  const insert = db.prepare(
+    `INSERT INTO users (id, login_id, display_name, org, role, ui_profile, status, password_hash, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
+  );
+  const now = ts();
+  const defaultHash = hashPassword(SEED_PASSWORD);
+  for (const u of SEED_USERS) {
+    if (exists.get(u.id)) continue;
+    insert.run(u.id, u.id, u.name, u.org, u.role, u.ui_profile, defaultHash, now, now);
+  }
+  db.prepare("UPDATE users SET password_hash = ? WHERE password_hash IS NULL").run(defaultHash);
+}
+
+export function findUserByLogin(loginId: string): UserRow | undefined {
+  const key = loginId.trim();
+  return db
+    .prepare("SELECT * FROM users WHERE lower(login_id) = lower(?) OR lower(id) = lower(?)")
+    .get(key, key) as UserRow | undefined;
+}
+
+export function findUserById(id: string): UserRow | undefined {
+  return db.prepare("SELECT * FROM users WHERE id = ?").get(id) as UserRow | undefined;
+}
+
+export function isExternalEngineer(user: Pick<UserRow, "role" | "ui_profile">): boolean {
+  return user.role === "third_party" && user.ui_profile === "engineer";
+}
+
+export function effectiveRole(user: Pick<UserRow, "role" | "ui_profile">): Role {
+  return isExternalEngineer(user) ? "engineer" : user.role;
+}
+
+function normalizeProfile(role: Role, profile: unknown): UiProfile {
+  if (role !== "third_party") return "default";
+  return profile === "engineer" ? "engineer" : "restricted";
+}
+
+function assertPassword(password: unknown): string {
+  const p = String(password ?? "");
+  if (p.length < MIN_PASSWORD_LENGTH) throw new UserError(422, "weak_password", `密碼至少 ${MIN_PASSWORD_LENGTH} 碼`);
+  return p;
+}
+
+function assertRole(role: unknown): Role {
+  if (!ROLES.includes(role as Role)) throw new UserError(422, "invalid_role", "角色不正確");
+  return role as Role;
+}
+
+export function listUsers() {
+  return db
+    .prepare(`SELECT id, login_id, display_name, org, role, ui_profile, status FROM users ORDER BY created_at, login_id`)
+    .all();
+}
+
+export function createUser(input: any) {
+  const loginId = String(input.login_id ?? "").trim();
+  const name = String(input.display_name ?? "").trim();
+  if (!loginId || !name) throw new UserError(422, "validation_failed", "姓名與帳號必填");
+  if (findUserByLogin(loginId)) throw new UserError(409, "duplicate_login", "此帳號已存在");
+  const role = assertRole(input.role);
+  const password = assertPassword(input.password);
+  const id = `u_${Date.now().toString(36)}${randomBytes(2).toString("hex")}`;
+  const now = ts();
+  db.prepare(
+    `INSERT INTO users (id, login_id, display_name, org, role, ui_profile, status, password_hash, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
+  ).run(
+    id,
+    loginId,
+    name,
+    String(input.org ?? "").trim() || null,
+    role,
+    normalizeProfile(role, input.ui_profile),
+    hashPassword(password),
+    now,
+    now,
+  );
+  return id;
+}
+
+export function updateUser(id: string, input: any, actor: string) {
+  const user = findUserById(id);
+  if (!user) throw new UserError(404, "not_found", "使用者不存在");
+  const role = input.role === undefined ? user.role : assertRole(input.role);
+  const status = input.status === undefined ? user.status : input.status === "active" ? "active" : "disabled";
+  if (user.id === actor && (status !== "active" || role !== user.role)) {
+    throw new UserError(409, "self_lockout", "不可停用或變更自己的角色");
+  }
+  const profile = normalizeProfile(role, input.ui_profile === undefined ? user.ui_profile : input.ui_profile);
+  const hash = input.password ? hashPassword(assertPassword(input.password)) : user.password_hash;
+  db.prepare(
+    `UPDATE users SET display_name = ?, org = ?, role = ?, ui_profile = ?, status = ?, password_hash = ?, updated_at = ? WHERE id = ?`,
+  ).run(
+    input.display_name === undefined ? user.display_name : String(input.display_name).trim(),
+    input.org === undefined ? user.org : String(input.org).trim() || null,
+    role,
+    profile,
+    status,
+    hash,
+    ts(),
+    id,
+  );
+}

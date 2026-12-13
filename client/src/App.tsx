@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 import { Routes, Route, Link, Navigate, useLocation, useParams } from "react-router-dom";
-import { getRole, logout, type UserRole } from "./api";
+import { getRole, isExternalUser, logout, type UserRole } from "./api";
 import Dashboard from "./pages/Dashboard";
 import CaseList from "./pages/CaseList";
 import CaseDetail from "./pages/CaseDetail";
@@ -29,15 +29,16 @@ interface NavItem {
   labelKey: string;
   roles: UserRole[];
   match: (p: string) => boolean;
+  externalOk?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { to: "/", icon: "home", labelKey: "nav.home", roles: ["pm", "admin"], match: (p) => p === "/" },
   { to: "/cases", icon: "assignment", labelKey: "nav.cases", roles: ["pm", "admin"], match: (p) => p.startsWith("/cases") },
   { to: "/map", icon: "map", labelKey: "nav.map", roles: ["pm", "admin"], match: (p) => p.startsWith("/map") },
-  { to: "/engineer", icon: "engineering", labelKey: "nav.engineer", roles: ["engineer"], match: (p) => p.startsWith("/engineer") },
+  { to: "/engineer", icon: "engineering", labelKey: "nav.engineer", roles: ["engineer"], externalOk: true, match: (p) => p.startsWith("/engineer") },
   { to: "/tasks", icon: "task_alt", labelKey: "nav.tasks", roles: ["engineer"], match: (p) => p.startsWith("/tasks") },
-  { to: "/report", icon: "add_circle", labelKey: "nav.report", roles: ["pm", "admin", "engineer"], match: (p) => p.startsWith("/report") },
+  { to: "/report", icon: "add_circle", labelKey: "nav.report", roles: ["pm", "admin", "engineer"], externalOk: true, match: (p) => p.startsWith("/report") },
   { to: "/admin", icon: "settings", labelKey: "nav.admin", roles: ["admin", "pm"], match: (p) => p.startsWith("/admin") },
 ];
 
@@ -82,19 +83,23 @@ function RedirectToCaseDetail() {
 function RequireRole({
   role,
   allowed,
+  internalOnly = false,
   children,
 }: {
   role: UserRole | null;
   allowed: UserRole[];
+  internalOnly?: boolean;
   children: ReactElement;
 }) {
   if (!role) return <Navigate to="/login" replace />;
+  if (internalOnly && isExternalUser()) return <Navigate to={homeForRole(role)} replace />;
   if (!allowed.includes(role)) return <Navigate to={homeForRole(role)} replace />;
   return children;
 }
 
 function Sidebar({
   actor,
+  displayName,
   role,
   onLogout,
   onOpenFlow,
@@ -102,6 +107,7 @@ function Sidebar({
   onOpenProfile,
 }: {
   actor: string;
+  displayName?: string;
   role: UserRole | null;
   onLogout: () => void;
   onOpenFlow: () => void;
@@ -110,7 +116,10 @@ function Sidebar({
 }) {
   const loc = useLocation();
   const { t } = useI18n();
-  const visibleItems = role ? NAV_ITEMS.filter((item) => item.roles.includes(role)) : [];
+  const external = isExternalUser();
+  const visibleItems = role
+    ? NAV_ITEMS.filter((item) => item.roles.includes(role) && (!external || item.externalOk))
+    : [];
 
   return (
     <aside className="hidden md:flex bg-surface border-r border-border flex-col w-64 h-full py-4 px-3 shrink-0">
@@ -202,7 +211,7 @@ function Sidebar({
             className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left"
           >
             <span className="material-symbols-outlined text-[18px]">account_circle</span>
-            <span className="truncate">{`個人資料（${formatActorName(actor)}）`}</span>
+            <span className="truncate">{`個人資料（${displayName || formatActorName(actor)}）`}</span>
           </button>
         )}
         <button
@@ -356,6 +365,7 @@ function MobileBottomNav({
   // 手機底部導覽列最多 3 個主要項目 + 1 個「其他」擴充選單（PM 移除平面圖至「其他」）
   const primaryItems = NAV_ITEMS.filter((item) => {
     if (!item.roles.includes(role)) return false;
+    if (isExternalUser() && !item.externalOk) return false;
     if (role === "pm" && item.to === "/map") return false;
     if (role === "admin" && (item.to === "/map" || item.to === "/report")) return false;
     return true;
@@ -615,6 +625,7 @@ function MobileBottomNav({
 export default function App() {
   const loc = useLocation();
   const [actor] = useState<string>(() => localStorage.getItem("eng_actor") ?? "");
+  const [displayName] = useState<string>(() => localStorage.getItem("eng_display_name") ?? "");
   const [role] = useState<UserRole | null>(() => getRole());
   const { t } = useI18n();
   const [flowOpen, setFlowOpen] = useState(false);
@@ -655,13 +666,6 @@ export default function App() {
         <div className="min-h-screen bg-canvas text-ink">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-12 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <Link
-                to="/portal"
-                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-              >
-                <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-                <span>返回第三方進度入口</span>
-              </Link>
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
                   角色：第三方（通報將送交工程主管審核）
@@ -683,6 +687,22 @@ export default function App() {
     return <Navigate to="/portal" replace />;
   }
 
+  // 免登入的第三方受限入口：僅開放缺失通報
+  if (!role && loc.pathname === "/report") {
+    return (
+      <div className="min-h-screen bg-canvas text-ink">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-12 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              訪客通報（將送交工程主管審核）
+            </span>
+          </div>
+          <QuickReport />
+        </div>
+      </div>
+    );
+  }
+
   // 未登入一律導向登入頁
   if (!role) {
     return <Navigate to="/login" replace />;
@@ -692,6 +712,7 @@ export default function App() {
     <div className="min-h-screen md:h-screen md:overflow-hidden bg-canvas text-ink flex flex-col md:flex-row">
       <Sidebar
         actor={actor}
+        displayName={displayName}
         role={role}
         onLogout={() => setLogoutConfirmOpen(true)}
         onOpenFlow={() => setFlowOpen(true)}
@@ -733,7 +754,7 @@ export default function App() {
             <Route
               path="/cases/:id"
               element={
-                <RequireRole role={role} allowed={["pm", "admin", "engineer"]}>
+                <RequireRole role={role} allowed={["pm", "admin", "engineer"]} internalOnly>
                   <CaseDetail />
                 </RequireRole>
               }
@@ -745,7 +766,7 @@ export default function App() {
             <Route
               path="/cases/:id/submit"
               element={
-                <RequireRole role={role} allowed={["pm", "admin", "engineer"]}>
+                <RequireRole role={role} allowed={["pm", "admin", "engineer"]} internalOnly>
                   <SubmitVerification />
                 </RequireRole>
               }
@@ -753,7 +774,7 @@ export default function App() {
             <Route
               path="/tasks"
               element={
-                <RequireRole role={role} allowed={["engineer", "pm", "admin"]}>
+                <RequireRole role={role} allowed={["engineer", "pm", "admin"]} internalOnly>
                   <MyTasks />
                 </RequireRole>
               }
@@ -825,7 +846,7 @@ export default function App() {
             <Route
               path="/feedback"
               element={
-                <RequireRole role={role} allowed={["pm", "admin", "engineer"]}>
+                <RequireRole role={role} allowed={["pm", "admin", "engineer"]} internalOnly>
                   <Feedback />
                 </RequireRole>
               }

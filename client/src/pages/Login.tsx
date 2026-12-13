@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { login, saveActor, saveRole } from "../api";
+import { clearAuth, login } from "../api";
 import { LanguageSwitcher, useI18n } from "../i18n";
+
+const QUICK_LOGIN_PASSWORD = "123456";
 
 const ROLES = [
   { id: "pm", labelKey: "auth.role.pm" },
@@ -51,7 +53,7 @@ export default function Login() {
     setErr(null);
     try {
       const actorId = account.trim() || role;
-      const r = await login(actorId);
+      const r = await login(actorId, password);
       redirectByRole(r.role);
     } catch (e: any) {
       setErr(String(e?.message ?? e));
@@ -208,7 +210,10 @@ export default function Login() {
 
             <button
               type="button"
-              onClick={() => setErr(t("login.thirdPartyHint"))}
+              onClick={() => {
+                clearAuth();
+                window.location.href = "/portal";
+              }}
               className="w-full h-[48px] flex items-center justify-center gap-2 rounded-lg border border-primary/40 bg-primary-light/40 hover:bg-primary-light text-sm font-semibold text-primary transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">apartment</span>
@@ -238,16 +243,10 @@ export default function Login() {
                     setBusy(true);
                     setErr(null);
                     try {
-                      const res = await login(r.id);
+                      const res = await login(r.id, QUICK_LOGIN_PASSWORD);
                       redirectByRole(res.role);
                     } catch (e: any) {
-                      if (r.id === "admin") {
-                        saveActor("admin");
-                        saveRole("admin");
-                        window.location.href = "/admin";
-                      } else {
-                        setErr(String(e?.message ?? e));
-                      }
+                      setErr(String(e?.message ?? e));
                     }
                     setBusy(false);
                   }}
@@ -263,13 +262,10 @@ export default function Login() {
                   setBusy(true);
                   setErr(null);
                   try {
-                    const res = await login("third_party");
+                    const res = await login("third_party", QUICK_LOGIN_PASSWORD);
                     redirectByRole(res.role);
-                  } catch {
-                    // 外部受限入口不強制依賴後端 Session，若舊版後端尚未重啟仍可直接進入
-                    saveActor("third_party");
-                    saveRole("third_party");
-                    window.location.href = "/portal";
+                  } catch (e: any) {
+                    setErr(String(e?.message ?? e));
                   }
                   setBusy(false);
                 }}

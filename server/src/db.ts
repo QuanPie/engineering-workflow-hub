@@ -24,6 +24,18 @@ if (!locationCols.some((c) => c.name === "aliases")) {
   db.exec("ALTER TABLE locations ADD COLUMN aliases TEXT NOT NULL DEFAULT '';");
 }
 
+const userCols = db.prepare("PRAGMA table_info(users)").all() as Array<{ name: string }>;
+const userColumnDefs: Array<[string, string]> = [
+  ["display_name", "TEXT"],
+  ["org", "TEXT"],
+  ["role", "TEXT NOT NULL DEFAULT 'engineer'"],
+  ["ui_profile", "TEXT NOT NULL DEFAULT 'default'"],
+  ["password_hash", "TEXT"],
+];
+for (const [name, def] of userColumnDefs) {
+  if (!userCols.some((c) => c.name === name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${def};`);
+}
+
 const handoverCaseCols = db.prepare("PRAGMA table_info(handover_cases)").all() as Array<{ name: string }>;
 if (!handoverCaseCols.some((c) => c.name === "created_at")) {
   db.exec("ALTER TABLE handover_cases ADD COLUMN created_at TEXT NOT NULL DEFAULT '';");

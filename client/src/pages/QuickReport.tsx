@@ -218,6 +218,7 @@ export default function QuickReport() {
     setPhotos(next);
   };
 
+  const isGuest = !getRole();
   const hasLocation =
     locationMode === "select"
       ? Boolean(selectedLocationId)
@@ -271,7 +272,7 @@ export default function QuickReport() {
         });
       }
 
-      navigate(`/cases/${caseId}`);
+      navigate(isGuest ? "/portal" : `/cases/${caseId}`);
     } catch (e) {
       setMsg(`建立失敗：${(e as Error)?.message ?? e}`);
     } finally {
@@ -285,7 +286,7 @@ export default function QuickReport() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link
-            to="/tasks"
+            to={isGuest ? "/portal" : "/tasks"}
             className="min-h-[48px] px-2 inline-flex items-center text-[#1E4F8A] font-medium"
           >
             ← {t("report.back")}

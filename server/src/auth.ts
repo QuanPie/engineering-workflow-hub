@@ -1,10 +1,13 @@
 import { randomBytes } from "node:crypto";
+import { effectiveRole, findUserById, isExternalEngineer } from "./services/userService.js";
 
 export type Role = "admin" | "pm" | "engineer" | "third_party";
 
 export interface ActorInfo {
   actor: string;
   role: Role;
+  external: boolean;
+  display_name: string | null;
 }
 
 const tokens = new Map<string, string>(); // token -> actorId
@@ -25,15 +28,6 @@ export function revokeToken(token?: string): void {
   if (token) tokens.delete(token);
 }
 
-export function roleForActor(actorId: string): Role {
-  if (actorId === "admin" || actorId.startsWith("admin")) return "admin";
-  if (actorId === "pm" || actorId === "u_1" || actorId.startsWith("pm")) return "pm";
-  if (actorId === "third_party" || actorId.startsWith("tp_") || actorId.startsWith("partner") || actorId.endsWith("@ext.local")) {
-    return "third_party";
-  }
-  return "engineer";
-}
-
 export function actorFromRequest(req: any): ActorInfo | null {
   const h = req.headers?.authorization ?? "";
   let token: string | undefined = h.startsWith("Bearer ") ? h.slice(7) : undefined;
@@ -41,7 +35,14 @@ export function actorFromRequest(req: any): ActorInfo | null {
   if (!token && req.body && typeof req.body === "object") token = (req.body as any).token;
   const actorId = resolveActor(token);
   if (!actorId) return null;
-  return { actor: actorId, role: roleForActor(actorId) };
+  const user = findUserById(actorId);
+  if (!user || user.status !== "active") return null;
+  return {
+    actor: user.id,
+    role: effectiveRole(user),
+    external: isExternalEngineer(user),
+    display_name: user.display_name,
+  };
 }
 
 export function requireActor(req: any, res: any, next: any) {

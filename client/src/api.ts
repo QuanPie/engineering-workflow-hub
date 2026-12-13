@@ -59,25 +59,60 @@ export const getRole = (): UserRole | null => {
   if (actor === "third_party") return "third_party";
   return "engineer";
 };
+export const isExternalUser = () => localStorage.getItem("eng_external") === "1";
 export const clearAuth = () => {
+  localStorage.removeItem("eng_external");
   localStorage.removeItem("eng_token");
   localStorage.removeItem("eng_actor");
   localStorage.removeItem("eng_role");
 };
 
-export const login = async (actor_id: string) => {
-  const r = await api<{ data: { token: string; actor: string; role: UserRole } }>("/api/auth/login", {
+export interface AccountUser {
+  id: string;
+  login_id: string;
+  display_name: string | null;
+  org: string | null;
+  role: UserRole;
+  ui_profile: "default" | "restricted" | "engineer";
+  status: "active" | "disabled";
+}
+
+export interface AccountUserInput {
+  login_id?: string;
+  display_name?: string;
+  org?: string;
+  role?: UserRole;
+  ui_profile?: AccountUser["ui_profile"];
+  status?: AccountUser["status"];
+  password?: string;
+}
+
+export const listUsers = async () => (await api<{ data: AccountUser[] }>("/api/users")).data;
+export const createUser = (body: AccountUserInput) =>
+  api<{ data: { id: string } }>("/api/users", { method: "POST", body: JSON.stringify(body) });
+export const updateUser = (id: string, body: AccountUserInput) =>
+  api<{ data: { ok: boolean } }>(`/api/users/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) });
+
+export const login = async (actor_id: string, password: string) => {
+  const r = await api<{ data: { token: string; actor: string; role: UserRole; external: boolean; display_name: string | null } }>("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ actor_id }),
+    body: JSON.stringify({ actor_id, password }),
   });
   saveToken(r.data.token);
   saveActor(r.data.actor);
   saveRole(r.data.role);
+  if (r.data.display_name) localStorage.setItem("eng_display_name", r.data.display_name);
+  else localStorage.removeItem("eng_display_name");
+  if (r.data.external) localStorage.setItem("eng_external", "1");
+  else localStorage.removeItem("eng_external");
   if (r.data.role === "engineer") {
     localStorage.setItem("eng_id", r.data.actor);
   }
   return r.data;
 };
+
+export const getMe = () =>
+  api<{ data: { actor: string; role: UserRole; external: boolean; display_name: string | null } }>("/api/auth/me");
 
 export const logout = async () => {
   const token = localStorage.getItem("eng_token");

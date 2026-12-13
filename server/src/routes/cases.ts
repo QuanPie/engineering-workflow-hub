@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { db } from "../db.js";
+import { sanitizeGuestCase } from "../services/guestReport.js";
 import { actorFromRequest, requireActor, requireRoles } from "../auth.js";
 import {
   audit,
@@ -15,6 +16,7 @@ import {
   HandoverError,
   recordHandoverResults,
   removeCaseFromPlannedHandovers,
+  canExternalAccessCase,
 } from "../services/handoverService.js";
 
 export const router = Router();
@@ -83,6 +85,19 @@ function buildTimeline(caseId: string) {
 }
 
 // ---------- list ----------
+router.use((req, res, next) => {
+  const info = actorFromRequest(req);
+  const isReportStep =
+    req.method === "POST" && (req.path === "/" || /^\/[^/]+\/locations$/.test(req.path));
+  if (req.method !== "GET" && !isReportStep) {
+    if (!info) return res.status(401).json({ error: "unauthorized", message: "需登入後使用此操作" });
+    if (info.external) {
+      return res.status(403).json({ error: "forbidden", message: "第三方帳號僅能通報與進行點交簽核" });
+    }
+  }
+  next();
+});
+
 router.get("/", (req, res) => {
   const { project_id, status, engineer_id, emergency, tab, visibility } = req.query as any;
   const where: string[] = [];
@@ -92,7 +107,17 @@ router.get("/", (req, res) => {
   if (project_id) { where.push("tenant_id = ?"); params.push(project_id); }
   if (visibility) { where.push("visibility = ?"); params.push(visibility); }
   const reqActor = actorFromRequest(req);
-  if (reqActor?.role === "engineer") {
+  if (!reqActor) {
+    where.push("visibility = 'shared'");
+  } else if (reqActor.external) {
+    where.push(
+      `(responsible_engineer_id = ? OR id IN (
+        SELECT hc.case_id FROM handover_cases hc
+        JOIN handover_assignees ha ON ha.handover_id = hc.handover_id
+        WHERE hc.removed_at IS NULL AND ha.engineer_id = ?))`,
+    );
+    params.push(reqActor.actor, reqActor.actor);
+  } else if (reqActor?.role === "engineer") {
     where.push("responsible_engineer_id = ?");
     params.push(reqActor.actor);
   } else if (reqActor?.role === "third_party") {
@@ -208,7 +233,13 @@ function generateCaseNo(c: any): string {
 
 // ---------- create ----------
 router.post("/", (req, res) => {
-  const c = req.body ?? {};
+  const creator = actorFromRequest(req);
+  const body = req.body ?? {};
+  const c = !creator
+    ? sanitizeGuestCase(body)
+    : creator.external
+      ? { ...body, entered_by: creator.actor }
+      : body;
   if (!c.description || !String(c.description).trim()) {
     return json(res, 422, { error: "validation_failed", message: "description required" });
   }
@@ -249,6 +280,13 @@ router.get("/:id", (req, res) => {
   const id = req.params.id;
   const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(id) as any;
   if (!c) return json(res, 404, { error: "not_found" });
+  const viewer = actorFromRequest(req);
+  if (!viewer && c.visibility !== "shared") {
+    return json(res, 403, { error: "forbidden", message: "需登入後檢視" });
+  }
+  if (viewer?.external && !canExternalAccessCase(viewer.actor, c.id)) {
+    return json(res, 403, { error: "forbidden", message: "僅能檢視派給自己的案件" });
+  }
 
   const locations = db.prepare(
     `SELECT cl.*, l.drawing_code, l.name AS location_name, l.location_type, l.parent_id, l.nearest_location_id
