@@ -10,7 +10,6 @@ interface PhotoUploadModalProps {
   open: boolean;
   caseId: string;
   caseNo: string;
-  actor: string;
   defaultPhase?: PhotoPhase;
   locationCode?: string;
   onClose: () => void;
@@ -22,7 +21,6 @@ export function PhotoUploadModal({
   open,
   caseId,
   caseNo,
-  actor,
   defaultPhase = "before",
   locationCode,
   onClose,
@@ -57,7 +55,6 @@ export function PhotoUploadModal({
         file,
         phase,
         caption: caption.trim() || undefined,
-        uploaded_by: actor,
       });
       setFile(null);
       setPreviewUrl(null);

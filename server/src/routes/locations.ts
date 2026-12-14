@@ -7,7 +7,7 @@ import { audit, ts } from "../lib/activity.js";
 export const router = Router();
 
 // GET /api/locations — 區域清單
-router.get("/locations", (req, res) => {
+router.get("/locations", requireActor, (req, res) => {
   const projectId = req.query.project_id as string | undefined;
   const rows = projectId
     ? (db

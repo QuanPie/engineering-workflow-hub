@@ -1,19 +1,19 @@
 import { Router } from "express";
 import { db } from "../db.js";
-import { requireActor } from "../auth.js";
+import { requireActor, requireRoles } from "../auth.js";
 import { ts } from "../lib/activity.js";
 import { sendEmail } from "../services/notifier.js";
 
 export const router = Router();
 
 // GET /api/notification-rules
-router.get("/notification-rules", (_req, res) => {
+router.get("/notification-rules", requireActor, requireRoles("admin", "pm"), (_req, res) => {
   const rows = db.prepare("SELECT * FROM notification_rules ORDER BY created_at").all() as any[];
   res.json({ data: rows });
 });
 
 // POST /api/notification-rules
-router.post("/notification-rules", requireActor, (req, res) => {
+router.post("/notification-rules", requireActor, requireRoles("admin", "pm"), (req, res) => {
   const p = req.body ?? {};
   if (!p.event_type) return res.status(422).json({ error: "validation_failed", message: "event_type required" });
   const id = `nr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -24,11 +24,17 @@ router.post("/notification-rules", requireActor, (req, res) => {
 });
 
 // GET /api/notifications
-router.get("/", (req, res) => {
-  const { user_id, event_type } = req.query as any;
+router.get("/", requireActor, (req, res) => {
+  const actor = (req as any).actorInfo.actor as string;
+  const role = (req as any).actorInfo.role as string;
+  const requestedUser = String((req.query as any).user_id ?? actor);
+  if (requestedUser !== actor && role !== "admin" && role !== "pm") {
+    return res.status(403).json({ error: "forbidden", message: "僅能檢視自己的通知" });
+  }
+  const { event_type } = req.query as any;
   const where: string[] = [];
   const params: any[] = [];
-  if (user_id) { where.push("user_id = ?"); params.push(user_id); }
+  where.push("user_id = ?"); params.push(requestedUser);
   if (event_type) { where.push("event_type = ?"); params.push(event_type); }
   const rows = db
     .prepare(`SELECT * FROM notifications ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY sent_at DESC LIMIT 200`)
@@ -62,11 +68,16 @@ router.post("/", requireActor, async (req, res) => {
 });
 
 // GET /api/user-channels?user_id=
-router.get("/user-channels", (req, res) => {
-  const { user_id } = req.query as any;
+router.get("/user-channels", requireActor, (req, res) => {
+  const actor = (req as any).actorInfo.actor as string;
+  const role = (req as any).actorInfo.role as string;
+  const userId = String((req.query as any).user_id ?? actor);
+  if (userId !== actor && role !== "admin" && role !== "pm") {
+    return res.status(403).json({ error: "forbidden", message: "僅能檢視自己的通知管道" });
+  }
   const rows = db
-    .prepare(`SELECT * FROM user_channels ${user_id ? "WHERE user_id = ?" : ""} ORDER BY created_at`)
-    .all(...(user_id ? [user_id] : [])) as any[];
+    .prepare("SELECT * FROM user_channels WHERE user_id = ? ORDER BY created_at")
+    .all(userId) as any[];
   res.json({ data: rows });
 });
 
@@ -75,6 +86,10 @@ router.post("/user-channels", requireActor, (req, res) => {
   const p = req.body ?? {};
   const actor: string = (req as any).actorInfo.actor;
   const userId = String(p.user_id ?? actor);
+  const role = (req as any).actorInfo.role as string;
+  if (userId !== actor && role !== "admin" && role !== "pm") {
+    return res.status(403).json({ error: "forbidden", message: "僅能修改自己的通知管道" });
+  }
   const channel = String(p.channel ?? "inapp");
   const address = p.address ? String(p.address) : null;
   const digestFrequency = String(p.digest_frequency ?? "daily");
@@ -95,7 +110,7 @@ router.post("/user-channels", requireActor, (req, res) => {
 
 // POST /api/notifications/digest — 產生每日彙整（MVP stub：查詢待辦並產生通知記錄）
 router.post("/digest", requireActor, (req, res) => {
-  const userId = (req.body?.user_id as string) ?? "u_1";
+  const userId = (req as any).actorInfo.actor as string;
   const open = db.prepare(`SELECT * FROM cases WHERE status IN ('new','processing','submitted','internally_closed')`).all() as any[];
   const actionable = open.filter((c) => c.status === "submitted" || c.status === "processing");
   const notifications = actionable.map((c) => ({

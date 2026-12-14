@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "../db.js";
-import { actorFromRequest, requireRoles } from "../auth.js";
+import { actorFromRequest, requireActor, requireRoles } from "../auth.js";
 import { audit, ts } from "../lib/activity.js";
 import {
   HandoverError,
@@ -37,7 +37,7 @@ function handle(res: any, fn: () => unknown) {
 }
 
 // GET /api/handovers - 列出所有點交批次與準備度統計
-router.get("/", (req, res) => {
+router.get("/", requireActor, (req, res) => {
   const viewer = actorFromRequest(req);
   const allRows = db
     .prepare("SELECT * FROM handovers WHERE status != 'cancelled' ORDER BY created_at DESC")
@@ -94,7 +94,7 @@ router.get("/", (req, res) => {
 });
 
 // GET /api/handovers/:id - 取得單一點交批次明細
-router.get("/:id", (req, res) => {
+router.get("/:id", requireActor, (req, res) => {
   const h = db.prepare("SELECT * FROM handovers WHERE id = ?").get(req.params.id) as any;
   if (!h) return res.status(404).json({ error: "not_found" });
   const viewer = actorFromRequest(req);

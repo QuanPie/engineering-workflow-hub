@@ -2,6 +2,7 @@ import express from "express";
 import type { Express } from "express";
 import { existsSync, mkdirSync } from "node:fs";
 import { UPLOAD_DIR } from "./config.js";
+import { corsOrigin, rateLimit, securityHeaders } from "./security.js";
 import { router as casesRouter } from "./routes/cases.js";
 import { router as dashboardRouter } from "./routes/dashboard.js";
 import { router as evidenceRouter } from "./routes/evidence.js";
@@ -15,10 +16,13 @@ import { ensureSeedUsers } from "./services/userService.js";
 
 export function createApp(): Express {
   const app = express();
-  app.use(express.json({ limit: "8mb" }));
+  app.disable("x-powered-by");
+  app.use(securityHeaders);
+  app.use(corsOrigin);
+  app.use(express.json({ limit: "1mb" }));
+  app.use("/api", rateLimit(Number(process.env.API_RATE_LIMIT ?? 300), 60_000));
 
   if (!existsSync(UPLOAD_DIR)) mkdirSync(UPLOAD_DIR, { recursive: true });
-  app.use("/uploads", express.static(UPLOAD_DIR));
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true });

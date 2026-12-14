@@ -21,7 +21,7 @@ import {
 
 export const router = Router();
 
-// MVP: write endpoints require login (actor resolved from token -> body.changed_by)
+// Authenticated writes use the actor resolved from the request token.
 router.use((req, res, next) => {
   const m = (req.method ?? "").toUpperCase();
   if (m === "GET" || m === "HEAD" || m === "OPTIONS") return next();
@@ -98,7 +98,7 @@ router.use((req, res, next) => {
   next();
 });
 
-router.get("/", (req, res) => {
+router.get("/", requireActor, (req, res) => {
   const { project_id, status, engineer_id, emergency, tab, visibility } = req.query as any;
   const where: string[] = [];
   const params: any[] = [];
@@ -237,9 +237,7 @@ router.post("/", (req, res) => {
   const body = req.body ?? {};
   const c = !creator
     ? sanitizeGuestCase(body)
-    : creator.external
-      ? { ...body, entered_by: creator.actor }
-      : body;
+    : { ...body, entered_by: creator.actor };
   if (!c.description || !String(c.description).trim()) {
     return json(res, 422, { error: "validation_failed", message: "description required" });
   }
@@ -276,7 +274,7 @@ router.post("/", (req, res) => {
 });
 
 // ---------- detail ----------
-router.get("/:id", (req, res) => {
+router.get("/:id", requireActor, (req, res) => {
   const id = req.params.id;
   const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(id) as any;
   if (!c) return json(res, 404, { error: "not_found" });
@@ -364,7 +362,7 @@ const STATUS_LABEL_SET: Record<string, string> = {
   returned: "已退回",
 };
 
-router.get("/:id/export", (req, res) => {
+router.get("/:id/export", requireActor, (req, res) => {
   const id = req.params.id;
   const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(id) as any;
   if (!c) return json(res, 404, { error: "not_found" });
@@ -386,14 +384,11 @@ router.get("/:id/export", (req, res) => {
   const photos = (evidences as any[])
     .filter((e) => ["before", "during", "after"].includes(e.phase) && !e.voided)
     .map((e) => ({
+      evidence_id: e.id,
       phase: e.phase,
       is_representative: !!e.is_representative,
       caption: e.caption,
-      file_url: e.storage_path
-        ? e.storage_path.startsWith("/uploads/") || e.storage_path.startsWith("http")
-          ? e.storage_path
-          : `/uploads/${e.storage_path}`
-        : null,
+      file_url: `/api/evidence/${encodeURIComponent(e.id)}/file`,
       file_hash: e.file_hash,
       taken_at: e.taken_at,
     }));
@@ -471,13 +466,13 @@ router.patch("/:id", (req, res) => {
   const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(id) as any;
   if (!c) return json(res, 404, { error: "not_found" });
   const p = req.body ?? {};
+  const actor = (req as any).actorInfo.actor as string;
   const isVisibilityOnly =
     p.visibility !== undefined &&
-    Object.keys(p).every((k) => k === "visibility" || k === "changed_by");
+    Object.keys(p).every((k) => k === "visibility");
   if (TERMINAL.has(c.status) && !isVisibilityOnly) {
     return json(res, 409, { error: "case_locked", message: "已外部結案或合併，不可修改" });
   }
-  const actor = p.changed_by ?? "pm";
   if (!actorCanEditCase(actor, c)) {
     return json(res, 403, { error: "forbidden", message: "工程師僅可編輯負責自己的案件" });
   }
@@ -493,7 +488,7 @@ router.patch("/:id", (req, res) => {
     ["responsible_party_id", "responsible_party_id"], ["responsible_engineer_id", "responsible_engineer_id"],
     ["contractor_party_id", "contractor_party_id"], ["contractor_contact_id", "contractor_contact_id"],
     ["asset_tag", "asset_tag"], ["lifecycle_stage", "lifecycle_stage"], ["visibility", "visibility"],
-    ["location_detail", "location_detail"], ["on_behalf_of", "on_behalf_of"], ["entered_by", "entered_by"],
+    ["location_detail", "location_detail"], ["on_behalf_of", "on_behalf_of"],
   ];
   for (const [key, col] of cols) {
     if (p[key] !== undefined) {
@@ -502,7 +497,6 @@ router.patch("/:id", (req, res) => {
     }
   }
   if (sets.length) {
-    const actor = p.changed_by ?? "pm";
     if (p.visibility !== undefined && p.visibility !== c.visibility) {
       audit(actor, "case", id, "visibility_change", c.visibility, p.visibility, p.reason ?? null);
     }
@@ -552,7 +546,7 @@ router.post("/:id/assign", requireRoles("pm", "admin"), (req, res) => {
   vals.push(id);
   db.prepare(`UPDATE cases SET ${sets.join(", ")} WHERE id = ?`).run(...vals);
 
-  const actorId = p.changed_by ?? "pm";
+  const actorId = (req as any).actorInfo.actor as string;
   const signoffNote = p.signoff_note ? String(p.signoff_note).trim() : null;
   const isInitialSignoff = c.status === "new" || c.status === "pending_triage" || c.status === "returned_triage";
   if (isInitialSignoff) {
@@ -599,7 +593,7 @@ router.post("/:id/reject", requireRoles("pm", "admin"), (req, res) => {
   }
 
   const now = ts();
-  const actorId = (req as any).actorInfo?.actor ?? "pm";
+  const actorId = (req as any).actorInfo.actor as string;
   const nextStatus = action === "void" ? "voided" : "returned_triage";
 
   let updated: any;
@@ -645,7 +639,7 @@ router.post("/:id/submit", (req, res) => {
   if (c.status !== "processing") return json(res, 409, { error: "invalid_transition", current: c.status });
 
   const p = req.body ?? {};
-  const subActor = p.changed_by ?? "pm";
+  const subActor = (req as any).actorInfo.actor as string;
   if (!actorCanEditCase(subActor, c)) {
     return json(res, 403, { error: "forbidden", message: "工程師僅可提交負責自己的案件" });
   }
@@ -683,7 +677,7 @@ router.post("/:id/submit", (req, res) => {
   if (!hasBefore) return json(res, 422, { error: "missing_evidence", message: "缺少改善前照片或改善前照片略過理由", missing: ["before"] });
   if (!hasAfter) return json(res, 422, { error: "missing_evidence", message: "缺少改善後照片", missing: ["after"] });
 
-  const updated = updateStatus(id, "submitted", p.changed_by ?? "engineer");
+  const updated = updateStatus(id, "submitted", subActor);
   json(res, 200, { data: updated });
 });
 
@@ -694,6 +688,7 @@ router.post("/:id/internal-close", requireRoles("pm", "admin"), (req, res) => {
   if (!c) return json(res, 404, { error: "not_found" });
   if (c.status !== "submitted") return json(res, 409, { error: "invalid_transition", current: c.status });
   const p = req.body ?? {};
+  const actor = (req as any).actorInfo.actor as string;
   const causeId = p.cause_id ?? c.cause_id;
   if (!causeId) return json(res, 422, { error: "validation_failed", message: "內部結案需要 cause_id（原因分類）" });
   if (causeId !== c.cause_id) {
@@ -712,15 +707,15 @@ router.post("/:id/internal-close", requireRoles("pm", "admin"), (req, res) => {
     "assigned",
     null,
     p.reason ?? null,
-    p.decided_by ?? p.changed_by ?? "pm",
+    actor,
     p.on_behalf_of ?? null,
     ts(),
     ts(),
     ts(),
   );
-  audit(p.changed_by ?? "pm", "case_decision", id, "internal_close", null, String(causeId), p.reason ?? null);
+  audit(actor, "case_decision", id, "internal_close", null, String(causeId), p.reason ?? null);
 
-  const updated = updateStatus(id, "internally_closed", p.changed_by ?? "pm");
+  const updated = updateStatus(id, "internally_closed", actor);
   json(res, 200, { data: updated });
 });
 
@@ -732,17 +727,18 @@ router.post("/:id/return", requireRoles("pm", "admin"), (req, res) => {
   if (c.status !== "submitted") return json(res, 409, { error: "invalid_transition", current: c.status });
 
   const p = req.body ?? {};
+  const actor = (req as any).actorInfo.actor as string;
   const now = ts();
   db.prepare(
     `INSERT INTO case_decisions (id, case_id, decision, source, rework_reason, attributed_party_id, attribution_status, handover_case_id, reason, decided_by, on_behalf_of, decided_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
   ).run(
     `dec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, id, "return", "internal", p.rework_reason ?? null,
     p.attributed_party_id ?? c.responsible_party_id, p.attribution_status ?? "assigned", null, p.reason ?? null,
-    p.decided_by ?? "pm", p.on_behalf_of ?? null, now, now, now,
+    actor, p.on_behalf_of ?? null, now, now, now,
   );
-  audit(p.decided_by ?? p.changed_by ?? "pm", "case_decision", id, "return", null, "processing", p.reason ?? p.rework_reason ?? null);
+  audit(actor, "case_decision", id, "return", null, "processing", p.reason ?? p.rework_reason ?? null);
 
-  const updated = updateStatus(id, "processing", p.changed_by ?? "pm");
+  const updated = updateStatus(id, "processing", actor);
   json(res, 200, { data: updated });
 });
 
@@ -784,7 +780,7 @@ router.post("/:id/merge", (req, res) => {
   const dupId = p.duplicate_of_case_id;
   if (!dupId) return json(res, 422, { error: "validation_failed", message: "duplicate_of_case_id required" });
 
-  const actorId = (req as any).actorInfo?.actor ?? "pm";
+  const actorId = (req as any).actorInfo.actor as string;
   let updated: any;
   db.exec("BEGIN");
   try {
@@ -808,7 +804,7 @@ router.post("/:id/updates", (req, res) => {
   if (!c) return json(res, 404, { error: "not_found" });
   if (TERMINAL.has(c.status)) return json(res, 409, { error: "case_locked", message: "已外部結案或合併，不可新增進度" });
   const p = req.body ?? {};
-  const updActor = p.changed_by ?? "pm";
+  const updActor = (req as any).actorInfo.actor as string;
   if (!actorCanEditCase(updActor, c)) {
     return json(res, 403, { error: "forbidden", message: "工程師僅可編輯負責自己的案件" });
   }
@@ -818,7 +814,7 @@ router.post("/:id/updates", (req, res) => {
   const now = ts();
   db.prepare(
     "INSERT INTO case_updates (id, case_id, body, visibility, entered_by, on_behalf_of, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
-  ).run(updId, id, String(p.body).trim(), p.visibility ?? c.visibility, p.entered_by ?? null, p.on_behalf_of ?? null, now, now);
+  ).run(updId, id, String(p.body).trim(), p.visibility ?? c.visibility, updActor, p.on_behalf_of ?? null, now, now);
   db.prepare("UPDATE cases SET updated_at = ? WHERE id = ?").run(now, id);
   json(res, 201, { data: { id: updId, case_id: id, body: String(p.body).trim(), created_at: now } });
 });
@@ -830,7 +826,7 @@ router.post("/:id/blockers", (req, res) => {
   if (!c) return json(res, 404, { error: "not_found" });
   if (c.status !== "processing") return json(res, 409, { error: "invalid_state", message: "僅處理中可登記卡關", current: c.status });
   const p = req.body ?? {};
-  const blkActor = p.changed_by ?? "pm";
+  const blkActor = (req as any).actorInfo.actor as string;
   if (!actorCanEditCase(blkActor, c)) {
     return json(res, 403, { error: "forbidden", message: "工程師僅可編輯負責自己的案件" });
   }
@@ -842,7 +838,7 @@ router.post("/:id/blockers", (req, res) => {
     `INSERT INTO case_blockers (id, case_id, reason_category, blocked_by_party_id, blocked_by_trade_id, started_at, expected_resume_date, ended_at, note, created_at, updated_at) VALUES (?,?,?,?,?,?,?,NULL,?,?,?)`,
   ).run(bId, id, p.reason_category, p.blocked_by_party_id ?? null, p.blocked_by_trade_id ?? null, now, p.expected_resume_date ?? null, p.note ?? null, now, now);
   db.prepare("UPDATE cases SET updated_at = ? WHERE id = ?").run(now, id);
-  audit(p.entered_by ?? p.changed_by ?? "engineer", "case_blocker", id, "blocker_start", null, p.reason_category, p.note ?? null);
+  audit(blkActor, "case_blocker", id, "blocker_start", null, p.reason_category, p.note ?? null);
   json(res, 201, {
     data: {
       id: bId,
@@ -864,7 +860,7 @@ router.post("/:id/blockers/:bid/end", (req, res) => {
   const b = db.prepare("SELECT * FROM case_blockers WHERE id = ? AND case_id = ?").get(bid, id) as any;
   if (!b) return json(res, 404, { error: "not_found" });
   if (b.ended_at) return json(res, 409, { error: "already_ended" });
-  const blkEndActor = req.body?.changed_by ?? "engineer";
+  const blkEndActor = (req as any).actorInfo.actor as string;
   const blkEndCase = db.prepare("SELECT * FROM cases WHERE id = ?").get(id) as any;
   if (!actorCanEditCase(blkEndActor, blkEndCase)) {
     return json(res, 403, { error: "forbidden", message: "工程師僅可編輯負責自己的案件" });
@@ -872,7 +868,7 @@ router.post("/:id/blockers/:bid/end", (req, res) => {
   const now = ts();
   db.prepare("UPDATE case_blockers SET ended_at = ?, updated_at = ? WHERE id = ?").run(now, now, bid);
   db.prepare("UPDATE cases SET updated_at = ? WHERE id = ?").run(now, id);
-  audit(req.body?.entered_by ?? req.body?.changed_by ?? "engineer", "case_blocker", id, "blocker_end", b.reason_category, null, null);
+  audit(blkEndActor, "case_blocker", id, "blocker_end", b.reason_category, null, null);
   json(res, 200, { data: { ...b, ended_at: now } });
 });
 
@@ -883,7 +879,7 @@ router.post("/:id/evidence-links", (req, res) => {
   if (!c) return json(res, 404, { error: "not_found" });
   if (TERMINAL.has(c.status)) return json(res, 409, { error: "case_locked", message: "已外部結案或合併" });
   const p = req.body ?? {};
-  const evActor = p.changed_by ?? "engineer";
+  const evActor = (req as any).actorInfo.actor as string;
   if (!actorCanEditCase(evActor, c)) {
     return json(res, 403, { error: "forbidden", message: "工程師僅可編輯負責自己的案件" });
   }

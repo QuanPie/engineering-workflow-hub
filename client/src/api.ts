@@ -9,17 +9,7 @@ import type {
   LocationItem,
 } from "./types";
 
-export function toEvidenceUrl(storagePath?: string | null): string {
-  if (!storagePath) return "";
-  if (
-    storagePath.startsWith("http://") ||
-    storagePath.startsWith("https://") ||
-    storagePath.startsWith("/uploads/")
-  ) {
-    return storagePath;
-  }
-  return `/uploads/${storagePath.replace(/^\/+/, "")}`;
-}
+
 
 export async function api<T>(path: string, opts?: RequestInit): Promise<T> {
   const headers = new Headers(opts?.headers);
@@ -115,9 +105,8 @@ export const getMe = () =>
   api<{ data: { actor: string; role: UserRole; external: boolean; display_name: string | null } }>("/api/auth/me");
 
 export const logout = async () => {
-  const token = localStorage.getItem("eng_token");
   try {
-    await api("/api/auth/logout", { method: "POST", body: JSON.stringify({ token }) });
+    await api("/api/auth/logout", { method: "POST" });
   } catch {
     /* noop */
   }
@@ -215,10 +204,10 @@ export const submitHandoverResult = (
     body: JSON.stringify({ results, signer }),
   });
 
-export const mergeCase = (id: string, body: { duplicate_of_case_id: string; changed_by?: string }) =>
+export const mergeCase = (id: string, body: { duplicate_of_case_id: string }) =>
   api<{ data: Case }>(`/api/cases/${id}/merge`, { method: "POST", body: JSON.stringify(body) });
 
-export const rejectCase = (id: string, body: { action: "void" | "return"; reason: string; changed_by?: string }) =>
+export const rejectCase = (id: string, body: { action: "void" | "return"; reason: string }) =>
   api<{ data: Case }>(`/api/cases/${id}/reject`, { method: "POST", body: JSON.stringify(body) });
 
 export const addUpdate = (id: string, body: any) =>
@@ -242,7 +231,6 @@ export async function uploadEvidence(opts: {
   phase: string;
   caption?: string;
   is_representative?: boolean;
-  uploaded_by?: string;
 }) {
   const fd = new FormData();
   fd.append("file", opts.file);
@@ -250,19 +238,18 @@ export async function uploadEvidence(opts: {
   fd.append("phase", opts.phase);
   if (opts.caption) fd.append("caption", opts.caption);
   if (opts.is_representative) fd.append("is_representative", "1");
-  fd.append("uploaded_by", opts.uploaded_by ?? "engineer");
   return api<{ data: any }>("/api/evidence/upload", { method: "POST", body: fd });
 }
 
 export const updateEvidenceLink = (
   evidenceId: string,
-  body: { case_id: string; phase?: string; is_representative?: boolean; caption?: string; changed_by?: string },
+  body: { case_id: string; phase?: string; is_representative?: boolean; caption?: string },
 ) => api<{ data: any }>(`/api/evidence/${evidenceId}/link`, { method: "PATCH", body: JSON.stringify(body) });
 
-export const voidEvidence = (evidenceId: string, body: { reason: string; changed_by?: string }) =>
+export const voidEvidence = (evidenceId: string, body: { reason: string }) =>
   api<{ data: any }>(`/api/evidence/${evidenceId}/void`, { method: "POST", body: JSON.stringify(body) });
 
-export const unlinkEvidence = (evidenceId: string, body: { case_id: string; changed_by?: string; reason?: string }) =>
+export const unlinkEvidence = (evidenceId: string, body: { case_id: string; reason?: string }) =>
   api<{ data: any }>(`/api/evidence/${evidenceId}/unlink`, { method: "POST", body: JSON.stringify(body) });
 
 export const listLocations = async () => {

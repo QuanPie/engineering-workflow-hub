@@ -1,16 +1,41 @@
 import { Router } from "express";
 import multer from "multer";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { db } from "../db.js";
-import { requireActor } from "../auth.js";
+import { actorFromRequest, requireActor } from "../auth.js";
 import { requireActorOrGuestCase } from "../services/guestReport.js";
+import { canExternalAccessCase } from "../services/handoverService.js";
 import { UPLOAD_DIR } from "../config.js";
 import { audit, ts } from "../lib/activity.js";
 
 export const router = Router();
 
 if (!existsSync(UPLOAD_DIR)) mkdirSync(UPLOAD_DIR, { recursive: true });
+
+router.get("/:id/file", (req, res) => {
+  const viewer = actorFromRequest(req);
+  if (!viewer) return res.status(401).json({ error: "unauthorized" });
+  const row = db.prepare(
+    `SELECT e.storage_path, c.id AS case_id, c.visibility, c.responsible_engineer_id
+     FROM evidences e
+     JOIN evidence_links el ON el.evidence_id = e.id AND el.target_type = 'case' AND el.removed_at IS NULL
+     JOIN cases c ON c.id = el.target_id
+     WHERE e.id = ? AND e.voided = 0
+     LIMIT 1`,
+  ).get(req.params.id) as any;
+  if (!row) return res.status(404).json({ error: "not_found" });
+  const allowed = viewer.role === "admin" || viewer.role === "pm" ||
+    (!viewer.external && viewer.role === "engineer" && row.responsible_engineer_id === viewer.actor) ||
+    (viewer.external && canExternalAccessCase(viewer.actor, row.case_id)) ||
+    (viewer.role === "third_party" && row.visibility === "shared");
+  if (!allowed) return res.status(404).json({ error: "not_found" });
+  const filename = String(row.storage_path).split("/").pop() ?? "";
+  if (!filename || filename.includes("\\") || filename === "." || filename === "..") return res.status(404).end();
+  res.setHeader("Cache-Control", "private, no-store");
+  res.type(filename);
+  createReadStream(`${UPLOAD_DIR}/${filename}`).on("error", () => res.status(404).end()).pipe(res);
+});
 
 const VALID_PHASES = new Set(["before", "during", "after", "other"]);
 
