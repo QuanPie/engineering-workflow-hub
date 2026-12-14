@@ -49,3 +49,11 @@ if (!handoverCaseCols.some((c) => c.name === "removed_at")) {
 if (!handoverCaseCols.some((c) => c.name === "removed_by")) {
   db.exec("ALTER TABLE handover_cases ADD COLUMN removed_by TEXT;");
 }
+if (!handoverCaseCols.some((c) => c.name === "rework_reason")) {
+  db.exec("ALTER TABLE handover_cases ADD COLUMN rework_reason TEXT;");
+}
+
+const handoverCols = db.prepare("PRAGMA table_info(handovers)").all() as Array<{ name: string }>;
+for (const [name, def] of [["signer_contact_id", "TEXT"], ["on_behalf_of", "TEXT"], ["completed_by", "TEXT"]]) {
+  if (!handoverCols.some((c) => c.name === name)) db.exec(`ALTER TABLE handovers ADD COLUMN ${name} ${def};`);
+}

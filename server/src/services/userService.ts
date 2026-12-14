@@ -74,6 +74,17 @@ export function ensureSeedUsers() {
     insert.run(u.id, u.id, u.name, u.org, u.role, u.ui_profile, defaultHash, now, now);
   }
   db.prepare("UPDATE users SET password_hash = ? WHERE password_hash IS NULL").run(defaultHash);
+  const signerCount = db.prepare("SELECT COUNT(*) AS n FROM project_contacts WHERE can_sign_handover = 1").get() as { n: number };
+  if (signerCount.n === 0) {
+    db.prepare("INSERT OR IGNORE INTO tenants (id,name) VALUES ('t_demo','預設租戶')").run();
+    db.prepare("INSERT OR IGNORE INTO projects (id,tenant_id,name) VALUES ('p_demo','t_demo','預設專案')").run();
+    const insertPerson=db.prepare("INSERT OR IGNORE INTO persons (id,name,title,created_at,updated_at) VALUES (?,?,?,?,?)");
+    insertPerson.run("per_signer_owner","林業主","業主代表",now,now);
+    insertPerson.run("per_signer_cm","陳監造","監造主任",now,now);
+    const insertContact=db.prepare("INSERT OR IGNORE INTO project_contacts (id,project_id,person_id,title,can_sign_handover,created_at,updated_at) VALUES (?,?,?,?,1,?,?)");
+    insertContact.run("pc_signer_owner","p_demo","per_signer_owner","業主代表",now,now);
+    insertContact.run("pc_signer_cm","p_demo","per_signer_cm","監造主任",now,now);
+  }
 }
 
 export function findUserByLogin(loginId: string): UserRow | undefined {

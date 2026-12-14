@@ -298,6 +298,9 @@ CREATE TABLE IF NOT EXISTS handovers (
   planned_date TEXT,
   handover_date TEXT,
   signed_by_person_id TEXT,
+  signer_contact_id TEXT,
+  on_behalf_of TEXT,
+  completed_by TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -316,6 +319,7 @@ CREATE TABLE IF NOT EXISTS handover_cases (
   in_scope INTEGER NOT NULL DEFAULT 1,
   result TEXT,
   note TEXT,
+  rework_reason TEXT,
   removed_at TEXT,
   removed_by TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

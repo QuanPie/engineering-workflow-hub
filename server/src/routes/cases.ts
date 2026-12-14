@@ -321,14 +321,14 @@ router.get("/:id", requireActor, (req, res) => {
 
   const handoverRows = db
     .prepare(
-      `SELECT h.id, h.name, h.status, hc.result FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
-       WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status != 'cancelled'
+      `SELECT hc.handover_id AS id, COALESCE(h.name, CASE WHEN hc.handover_id = 'ho_demo' THEN '舊版示範點交（唯讀）' ELSE hc.handover_id END) AS name, h.status, hc.result, hc.note FROM handover_cases hc LEFT JOIN handovers h ON h.id = hc.handover_id
+       WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND (h.status IS NULL OR h.status != 'cancelled')
        ORDER BY h.created_at DESC`,
     )
     .all(id) as Array<{ id: string; name: string; status: string; result: string | null }>;
   const handover_ids = handoverRows.map((r) => r.id);
   const handover_names = handoverRows.map((r) => r.name);
-  const activeHandover = handoverRows.find((r) => r.status === "planned" && !r.result) ?? null;
+  const activeHandover = handoverRows.find((r) => r.status === "planned" && r.id !== "ho_demo") ?? null;
 
   json(res, 200, {
     data: {
@@ -347,6 +347,7 @@ router.get("/:id", requireActor, (req, res) => {
       handover_names,
       active_handover_id: activeHandover?.id ?? null,
       active_handover_name: activeHandover?.name ?? null,
+      active_handover_draft_result: activeHandover?.result ?? null,
     },
   });
 });
@@ -747,6 +748,10 @@ router.post("/:id/handover", requireRoles("pm", "admin"), (req, res) => {
   const id = req.params.id;
   const p = req.body ?? {};
   if (!p.handover_id) return json(res, 422, { error: "validation_failed", message: "handover_id required" });
+  if (String(p.handover_id) === "ho_demo") return json(res, 422, { error: "invalid_handover", message: "ho_demo 不可用於新的點交登記" });
+  const valid = db.prepare(`SELECT h.status, hc.in_scope, hc.removed_at FROM handovers h JOIN handover_cases hc ON hc.handover_id=h.id WHERE h.id=? AND hc.case_id=?`).get(String(p.handover_id), id) as { status: string; in_scope: number; removed_at: string | null } | undefined;
+  if (!valid) return json(res, 422, { error: "invalid_handover", message: "點交批次不存在或案件不在批次內" });
+  if (valid.status !== "planned" || valid.in_scope !== 1 || valid.removed_at) return json(res, 409, { error: "handover_locked", message: "點交批次未預定或案件已不在有效範圍" });
   try {
     recordHandoverResults(
       String(p.handover_id),
@@ -758,8 +763,10 @@ router.post("/:id/handover", requireRoles("pm", "admin"), (req, res) => {
           rework_reason: p.rework_reason,
         },
       ],
-      String(p.on_behalf_of ?? ""),
+      String(p.signer_contact_id ?? ""),
       (req as any).actorInfo.actor,
+      "complete",
+      { handoverDate: p.handover_date, onBehalfOf: p.on_behalf_of },
     );
   } catch (err) {
     if (err instanceof HandoverError) {
