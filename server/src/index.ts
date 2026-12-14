@@ -54,6 +54,8 @@ export function createApp(): Express {
 ensureSeedUsers();
 const port = Number(process.env.PORT ?? 3001);
 const app = createApp();
-app.listen(port, () => {
-  console.log(`[api] listening on http://localhost:${port}`);
-});
+if (process.env.SKIP_SERVER_LISTEN !== "1" && process.env.NODE_ENV !== "test") {
+  app.listen(port, () => {
+    console.log(`[api] listening on http://localhost:${port}`);
+  });
+}
