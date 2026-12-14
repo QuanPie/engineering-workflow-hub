@@ -15,7 +15,7 @@ export class HandoverError extends Error {
 
 export interface HandoverResultInput {
   case_id: string;
-  result: "pass" | "fail";
+  result: "pass" | "fail" | null;
   note?: string;
   rework_reason?: string;
 }
@@ -27,6 +27,58 @@ interface HandoverRow {
 }
 
 const NON_HANDOVER_STATUSES = new Set(["externally_closed", "merged", "voided"]);
+
+export function getHandoverCandidates(locationIds: string[]) {
+  const ids = [...new Set(locationIds.filter(Boolean))];
+  if (!ids.length) throw new HandoverError(422, "validation_failed", "location_ids required");
+  const validLocations = db.prepare(`SELECT id FROM locations WHERE id IN (${placeholders(ids.length)})`).all(...ids) as Array<{ id: string }>;
+  if (validLocations.length !== ids.length) throw new HandoverError(422, "validation_failed", "location_ids 包含無效區域");
+  return db.prepare(`
+    SELECT c.id AS case_id, c.case_no, c.description, c.status, l.id AS location_id,
+           l.name AS location_name, l.drawing_code
+    FROM cases c
+    JOIN case_locations cl ON cl.case_id = c.id AND cl.is_primary = 1 AND cl.removed_at IS NULL
+    JOIN locations l ON l.id = cl.location_id
+    WHERE l.id IN (${placeholders(ids.length)}) AND c.status = 'internally_closed'
+      AND NOT EXISTS (SELECT 1 FROM project_parties pp WHERE pp.id = c.reporter_party_id AND pp.is_self = 1)
+      AND NOT EXISTS (
+        SELECT 1 FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
+        WHERE hc.case_id = c.id AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status = 'planned'
+      )
+    ORDER BY l.drawing_code, l.name, c.case_no
+  `).all(...ids);
+}
+
+export function createHandover(input: { id: string; projectId: string; name: string; plannedDate: string | null; locationIds: string[]; caseIds: string[]; assigneeIds: string[]; actor: string }) {
+  const locIds = [...new Set(input.locationIds)];
+  if (!locIds.length) throw new HandoverError(422, "validation_failed", "location_ids required");
+  const locations = db.prepare(`SELECT id, project_id FROM locations WHERE id IN (${placeholders(locIds.length)})`).all(...locIds) as Array<{ id: string; project_id: string }>;
+  if (locations.length !== locIds.length) throw new HandoverError(422, "validation_failed", "location_ids 包含無效區域");
+  const conflict = db.prepare(`SELECT hl.location_id, h.name FROM handover_locations hl JOIN handovers h ON h.id=hl.handover_id WHERE hl.location_id IN (${placeholders(locIds.length)}) AND hl.removed_at IS NULL AND h.status='planned' LIMIT 1`).get(...locIds) as { location_id: string; name: string } | undefined;
+  if (conflict) throw new HandoverError(409, "location_locked", `區域已在預定批次「${conflict.name}」中`, conflict);
+  const candidates = getHandoverCandidates(locIds) as Array<{ case_id: string }>;
+  const allowed = new Set(candidates.map((c) => c.case_id));
+  const selected = input.caseIds.length ? [...new Set(input.caseIds)].filter((id) => allowed.has(id)) : candidates.map((c) => c.case_id);
+  const rejected = input.caseIds.filter((id) => !allowed.has(id)).map((case_id) => ({ case_id, reason: "不符合候選條件或已被其他批次鎖定" }));
+  const now = ts();
+  transaction(() => {
+    db.prepare(`INSERT INTO handovers (id, project_id, name, scope_type, status, planned_date, created_at, updated_at) VALUES (?, ?, ?, 'area', 'planned', ?, ?, ?)`).run(input.id, input.projectId, input.name, input.plannedDate, now, now);
+    const putLocation = db.prepare("INSERT INTO handover_locations (handover_id, location_id) VALUES (?, ?)");
+    for (const loc of locIds) putLocation.run(input.id, loc);
+    const putCase = db.prepare("INSERT INTO handover_cases (handover_id, case_id, in_scope, created_at, updated_at) VALUES (?, ?, 1, ?, ?)");
+    for (const caseId of selected) putCase.run(input.id, caseId, now, now);
+    const putAssignee = db.prepare("INSERT OR IGNORE INTO handover_assignees (handover_id, engineer_id, assigned_by, assigned_at) VALUES (?, ?, ?, ?)");
+    for (const eid of input.assigneeIds) putAssignee.run(input.id, eid, input.actor, now);
+    audit(input.actor, "handover", input.id, "create_handover", null, input.name, null);
+  });
+  return { case_count: selected.length, rejected };
+}
+
+export function getSignerContacts() {
+  return db.prepare(`SELECT pc.id AS signer_contact_id, pc.project_id, pc.person_id, p.name, pc.title
+    FROM project_contacts pc LEFT JOIN persons p ON p.id = pc.person_id
+    WHERE pc.can_sign_handover = 1 ORDER BY pc.project_id, p.name`).all();
+}
 
 const placeholders = (n: number) => Array(n).fill("?").join(",");
 
@@ -66,7 +118,7 @@ export function addCasesToHandover(handoverId: string, caseIds: string[], actor:
       `SELECT hc.case_id, h.name
        FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
        WHERE hc.case_id IN (${placeholders(ids.length)}) AND hc.handover_id != ?
-         AND hc.in_scope = 1 AND hc.removed_at IS NULL AND hc.result IS NULL AND h.status = 'planned'`,
+         AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status = 'planned'`,
     )
     .all(...ids, h.id) as Array<{ case_id: string; name: string }>;
   const occupiedMap = new Map(occupied.map((o) => [o.case_id, o.name]));
@@ -138,10 +190,10 @@ export function isAssignedToHandover(actor: string, handoverId: string): boolean
 export function removeCaseFromHandover(handoverId: string, caseId: string, actor: string) {
   const h = getPlannedHandover(handoverId);
   const row = db
-    .prepare("SELECT result FROM handover_cases WHERE handover_id = ? AND case_id = ? AND removed_at IS NULL")
-    .get(h.id, caseId) as { result: string | null } | undefined;
+    .prepare("SELECT hc.result, c.status FROM handover_cases hc JOIN cases c ON c.id=hc.case_id WHERE hc.handover_id = ? AND hc.case_id = ? AND hc.removed_at IS NULL")
+    .get(h.id, caseId) as { result: string | null; status: string } | undefined;
   if (!row) throw new HandoverError(404, "not_found", "此案件不在該點交批次中");
-  if (row.result) throw new HandoverError(409, "result_recorded", "已登記點交結果的案件不可移出");
+  if (row.status !== "internally_closed" && db.prepare("SELECT 1 FROM case_decisions WHERE case_id=? AND handover_case_id=? LIMIT 1").get(caseId, h.id)) throw new HandoverError(409, "result_recorded", "已完成點交的案件不可移出");
 
   const now = ts();
   transaction(() => {
@@ -158,7 +210,7 @@ export function removeCaseFromPlannedHandovers(caseId: string, actor: string, re
     .prepare(
       `SELECT hc.handover_id, h.name
        FROM handover_cases hc JOIN handovers h ON h.id = hc.handover_id
-       WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND hc.result IS NULL AND h.status = 'planned'`,
+       WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status = 'planned'`,
     )
     .all(caseId) as Array<{ handover_id: string; name: string }>;
   if (rows.length === 0) return;
@@ -168,36 +220,21 @@ export function removeCaseFromPlannedHandovers(caseId: string, actor: string, re
     `UPDATE handover_cases SET in_scope = 0, removed_at = ?, removed_by = ?, updated_at = ?
      WHERE handover_id = ? AND case_id = ?`,
   );
-  const countStmt = db.prepare(
-    `SELECT
-       SUM(CASE WHEN result IS NULL THEN 1 ELSE 0 END) AS pending,
-       SUM(CASE WHEN result IS NOT NULL THEN 1 ELSE 0 END) AS recorded
-     FROM handover_cases
-     WHERE handover_id = ? AND in_scope = 1 AND removed_at IS NULL`,
-  );
-  const completeStmt = db.prepare(
-    `UPDATE handovers SET status = 'completed', handover_date = ?, updated_at = ? WHERE id = ?`,
-  );
 
   for (const r of rows) {
     removeStmt.run(now, actor, now, r.handover_id, caseId);
     audit(actor, "case", caseId, "handover_removed", r.name, null, reason);
     audit(actor, "handover", r.handover_id, "remove_case", caseId, null, reason);
 
-    const counts = countStmt.get(r.handover_id) as { pending: number | null; recorded: number | null };
-    if ((counts.recorded ?? 0) > 0 && (counts.pending ?? 0) === 0) {
-      completeStmt.run(now.slice(0, 10), now, r.handover_id);
-      audit(actor, "handover", r.handover_id, "complete_handover", "planned", "completed", reason);
-    }
   }
 }
 
 export function cancelHandover(handoverId: string, actor: string) {
   const h = getPlannedHandover(handoverId);
   const active = db
-    .prepare("SELECT case_id, result FROM handover_cases WHERE handover_id = ? AND removed_at IS NULL")
-    .all(h.id) as Array<{ case_id: string; result: string | null }>;
-  if (active.some((r) => r.result)) {
+    .prepare(`SELECT hc.case_id FROM handover_cases hc JOIN cases c ON c.id=hc.case_id WHERE hc.handover_id=? AND hc.removed_at IS NULL AND c.status!='internally_closed' AND EXISTS (SELECT 1 FROM case_decisions cd WHERE cd.case_id=hc.case_id AND cd.handover_case_id=hc.handover_id)`)
+    .all(h.id) as Array<{ case_id: string }>;
+  if (active.length) {
     throw new HandoverError(409, "result_recorded", "此點交批次已有案件登記結果，無法取消");
   }
 
@@ -217,17 +254,22 @@ export function recordHandoverResults(
   results: HandoverResultInput[],
   signer: string,
   actor: string,
+  mode: "draft" | "complete" = "complete",
+  options: { handoverDate?: string; onBehalfOf?: string } = {},
 ) {
   const h = getPlannedHandover(handoverId);
-  if (!signer.trim()) throw new HandoverError(422, "validation_failed", "點交登記必填：簽署人");
   if (results.length === 0) throw new HandoverError(422, "validation_failed", "results required");
+  if (mode === "complete") {
+    if (!signer.trim() || !db.prepare("SELECT pc.id FROM project_contacts pc LEFT JOIN persons p ON p.id=pc.person_id WHERE pc.id=? AND pc.can_sign_handover=1").get(signer)) throw new HandoverError(422,"invalid_signer","簽署人不存在或未具點交簽署資格");
+    if (!options.handoverDate || !/^\d{4}-\d{2}-\d{2}$/.test(options.handoverDate)) throw new HandoverError(422,"validation_failed","handover_date 必須為 YYYY-MM-DD");
+  }
 
   const ids = results.map((r) => r.case_id);
   const rows = db
     .prepare(
       `SELECT hc.case_id, hc.result, c.case_no, c.status, c.responsible_party_id
        FROM handover_cases hc JOIN cases c ON c.id = hc.case_id
-       WHERE hc.handover_id = ? AND hc.removed_at IS NULL AND hc.case_id IN (${placeholders(ids.length)})`,
+       WHERE hc.handover_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND hc.case_id IN (${placeholders(ids.length)})`,
     )
     .all(h.id, ...ids) as Array<{
     case_id: string;
@@ -241,11 +283,10 @@ export function recordHandoverResults(
   const problems: Array<{ case_id: string; reason: string }> = [];
   for (const r of results) {
     const row = rowMap.get(r.case_id);
-    if (r.result !== "pass" && r.result !== "fail") problems.push({ case_id: r.case_id, reason: "結果須為通過或未過" });
+    if (r.result !== "pass" && r.result !== "fail" && !(mode === "draft" && r.result === null)) problems.push({ case_id: r.case_id, reason: "結果須為通過、未過或草稿清除" });
     else if (!row) problems.push({ case_id: r.case_id, reason: "案件不在此點交批次中" });
-    else if (row.result) problems.push({ case_id: r.case_id, reason: "已登記過點交結果" });
     else if (row.status !== "internally_closed") problems.push({ case_id: r.case_id, reason: "案件尚未內部結案" });
-    else if (r.result === "fail" && !r.rework_reason?.trim()) problems.push({ case_id: r.case_id, reason: "未過必填原因類別" });
+    else if (r.result === "fail" && mode === "complete" && !r.rework_reason?.trim()) problems.push({ case_id: r.case_id, reason: "未過必填原因類別" });
   }
   if (problems.length > 0) {
     throw new HandoverError(422, "validation_failed", "部分案件無法登記點交結果", problems);
@@ -255,18 +296,24 @@ export function recordHandoverResults(
   let completed = false;
   transaction(() => {
     const setResult = db.prepare(
-      `UPDATE handover_cases SET result = ?, note = ?, updated_at = ? WHERE handover_id = ? AND case_id = ?`,
+      `UPDATE handover_cases SET result = ?, note = ?, rework_reason = ?, updated_at = ? WHERE handover_id = ? AND case_id = ?`,
     );
     const insertDecision = db.prepare(
       `INSERT INTO case_decisions (id, case_id, decision, source, rework_reason, attributed_party_id, attribution_status, handover_case_id, reason, decided_by, on_behalf_of, decided_at, created_at, updated_at)
        VALUES (?, ?, 'return', 'external_handover', ?, ?, 'assigned', ?, ?, ?, ?, ?, ?, ?)`,
     );
+    const insertPassDecision = db.prepare(`INSERT INTO case_decisions (id,case_id,decision,source,handover_case_id,reason,decided_by,on_behalf_of,decided_at,created_at,updated_at) VALUES (?,?,'external_close','external_handover',?,?,?,?,?,?,?)`);
     for (const r of results) {
       const row = rowMap.get(r.case_id)!;
       const note = r.note?.trim() || null;
+      setResult.run(r.result, note, r.result === "fail" ? r.rework_reason?.trim() || null : null, now, h.id, r.case_id);
+      if (mode === "draft") {
+        audit(actor, "case", r.case_id, "handover_draft_saved", row.result, r.result, note);
+        continue;
+      }
       const auditReason = [`簽署人：${signer.trim()}`, note].filter(Boolean).join("；");
-      setResult.run(r.result, note, now, h.id, r.case_id);
       if (r.result === "pass") {
+        insertPassDecision.run(`dec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, r.case_id, h.id, note ?? "外部點交通過", actor, options.onBehalfOf?.trim() || signer, now, now, now);
         updateCaseStatus(r.case_id, "externally_closed", actor);
         audit(actor, "case", r.case_id, "handover_pass", "internally_closed", "externally_closed", auditReason);
       } else {
@@ -278,7 +325,7 @@ export function recordHandoverResults(
           h.id,
           note ?? "點交未通過",
           actor,
-          signer.trim(),
+          options.onBehalfOf?.trim() || signer,
           now,
           now,
           now,
@@ -288,21 +335,68 @@ export function recordHandoverResults(
       }
     }
 
+    if (mode === "draft") return;
     const pending = (
       db
-        .prepare("SELECT COUNT(*) AS n FROM handover_cases WHERE handover_id = ? AND in_scope = 1 AND removed_at IS NULL AND result IS NULL")
+        .prepare("SELECT COUNT(*) AS n FROM handover_cases hc JOIN cases c ON c.id=hc.case_id WHERE hc.handover_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND c.status = 'internally_closed'")
         .get(h.id) as { n: number }
     ).n;
     if (pending === 0) {
       completed = true;
-      db.prepare("UPDATE handovers SET status = 'completed', handover_date = ?, updated_at = ? WHERE id = ?").run(
-        now.slice(0, 10),
-        now,
-        h.id,
+      db.prepare("UPDATE handovers SET status = 'completed', handover_date = ?, signer_contact_id = ?, signed_by_person_id = (SELECT person_id FROM project_contacts WHERE id = ?), on_behalf_of = ?, completed_by = ?, updated_at = ? WHERE id = ?").run(
+        options.handoverDate!, signer, signer, options.onBehalfOf?.trim() || null, actor, now, h.id,
       );
       audit(actor, "handover", h.id, "complete_handover", "planned", "completed", signer.trim());
     }
   });
 
   return { updated: results.length, completed };
+}
+
+export function completeHandover(handoverId: string, results: HandoverResultInput[], signer: string, actor: string, options: { handoverDate?: string; onBehalfOf?: string } = {}) {
+  const h = getPlannedHandover(handoverId);
+  if (!signer.trim() || !db.prepare("SELECT pc.id FROM project_contacts pc LEFT JOIN persons p ON p.id=pc.person_id WHERE pc.id=? AND pc.can_sign_handover=1").get(signer)) throw new HandoverError(422, "invalid_signer", "簽署人不存在或未具點交簽署資格");
+  if (!options.handoverDate || !/^\d{4}-\d{2}-\d{2}$/.test(options.handoverDate)) throw new HandoverError(422, "validation_failed", "handover_date 必須為 YYYY-MM-DD");
+  const rows = db.prepare(`SELECT hc.case_id,hc.result,hc.note,hc.rework_reason,c.case_no,c.status,c.responsible_party_id FROM handover_cases hc JOIN cases c ON c.id=hc.case_id WHERE hc.handover_id=? AND hc.in_scope=1 AND hc.removed_at IS NULL`).all(h.id) as Array<{case_id:string;result:string|null;note:string|null;rework_reason:string|null;case_no:string;status:string;responsible_party_id:string|null}>;
+  if (!rows.length) throw new HandoverError(422, "validation_failed", "點交批次沒有有效範圍案件");
+  const byId = new Map(rows.map((r) => [r.case_id, r]));
+  const problems: Array<{case_id:string;reason:string}> = [];
+  for (const item of results) {
+    const row = byId.get(item.case_id);
+    if (!row) { problems.push({case_id:item.case_id,reason:"案件不在此點交批次中"}); continue; }
+    if (row.status !== "internally_closed") problems.push({case_id:item.case_id,reason:"案件尚未內部結案"});
+    if (!["pass","fail",null].includes(item.result)) problems.push({case_id:item.case_id,reason:"結果須為通過或未過"});
+  }
+  const merged = new Map<string,{result:string|null;note:string|null;rework_reason:string|null}>();
+  for (const row of rows) merged.set(row.case_id,{result:row.result,note:row.note,rework_reason:row.rework_reason});
+  for (const item of results) merged.set(item.case_id,{result:item.result,note:item.note?.trim()||null,rework_reason:item.result === "fail" ? item.rework_reason?.trim()||null : null});
+  for (const row of rows) if (row.status === "internally_closed") {
+    const value=merged.get(row.case_id)!;
+    if (value.result !== "pass" && value.result !== "fail") problems.push({case_id:row.case_id,reason:"缺少點交結果"});
+    else if (value.result === "fail" && !value.rework_reason) problems.push({case_id:row.case_id,reason:"未過必填原因類別"});
+  }
+  if (problems.length) throw new HandoverError(422,"validation_failed","點交結果尚未完整",problems);
+  const now=ts();
+  transaction(() => {
+    const update=db.prepare("UPDATE handover_cases SET result=?,note=?,rework_reason=?,updated_at=? WHERE handover_id=? AND case_id=?");
+    const decision=db.prepare(`INSERT INTO case_decisions (id,case_id,decision,source,rework_reason,attributed_party_id,attribution_status,handover_case_id,reason,decided_by,on_behalf_of,decided_at,created_at,updated_at) VALUES (?,?,?,?,?,?, 'assigned',?,?,?,?,?,?,?)`);
+    for (const row of rows) {
+      if (row.status !== "internally_closed") continue;
+      const value=merged.get(row.case_id)!;
+      update.run(value.result,value.note,value.rework_reason,now,h.id,row.case_id);
+      const effective=options.onBehalfOf?.trim() || signer;
+      if(value.result === "pass") {
+        decision.run(`dec_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,row.case_id,"external_close","external_handover",null,null,h.id,value.note ?? "外部點交通過",actor,effective,now,now,now);
+        updateCaseStatus(row.case_id,"externally_closed",actor);
+        audit(actor,"case",row.case_id,"handover_pass","internally_closed","externally_closed",value.note);
+      } else {
+        decision.run(`dec_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,row.case_id,"return","external_handover",value.rework_reason,row.responsible_party_id,h.id,value.note ?? "點交未通過",actor,effective,now,now,now);
+        updateCaseStatus(row.case_id,"processing",actor);
+        audit(actor,"case",row.case_id,"handover_fail","internally_closed","processing",value.note);
+      }
+    }
+    db.prepare("UPDATE handovers SET status='completed',handover_date=?,signer_contact_id=?,signed_by_person_id=(SELECT person_id FROM project_contacts WHERE id=?),on_behalf_of=?,completed_by=?,updated_at=? WHERE id=?").run(options.handoverDate ?? null,signer,signer,options.onBehalfOf?.trim()||null,actor,now,h.id);
+    audit(actor,"handover",h.id,"complete_handover","planned","completed",signer);
+  });
+  return {updated: rows.filter((r)=>r.status === "internally_closed").length,completed:true};
 }
