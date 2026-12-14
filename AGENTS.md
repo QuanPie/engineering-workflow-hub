@@ -22,5 +22,9 @@
 - **單一角色/名稱來源**：使用者顯示名稱與角色權限由後端 `/api/auth/me` 回傳為準，禁止在前端元件中硬編碼帳號對照表或用字串前綴推斷角色。
 
 ## 4. 防死碼與清理紀律
-- **改動即清理**：替換頁面、合併路由或重構元件時，必須同步刪除不再使用的舊檔案、舊 import 與未使用的 API wrapper，不留「備用」死碼。
-- **路徑與契約一致**：修改任何 API 路徑、欄位或資料表結構時，必須在同一次任務中同步檢查前後端呼叫端並通過 `npm run build` 驗證。
+- **改動即清理**：替換頁面、合併路由或抽離子元件／Modal 時，必須同步刪除原頁面殘留的舊 state、ref、handler、無效按鈕觸發與未使用的 import／API wrapper，不留「備用」死碼。
+- **路徑、契約與完整驗證**：修改任何 API 路徑、欄位、型別或元件介面時，必須在同一次任務中同步檢查前後端呼叫端，且**不得僅以 `vite build` 代替型別檢查**；完成前一律須通過 `npm run typecheck`（含前後端）、`npm run build:server`、`npm run build:client` 與 `npm test` 驗證。
+
+## 5. AI-Facing Docs & Token Economy
+- **Concise English for AI**: Write AI-facing files (rules, skills, agent prompts, technical specs/plans for agents) in the shortest clear English to minimize token usage.
+- **Chinese for Humans Only**: Use Traditional Chinese only for human-facing UI text, end-user docs, and direct chat explanations.
