@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { db } from "../db.js";
+import { requireActor } from "../auth.js";
 import {
   STALE_PROCESSING_DAYS,
   STALE_SUBMITTED_DAYS,
@@ -18,7 +19,7 @@ const OPEN_STATUSES = ["pending_triage", "new", "processing", "submitted", "inte
 
 // GET /api/dashboard/stats
 // Spec PM 首頁: 待我處理 / 緊急與急件 / 逾期 / 總覽(工程師負載、全場狀態分布、區域點交準備度)
-router.get("/stats", (_req, res) => {
+router.get("/stats", requireActor, (_req, res) => {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
   const activity = getLastActivityMap();
   const locationMap = getPrimaryLocationMap();

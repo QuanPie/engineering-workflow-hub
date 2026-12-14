@@ -1,10 +1,11 @@
 import { Router } from "express";
-import { issueToken, revokeToken, actorFromRequest } from "../auth.js";
+import { issueToken, revokeToken, actorFromRequest, requireActor, tokenFromRequest } from "../auth.js";
+import { rateLimit } from "../security.js";
 import { effectiveRole, findUserByLogin, isExternalEngineer, verifyPassword } from "../services/userService.js";
 
 export const router = Router();
 
-router.post("/login", (req, res) => {
+router.post("/login", rateLimit(Number(process.env.LOGIN_RATE_LIMIT ?? 10), 15 * 60_000), (req, res) => {
   const loginId = String((req.body ?? {}).actor_id ?? "").trim();
   const password = String((req.body ?? {}).password ?? "");
   const user = loginId ? findUserByLogin(loginId) : undefined;
@@ -23,8 +24,8 @@ router.post("/login", (req, res) => {
   });
 });
 
-router.post("/logout", (req, res) => {
-  revokeToken((req.body ?? {}).token);
+router.post("/logout", requireActor, (req, res) => {
+  revokeToken(tokenFromRequest(req));
   res.json({ data: { ok: true } });
 });
 

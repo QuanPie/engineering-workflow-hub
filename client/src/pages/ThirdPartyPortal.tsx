@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getCase, listCases, logout, toEvidenceUrl } from "../api";
+import { getCase, listCases, logout } from "../api";
+import { EvidenceImage } from "../components/EvidenceImage";
 import type { Case, CaseDetail, EvidenceItem } from "../types";
 import { StatusBadge } from "../components/StatusBadge";
 import { LanguageSwitcher, useI18n } from "../i18n";
@@ -305,13 +306,13 @@ export default function ThirdPartyPortal() {
                             改善前（{beforePhotos.length} 張）
                           </div>
                           {beforePhotos.map((ev: EvidenceItem) => (
-                            <img
+                            <EvidenceImage
                               key={ev.id}
-                              src={toEvidenceUrl(ev.storage_path)}
+                              evidenceId={ev.id}
                               alt={ev.caption ?? "改善前"}
                               onClick={() =>
                                 setPreviewPhoto({
-                                  url: toEvidenceUrl(ev.storage_path),
+                                  id: ev.id,
                                   caption: ev.caption ?? "改善前",
                                 })
                               }
@@ -327,13 +328,13 @@ export default function ThirdPartyPortal() {
                             改善後（{afterPhotos.length} 張）
                           </div>
                           {afterPhotos.map((ev: EvidenceItem) => (
-                            <img
+                            <EvidenceImage
                               key={ev.id}
-                              src={toEvidenceUrl(ev.storage_path)}
+                              evidenceId={ev.id}
                               alt={ev.caption ?? "改善後"}
                               onClick={() =>
                                 setPreviewPhoto({
-                                  url: toEvidenceUrl(ev.storage_path),
+                                  id: ev.id,
                                   caption: ev.caption ?? "改善後",
                                 })
                               }

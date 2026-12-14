@@ -153,7 +153,6 @@ export default function MyTasks() {
         blocked_by_trade_id: isTradeReason ? blockerForm.blocked_by_trade_id : null,
         expected_resume_date: blockerForm.expected_resume_date,
         note: blockerForm.note || null,
-        entered_by: engId === "ALL" ? "engineer" : engId,
       });
       setToast(`已為 #${blockerTarget.case_no} 登記卡關`);
       setBlockerTarget(null);
@@ -182,7 +181,6 @@ export default function MyTasks() {
         file: uploadFile,
         phase: uploadPhase,
         caption: uploadCaption || undefined,
-        uploaded_by: engId === "ALL" ? "engineer" : engId,
       });
       setToast(`已上傳照片至 #${uploadTarget.case_no}（${uploadPhase}）`);
       setUploadTarget(null);

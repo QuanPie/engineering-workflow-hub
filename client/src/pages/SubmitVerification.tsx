@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { getCase, submitCase, toEvidenceUrl, updateEvidenceLink, uploadEvidence } from "../api";
+import { getCase, submitCase, updateEvidenceLink, uploadEvidence } from "../api";
+import { EvidenceImage } from "../components/EvidenceImage";
 import type { CaseDetail } from "../types";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { PhotoUploadModal } from "../components/PhotoUploadModal";
@@ -33,7 +34,6 @@ export default function SubmitVerification() {
   const [annotating, setAnnotating] = useState(false);
   const [uploadCaption, setUploadCaption] = useState("");
   const [busy, setBusy] = useState(false);
-  const actor = localStorage.getItem("eng_actor") ?? "engineer";
 
   const load = () => {
     if (!id) return;
@@ -93,7 +93,6 @@ export default function SubmitVerification() {
         file: uploadFile,
         phase: uploadPhase,
         caption: uploadCaption || undefined,
-        uploaded_by: localStorage.getItem("eng_actor") ?? localStorage.getItem("eng_id") ?? "engineer",
       });
       setUploadFile(null);
       setUploadPreviewUrl(null);
@@ -114,7 +113,6 @@ export default function SubmitVerification() {
       await updateEvidenceLink(evidenceId, {
         case_id: c.id,
         phase,
-        changed_by: localStorage.getItem("eng_actor") ?? "engineer",
       });
       load();
     } catch (e) {
@@ -128,7 +126,6 @@ export default function SubmitVerification() {
       await updateEvidenceLink(evidenceId, {
         case_id: c.id,
         is_representative: !current,
-        changed_by: localStorage.getItem("eng_actor") ?? "engineer",
       });
       load();
     } catch (e) {
@@ -143,7 +140,6 @@ export default function SubmitVerification() {
       await submitCase(c.id, {
         no_before_photo_reason: hasBeforePhoto ? undefined : noBeforeReason.trim(),
         contractor_reported_at: contractorReportedAt || undefined,
-        changed_by: localStorage.getItem("eng_actor") ?? localStorage.getItem("eng_id") ?? "engineer",
       });
       navigate(`/cases/${c.id}`);
     } catch (e) {
@@ -348,7 +344,6 @@ export default function SubmitVerification() {
         open={showUploadModal}
         caseId={c.id}
         caseNo={c.case_no}
-        actor={actor}
         defaultPhase="after"
         locationCode={c.primary_location_name ?? c.case_no}
         onClose={() => setShowUploadModal(false)}
@@ -375,8 +370,8 @@ export default function SubmitVerification() {
             {activeEvidences.map((e, idx) => (
               <div key={e.id} className="border border-[#C3C6D1] rounded-xl p-3 space-y-3">
                 <div className="relative w-full h-44 rounded-lg overflow-hidden border border-[#C3C6D1] bg-[#EFF4FF]">
-                  <img
-                    src={toEvidenceUrl(e.storage_path)}
+                  <EvidenceImage
+                    evidenceId={e.id}
                     alt={e.caption ?? e.phase}
                     className="w-full h-full object-cover"
                   />

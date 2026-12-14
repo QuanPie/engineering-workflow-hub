@@ -23,13 +23,13 @@ import {
   patchCase,
   rejectCase,
   returnCase,
-  toEvidenceUrl,
   unlinkEvidence,
   updateEvidenceLink,
   uploadEvidence,
   voidEvidence,
 } from "../api";
 import type { Case, CaseDetail as CaseDetailType, EvidenceItem, LocationItem } from "../types";
+import { EvidenceImage } from "../components/EvidenceImage";
 import { PhotoAnnotator, type PhotoAnnotationData } from "../components/PhotoAnnotator";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PhotoUploadModal } from "../components/PhotoUploadModal";
@@ -326,7 +326,6 @@ export default function CaseDetail() {
     return <div className="p-6 text-ink-muted">載入中...</div>;
   }
 
-  const actor = localStorage.getItem("eng_actor") ?? "pm";
   const role = getRole();
   const isPM = role === "pm" || role === "admin";
   const activeEvidences = (c.evidences ?? []).filter((e: EvidenceItem) => !e.voided);
@@ -338,7 +337,7 @@ export default function CaseDetail() {
     setError(null);
     try {
       const next = c.visibility === "shared" ? "internal" : "shared";
-      await patchCase(c.id, { visibility: next, changed_by: actor });
+      await patchCase(c.id, { visibility: next });
       setMsg(`可見範圍已切換為「${next === "shared" ? "共享" : "內部（僅我方）"}」`);
       load();
     } catch (e) {
@@ -354,7 +353,7 @@ export default function CaseDetail() {
     setBusy(true);
     setError(null);
     try {
-      await addUpdate(c.id, { body: updateBody.trim(), entered_by: actor, visibility: "internal" });
+      await addUpdate(c.id, { body: updateBody.trim(), visibility: "internal" });
       setUpdateBody("");
       setMsg("已新增進度紀錄");
       load();
@@ -375,7 +374,6 @@ export default function CaseDetail() {
         file: uploadFile,
         phase: uploadPhase,
         caption: uploadCaption || undefined,
-        uploaded_by: actor,
       });
       setUploadFile(null);
       setUploadPreviewUrl(null);
@@ -409,7 +407,6 @@ export default function CaseDetail() {
         trade_id: assignTrade || undefined,
         symptom_id: assignSymptom || undefined,
         signoff_note: assignNote.trim() || undefined,
-        changed_by: actor,
       });
       setShowAssign(false);
       setAssignNote("");
@@ -434,7 +431,6 @@ export default function CaseDetail() {
       await internalCloseCase(c.id, {
         cause_id: closeCause,
         reason: closeReason.trim() || undefined,
-        changed_by: actor,
       });
       setShowInternalClose(false);
       setCloseReason("");
@@ -456,7 +452,6 @@ export default function CaseDetail() {
         rework_reason: reworkReason,
         attributed_party_id: returnAttributedParty,
         reason: returnNote || reworkReason,
-        changed_by: actor,
       });
       setShowReturn(false);
       setReturnNote("");
@@ -528,7 +523,6 @@ export default function CaseDetail() {
         reason_category: blockerReason,
         expected_resume_date: blockerDate,
         note: blockerNote || undefined,
-        entered_by: actor,
       });
       setShowBlocker(false);
       setBlockerNote("");
@@ -545,7 +539,7 @@ export default function CaseDetail() {
     setBusy(true);
     setError(null);
     try {
-      await endBlocker(c.id, blockerId, { changed_by: actor });
+      await endBlocker(c.id, blockerId);
       setMsg("已結束卡關");
       load();
     } catch (err) {
@@ -567,7 +561,6 @@ export default function CaseDetail() {
       await rejectCase(c.id, {
         action: rejectMode,
         reason: rejectReason.trim(),
-        changed_by: actor,
       });
       setRejectMode(null);
       setRejectReason("");
@@ -586,7 +579,7 @@ export default function CaseDetail() {
     setBusy(true);
     setError(null);
     try {
-      await mergeCase(c.id, { duplicate_of_case_id: mergeTargetId.trim(), changed_by: actor });
+      await mergeCase(c.id, { duplicate_of_case_id: mergeTargetId.trim() });
       setShowMerge(false);
       setMergeTargetId("");
       setMsg("已合併重複案件");
@@ -1521,8 +1514,8 @@ export default function CaseDetail() {
                       ) : (
                         items.map((ev: EvidenceItem) => (
                           <div key={ev.id} className="space-y-1.5">
-                            <img
-                              src={toEvidenceUrl(ev.storage_path)}
+                            <EvidenceImage
+                              evidenceId={ev.id}
                               alt={ev.caption ?? ph}
                               onClick={() => setLightboxPhoto(ev)}
                               className="w-full h-32 object-cover rounded-lg cursor-zoom-in hover:opacity-95 transition-opacity"
@@ -1537,7 +1530,6 @@ export default function CaseDetail() {
                                     await updateEvidenceLink(ev.id, {
                                       case_id: c.id,
                                       is_representative: !ev.is_representative,
-                                      changed_by: actor,
                                     });
                                     load();
                                   }}
@@ -2274,7 +2266,7 @@ export default function CaseDetail() {
                       await attachCaseLocation(c.id, { location_id: editLocationId, is_primary: true });
                     }
                     if (editLocationDetail !== (c.location_detail ?? "")) {
-                      await patchCase(c.id, { location_detail: editLocationDetail, changed_by: actor });
+                      await patchCase(c.id, { location_detail: editLocationDetail });
                     }
                     setEditingLocation(false);
                     setMsg("已更新位置與區域");
@@ -2428,7 +2420,6 @@ export default function CaseDetail() {
                       cause_id: editCause || null,
                       reporter_party_id: editReporterParty,
                       priority: editPriority,
-                      changed_by: actor,
                     });
                     setEditingProblem(false);
                     setMsg("已更新問題與處置說明");
@@ -2561,7 +2552,6 @@ export default function CaseDetail() {
                       contractor_party_id: editContractorPartyId.trim() || null,
                       contractor_contact_id: editContractorContactId.trim() || null,
                       due_date: editDueDate || null,
-                      changed_by: actor,
                     });
                     setEditingProcessing(false);
                     setMsg("已更新處理資訊");
@@ -2586,7 +2576,6 @@ export default function CaseDetail() {
         open={showUploadModal}
         caseId={c.id}
         caseNo={c.case_no}
-        actor={actor}
         defaultPhase="before"
         locationCode={c.primary_location_name ?? c.case_no}
         onClose={() => setShowUploadModal(false)}
@@ -2611,8 +2600,8 @@ export default function CaseDetail() {
           >
             <h3 className="text-lg font-bold text-ink">移除或作廢照片</h3>
             <div className="flex items-center gap-3 p-2.5 rounded-lg bg-canvas border border-border">
-              <img
-                src={toEvidenceUrl(photoActionTarget.storage_path)}
+              <EvidenceImage
+                evidenceId={photoActionTarget.id}
                 alt={photoActionTarget.caption ?? "photo"}
                 className="w-16 h-16 object-cover rounded shrink-0"
               />
@@ -2697,13 +2686,11 @@ export default function CaseDetail() {
                     if (photoActionMode === "void") {
                       await voidEvidence(photoActionTarget.id, {
                         reason: photoActionReason.trim() || "作廢",
-                        changed_by: actor,
                       });
                       setMsg("已作廢該照片");
                     } else {
                       await unlinkEvidence(photoActionTarget.id, {
                         case_id: c.id,
-                        changed_by: actor,
                       });
                       setMsg("已從此案件移除照片關聯");
                     }
@@ -3083,8 +3070,8 @@ export default function CaseDetail() {
             >
               關閉
             </button>
-            <img
-              src={toEvidenceUrl(lightboxPhoto.storage_path)}
+            <EvidenceImage
+              evidenceId={lightboxPhoto.id}
               alt={lightboxPhoto.caption ?? lightboxPhoto.phase}
               className="max-h-[75vh] w-auto rounded-lg shadow-2xl object-contain bg-black"
             />

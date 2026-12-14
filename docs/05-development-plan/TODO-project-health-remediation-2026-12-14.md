@@ -1,0 +1,175 @@
+# 待辦：專案健康度補強清單（依 2026-12-14 評估）
+
+> 紀錄日期：2026-12-14  
+> 來源：`orca-google` 要求檢視整體專案健康度（程式碼健康度/可維護性/乾淨度/穩定性/安全性/可擴展性）之靜態評估結果。  
+> 範圍：`/Users/changquan/Desktop/ project_工程專案管理系統`（main 工作區現況；未含 handover worktree 內未合併變更）。  
+> 說明：本文件為後續工作階段的補強待辦；執行時請同步遵守 `AGENTS.md`（schema 單一來源、寫入驗證、transaction、禁止信任前端身分欄位、400 行拆分、改動即清理）。
+
+## 健康度評分快照（10 分制）
+
+| 面向 | 分數 | 狀態 | 重點問題 |
+|---|---:|---|---|
+| 架構一致性 | 7/10 | 尚可 | Express + node:sqlite + React/Vite/TS 分層清楚；`routes/services/lib/schema.sql/config.ts` 職責大致分明。 |
+| 程式碼乾淨度 | 5/10 | 普通 | 有共用 `audit/ts/activity`；`cases` 流程仍偏集中、重複模式多。 |
+| 可維護性 | 4/10 | 偏弱 | 巨型檔案超過 400 行規範：`CaseDetail.tsx`(3463)、`CaseList.tsx`(1170)、`AdminSettings.tsx`(1024)、`App.tsx`(954)、`routes/cases.ts`(899)。 |
+| 型別安全 | 4/10 | 偏弱 | `server/src/routes/cases.ts` 約 40 處 `any`；`client/src/api.ts` 約 18 處 `any`；頁面/元件型別約束不足。 |
+| 安全性 | 4/10 | 偏弱 | 讀取 API 多數未驗證；身分來源不一致；token in-memory；`/uploads` 靜態公開；無 rate limit/CORS/helmet；seed 固定密碼 `123456`。 |
+| 資料完整性/一致性 | 7/10 | 良好 | `schema.sql` 集中（35 表/14 索引/FK ON）；證據上傳、點交部分流程有 transaction；但部分 case 流程多步寫入未交易化。 |
+| 穩定性/可觀測性 | 5/10 | 普通 | 有基本 error handler/health；缺結構化 log、追蹤、逾時/重試策略；啟動期 `ALTER TABLE` 補欄有漂移風險。 |
+| 測試/品質保證 | 2/10 | 不足 | 無測試、無 lint/format/typecheck CI、無 e2e；回歸風險高。 |
+| 效能/擴充性 | 6/10 | MVP 可用 | 清單有聚合/Map join；但 `getLastActivityMap()` 全表彙總，資料成長後會變慢；SQLite 單機 WAL 適合 MVP。 |
+| 功能/規格契合度（點交） | 6/10 | 部分落地 | 已有批次建立/加案/移除/指派/結果登記；仍缺範圍綁區域、簽核/代登記欄位完整化、草稿暫存、單案點交流程收斂等規格項。 |
+
+**總評：6.0 / 10（MVP 可運作；優先補安全與可維護性）。**
+
+---
+
+## P0 — 安全與資料可信度（優先處理）
+
+- [x] **P0-1 補齊讀取端點認證（最小權限）**
+  - 目標：非公開業務資料預設需登入；僅 `/api/health`、`/api/auth/login` 保持公開（依 AGENTS）。
+  - 待處理端點（現況未見 `requireActor`）：
+    - `server/src/routes/cases.ts`：`GET /`、`GET /:id`、`GET /:id/export`
+    - `server/src/routes/dashboard.ts`：`GET /stats`
+    - `server/src/routes/handovers.ts`：`GET /`、`GET /:id`
+    - `server/src/routes/locations.ts`：`GET /locations`
+    - `server/src/routes/notifications.ts`：`GET /notification-rules`、`GET /`、`GET /user-channels`（評估是否僅本人/管理者可讀）
+  - 驗收：未帶 token 存取上述端點回 `401`；既有前端登入流程正常；角色可見範圍符合預期（工程師/第三方不可越權看不相關案件）。
+
+- [x] **P0-2 統一操作者身分來源（禁止信任前端 body）**
+  - 目標：所有寫入操作的 actor 一律來自 `req.actorInfo.actor`（`requireActor/requireRoles` 注入），不從 `req.body.changed_by/entered_by/decided_by/uploaded_by` 作為權威來源。
+  - 重點檔案：`server/src/auth.ts`、`server/src/routes/cases.ts`、`server/src/routes/evidence.ts`、`server/src/routes/notifications.ts`（必要時檢查所有 route）。
+  - 作法：
+    - [x] 移除/收斂 `auth.ts` 中把 `changed_by` 寫回 body 的行為（避免誤用）。
+    - [x] `cases.ts` 各 action（assign/reject/submit/internal-close/return/handover/update/blocker/evidence 相關）改用 `actorInfo.actor`。
+    - [x] `evidence.ts` 上傳者改用 `actorInfo.actor`；保留審計欄位但不可由 client 偽造。
+    - [x] 前端 `api.ts`/頁面不再送 `changed_by` 作身分（若後端相容期需要，後端忽略）。
+  - 驗收：偽造 body `changed_by` 不影響 audit/狀態紀錄；`audit_logs`/`case_status_history` actor 正確。
+
+- [x] **P0-3 上傳檔存取策略收斂**
+  - 目標：避免未授權直接讀取 `/uploads/*` 證據檔。
+  - 選項（擇一實作）：(A) 受權限保護的下載端點 + 移除公開 static；(B) 簽名 URL/短效 token；(C) MVP 至少改為不可猜測檔名 + 存取檢查（較弱，僅過渡）。
+  - 驗收：未授權不可取得他案證據；已授權角色可正常預覽/下載。
+
+- [x] **P0-4 基礎濫用防護**
+  - 目標：降低暴力登入與濫用風險。
+  - 待辦：登入 rate limit、API 基本 rate limit（至少 auth）、body size 限制檢視、CORS 白名單（依部署環境）、安全標頭（helmet 或等效）。
+  - 驗收：連續錯誤登入被限制；正常使用不受影響。
+
+---
+
+## P1 — 可維護性與品質門檻（降低回歸成本）
+
+- [ ] **P1-1 拆分巨型檔案（>400 行）**
+  - 目標：符合 AGENTS 400 行上限，降低單檔耦合。
+  - 建議拆分：
+    - [ ] `client/src/pages/CaseDetail.tsx`（3463）→ 容器頁 + tab/section 元件 + hooks（資料載入、動作、權限、handover/evidence/留言/稽核）。
+    - [ ] `client/src/pages/CaseList.tsx`（1170）→ 篩選列、表格、批次操作、handover 加入 modal/hook。
+    - [ ] `client/src/pages/AdminSettings.tsx`（1024）→ 使用者管理/系統設定子元件。
+    - [ ] `client/src/App.tsx`（954）→ route config、nav config、auth gate/layout 元件拆分。
+    - [ ] `server/src/routes/cases.ts`（899）→ route 保持薄層；狀態轉換/查詢組裝/export/handover 單案流程移到 `services/`。
+  - 驗收：目標檔案 < 400 行（或有明確例外註記）；既有功能與路由不變；build 通過。
+
+- [ ] **P1-2 型別收斂（去 `any`）**
+  - 目標：前後端關鍵邊界有明確型別。
+  - 待辦：
+    - [ ] `client/src/api.ts`：移除 `body: any` / `data: any`（已有 `types.ts` 可擴充）；handover/case/location/notification 回傳型別化。
+    - [ ] `server/src/routes/cases.ts`：為 query/body/DB row 建立最小 interface/type guard；逐步替換 `as any`。
+    - [ ] `client/src/pages/*`：優先處理 CaseDetail/CaseList/Handovers/Dashboard 的 props/state 型別。
+  - 驗收：新增程式不再引入無理由 `any`；TS build 無錯誤。
+
+- [ ] **P1-3 補最小自動化測試與檢查**
+  - 目標：保護狀態機、權限、點交交易一致性。
+  - 待辦（最小可行）：
+    - [ ] 後端測試框架（node test / vitest 擇一）+ 測試 DB（暫存 sqlite）。
+    - [ ] 覆蓋案例：auth（未登入/角色不足）、case 狀態轉換合法/非法、handover 結果登記 transaction（pass/fail）、handover 加案守門（已結案/重複/跨批次）、evidence 上傳權限。
+    - [ ] 新增 `npm run typecheck` / `npm run test`（root 或分包）；CI 至少跑 build + typecheck + test。
+  - 驗收：核心流程有回歸測試；PR/本地可一鍵驗證。
+
+- [ ] **P1-4 Session/權限基線強化**
+  - 目標：讓登入狀態與角色管理可控。
+  - 待辦：
+    - [ ] token 儲存策略評估（重啟失效可接受則文件化；否則改持久化/可撤銷 session）。
+    - [ ] token 不從 body 讀取（僅 Authorization header）。
+    - [ ] seed 密碼/預設帳號改為環境變數或首次啟動強制設定（至少非固定公開密碼）。
+    - [ ] 前端 401 處理與角色快取一致（避免 localStorage role 殘留造成 UI 誤判）。
+
+---
+
+## P2 — 一致性、效能與規格補齊
+
+- [ ] **P2-1 關鍵 case 流程交易化**
+  - 目標：避免中斷造成狀態/歷史/通知不一致。
+  - 待檢查/補強：`updateStatus()`、assign/reject/return/internal-close/handover 單案端點中「寫 decision + 寫 history + 改 case + audit」的多步操作。
+  - 驗收：任一步失敗可 rollback；狀態歷史與 audit 成對。
+
+- [ ] **P2-2 Migration 策略收斂**
+  - 目標：schema 演進可追蹤、可部署。
+  - 待辦：將 `server/src/db.ts` 啟動期 `ALTER TABLE` 補欄收斂為版本化 migration（保留 `schema.sql` 作最新基線或明確分工）；補 migration 執行紀錄。
+  - 驗收：新環境初始化與舊 DB 升級路徑一致；無隱性漂移。
+
+- [ ] **P2-3 效能與查詢熱點**
+  - 目標：資料量成長時維持可用。
+  - 待辦：
+    - [ ] 檢視 `getLastActivityMap()`（全表彙總）改為按需/分頁/SQL 聚合（限 scope）。
+    - [ ] dashboard/handover/case list 補查詢邊界（project/日期/分頁）。
+    - [ ] 依實際查詢補索引（先以 explain/慢查詢觀察）。
+
+- [ ] **P2-4 點交規格缺口補齊（對齊 v0.4）**
+  - 目標：點交流程可稽核、可簽核、可追溯。
+  - 待辦（功能面）：
+    - [ ] 範圍綁區域：接上 `handover_locations`，建立批次時「選區域 → 預覽候選案件（主要區域、未外部結案、非我方案件、未被其他 planned 批次鎖定）→ 勾選」。
+    - [ ] 守門規則：同區域同時僅一個 `planned` 批次；案件跨批次衝突檢查；我方提出案件不納入（依規格確認）。
+    - [ ] 軟移除完整化：`in_scope` 切換/移出保留操作者與時間（removed_by/removed_at）與原因（若需）；UI 顯示納入/排除。
+    - [ ] 簽核欄位：簽署人（`project_contacts.can_sign_handover`）、`on_behalf_of`/代登記、實際 `handover_date`；結果寫入 decision/audit 對齊。
+    - [ ] 支援草稿暫存 vs 完成點交（完成才鎖定/推狀態）。
+    - [ ] 收斂 `CaseDetail` 單案外部點交入口：避免繞過批次流程（需選批次或導向 D7），移除硬編 demo id 風險（若仍存在）。
+    - [ ] D8 準備度/待登記清單與通知規則（預定日前 N 天未結案提醒）評估納入。
+  - 驗收：符合 `docs/03-specifications/engineering-workflow-spec-v0.4.md` 第三章點交規則；API/前端/稽核一致。
+
+- [ ] **P2-5 可觀測性與維運**
+  - 目標：出問題可追。
+  - 待辦：結構化 request log（request id）、錯誤分類、關鍵操作 audit 查詢介面/匯出、健康檢查擴充（DB 可用性）。
+
+---
+
+## 建議執行順序（分批）
+
+1. **Batch A（安全止血）**：P0-1 → P0-2 → P0-3 → P0-4（先確保資料不外露、身份可信）
+2. **Batch B（可維護性）**：P1-3（先建測試護欄）→ P1-1（拆 `cases.ts`/`CaseDetail.tsx`）→ P1-2
+3. **Batch C（規格補齊）**：P2-4（點交範圍/簽核/草稿）+ P2-1（交易化）
+4. **Batch D（穩定擴充）**：P2-2 → P2-3 → P2-5
+
+## 執行紀錄（後續更新）
+
+- [x] Batch A 完成（P0-1～P0-4 已在 `health-p0-integrate` 整合分支驗證；待合併回 main）
+- [ ] Batch B 完成
+- [ ] Batch C 完成
+- [ ] Batch D 完成
+
+### Batch A 執行紀錄（2026-12-14）
+
+- 整合位置：`health-p0-integrate` worktree / `QuanPie/health-p0-integrate`，基底 `main ff5745c`（不採基底過舊的 `health-a1a2-auth`、`health-a3a4-hardening`）。
+- P0-1：cases/dashboard/handovers/locations/notifications 等業務 GET 已補 `requireActor` 或角色/本人限制；`/api/health`、`/api/auth/login` 保持公開。
+- P0-2：後端寫入 actor 統一來自 `req.actorInfo.actor`；auth 不再由 body 讀 token、不再回填 `req.body.changed_by`；前端不再送 `changed_by/entered_by/decided_by/uploaded_by` 作權威身分。
+- P0-3：移除公開 `/uploads` static；新增受權限保護的 `GET /api/evidence/:id/file`；前端新增 `EvidenceImage`，以 evidence id + Bearer token 載入 blob。
+- P0-4：新增 `server/src/security.ts`（每個 limiter 獨立 bucket），套用登入 rate limit、`/api` rate limit、JSON 1mb、安全標頭與 CORS 白名單/本機例外；保留現行真實密碼登入流程。
+- 驗證：`npm run build --prefix server`、`npm run build --prefix client` 均通過（client 僅既有 `uiPhrases.ts` duplicate key / chunk-size warnings）。另以暫存 DB/上傳目錄跑同 process smoke 12/12 通過：health 公開、未登入讀取 401、PM 登入後 cases 200、偽造 `entered_by/changed_by` 不影響建立者/audit actor、evidence 未登入 401/PM 200/無關工程師 404、公開 `/uploads` 404、連續錯誤登入觸發 429。
+- 剩餘風險：token 仍為 in-memory（server 重啟失效）；rate limit 仍為 in-memory 單機版；seed 固定密碼屬 P1-4；`EvidenceImage` 每張圖各發一次請求，後續可再優化快取/批次載入。
+
+> 更新規則：每完成一項，勾選 checkbox，補上 PR/commit、驗證結果（build/test/手測路徑）與剩餘風險。 
+
+---
+
+## W0 — 點交 C2 產品決策（已拍板，2026-12-14）
+
+> 狀態：已確認（可作為 `handover-batch-completion` / C2 派工依據）。第 5 點硬編碼處理已確認按建議執行，實作屬 C2/W6。
+
+| # | 決策 | 結論 |
+|---|---|---|
+| 1 | 範圍是否必綁區域 | **A 為主，手動調整為輔**：建批次時必須先選區域（至少 1 個，對應 `handover_locations`），系統依區域預帶候選 Case；PM 可在範圍內手動勾選/排除/補入（仍需守門規則：同專案、未外部結案、非我方案件、未被其他 planned 批次鎖定等）。 |
+| 2 | 一案能否同時在多個 `planned` 批次 | **A：不可以**。同一 Case 同時只能存在於 1 個 `planned` 且 `in_scope=1` 的批次；已完成批次保留歷史紀錄。 |
+| 3 | 是否允許草稿暫存 | **A：允許**。「儲存草稿」僅保存 `handover_cases.result/note`（不推 case 狀態、不鎖批次）；「完成點交」才執行 pass/fail 狀態轉換並鎖定批次。 |
+| 4 | 簽署人/代登記來源 | **A**：簽署人從 `project_contacts.can_sign_handover` 選取；`完成點交` 時必填簽署人與實際 `handover_date`；PM 代登記填 `on_behalf_of`，並寫入 audit/decision。 |
+| 5 | `CaseDetail` 單案點交入口 | **A：保留，但必須選擇所屬 `planned` 批次**（或導向該案所在批次 D7）才能登記；禁止無批次/硬編碼 `handover_id` 的外部結案路徑。**硬編碼處理（已確認）**：移除前後端固定 `ho_demo` 寫入路徑；新寫入必須提供有效 `planned` 批次且 case 在 scope 內；舊 `ho_demo` 資料僅只讀顯示為「舊資料/未綁批次」不擋查詢、不再接受新寫入；CaseDetail 若案已在某 `planned` 批次則預設帶入，否則必選批次或提供「加入批次並前往 D7」導流，不給直接送出。 |
+

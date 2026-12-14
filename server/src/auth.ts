@@ -28,11 +28,14 @@ export function revokeToken(token?: string): void {
   if (token) tokens.delete(token);
 }
 
-export function actorFromRequest(req: any): ActorInfo | null {
+export function tokenFromRequest(req: any): string | undefined {
   const h = req.headers?.authorization ?? "";
-  let token: string | undefined = h.startsWith("Bearer ") ? h.slice(7) : undefined;
-  if (!token) token = (req.headers?.["x-token"] as string) ?? undefined;
-  if (!token && req.body && typeof req.body === "object") token = (req.body as any).token;
+  if (h.startsWith("Bearer ")) return h.slice(7);
+  return (req.headers?.["x-token"] as string) ?? undefined;
+}
+
+export function actorFromRequest(req: any): ActorInfo | null {
+  const token = tokenFromRequest(req);
   const actorId = resolveActor(token);
   if (!actorId) return null;
   const user = findUserById(actorId);
@@ -52,9 +55,6 @@ export function requireActor(req: any, res: any, next: any) {
   }
   (req as any).actor = info.actor;
   (req as any).actorInfo = info;
-  if (req.body && typeof req.body === "object") {
-    (req.body as any).changed_by = info.actor;
-  }
   next();
 }
 
@@ -72,9 +72,6 @@ export function requireRoles(...allowed: Role[]) {
     }
     (req as any).actor = info.actor;
     (req as any).actorInfo = info;
-    if (req.body && typeof req.body === "object") {
-      (req.body as any).changed_by = info.actor;
-    }
     next();
   };
 }

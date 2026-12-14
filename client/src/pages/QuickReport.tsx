@@ -254,7 +254,6 @@ export default function QuickReport() {
             : undefined,
         location_detail: locationDetail,
         status: "new",
-        entered_by: localStorage.getItem("eng_id") ?? "engineer",
       });
       const caseId = r.data.id;
 
@@ -268,7 +267,6 @@ export default function QuickReport() {
           caseId,
           file: p.file,
           phase: p.phase,
-          uploaded_by: localStorage.getItem("eng_id") ?? "engineer",
         });
       }
 
