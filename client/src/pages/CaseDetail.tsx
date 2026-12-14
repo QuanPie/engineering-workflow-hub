@@ -16,6 +16,7 @@ import {
   deleteHandover,
   listContractors,
   listHandovers,
+  listHandoverSigners,
   listLocations,
   updateHandover,
   type ContractorItem,
@@ -156,6 +157,9 @@ export default function CaseDetail() {
   // 外部點交登記彈窗（通過 / 未過退回，必填簽署人 on_behalf_of）
   const [handoverMode, setHandoverMode] = useState<"pass" | "fail" | null>(null);
   const [handoverSigner, setHandoverSigner] = useState("");
+  const [handoverSigners, setHandoverSigners] = useState<{ signer_contact_id: string; name: string | null; title: string | null }[]>([]);
+  const [handoverDate, setHandoverDate] = useState(new Date().toISOString().slice(0, 10));
+  const [handoverOnBehalf, setHandoverOnBehalf] = useState("");
   const [handoverFailReason, setHandoverFailReason] = useState(REWORK_REASONS[0]);
   const [handoverNote, setHandoverNote] = useState("");
 
@@ -231,6 +235,13 @@ export default function CaseDetail() {
   useEffect(() => {
     load();
   }, [id]);
+
+  useEffect(() => {
+    if (!handoverMode) return;
+    listHandoverSigners()
+      .then((r) => setHandoverSigners(r.data))
+      .catch((e) => setError(String(e?.message ?? e)));
+  }, [handoverMode]);
 
   // 操作完成／錯誤提示浮動 Dialog：30 秒後自動消失，亦可手動關閉
   useEffect(() => {
@@ -476,8 +487,8 @@ export default function CaseDetail() {
   const handleHandoverSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!handoverMode) return;
-    if (!handoverSigner.trim()) {
-      setError("點交登記必填：簽署人姓名");
+    if (!handoverSigner || !handoverDate) {
+      setError("點交登記必須選擇簽署人並填寫點交日期");
       return;
     }
     if (!c.active_handover_id) {
@@ -490,9 +501,11 @@ export default function CaseDetail() {
       await handoverCase(c.id, {
         result: handoverMode,
         handover_id: c.active_handover_id,
-        on_behalf_of: handoverSigner.trim(),
+        signer_contact_id: handoverSigner,
+        handover_date: handoverDate,
+        on_behalf_of: handoverOnBehalf.trim() || undefined,
         rework_reason: handoverMode === "fail" ? handoverFailReason : undefined,
-        reason: handoverNote.trim() || undefined,
+        note: handoverNote.trim() || undefined,
       });
       setHandoverMode(null);
       setHandoverSigner("");
@@ -1074,8 +1087,8 @@ export default function CaseDetail() {
             </div>
             <p className="text-xs text-ink-muted">
               {c.active_handover_id
-                ? `待外部點交登記${c.reporter_party_id ? `（提出方：${c.reporter_party_id}）` : ""}；點交登記必填甲方簽署人，通過即進入鎖定終態，未過或二次破壞則退回處理中。`
-                : "請先將本案加入任一預定點交批次後，再進行外部點交結果登記。"}
+                ? `待外部點交登記${c.active_handover_draft_result ? `；已有「${c.active_handover_draft_result === "pass" ? "通過" : "未過"}」草稿` : ""}${c.reporter_party_id ? `（提出方：${c.reporter_party_id}）` : ""}。`
+                : "此案尚未排入預定點交批次，請前往案件清單的點交模式建立或加入批次。"}
             </p>
           </div>
           {isPM && (
@@ -1102,12 +1115,12 @@ export default function CaseDetail() {
               ) : (
                 <button
                   type="button"
-                  onClick={openHandoverManager}
+                  onClick={() => navigate("/cases?tab=handover")}
                   disabled={busy}
                   className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5"
                 >
                   <span className="material-symbols-outlined !text-[16px]">inventory_2</span>
-                  <span>加入點交批次</span>
+                  <span>前往點交模式</span>
                 </button>
               )}
             </div>
@@ -2881,17 +2894,14 @@ export default function CaseDetail() {
             <div className="space-y-3 text-sm">
               <div>
                 <label className="block text-xs font-semibold text-ink mb-1">
-                  甲方／監造簽署人（on_behalf_of） <span className="text-danger">*</span>
+                  簽署人 <span className="text-danger">*</span>
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={handoverSigner}
-                  onChange={(e) => setHandoverSigner(e.target.value)}
-                  placeholder="例：王監造、陳主任"
-                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
-                />
+                <select required value={handoverSigner} onChange={(e) => setHandoverSigner(e.target.value)} className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink">
+                  <option value="">選擇簽署人</option>{handoverSigners.map((s) => <option key={s.signer_contact_id} value={s.signer_contact_id}>{s.name ?? "未命名"}{s.title ? `（${s.title}）` : ""}</option>)}
+                </select>
               </div>
+              <div><label className="block text-xs font-semibold text-ink mb-1">點交日期 *</label><input type="date" required value={handoverDate} onChange={(e) => setHandoverDate(e.target.value)} className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink" /></div>
+              <div><label className="block text-xs font-semibold text-ink mb-1">代登記備註（選填）</label><input value={handoverOnBehalf} onChange={(e) => setHandoverOnBehalf(e.target.value)} className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink" /></div>
               {handoverMode === "fail" && (
                 <div>
                   <label className="block text-xs font-semibold text-ink mb-1">未過原因類別 *</label>
@@ -2924,7 +2934,7 @@ export default function CaseDetail() {
               </button>
               <button
                 type="submit"
-                disabled={busy || !handoverSigner.trim()}
+                disabled={busy || !handoverSigner || !handoverDate}
                 className={`px-4 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-50 ${
                   handoverMode === "fail" ? "bg-danger hover:opacity-90" : "bg-primary hover:bg-primary-hover"
                 }`}

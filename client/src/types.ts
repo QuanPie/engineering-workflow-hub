@@ -50,6 +50,7 @@ export interface Case {
   handover_names?: string[];
   active_handover_id?: string | null;
   active_handover_name?: string | null;
+  active_handover_draft_result?: "pass" | "fail" | null;
 }
 
 export interface TimelineItem {
@@ -117,7 +118,16 @@ export interface HandoverSummary {
   failed_cases: number;
   readiness_pct: number;
   assignees: string[];
+  locations: HandoverLocationRef[];
+  location_ids: string[];
+  signer_contact_id?: string | null;
+  on_behalf_of?: string | null;
+  completed_by?: string | null;
 }
+
+export interface HandoverLocationRef { id: string; name: string; drawing_code: string | null }
+export interface HandoverSigner { signer_contact_id: string; project_id: string; person_id: string; name: string | null; title: string | null }
+export interface HandoverCandidate { case_id: string; case_no: string; description: string; status: string; location_id: string; location_name: string; drawing_code: string | null }
 
 export interface HandoverCaseRow {
   handover_id: string;
@@ -130,6 +140,7 @@ export interface HandoverCaseRow {
   case_status: string;
   responsible_engineer_id: string | null;
   due_date: string | null;
+  rework_reason?: string | null;
 }
 
 export interface HandoverDetail extends HandoverSummary {
@@ -138,7 +149,7 @@ export interface HandoverDetail extends HandoverSummary {
 
 export interface HandoverResultInput {
   case_id: string;
-  result: "pass" | "fail";
+  result: "pass" | "fail" | null;
   note?: string;
   rework_reason?: string;
 }

@@ -152,6 +152,7 @@ export function HandoverManagerModal({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-sm text-ink truncate">{h.name}</span>
+                          {h.locations?.map((location) => <span key={location.id} className="px-2 py-0.5 rounded-full bg-white border border-border text-[10px] text-ink-muted">{location.name}</span>)}
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                               isCompleted ? "bg-success-bg text-success" : "bg-primary-light text-primary"
