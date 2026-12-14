@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getCase, submitCase, updateEvidenceLink, uploadEvidence } from "../api";
 import { EvidenceImage } from "../components/EvidenceImage";
 import type { CaseDetail } from "../types";
@@ -20,7 +20,6 @@ const PHASE_LABEL: Record<string, string> = {
 export default function SubmitVerification() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [c, setC] = useState<CaseDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -29,10 +28,6 @@ export default function SubmitVerification() {
   const [contractorReportedAt, setContractorReportedAt] = useState("");
   const [uploadPhase, setUploadPhase] = useState<"before" | "during" | "after">("after");
   const [showUploadModal, setShowUploadModal] = useState(false);
-  const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string | null>(null);
-  const [uploadAnnotation, setUploadAnnotation] = useState<PhotoAnnotationData | undefined>(undefined);
-  const [annotating, setAnnotating] = useState(false);
-  const [uploadCaption, setUploadCaption] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = () => {
@@ -82,30 +77,6 @@ export default function SubmitVerification() {
   const missingList: string[] = [];
   if (!beforeOk) missingList.push("改善前照片（或填寫略過理由）");
   if (!afterOk) missingList.push("改善後照片");
-
-  const handleUpload = async () => {
-    if (!uploadFile) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await uploadEvidence({
-        caseId: c.id,
-        file: uploadFile,
-        phase: uploadPhase,
-        caption: uploadCaption || undefined,
-      });
-      setUploadFile(null);
-      setUploadPreviewUrl(null);
-      setUploadAnnotation(undefined);
-      setUploadCaption("");
-      setMsg(`已上傳${PHASE_LABEL[uploadPhase]}照片`);
-      load();
-    } catch (e) {
-      setError(String((e as Error)?.message ?? e));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const handlePhaseChange = async (evidenceId: string, phase: "before" | "during" | "after") => {
     setError(null);
@@ -298,7 +269,7 @@ export default function SubmitVerification() {
             type="button"
             onClick={() => {
               setUploadPhase("after");
-              fileInputRef.current?.click();
+              setShowUploadModal(true);
             }}
             className="w-full text-left border border-[#BA1A1A]/40 bg-[#FFDAD6]/40 hover:bg-[#FFDAD6]/60 rounded-lg p-3 flex items-center justify-between gap-3 transition-colors"
           >
@@ -344,7 +315,7 @@ export default function SubmitVerification() {
         open={showUploadModal}
         caseId={c.id}
         caseNo={c.case_no}
-        defaultPhase="after"
+        defaultPhase={uploadPhase}
         locationCode={c.primary_location_name ?? c.case_no}
         onClose={() => setShowUploadModal(false)}
         onUploaded={(ph) => {
@@ -474,32 +445,6 @@ export default function SubmitVerification() {
           </button>
         </div>
       </div>
-
-      {/* Fabric.js 照片標註編輯器 */}
-      {annotating && uploadPreviewUrl && (
-        <PhotoAnnotator
-          open={true}
-          imageUrl={uploadPreviewUrl}
-          initialData={uploadAnnotation}
-          defaultLocationCode={c.primary_location_name ?? c.case_no}
-          onCancel={() => setAnnotating(false)}
-          onSave={async (data) => {
-            setUploadAnnotation(data);
-            if (data.annotatedDataUrl) {
-              setUploadPreviewUrl(data.annotatedDataUrl);
-              try {
-                const res = await fetch(data.annotatedDataUrl);
-                const blob = await res.blob();
-                const baseName = (uploadFile?.name || "annotated.jpg").replace(/\.[^.]+$/, "");
-                setUploadFile(new File([blob], `${baseName}_annotated.jpg`, { type: "image/jpeg" }));
-              } catch {
-                /* keep original */
-              }
-            }
-            setAnnotating(false);
-          }}
-        />
-      )}
     </div>
   );
 }

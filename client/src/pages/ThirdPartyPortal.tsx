@@ -25,7 +25,7 @@ export default function ThirdPartyPortal() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  const [previewPhoto, setPreviewPhoto] = useState<{ url: string; caption?: string } | null>(null);
+  const [previewPhoto, setPreviewPhoto] = useState<{ id: string; caption?: string } | null>(null);
 
   useEscapeKey(Boolean(previewPhoto), () => setPreviewPhoto(null));
   useEscapeKey(Boolean(selectedCase) && !previewPhoto, () => setSelectedCase(null));
@@ -404,8 +404,8 @@ export default function ThirdPartyPortal() {
             className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center gap-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={previewPhoto.url}
+            <EvidenceImage
+              evidenceId={previewPhoto.id}
               alt={previewPhoto.caption ?? "現場照片預覽"}
               className="max-h-[80vh] w-auto max-w-full rounded-xl shadow-2xl object-contain bg-black"
             />

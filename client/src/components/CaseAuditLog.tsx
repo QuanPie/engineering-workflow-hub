@@ -1,14 +1,7 @@
 import React from "react";
+import type { AuditLogItem } from "../types";
 
-export interface AuditLogItem {
-  id: string;
-  action: string;
-  old_value?: string | null;
-  new_value?: string | null;
-  actor_id?: string | null;
-  actor_name?: string | null;
-  created_at: string;
-}
+export type { AuditLogItem };
 
 const STATUS_LABEL: Record<string, string> = {
   new: "新建立",
@@ -90,7 +83,9 @@ export function CaseAuditLog({
     ? logs.filter((l) => KEY_EVENT_ACTIONS.has(l.action))
     : logs;
   const sorted = [...filtered].sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    (a, b) =>
+      new Date(b.created_at ?? b.occurred_at).getTime() -
+      new Date(a.created_at ?? a.occurred_at).getTime()
   );
 
   return (
@@ -129,7 +124,9 @@ export function CaseAuditLog({
                   )}
                 </div>
                 <span className="font-mono-num text-[11px] text-[#424750] shrink-0 whitespace-nowrap">
-                  {log.created_at ? String(log.created_at).slice(0, 16).replace("T", " ") : "—"}
+                  {(log.created_at ?? log.occurred_at)
+                    ? String(log.created_at ?? log.occurred_at).slice(0, 16).replace("T", " ")
+                    : "—"}
                 </span>
               </div>
             );

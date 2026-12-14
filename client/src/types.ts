@@ -79,7 +79,8 @@ export interface EvidenceItem {
 
 export interface AuditLogItem {
   id: string;
-  actor_id: string;
+  actor_id: string | null;
+  actor_name?: string | null;
   entity_type: string;
   entity_id: string;
   action: string;
@@ -87,6 +88,7 @@ export interface AuditLogItem {
   new_value: string | null;
   reason: string | null;
   occurred_at: string;
+  created_at?: string;
 }
 
 export interface CaseDetail extends Case {

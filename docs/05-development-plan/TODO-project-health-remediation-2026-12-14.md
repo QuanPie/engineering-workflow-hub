@@ -60,15 +60,23 @@
 
 ## P1 — 可維護性與品質門檻（降低回歸成本）
 
-- [ ] **P1-1 拆分巨型檔案（>400 行）**
-  - 目標：符合 AGENTS 400 行上限，降低單檔耦合。
-  - 建議拆分：
-    - [ ] `client/src/pages/CaseDetail.tsx`（3463）→ 容器頁 + tab/section 元件 + hooks（資料載入、動作、權限、handover/evidence/留言/稽核）。
-    - [ ] `client/src/pages/CaseList.tsx`（1170）→ 篩選列、表格、批次操作、handover 加入 modal/hook。
-    - [ ] `client/src/pages/AdminSettings.tsx`（1024）→ 使用者管理/系統設定子元件。
-    - [ ] `client/src/App.tsx`（954）→ route config、nav config、auth gate/layout 元件拆分。
-    - [ ] `server/src/routes/cases.ts`（899）→ route 保持薄層；狀態轉換/查詢組裝/export/handover 單案流程移到 `services/`。
-  - 驗收：目標檔案 < 400 行（或有明確例外註記）；既有功能與路由不變；build 通過。
+- [ ] **P1-1 拆分巨型檔案（依 `AGENTS.md` 分級門檻，2026-12-14 實測更新）**
+  - 規範門檻：Pages `> 500` 行需檢視、`> 800` 行**必須拆分**；Components `> 400` 行**必須拆分**；Server Routes `> 400` 行**必須抽離至 `services/`**；單一領域 Service 上限 `700` 行。
+  - 必拆清單（超過硬性上限）：
+    - [ ] `client/src/pages/CaseDetail.tsx`（3,460 行）→ 容器頁 + Header / Stage 處置卡片 / 照片與留言 / Modal 群 + `useCaseDetailActions` hook。
+    - [ ] `client/src/pages/CaseList.tsx`（1,177 行）→ 篩選列 (`CaseFilterBar`)、表格 (`CaseTable`)、批次操作/點交加入 Modal + `useCaseListQuery` hook。
+    - [ ] `client/src/pages/AdminSettings.tsx`（1,024 行）→ 使用者管理、系統設定、通知規則三個子元件。
+    - [ ] `server/src/routes/cases.ts`（902 行）→ 列表查詢組裝、匯出 (`export`)、單案處置流程抽離至 `server/src/services/caseService.ts`，route 僅保留參數驗證與回應。
+    - [ ] `client/src/pages/MyTasks.tsx`（808 行）→ 抽離待辦卡片列表與篩選 hook。
+    - [ ] `client/src/components/PhotoAnnotator.tsx`（663 行，元件上限 400）→ 抽離 Canvas 繪圖/縮放邏輯至 `usePhotoAnnotatorCanvas.ts` 與 `AnnotatorToolbar.tsx`。
+  - 需檢視清單（Pages `500–800` 行）：
+    - [ ] `client/src/pages/QuickReport.tsx`（775 行）→ 視後續擴充決定是否拆出區域選擇與草稿表單元件。
+    - [ ] `client/src/pages/Dashboard.tsx`（743 行）→ 趨勢圖與各統計區塊元件化。
+  - 已合規 / 觀察中：
+    - [x] `client/src/pages/SubmitVerification.tsx`（已清理未使用的標註殘留碼，降至 500 行以內）。
+    - [x] `server/src/services/handoverService.ts`（402 行，符合單一領域 Service 700 行上限）。
+    - [x] `LocationSync.tsx` (479)、`ContractorManagement.tsx` (449)、`ThirdPartyPortal.tsx` (427) 均於 Page 500 行門檻內。
+  - 驗收：Pages < 800（建議 < 500）、Components < 400、Routes < 400；既有功能與路由不變；`npm run typecheck` 與前後端 build 通過。
 
 - [ ] **P1-2 型別收斂（去 `any`）**
   - 目標：前後端關鍵邊界有明確型別。
@@ -143,6 +151,7 @@
 ## 執行紀錄（後續更新）
 
 - [x] Batch A 完成（P0-1～P0-4 已在 `health-p0-integrate` 整合分支驗證；待合併回 main）
+- [x] 立即風險修復完成（2026-12-14）：修復 `SubmitVerification.tsx` 未定義變數與補傳按鈕、`ThirdPartyPortal.tsx` 圖片預覽與 `AuditLogItem` 型別、`uiPhrases.ts` 12 筆重複 key，並將前端 `tsc --noEmit` 納入 `npm run typecheck`。
 - [ ] Batch B 完成
 - [ ] Batch C 完成
 - [ ] Batch D 完成
