@@ -22,6 +22,7 @@ export function HandoverBatchBanner({
         <div className="flex flex-wrap items-center gap-2">
           <span className="material-symbols-outlined text-[18px] text-primary">fact_check</span>
           <span className="font-bold text-ink text-sm">{handover.name}</span>
+          {handover.locations?.map((location) => <span key={location.id} className="px-2 py-0.5 rounded-full bg-white/70 border border-primary/20 text-[10px] text-ink-muted">{location.name}</span>)}
           <span
             className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
               isCompleted ? "bg-success-bg text-success" : "bg-primary-light text-primary"
@@ -40,6 +41,7 @@ export function HandoverBatchBanner({
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-xs text-ink-muted">
+          {handover.locations?.map((location) => <span key={location.id} className="px-2 py-0.5 rounded-full bg-white border border-primary/20 text-ink">{location.name}</span>)}
           <div className="flex items-center gap-2">
             <span>準備度</span>
             <div className="w-28 h-2 bg-surface rounded-full overflow-hidden border border-border">

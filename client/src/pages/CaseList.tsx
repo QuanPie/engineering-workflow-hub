@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { addHandoverCases, createHandover, listCases, listHandovers, removeHandoverCase } from "../api";
-import type { Case, HandoverSummary } from "../types";
+import { addHandoverCases, createHandover, getHandoverCandidates, listCases, listHandovers, listLocations, removeHandoverCase } from "../api";
+import type { Case, HandoverSummary, LocationItem, HandoverCandidate } from "../types";
 import { HandoverBatchBanner } from "../components/handover/HandoverBatchBanner";
 import { HandoverResultModal } from "../components/handover/HandoverResultModal";
 import { HandoverManagerModal } from "../components/handover/HandoverBatchModals";
@@ -94,9 +94,13 @@ export default function CaseList() {
   const [showCreateHandover, setShowCreateHandover] = useState(false);
   const [newHandoverName, setNewHandoverName] = useState("");
   const [newHandoverDate, setNewHandoverDate] = useState("");
-  const [newHandoverSigner, setNewHandoverSigner] = useState("");
   const [confirmingHandover, setConfirmingHandover] = useState(false);
   const [creatingHandover, setCreatingHandover] = useState(false);
+  const [locations, setLocations] = useState<LocationItem[]>([]);
+  const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
+  const [candidates, setCandidates] = useState<HandoverCandidate[]>([]);
+  const [selectedCandidateIds, setSelectedCandidateIds] = useState<string[]>([]);
+  const [candidateLoading, setCandidateLoading] = useState(false);
 
   useEffect(() => {
     setStatus(searchParams.get("status") ?? "");
@@ -131,6 +135,17 @@ export default function CaseList() {
       .then((r) => setHandovers(r.data ?? []))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!showCreateHandover) return;
+    listLocations().then((r) => setLocations(r ?? [])).catch((e) => setError(String(e?.message ?? e)));
+  }, [showCreateHandover]);
+  useEffect(() => {
+    if (!showCreateHandover || selectedLocationIds.length === 0) { setCandidates([]); setSelectedCandidateIds([]); return; }
+    setCandidateLoading(true);
+    getHandoverCandidates(selectedLocationIds).then((r) => { setCandidates(r.data); setSelectedCandidateIds(r.data.map((c) => c.case_id)); })
+      .catch((e) => { setCandidates([]); setError(String(e?.message ?? e)); }).finally(() => setCandidateLoading(false));
+  }, [showCreateHandover, selectedLocationIds]);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -953,6 +968,18 @@ export default function CaseList() {
               {!confirmingHandover ? (
                 <div className="space-y-3 text-sm">
                   <div>
+                    <label className="block text-xs font-semibold text-ink mb-1">點交區域 *</label>
+                    <select multiple value={selectedLocationIds} onChange={(e) => setSelectedLocationIds(Array.from(e.target.selectedOptions, (o) => o.value))} className="w-full min-h-24 p-2 rounded-lg border border-border bg-surface">
+                      {locations.map((l) => <option key={l.id} value={l.id}>{l.name}{l.drawing_code ? `（${l.drawing_code}）` : ""}</option>)}
+                    </select>
+                    <p className="text-[11px] text-ink-muted">可按住 Ctrl／Command 多選區域；至少選一個。</p>
+                  </div>
+                  {selectedLocationIds.length > 0 && <div className="max-h-36 overflow-auto rounded-lg border border-border p-2 space-y-1">
+                    <div className="text-xs font-semibold">候選案件 {candidateLoading ? "載入中…" : `(${candidates.length})`}</div>
+                    {candidates.map((candidate) => <label key={candidate.case_id} className="flex gap-2 text-xs"><input type="checkbox" checked={selectedCandidateIds.includes(candidate.case_id)} onChange={(e) => setSelectedCandidateIds((ids) => e.target.checked ? [...ids, candidate.case_id] : ids.filter((id) => id !== candidate.case_id))}/><span>{candidate.case_no} · {candidate.location_name} · {candidate.description}</span></label>)}
+                    {!candidateLoading && candidates.length === 0 && <p className="text-xs text-ink-muted">選取區域沒有可納入的案件。</p>}
+                  </div>}
+                  <div>
                     <label className="block text-xs font-semibold text-ink mb-1">
                       群組（點交批次）名稱
                     </label>
@@ -977,23 +1004,6 @@ export default function CaseList() {
                       className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      點交簽署人（暫定）
-                    </label>
-                    <StitchSelect
-                      ariaLabel="點交簽署人"
-                      value={newHandoverSigner}
-                      onChange={setNewHandoverSigner}
-                      options={[
-                        { value: "", label: "未指定" },
-                        { value: "王監造", label: "王監造" },
-                        { value: "陳主任", label: "陳主任" },
-                        { value: "林經理", label: "林經理" },
-                        { value: "業主代表", label: "業主代表" },
-                      ]}
-                    />
-                  </div>
                   <div className="flex justify-end gap-2 pt-2">
                     <button
                       type="button"
@@ -1004,7 +1014,7 @@ export default function CaseList() {
                     </button>
                     <button
                       type="button"
-                      disabled={!newHandoverDate}
+                      disabled={!newHandoverDate || selectedLocationIds.length === 0 || candidateLoading}
                       onClick={() => setConfirmingHandover(true)}
                       className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
                     >
@@ -1030,12 +1040,8 @@ export default function CaseList() {
                         {newHandoverDate}
                       </span>
                     </div>
-                    <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs gap-2">
-                      <span className="text-ink-muted shrink-0">點交簽署人</span>
-                      <span className="font-semibold text-ink text-right">
-                        {newHandoverSigner || "未指定"}
-                      </span>
-                    </div>
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs gap-2"><span className="text-ink-muted shrink-0">區域</span><span>{selectedLocationIds.map((id) => locations.find((l) => l.id === id)?.name).filter(Boolean).join("、")}</span></div>
+                    <div className="text-xs text-ink-muted">已選 {selectedCandidateIds.length} 件候選案件</div>
                   </div>
                   <div className="flex justify-end gap-2">
                     <button
@@ -1056,11 +1062,13 @@ export default function CaseList() {
                           const res = await createHandover({
                             name: resolvedHandoverName,
                             planned_date: newHandoverDate,
-                            assignee_ids: newHandoverSigner ? [newHandoverSigner] : [],
+                            location_ids: selectedLocationIds,
+                            case_ids: selectedCandidateIds,
                           });
                           const listRes = await listHandovers();
                           setHandovers(listRes.data ?? []);
                           setShowCreateHandover(false);
+                          setSelectedLocationIds([]);
                           setToast(`已建立點交批次「${resolvedHandoverName}」`);
                         } catch (e) {
                           setError(String((e as Error)?.message ?? e));
@@ -1154,7 +1162,6 @@ export default function CaseList() {
           setShowHandoverManager(false);
           setNewHandoverName("");
           setNewHandoverDate("");
-          setNewHandoverSigner("");
           setConfirmingHandover(false);
           setShowCreateHandover(true);
         }}

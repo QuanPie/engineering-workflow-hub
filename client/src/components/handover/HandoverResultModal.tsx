@@ -1,227 +1,60 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getHandover, submitHandoverResult } from "../../api";
-import type { HandoverCaseRow, HandoverResultInput } from "../../types";
+import { completeHandoverBatch, getHandover, getRole, listHandoverSigners, saveHandoverDraft } from "../../api";
+import type { HandoverCaseRow, HandoverResultInput, HandoverSigner } from "../../types";
 import { StitchSelect } from "../StitchSelect";
 
 const REWORK_REASONS = ["施工不良", "材料問題", "二次破壞", "圖說變更", "其他"];
-
-interface HandoverResultModalProps {
-  handoverId: string | null;
-  onClose: () => void;
-  onSuccess: (message: string) => Promise<void> | void;
-}
-
-interface RowDraft {
-  decision: "" | "pass" | "fail";
-  rework_reason: string;
-  note: string;
-}
+interface HandoverResultModalProps { handoverId: string | null; onClose: () => void; onSuccess: (message: string) => Promise<void> | void }
+interface RowDraft { decision: "" | "pass" | "fail"; rework_reason: string; note: string }
 
 export function HandoverResultModal({ handoverId, onClose, onSuccess }: HandoverResultModalProps) {
   const [batchName, setBatchName] = useState("");
-  const [eligibleCases, setEligibleCases] = useState<HandoverCaseRow[]>([]);
+  const [cases, setCases] = useState<HandoverCaseRow[]>([]);
   const [drafts, setDrafts] = useState<Record<string, RowDraft>>({});
+  const [signers, setSigners] = useState<HandoverSigner[]>([]);
   const [signer, setSigner] = useState("");
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [onBehalf, setOnBehalf] = useState("");
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const canComplete = ["pm", "admin"].includes(getRole() ?? "");
 
   useEffect(() => {
     if (!handoverId) return;
-    setLoading(true);
-    setError(null);
-    setSigner("");
-    getHandover(handoverId)
-      .then((res) => {
-        setBatchName(res.data.name);
-        const rows = (res.data.cases ?? []).filter(
-          (c) => c.in_scope === 1 && !c.result && c.case_status === "internally_closed",
-        );
-        setEligibleCases(rows);
-        const initial: Record<string, RowDraft> = {};
-        for (const r of rows) {
-          initial[r.case_id] = { decision: "", rework_reason: REWORK_REASONS[0], note: "" };
-        }
-        setDrafts(initial);
-      })
-      .catch((err) => setError(String((err as Error)?.message ?? err)))
-      .finally(() => setLoading(false));
+    setLoading(true); setError(null);
+    Promise.all([getHandover(handoverId), listHandoverSigners()]).then(([result, signerResult]) => {
+      setBatchName(result.data.name); setCases(result.data.cases ?? []); setSigners(signerResult.data);
+      const initial: Record<string, RowDraft> = {};
+      for (const row of result.data.cases ?? []) initial[row.case_id] = { decision: row.result ?? "", note: row.note ?? "", rework_reason: row.rework_reason ?? REWORK_REASONS[0] };
+      setDrafts(initial);
+    }).catch((e) => setError(String(e?.message ?? e))).finally(() => setLoading(false));
   }, [handoverId]);
-
   if (!handoverId) return null;
-
-  const selectedEntries = eligibleCases
-    .map((c) => ({ c, d: drafts[c.case_id] }))
-    .filter((item): item is { c: HandoverCaseRow; d: RowDraft & { decision: "pass" | "fail" } } =>
-      item.d?.decision === "pass" || item.d?.decision === "fail",
-    );
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!signer.trim()) {
-      setError("點交登記必填：簽署人姓名");
-      return;
-    }
-    if (selectedEntries.length === 0) {
-      setError("請至少選擇一筆案件的點交結果");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const payload: HandoverResultInput[] = selectedEntries.map(({ c, d }) => ({
-        case_id: c.case_id,
-        result: d.decision,
-        rework_reason: d.decision === "fail" ? d.rework_reason : undefined,
-        note: d.note.trim() || undefined,
-      }));
-      const res = await submitHandoverResult(handoverId, payload, signer.trim());
-      await onSuccess(
-        res.data.completed
-          ? `已完成「${batchName}」全部 ${res.data.updated} 筆點交登記，批次已結案`
-          : `已登記 ${res.data.updated} 筆點交結果`,
-      );
-      onClose();
-    } catch (err) {
-      setError(String((err as Error)?.message ?? err));
-    } finally {
-      setBusy(false);
-    }
+  const editableCases = cases.filter((c) => c.in_scope === 1 && c.case_status === "internally_closed");
+  const payload: HandoverResultInput[] = editableCases.map((c) => {
+    const d = drafts[c.case_id];
+    return { case_id: c.case_id, result: d?.decision || null, note: d?.note ?? "", rework_reason: d?.decision === "fail" ? d.rework_reason : "" };
+  });
+  const saveDraft = async () => {
+    setBusy(true); setError(null);
+    try { const res = await saveHandoverDraft(handoverId, payload); await onSuccess(`已儲存「${batchName}」草稿 ${res.data.updated} 筆；尚未推動結案`); }
+    catch (e) { setError(String((e as Error)?.message ?? e)); } finally { setBusy(false); }
   };
-
-  return (
-    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
-      <form
-        onSubmit={handleSubmit}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[88vh] flex flex-col bg-white rounded-2xl p-6 shadow-2xl space-y-4"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h3 className="text-lg font-bold text-ink">登記點交結果 — {batchName}</h3>
-            <p className="text-xs text-ink-muted mt-0.5">
-              僅列出「已內部結案」且尚未登記結果的案件，可分批登記。
-            </p>
-          </div>
-          <button type="button" onClick={onClose} className="text-ink-muted hover:text-ink text-sm">
-            關閉
-          </button>
-        </div>
-
-        {error && (
-          <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-3 py-2 text-xs">{error}</div>
-        )}
-
-        <div>
-          <label className="block text-xs font-semibold text-ink mb-1">外部簽署人 *</label>
-          <input
-            type="text"
-            required
-            value={signer}
-            onChange={(e) => setSigner(e.target.value)}
-            placeholder="例：王監造、陳主任（自由填入）"
-            className="w-full h-10 px-3 rounded-lg border border-border bg-white text-sm text-ink"
-          />
-        </div>
-
-        <div className={`flex-1 overflow-y-auto border border-border rounded-xl divide-y divide-border ${selectedEntries.some((e) => e.d.decision === "fail") ? "pb-44" : ""}`}>
-          {loading ? (
-            <div className="p-6 text-center text-sm text-ink-muted">載入中...</div>
-          ) : eligibleCases.length === 0 ? (
-            <div className="p-6 text-center text-sm text-ink-muted">
-              目前沒有可登記的案件（須為「已內部結案」且尚未登記結果）。
-            </div>
-          ) : (
-            eligibleCases.map((c) => {
-              const d = drafts[c.case_id] ?? { decision: "", rework_reason: REWORK_REASONS[0], note: "" };
-              return (
-                <div key={c.case_id} className="p-3.5 space-y-2">
-                  <div className="space-y-2">
-                    <div className="min-w-0">
-                      <Link
-                        to={`/cases/${c.case_id}`}
-                        onClick={onClose}
-                        className="font-mono-num font-bold text-primary text-sm mr-2 hover:underline"
-                      >
-                        {c.case_no}
-                      </Link>
-                      <span className="text-sm text-ink">{c.description}</span>
-                    </div>
-                    <div className="flex justify-end">
-                      <div className="inline-flex rounded-lg border border-border divide-x divide-border overflow-hidden text-xs shrink-0">
-                      {(["pass", "fail"] as const).map((choice) => (
-                        <button
-                          key={choice}
-                          type="button"
-                          onClick={() =>
-                            setDrafts((prev) => ({
-                              ...prev,
-                              [c.case_id]: { ...d, decision: d.decision === choice ? "" : choice },
-                            }))
-                          }
-                          className={`px-3 py-1.5 font-semibold ${
-                            d.decision === choice
-                              ? choice === "pass"
-                                ? "bg-success text-white"
-                                : "bg-danger text-white"
-                              : "bg-surface text-ink-muted hover:bg-surface-muted"
-                          }`}
-                        >
-                          {choice === "pass" ? "通過" : "未過退回"}
-                        </button>
-                      ))}
-                      </div>
-                    </div>
-                  </div>
-                  {d.decision && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                      {d.decision === "fail" && (
-                        <StitchSelect
-                          ariaLabel="未過原因類別"
-                          value={d.rework_reason}
-                          onChange={(val) =>
-                            setDrafts((prev) => ({ ...prev, [c.case_id]: { ...d, rework_reason: val } }))
-                          }
-                          options={REWORK_REASONS.map((r) => ({ value: r, label: r }))}
-                        />
-                      )}
-                      <input
-                        type="text"
-                        value={d.note}
-                        onChange={(e) =>
-                          setDrafts((prev) => ({ ...prev, [c.case_id]: { ...d, note: e.target.value } }))
-                        }
-                        placeholder="備註說明（選填）"
-                        className={`h-9 px-3 rounded-lg border border-border bg-white text-xs text-ink ${
-                          d.decision === "pass" ? "sm:col-span-2" : ""
-                        }`}
-                      />
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </div>
-
-        <div className="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-          >
-            取消
-          </button>
-          <button
-            type="submit"
-            disabled={busy || !signer.trim() || selectedEntries.length === 0}
-            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
-          >
-            {busy ? "送出中..." : `確認送出（${selectedEntries.length} 筆）`}
-          </button>
-        </div>
-      </form>
+  const complete = async () => {
+    if (!signer || !date) { setError("完成點交必須選擇簽署人並填寫日期"); return; }
+    setBusy(true); setError(null);
+    try { const res = await completeHandoverBatch(handoverId, { signer_contact_id: signer, handover_date: date, on_behalf_of: onBehalf.trim() || undefined, results: payload }); await onSuccess(`已完成「${batchName}」點交 ${res.data.updated} 筆並鎖定`); onClose(); }
+    catch (e) { setError(String((e as Error)?.message ?? e)); } finally { setBusy(false); }
+  };
+  return <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+    <div onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl max-h-[88vh] flex flex-col bg-white rounded-2xl p-6 shadow-2xl space-y-4">
+      <div className="flex items-center justify-between"><div><h3 className="text-lg font-bold text-ink">點交結果 — {batchName}</h3><p className="text-xs text-ink-muted">儲存草稿僅暫存結果，尚未推動案件結案。</p></div><button type="button" onClick={onClose} className="text-sm text-ink-muted">關閉</button></div>
+      {error && <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-3 py-2 text-xs">{error}</div>}
+      {canComplete && <div className="grid grid-cols-1 sm:grid-cols-3 gap-2"><select value={signer} onChange={(e) => setSigner(e.target.value)} className="h-10 border border-border rounded-lg px-2 text-sm"><option value="">選擇簽署人 *</option>{signers.map((s) => <option key={s.signer_contact_id} value={s.signer_contact_id}>{s.name ?? "未命名"}{s.title ? `（${s.title}）` : ""}</option>)}</select><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-10 border border-border rounded-lg px-2 text-sm"/><input value={onBehalf} onChange={(e) => setOnBehalf(e.target.value)} placeholder="代登記備註（選填）" className="h-10 border border-border rounded-lg px-2 text-sm"/></div>}
+      <div className="flex-1 overflow-y-auto border border-border rounded-xl divide-y divide-border">{loading ? <div className="p-6 text-center">載入中…</div> : cases.filter((c) => c.in_scope === 1).length === 0 ? <div className="p-6 text-center text-sm text-ink-muted">此批次尚無納入案件。</div> : cases.filter((c) => c.in_scope === 1).map((c) => { const d = drafts[c.case_id] ?? { decision: "" as const, note: "", rework_reason: REWORK_REASONS[0] }; const editable = c.case_status === "internally_closed"; return <div key={c.case_id} className="p-3.5 space-y-2"><div><Link to={`/cases/${c.case_id}`} onClick={onClose} className="font-mono-num font-bold text-primary text-sm mr-2">{c.case_no}</Link><span className="text-sm">{c.description}</span>{!editable && <span className="ml-2 rounded bg-surface px-2 py-1 text-xs text-ink-muted">{c.case_status === "externally_closed" ? "已外部結案" : "尚未內結"}</span>}</div>{editable ? <><div className="flex gap-2">{(["pass", "fail"] as const).map((value) => <button type="button" key={value} onClick={() => setDrafts((p) => ({ ...p, [c.case_id]: { ...d, decision: d.decision === value ? "" : value } }))} className={`px-3 py-1.5 rounded-lg text-xs ${d.decision === value ? value === "pass" ? "bg-success text-white" : "bg-danger text-white" : "bg-surface text-ink-muted"}`}>{value === "pass" ? "通過" : "未過退回"}</button>)}</div>{d.decision === "fail" && <StitchSelect ariaLabel="未過原因" value={d.rework_reason} onChange={(v) => setDrafts((p) => ({ ...p, [c.case_id]: { ...d, rework_reason: v } }))} options={REWORK_REASONS.map((v) => ({ value: v, label: v }))}/>}<input value={d.note} onChange={(e) => setDrafts((p) => ({ ...p, [c.case_id]: { ...d, note: e.target.value } }))} placeholder="點交備註（選填）" className="w-full h-9 border border-border rounded-lg px-2 text-sm"/></> : <p className="text-xs text-ink-muted">此案件目前不可編輯點交結果。</p>}</div>; })}</div>
+      <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-border text-sm">關閉</button><button type="button" disabled={busy || editableCases.length === 0} onClick={saveDraft} className="px-4 py-2 rounded-lg border border-primary text-primary text-sm font-semibold">儲存草稿</button>{canComplete && <button type="button" disabled={busy || !signer || !date} onClick={complete} className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold">完成點交</button>}</div>
     </div>
-  );
+  </div>;
 }

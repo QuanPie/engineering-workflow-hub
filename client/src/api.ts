@@ -6,6 +6,8 @@ import type {
   HandoverDetail,
   HandoverResultInput,
   HandoverSummary,
+  HandoverSigner,
+  HandoverCandidate,
   LocationItem,
 } from "./types";
 
@@ -154,9 +156,11 @@ export const handoverCase = (
   body: {
     result: "pass" | "fail";
     handover_id: string;
-    on_behalf_of: string;
+    signer_contact_id: string;
+    handover_date: string;
+    on_behalf_of?: string;
     rework_reason?: string;
-    reason?: string;
+    note?: string;
   },
 ) => api<{ data: Case }>(`/api/cases/${id}/handover`, { method: "POST", body: JSON.stringify(body) });
 
@@ -164,6 +168,7 @@ export const listHandovers = () => api<{ data: HandoverSummary[] }>("/api/handov
 export const getHandover = (id: string) => api<{ data: HandoverDetail }>(`/api/handovers/${id}`);
 export const createHandover = (body: {
   name: string;
+  location_ids: string[];
   planned_date?: string;
   case_ids?: string[];
   assignee_ids?: string[];
@@ -194,15 +199,13 @@ export const assignHandoverEngineers = (id: string, assignee_ids: string[]) =>
     method: "POST",
     body: JSON.stringify({ assignee_ids }),
   });
-export const submitHandoverResult = (
-  id: string,
-  results: HandoverResultInput[],
-  signer: string,
-) =>
-  api<{ data: { updated: number; completed: boolean } }>(`/api/handovers/${id}/result`, {
-    method: "POST",
-    body: JSON.stringify({ results, signer }),
-  });
+export const listHandoverSigners = () => api<{ data: HandoverSigner[] }>("/api/handovers/signers");
+export const getHandoverCandidates = (locationIds: string[]) =>
+  api<{ data: HandoverCandidate[] }>(`/api/handovers/candidates?location_ids=${encodeURIComponent(locationIds.join(","))}`);
+export const saveHandoverDraft = (id: string, results: HandoverResultInput[]) =>
+  api<{ data: { updated: number } }>(`/api/handovers/${id}/draft`, { method: "PATCH", body: JSON.stringify({ results }) });
+export const completeHandoverBatch = (id: string, body: { signer_contact_id: string; handover_date: string; on_behalf_of?: string; results?: HandoverResultInput[] }) =>
+  api<{ data: { updated: number; completed: boolean } }>(`/api/handovers/${id}/complete`, { method: "POST", body: JSON.stringify(body) });
 
 export const mergeCase = (id: string, body: { duplicate_of_case_id: string }) =>
   api<{ data: Case }>(`/api/cases/${id}/merge`, { method: "POST", body: JSON.stringify(body) });
