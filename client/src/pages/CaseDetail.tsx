@@ -35,6 +35,16 @@ import { PhotoAnnotator, type PhotoAnnotationData } from "../components/PhotoAnn
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PhotoUploadModal } from "../components/PhotoUploadModal";
 import { CaseProgressUpdates } from "../components/CaseProgressUpdates";
+import { CaseDispatchModal } from "../components/CaseDispatchModal";
+import { CaseReturnModal } from "../components/CaseReturnModal";
+import { CaseBlockerModal } from "../components/CaseBlockerModal";
+import { CaseEditLocationModal } from "../components/CaseEditLocationModal";
+import { CaseEditProblemModal } from "../components/CaseEditProblemModal";
+import { CaseEditProcessingModal } from "../components/CaseEditProcessingModal";
+import { CasePhotoActionModal } from "../components/CasePhotoActionModal";
+import { CaseRejectModal } from "../components/CaseRejectModal";
+import { CaseInternalCloseModal } from "../components/CaseInternalCloseModal";
+import { CaseHandoverModal } from "../components/CaseHandoverModal";
 import { StitchSelect } from "../components/StitchSelect";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 
@@ -1924,633 +1934,180 @@ export default function CaseDetail() {
       </div>
 
       {/* Modal 1: 派工（PM） */}
-      {showAssign && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setShowAssign(false)}
-        >
-          <form
-            onSubmit={handleAssign}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <h3 className="text-lg font-bold text-ink">
-              {c.status === "processing"
-                ? `變更派工設定 — ${c.case_no}`
-                : `工程主管確認簽核進入追蹤 — ${c.case_no}`}
-            </h3>
-            <div className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  負責工程師 <span className="text-danger">*</span>
-                </label>
-                <StitchSelect
-                  ariaLabel="負責工程師"
-                  value={assignEng}
-                  onChange={setAssignEng}
-                  options={[
-                    { value: "eng_1", label: "eng_1（黃俊堅）" },
-                    { value: "eng_2", label: "eng_2（黃慶文）" },
-                    { value: "eng_3", label: "eng_3（張豪顯）" },
-                    { value: "eng_4", label: "eng_4（林志明）" },
-                    { value: "eng_5", label: "eng_5（陳冠宇）" },
-                  ]}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  承攬商 <span className="text-danger">*</span>
-                </label>
-                <StitchSelect
-                  ariaLabel="承攬商"
-                  value={assignContractor}
-                  onChange={setAssignContractor}
-                  options={[
-                    { value: "", label: "未指定" },
-                    ...contractors.map((o) => ({ value: o.id, label: o.name })),
-                    ...(assignContractor &&
-                    !contractors.some((o) => o.id === assignContractor || o.name === assignContractor)
-                      ? [{ value: assignContractor, label: assignContractor }]
-                      : []),
-                  ]}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">工種分類</label>
-                  <StitchSelect
-                    ariaLabel="工種分類"
-                    value={assignTrade}
-                    onChange={setAssignTrade}
-                    options={[
-                      { value: "", label: "不變更" },
-                      ...TRADES.map((t) => ({ value: t, label: t })),
-                    ]}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">現象</label>
-                  <StitchSelect
-                    ariaLabel="現象"
-                    value={assignSymptom}
-                    onChange={setAssignSymptom}
-                    options={[
-                      { value: "", label: "不變更" },
-                      ...SYMPTOMS.map((s) => ({ value: s, label: s })),
-                    ]}
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">
-                    預計改善日 <span className="text-danger">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    required={c.status !== "processing"}
-                    value={assignDue}
-                    onChange={(e) => setAssignDue(e.target.value)}
-                    className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">優先級</label>
-                  <StitchSelect
-                    ariaLabel="優先級"
-                    value={assignPriority}
-                    onChange={setAssignPriority}
-                    options={[
-                      { value: "urgent", label: "急" },
-                      { value: "general", label: "一般" },
-                      { value: "low", label: "低" },
-                    ]}
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  {c.status === "processing" ? "變更說明（選填）" : "簽核意見（選填）"}
-                </label>
-                <input
-                  type="text"
-                  value={assignNote}
-                  onChange={(e) => setAssignNote(e.target.value)}
-                  placeholder="例：確認列入本週追蹤改善"
-                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAssign(false)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="submit"
-                disabled={busy}
-                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold"
-              >
-                確認派工
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <CaseDispatchModal
+        open={showAssign}
+        caseNo={c.case_no}
+        status={c.status}
+        busy={busy}
+        contractors={contractors}
+        trades={TRADES}
+        symptoms={SYMPTOMS}
+        assignEng={assignEng}
+        onAssignEngChange={setAssignEng}
+        assignContractor={assignContractor}
+        onAssignContractorChange={setAssignContractor}
+        assignTrade={assignTrade}
+        onAssignTradeChange={setAssignTrade}
+        assignSymptom={assignSymptom}
+        onAssignSymptomChange={setAssignSymptom}
+        assignDue={assignDue}
+        onAssignDueChange={setAssignDue}
+        assignPriority={assignPriority}
+        onAssignPriorityChange={setAssignPriority}
+        assignNote={assignNote}
+        onAssignNoteChange={setAssignNote}
+        onClose={() => setShowAssign(false)}
+        onSubmit={handleAssign}
+      />
 
       {/* Modal 2: 退回（Rework）對話框 (Stitch D4) */}
-      {showReturn && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setShowReturn(false)}
-        >
-          <form
-            onSubmit={handleReturn}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <h3 className="text-lg font-bold text-ink">
-              退回 Case <span className="font-mono-num text-primary">{c.case_no}</span>
-            </h3>
-            <div className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">退回原因類別</label>
-                <StitchSelect
-                  ariaLabel="退回原因類別"
-                  value={reworkReason}
-                  onChange={setReworkReason}
-                  options={REWORK_REASONS.map((r) => ({ value: r, label: r }))}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">退回說明</label>
-                <textarea
-                  rows={3}
-                  value={returnNote}
-                  onChange={(e) => setReturnNote(e.target.value)}
-                  placeholder="請說明需重新改善或補件的具體原因..."
-                  className="w-full border border-border rounded-lg p-3 bg-surface text-ink"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowReturn(false)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="submit"
-                disabled={busy}
-                className="px-4 py-2 rounded-lg bg-danger hover:opacity-90 text-white text-sm font-semibold"
-              >
-                確認退回
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <CaseReturnModal
+        open={showReturn}
+        caseNo={c.case_no}
+        busy={busy}
+        reworkReasons={REWORK_REASONS}
+        reworkReason={reworkReason}
+        onReworkReasonChange={setReworkReason}
+        returnNote={returnNote}
+        onReturnNoteChange={setReturnNote}
+        onClose={() => setShowReturn(false)}
+        onSubmit={handleReturn}
+      />
 
       {/* Modal 3: 登記卡關（M5） */}
-      {showBlocker && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setShowBlocker(false)}
-        >
-          <form
-            onSubmit={handleAddBlocker}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <h3 className="text-lg font-bold text-ink">登記卡關 — {c.case_no}</h3>
-            <div className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">卡關原因</label>
-                <StitchSelect
-                  ariaLabel="卡關原因"
-                  value={blockerReason}
-                  onChange={setBlockerReason}
-                  options={BLOCKER_REASONS.map((r) => ({ value: r, label: r }))}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">預計可開始日 *</label>
-                <input
-                  type="date"
-                  required
-                  value={blockerDate}
-                  onChange={(e) => setBlockerDate(e.target.value)}
-                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">補充說明</label>
-                <textarea
-                  rows={2}
-                  value={blockerNote}
-                  onChange={(e) => setBlockerNote(e.target.value)}
-                  placeholder="說明卡關狀況..."
-                  className="w-full border border-border rounded-lg p-3 bg-surface text-ink"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowBlocker(false)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="submit"
-                disabled={busy}
-                className="px-4 py-2 rounded-lg bg-warning text-white text-sm font-semibold"
-              >
-                確認登記
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <CaseBlockerModal
+        open={showBlocker}
+        caseNo={c.case_no}
+        busy={busy}
+        blockerReasons={BLOCKER_REASONS}
+        blockerReason={blockerReason}
+        onBlockerReasonChange={setBlockerReason}
+        blockerDate={blockerDate}
+        onBlockerDateChange={setBlockerDate}
+        blockerNote={blockerNote}
+        onBlockerNoteChange={setBlockerNote}
+        onClose={() => setShowBlocker(false)}
+        onSubmit={handleAddBlocker}
+      />
       {/* 編輯位置與區域 Pop-out 彈窗 */}
-      {editingLocation && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setEditingLocation(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <h3 className="text-lg font-bold text-ink">編輯位置與區域 — {c.case_no}</h3>
-            <div className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">主要區域</label>
-                <StitchSelect
-                  ariaLabel="主要區域"
-                  searchable
-                  searchPlaceholder="輸入區域編號或名稱搜尋..."
-                  value={editLocationId}
-                  onChange={setEditLocationId}
-                  placeholder="選擇主要區域"
-                  options={[
-                    { value: "", label: "未指定主要區域" },
-                    ...allLocations.map((l) => ({
-                      value: l.id,
-                      label: l.drawing_code ? `${l.drawing_code} ${l.name}` : l.name,
-                    })),
-                  ]}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">詳細位置說明</label>
-                <input
-                  type="text"
-                  value={editLocationDetail}
-                  onChange={(e) => setEditLocationDetail(e.target.value)}
-                  placeholder="例：穿堂層 N25 柱旁"
-                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEditingLocation(false)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  setError(null);
-                  try {
-                    const primaryLoc = c.locations?.find((l) => l.is_primary) ?? c.locations?.[0] ?? null;
-                    if (editLocationId && editLocationId !== (primaryLoc?.location_id ?? "")) {
-                      await attachCaseLocation(c.id, { location_id: editLocationId, is_primary: true });
-                    }
-                    if (editLocationDetail !== (c.location_detail ?? "")) {
-                      await patchCase(c.id, { location_detail: editLocationDetail });
-                    }
-                    setEditingLocation(false);
-                    setMsg("已更新位置與區域");
-                    load();
-                  } catch (err) {
-                    setError(String((err as Error)?.message ?? err));
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
-              >
-                儲存
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <CaseEditLocationModal
+        open={editingLocation}
+        caseNo={c.case_no}
+        busy={busy}
+        allLocations={allLocations}
+        editLocationId={editLocationId}
+        onEditLocationIdChange={setEditLocationId}
+        editLocationDetail={editLocationDetail}
+        onEditLocationDetailChange={setEditLocationDetail}
+        onClose={() => setEditingLocation(false)}
+        onSave={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            const primaryLoc = c.locations?.find((l) => l.is_primary) ?? c.locations?.[0] ?? null;
+            if (editLocationId && editLocationId !== (primaryLoc?.location_id ?? "")) {
+              await attachCaseLocation(c.id, { location_id: editLocationId, is_primary: true });
+            }
+            if (editLocationDetail !== (c.location_detail ?? "")) {
+              await patchCase(c.id, { location_detail: editLocationDetail });
+            }
+            setEditingLocation(false);
+            setMsg("已更新位置與區域");
+            load();
+          } catch (err) {
+            setError(String((err as Error)?.message ?? err));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
 
       {/* 編輯問題與處置說明 Pop-out 彈窗 */}
-      {editingProblem && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setEditingProblem(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
-          >
-            <h3 className="text-lg font-bold text-ink">編輯問題與處置說明 — {c.case_no}</h3>
-            <div className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">缺失描述 *</label>
-                <textarea
-                  rows={2}
-                  value={editDesc}
-                  onChange={(e) => setEditDesc(e.target.value)}
-                  className="w-full border border-border rounded-lg p-2.5 bg-surface text-ink text-sm"
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">改善方法</label>
-                  <input
-                    type="text"
-                    value={editMethod}
-                    onChange={(e) => setEditMethod(e.target.value)}
-                    className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">備註</label>
-                  <input
-                    type="text"
-                    value={editRemark}
-                    onChange={(e) => setEditRemark(e.target.value)}
-                    className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">工種</label>
-                  <StitchSelect
-                    ariaLabel="工種"
-                    value={editTrade}
-                    onChange={setEditTrade}
-                    options={[
-                      { value: "", label: "未指定" },
-                      ...TRADES.map((t) => ({ value: t, label: t })),
-                    ]}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">現象</label>
-                  <StitchSelect
-                    ariaLabel="現象"
-                    value={editSymptom}
-                    onChange={setEditSymptom}
-                    options={[
-                      { value: "", label: "未指定" },
-                      ...SYMPTOMS.map((s) => ({ value: s, label: s })),
-                    ]}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">原因</label>
-                  <StitchSelect
-                    ariaLabel="原因"
-                    value={editCause}
-                    onChange={setEditCause}
-                    options={[
-                      { value: "", label: "未指定" },
-                      ...CAUSES.map((cause) => ({ value: cause, label: cause })),
-                    ]}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">提出方</label>
-                  <StitchSelect
-                    ariaLabel="提出方"
-                    value={editReporterParty}
-                    onChange={setEditReporterParty}
-                    options={[
-                      { value: "我方", label: "我方" },
-                      { value: "乙方", label: "乙方" },
-                      { value: "甲方", label: "甲方" },
-                      { value: "監造", label: "監造" },
-                      { value: "平行包", label: "平行包" },
-                    ]}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">優先級</label>
-                  <StitchSelect
-                    ariaLabel="優先級"
-                    value={editPriority}
-                    onChange={setEditPriority}
-                    options={[
-                      { value: "urgent", label: "急" },
-                      { value: "general", label: "一般" },
-                      { value: "low", label: "低" },
-                    ]}
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEditingProblem(false)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                disabled={busy || !editDesc.trim()}
-                onClick={async () => {
-                  setBusy(true);
-                  setError(null);
-                  try {
-                    await patchCase(c.id, {
-                      description: editDesc.trim(),
-                      improvement_method: editMethod.trim() || null,
-                      remark: editRemark.trim() || null,
-                      trade_id: editTrade || null,
-                      symptom_id: editSymptom || null,
-                      cause_id: editCause || null,
-                      reporter_party_id: editReporterParty,
-                      priority: editPriority,
-                    });
-                    setEditingProblem(false);
-                    setMsg("已更新問題與處置說明");
-                    load();
-                  } catch (err) {
-                    setError(String((err as Error)?.message ?? err));
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
-              >
-                儲存變更
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <CaseEditProblemModal
+        open={editingProblem}
+        caseNo={c.case_no}
+        busy={busy}
+        trades={TRADES}
+        symptoms={SYMPTOMS}
+        causes={CAUSES}
+        editDesc={editDesc}
+        onEditDescChange={setEditDesc}
+        editMethod={editMethod}
+        onEditMethodChange={setEditMethod}
+        editRemark={editRemark}
+        onEditRemarkChange={setEditRemark}
+        editTrade={editTrade}
+        onEditTradeChange={setEditTrade}
+        editSymptom={editSymptom}
+        onEditSymptomChange={setEditSymptom}
+        editCause={editCause}
+        onEditCauseChange={setEditCause}
+        editReporterParty={editReporterParty}
+        onEditReporterPartyChange={setEditReporterParty}
+        editPriority={editPriority}
+        onEditPriorityChange={setEditPriority}
+        onClose={() => setEditingProblem(false)}
+        onSave={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            await patchCase(c.id, {
+              description: editDesc.trim(),
+              improvement_method: editMethod.trim() || null,
+              remark: editRemark.trim() || null,
+              trade_id: editTrade || null,
+              symptom_id: editSymptom || null,
+              cause_id: editCause || null,
+              reporter_party_id: editReporterParty,
+              priority: editPriority,
+            });
+            setEditingProblem(false);
+            setMsg("已更新問題與處置說明");
+            load();
+          } catch (err) {
+            setError(String((err as Error)?.message ?? err));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
 
       {/* 編輯處理資訊 Pop-out 彈窗 */}
-      {editingProcessing && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setEditingProcessing(false)}
-        >
-          <div
-            className="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-ink">編輯處理資訊 — {c.case_no}</h3>
-              <button
-                type="button"
-                onClick={() => setEditingProcessing(false)}
-                className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
-              >
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
-            <div className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  負責工程師{!isPM && <span className="ml-1 text-ink-muted font-normal">（僅管理層可調整）</span>}
-                </label>
-                <StitchSelect
-                  ariaLabel="負責工程師"
-                  value={editEngineerId}
-                  onChange={setEditEngineerId}
-                  disabled={!isPM}
-                  options={[
-                    { value: "", label: "未指派" },
-                    { value: "eng_1", label: "eng_1（黃俊堅）" },
-                    { value: "eng_2", label: "eng_2（黃慶文）" },
-                    { value: "eng_3", label: "eng_3（張豪顯）" },
-                    { value: "eng_4", label: "eng_4（林志明）" },
-                    { value: "eng_5", label: "eng_5（陳冠宇）" },
-                    ...(editEngineerId &&
-                    !["eng_1", "eng_2", "eng_3", "eng_4", "eng_5"].includes(editEngineerId)
-                      ? [{ value: editEngineerId, label: editEngineerId }]
-                      : []),
-                  ]}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">承攬商</label>
-                <StitchSelect
-                  ariaLabel="承攬商"
-                  value={editContractorPartyId}
-                  onChange={(nextId) => {
-                    setEditContractorPartyId(nextId);
-                    const matched = contractors.find((o) => o.id === nextId || o.name === nextId);
-                    if (!nextId) {
-                      setEditContractorContactId("");
-                    } else if (matched) {
-                      const contactParts = [
-                        matched.contact_name?.trim(),
-                        matched.contact_phone?.trim(),
-                      ].filter(Boolean);
-                      setEditContractorContactId(contactParts.join(" / "));
-                    }
-                  }}
-                  options={[
-                    { value: "", label: "未指定" },
-                    ...contractors.map((o) => ({ value: o.id, label: o.name })),
-                    ...(editContractorPartyId &&
-                    !contractors.some((o) => o.id === editContractorPartyId || o.name === editContractorPartyId)
-                      ? [{ value: editContractorPartyId, label: editContractorPartyId }]
-                      : []),
-                  ]}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">承攬負責人 / 聯繫方式</label>
-                <input
-                  value={editContractorContactId}
-                  onChange={(e) => setEditContractorContactId(e.target.value)}
-                  placeholder="承攬負責人姓名或電話"
-                  className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">預計改善日</label>
-                <input
-                  type="date"
-                  value={editDueDate}
-                  onChange={(e) => setEditDueDate(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEditingProcessing(false)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  setError(null);
-                  try {
-                    await patchCase(c.id, {
-                      ...(isPM ? { responsible_engineer_id: editEngineerId.trim() || null } : {}),
-                      contractor_party_id: editContractorPartyId.trim() || null,
-                      contractor_contact_id: editContractorContactId.trim() || null,
-                      due_date: editDueDate || null,
-                    });
-                    setEditingProcessing(false);
-                    setMsg("已更新處理資訊");
-                    load();
-                  } catch (err) {
-                    setError(String((err as Error)?.message ?? err));
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
-              >
-                儲存變更
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <CaseEditProcessingModal
+        open={editingProcessing}
+        caseNo={c.case_no}
+        busy={busy}
+        isPM={isPM}
+        contractors={contractors}
+        editEngineerId={editEngineerId}
+        onEditEngineerIdChange={setEditEngineerId}
+        editContractorPartyId={editContractorPartyId}
+        onEditContractorPartyIdChange={setEditContractorPartyId}
+        editContractorContactId={editContractorContactId}
+        onEditContractorContactIdChange={setEditContractorContactId}
+        editDueDate={editDueDate}
+        onEditDueDateChange={setEditDueDate}
+        onClose={() => setEditingProcessing(false)}
+        onSave={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            await patchCase(c.id, {
+              ...(isPM ? { responsible_engineer_id: editEngineerId.trim() || null } : {}),
+              contractor_party_id: editContractorPartyId.trim() || null,
+              contractor_contact_id: editContractorContactId.trim() || null,
+              due_date: editDueDate || null,
+            });
+            setEditingProcessing(false);
+            setMsg("已更新處理資訊");
+            load();
+          } catch (err) {
+            setError(String((err as Error)?.message ?? err));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
 
       {/* 上傳照片 Pop-out 彈窗（共用模組） */}
       <PhotoUploadModal
@@ -2568,131 +2125,39 @@ export default function CaseDetail() {
       />
 
       {/* Modal 4: 照片移除 / 作廢防呆確認 */}
-      {photoActionTarget && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setPhotoActionTarget(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <h3 className="text-lg font-bold text-ink">移除或作廢照片</h3>
-            <div className="flex items-center gap-3 p-2.5 rounded-lg bg-canvas border border-border">
-              <EvidenceImage
-                evidenceId={photoActionTarget.id}
-                alt={photoActionTarget.caption ?? "photo"}
-                className="w-16 h-16 object-cover rounded shrink-0"
-              />
-              <div className="text-xs text-ink-muted min-w-0">
-                <div className="font-medium text-ink truncate">
-                  {photoActionTarget.caption || "無說明照片"}
-                </div>
-                {photoActionTarget.is_representative ? (
-                  <div className="text-warning font-semibold mt-1">
-                    ★ 此為代表照片，移除或作廢後將一併取消代表標記
-                  </div>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="space-y-2 text-sm">
-              <label
-                className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer ${
-                  photoActionMode === "unlink"
-                    ? "border-primary bg-primary-light/40"
-                    : "border-border"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="photoActionMode"
-                  checked={photoActionMode === "unlink"}
-                  onChange={() => setPhotoActionMode("unlink")}
-                  className="mt-0.5"
-                />
-                <div>
-                  <div className="font-semibold text-ink">僅從此案件移除</div>
-                  <div className="text-xs text-ink-muted">適合貼錯案件的情況，圖片檔案本身會保留</div>
-                </div>
-              </label>
-
-              <label
-                className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer ${
-                  photoActionMode === "void" ? "border-danger bg-danger-bg/40" : "border-border"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="photoActionMode"
-                  checked={photoActionMode === "void"}
-                  onChange={() => setPhotoActionMode("void")}
-                  className="mt-0.5"
-                />
-                <div>
-                  <div className="font-semibold text-danger">作廢此照片</div>
-                  <div className="text-xs text-ink-muted">適合拍錯、模糊或無效照片，作廢後將不再顯示</div>
-                </div>
-              </label>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">原因說明（選填）</label>
-              <input
-                type="text"
-                value={photoActionReason}
-                onChange={(e) => setPhotoActionReason(e.target.value)}
-                placeholder={photoActionMode === "void" ? "例如：照片模糊、拍錯位置" : "例如：貼錯案件"}
-                className="w-full h-10 border border-border rounded-lg px-3 text-sm bg-surface text-ink"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setPhotoActionTarget(null)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  setError(null);
-                  try {
-                    if (photoActionMode === "void") {
-                      await voidEvidence(photoActionTarget.id, {
-                        reason: photoActionReason.trim() || "作廢",
-                      });
-                      setMsg("已作廢該照片");
-                    } else {
-                      await unlinkEvidence(photoActionTarget.id, {
-                        case_id: c.id,
-                      });
-                      setMsg("已從此案件移除照片關聯");
-                    }
-                    setPhotoActionTarget(null);
-                    load();
-                  } catch (err) {
-                    setError(String((err as Error)?.message ?? err));
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-                className={`px-4 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-50 ${
-                  photoActionMode === "void" ? "bg-danger hover:opacity-90" : "bg-primary hover:bg-primary-hover"
-                }`}
-              >
-                {photoActionMode === "void" ? "確認作廢" : "確認移除"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <CasePhotoActionModal
+        target={photoActionTarget}
+        busy={busy}
+        mode={photoActionMode}
+        onModeChange={setPhotoActionMode}
+        reason={photoActionReason}
+        onReasonChange={setPhotoActionReason}
+        onClose={() => setPhotoActionTarget(null)}
+        onConfirm={async () => {
+          if (!photoActionTarget) return;
+          setBusy(true);
+          setError(null);
+          try {
+            if (photoActionMode === "void") {
+              await voidEvidence(photoActionTarget.id, {
+                reason: photoActionReason.trim() || "作廢",
+              });
+              setMsg("已作廢該照片");
+            } else {
+              await unlinkEvidence(photoActionTarget.id, {
+                case_id: c.id,
+              });
+              setMsg("已從此案件移除照片關聯");
+            }
+            setPhotoActionTarget(null);
+            load();
+          } catch (err) {
+            setError(String((err as Error)?.message ?? err));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
 
       {/* 結束卡關二次防呆確認彈窗 */}
       <ConfirmDialog
@@ -2712,207 +2177,51 @@ export default function CaseDetail() {
       />
 
       {/* 關卡 1 退回補件 / 作廢彈窗（必填原因） */}
-      {rejectMode && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setRejectMode(null)}
-        >
-          <form
-            onSubmit={handleRejectSubmit}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <h3 className={`text-lg font-bold ${rejectMode === "void" ? "text-danger" : "text-warning"}`}>
-              {rejectMode === "void"
-                ? `確認作廢案件 — ${c.case_no}`
-                : `退回通報補件 — ${c.case_no}`}
-            </h3>
-            <p className="text-xs text-ink-muted">
-              {rejectMode === "void"
-                ? "作廢為不可逆終態：完成後本案將鎖定為唯讀，不進入工程追蹤。"
-                : "退回後將通知原通報人補齊照片或資訊，補件後再由工程主管重新簽核。"}
-            </p>
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">
-                {rejectMode === "void" ? "作廢原因 *" : "退回原因 *"}
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                placeholder={
-                  rejectMode === "void"
-                    ? "例：誤報、非本工程契約範圍、重複誤建"
-                    : "例：現場照片模糊無法辨識位置，請重拍"
-                }
-                className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-sm focus:border-primary focus:outline-none"
-              />
-            </div>
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setRejectMode(null)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="submit"
-                disabled={busy || !rejectReason.trim()}
-                className={`px-4 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-50 ${
-                  rejectMode === "void" ? "bg-danger hover:opacity-90" : "bg-warning hover:opacity-90"
-                }`}
-              >
-                {rejectMode === "void" ? "確認作廢" : "確認退回"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <CaseRejectModal
+        rejectMode={rejectMode}
+        caseNo={c.case_no}
+        busy={busy}
+        rejectReason={rejectReason}
+        onRejectReasonChange={setRejectReason}
+        onClose={() => setRejectMode(null)}
+        onSubmit={handleRejectSubmit}
+      />
 
       {/* 內部結案彈窗（必填 cause_id 原因分類） */}
-      {showInternalClose && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setShowInternalClose(false)}
-        >
-          <form
-            onSubmit={handleInternalClose}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <h3 className="text-lg font-bold text-ink">確認內部結案 — {c.case_no}</h3>
-            <p className="text-xs text-ink-muted">
-              依規格 v0.4，內部結案必填「原因分類（cause_id）」。
-              {c.reporter_party_id === "我方" || !c.reporter_party_id
-                ? "提出方為我方，內部結案後即為唯讀終態。"
-                : "完成後案件將進入待外部點交狀態。"}
-            </p>
-            <div className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  原因分類（cause_id） <span className="text-danger">*</span>
-                </label>
-                <StitchSelect
-                  ariaLabel="原因分類"
-                  value={closeCause}
-                  onChange={setCloseCause}
-                  options={CAUSES.map((cause) => ({ value: cause, label: cause }))}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">結案說明（選填）</label>
-                <input
-                  type="text"
-                  value={closeReason}
-                  onChange={(e) => setCloseReason(e.target.value)}
-                  placeholder="例：現場複驗合格"
-                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowInternalClose(false)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="submit"
-                disabled={busy || !closeCause}
-                className="px-4 py-2 rounded-lg bg-success hover:opacity-90 text-white text-sm font-semibold disabled:opacity-50"
-              >
-                確認內部結案
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <CaseInternalCloseModal
+        open={showInternalClose}
+        caseNo={c.case_no}
+        reporterPartyId={c.reporter_party_id}
+        busy={busy}
+        causes={CAUSES}
+        closeCause={closeCause}
+        onCloseCauseChange={setCloseCause}
+        closeReason={closeReason}
+        onCloseReasonChange={setCloseReason}
+        onClose={() => setShowInternalClose(false)}
+        onSubmit={handleInternalClose}
+      />
 
       {/* 外部點交登記彈窗（通過 / 未過退回，必填簽署人 on_behalf_of） */}
-      {handoverMode && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setHandoverMode(null)}
-        >
-          <form
-            onSubmit={handleHandoverSubmit}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <h3 className={`text-lg font-bold ${handoverMode === "fail" ? "text-danger" : "text-ink"}`}>
-              {handoverMode === "pass"
-                ? `點交通過（外部結案）— ${c.case_no}`
-                : `點交未過（外部退回重工）— ${c.case_no}`}
-            </h3>
-            <p className="text-xs text-ink-muted">
-              {handoverMode === "pass"
-                ? "外部結案為不可逆操作：完成後責任正式轉移，本案將鎖定為唯讀終態。"
-                : "點交未過或發生二次破壞時，案件將退回「處理中」重新改善，並記錄外部 Rework。"}
-            </p>
-            <div className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  簽署人 <span className="text-danger">*</span>
-                </label>
-                <select required value={handoverSigner} onChange={(e) => setHandoverSigner(e.target.value)} className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink">
-                  <option value="">選擇簽署人</option>{handoverSigners.map((s) => <option key={s.signer_contact_id} value={s.signer_contact_id}>{s.name ?? "未命名"}{s.title ? `（${s.title}）` : ""}</option>)}
-                </select>
-              </div>
-              <div><label className="block text-xs font-semibold text-ink mb-1">點交日期 *</label><input type="date" required value={handoverDate} onChange={(e) => setHandoverDate(e.target.value)} className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink" /></div>
-              <div><label className="block text-xs font-semibold text-ink mb-1">代登記備註（選填）</label><input value={handoverOnBehalf} onChange={(e) => setHandoverOnBehalf(e.target.value)} className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink" /></div>
-              {handoverMode === "fail" && (
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">未過原因類別 *</label>
-                  <StitchSelect
-                    ariaLabel="未過原因類別"
-                    value={handoverFailReason}
-                    onChange={setHandoverFailReason}
-                    options={REWORK_REASONS.map((r) => ({ value: r, label: r }))}
-                  />
-                </div>
-              )}
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">點交備註（選填）</label>
-                <input
-                  type="text"
-                  value={handoverNote}
-                  onChange={(e) => setHandoverNote(e.target.value)}
-                  placeholder="例：現場複查確認無滲水"
-                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setHandoverMode(null)}
-                className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-              >
-                取消
-              </button>
-              <button
-                type="submit"
-                disabled={busy || !handoverSigner || !handoverDate}
-                className={`px-4 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-50 ${
-                  handoverMode === "fail" ? "bg-danger hover:opacity-90" : "bg-primary hover:bg-primary-hover"
-                }`}
-              >
-                {handoverMode === "pass" ? "確認外部結案" : "確認退回重工"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <CaseHandoverModal
+        handoverMode={handoverMode}
+        caseNo={c.case_no}
+        busy={busy}
+        handoverSigners={handoverSigners}
+        reworkReasons={REWORK_REASONS}
+        handoverSigner={handoverSigner}
+        onHandoverSignerChange={setHandoverSigner}
+        handoverDate={handoverDate}
+        onHandoverDateChange={setHandoverDate}
+        handoverOnBehalf={handoverOnBehalf}
+        onHandoverOnBehalfChange={setHandoverOnBehalf}
+        handoverFailReason={handoverFailReason}
+        onHandoverFailReasonChange={setHandoverFailReason}
+        handoverNote={handoverNote}
+        onHandoverNoteChange={setHandoverNote}
+        onClose={() => setHandoverMode(null)}
+        onSubmit={handleHandoverSubmit}
+      />
 
       {/* 合併重複案件彈窗（位置＋描述智慧相似度建議 ＋ 照片影像辨識 TODO） */}
       {showMerge && (
