@@ -4,7 +4,7 @@
 
 | 優化類型 | 檔案 | 細節 | 健康度 | 優先程度 | 效益 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 前端頁面拆分 | `client/src/pages/CaseDetail.tsx` | 3,274 行（於 `refactor/case-detail` 分支進行中；已抽離 `CaseProgressUpdates`、`CaseDispatchModal`、`CaseReturnModal`）；待續拆：Modal 3–4（卡關/編輯/作廢確認）、`CaseAuditTimeline`、`CaseWorkflowSection`、`CaseInfoCard`、`useCaseDetail` | 🔴 進行中 | P0（最高） | 大幅降低修改風險與閱讀成本，方便後續單獨維護各區塊 |
+| 前端頁面拆分 | `client/src/pages/CaseDetail.tsx` | 2,737 行（於 `refactor/case-detail` 分支，已提交 `26b5795`；已清除 16 處 `any`，並抽離 `CaseProgressUpdates` 與 10 個 Modal 元件）；待續拆：合併重複案件彈窗、`CaseAuditTimeline`、`CaseWorkflowSection`、`CaseInfoCard`、`useCaseDetail` | 🔴 進行中 | P0（最高） | 大幅降低修改風險與閱讀成本，方便後續單獨維護各區塊 |
 | 後端分層重構 | `server/src/routes/cases.ts` | 902 行（超過 400 行上限），且含 49 處 `any`；商業邏輯與路由混雜 | 🔴 嚴重超標 | P0（最高） | 抽離至 `services/caseService.ts` 後，路由更乾淨且邏輯可單元測試 |
 | 前端頁面拆分 | `client/src/pages/CaseList.tsx` | 1,177 行（超過 800 行上限），含 2 處 `any` | 🟠 超標 | P1（高） | 拆出篩選列、列表與批次操作後，元件職責更單一 |
 | 前端頁面拆分 | `client/src/pages/AdminSettings.tsx` | 1,024 行（超過 800 行上限），含 2 處 `any` | 🟠 超標 | P1（高） | 依設定頁籤拆分為獨立子元件，減少單檔狀態耦合 |
