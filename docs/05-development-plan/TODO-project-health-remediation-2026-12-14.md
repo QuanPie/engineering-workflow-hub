@@ -89,9 +89,10 @@
 - [ ] **P1-3 補最小自動化測試與檢查**
   - 目標：保護狀態機、權限、點交交易一致性。
   - 待辦（最小可行）：
-    - [ ] 後端測試框架（node test / vitest 擇一）+ 測試 DB（暫存 sqlite）。
-    - [ ] 覆蓋案例：auth（未登入/角色不足）、case 狀態轉換合法/非法、handover 結果登記 transaction（pass/fail）、handover 加案守門（已結案/重複/跨批次）、evidence 上傳權限。
-    - [ ] 新增 `npm run typecheck` / `npm run test`（root 或分包）；CI 至少跑 build + typecheck + test。
+    - [x] 後端測試框架（node test / vitest 擇一）+ 測試 DB（暫存 sqlite）。（W3：`node --import tsx --test tests/*.test.js`）
+    - [ ] 覆蓋案例：auth（未登入/角色不足）、case 狀態轉換合法/非法、handover 結果登記 transaction（pass/fail）、handover 加案守門（已結案/重複/跨批次）、evidence 上傳權限。（目前已覆蓋 auth/role、偽造 actor、evidence、合法/非法狀態轉換；handover transaction 與加案守門尚待自動化補強，W6-A 以 HTTP smoke 驗證）
+    - [x] 新增 `npm run typecheck` / `npm run test`（root 或分包）。
+    - [ ] CI 至少跑 build + typecheck + test。
   - 驗收：核心流程有回歸測試；PR/本地可一鍵驗證。
 
 - [ ] **P1-4 Session/權限基線強化**
@@ -126,12 +127,12 @@
 - [ ] **P2-4 點交規格缺口補齊（對齊 v0.4）**
   - 目標：點交流程可稽核、可簽核、可追溯。
   - 待辦（功能面）：
-    - [ ] 範圍綁區域：接上 `handover_locations`，建立批次時「選區域 → 預覽候選案件（主要區域、未外部結案、非我方案件、未被其他 planned 批次鎖定）→ 勾選」。
-    - [ ] 守門規則：同區域同時僅一個 `planned` 批次；案件跨批次衝突檢查；我方提出案件不納入（依規格確認）。
-    - [ ] 軟移除完整化：`in_scope` 切換/移出保留操作者與時間（removed_by/removed_at）與原因（若需）；UI 顯示納入/排除。
-    - [ ] 簽核欄位：簽署人（`project_contacts.can_sign_handover`）、`on_behalf_of`/代登記、實際 `handover_date`；結果寫入 decision/audit 對齊。
-    - [ ] 支援草稿暫存 vs 完成點交（完成才鎖定/推狀態）。
-    - [ ] 收斂 `CaseDetail` 單案外部點交入口：避免繞過批次流程（需選批次或導向 D7），移除硬編 demo id 風險（若仍存在）。
+    - [x] 範圍綁區域：接上 `handover_locations`，建立批次時「選區域 → 預覽候選案件（主要區域、未外部結案、非我方案件、未被其他 planned 批次鎖定）→ 勾選」。
+    - [x] 守門規則：同區域同時僅一個 `planned` 批次；案件跨批次衝突檢查；我方提出案件不納入（依規格確認）。
+    - [x] 軟移除完整化：`in_scope` 切換/移出保留操作者與時間（removed_by/removed_at）與原因（若需）；UI 顯示納入/排除。
+    - [x] 簽核欄位：簽署人（`project_contacts.can_sign_handover`）、`on_behalf_of`/代登記、實際 `handover_date`；結果寫入 decision/audit 對齊。
+    - [x] 支援草稿暫存 vs 完成點交（完成才鎖定/推狀態）。
+    - [x] 收斂 `CaseDetail` 單案外部點交入口：避免繞過批次流程（需選批次或導向 D7），移除硬編 demo id 風險（若仍存在）。
     - [ ] D8 準備度/待登記清單與通知規則（預定日前 N 天未結案提醒）評估納入。
   - 驗收：符合 `docs/03-specifications/engineering-workflow-spec-v0.4.md` 第三章點交規則；API/前端/稽核一致。
 
@@ -150,7 +151,7 @@
 
 ## 執行紀錄（後續更新）
 
-- [x] Batch A 完成（P0-1～P0-4 已在 `health-p0-integrate` 整合分支驗證；待合併回 main）
+- [x] Batch A 完成（P0-1～P0-4 已在 `health-p0-integrate` 整合分支驗證並合併回 main `56b825a`）
 - [x] 立即風險修復完成（2026-12-14）：修復 `SubmitVerification.tsx` 未定義變數與補傳按鈕、`ThirdPartyPortal.tsx` 圖片預覽與 `AuditLogItem` 型別、`uiPhrases.ts` 12 筆重複 key，並將前端 `tsc --noEmit` 納入 `npm run typecheck`。
 - [ ] Batch B 完成
 - [ ] Batch C 完成
@@ -165,6 +166,25 @@
 - P0-4：新增 `server/src/security.ts`（每個 limiter 獨立 bucket），套用登入 rate limit、`/api` rate limit、JSON 1mb、安全標頭與 CORS 白名單/本機例外；保留現行真實密碼登入流程。
 - 驗證：`npm run build --prefix server`、`npm run build --prefix client` 均通過（client 僅既有 `uiPhrases.ts` duplicate key / chunk-size warnings）。另以暫存 DB/上傳目錄跑同 process smoke 12/12 通過：health 公開、未登入讀取 401、PM 登入後 cases 200、偽造 `entered_by/changed_by` 不影響建立者/audit actor、evidence 未登入 401/PM 200/無關工程師 404、公開 `/uploads` 404、連續錯誤登入觸發 429。
 - 剩餘風險：token 仍為 in-memory（server 重啟失效）；rate limit 仍為 in-memory 單機版；seed 固定密碼屬 P1-4；`EvidenceImage` 每張圖各發一次請求，後續可再優化快取/批次載入。
+
+### W3 執行紀錄（2026-12-14，P1-3 部分完成）
+
+- 來源：`QuanPie/w3-test-guardrails` `87932da`，已合併回 main `ef9cc99`。
+- 已完成：后端 node:test 測試護欄、暫存 SQLite、root `npm run typecheck`（server + client）與 `npm test`；7/7 測試通過，覆蓋健康檢查/業務 GET 401、engineer 可見範圍與 PM 403、建案/派工/送審/內結忽略偽造 actor、evidence 私有權限與上傳 actor、安全標頭與登入 429、合法狀態推進與非法轉換 409。
+- 未完成：handover 結果 transaction 與加案守門的自動化測試（W6-A 以 HTTP smoke 覆蓋）、CI workflow。
+
+### W6 執行紀錄（2026-12-15，P2-4 功能面完成）
+
+- W6-A：`QuanPie/w6a-handover-backend` `4e22971` → main `f13bb62`。落地 W0 #1–#5：區域綁定候選預覽、同區域 planned 批次衝突 409、草稿/完成分離、`rework_reason`、簽署人 API 與冪等 seed、`on_behalf_of` 選填、單案拒絕 `ho_demo` 新寫入且舊資料唯讀相容；`PORT=0` HTTP smoke 全數通過。
+- W6-B：`f3d1c72` → main `1a7cc3e`。前端串接候選預覽、草稿/完成 UI、簽署人下拉、CaseDetail 單案收斂並移除 `ho_demo` 新寫入。
+- 驗證：合併後 server/client build、typecheck 與 `npm test` 7/7 通過。
+- 未完成：P2-4 之 D8 準備度/待登記清單與通知規則評估；P2-1 關鍵流程全面交易化仍須另行盤點驗證。
+
+### 目前主線狀態（2026-12-15）
+
+- 本地 `main`：`f22d60a`，比 `origin/main` 超前 22 個 commits，尚未 push。
+- 目前主工作區分支：`refactor/case-detail` `9f259ec`，比本地 `main` 超前 3 個 commits 且已 push 到 `origin/refactor/case-detail`；內容含抽出 10 個 CaseDetail modals 與拆分進度文件。`CaseDetail.tsx` 仍約 2737 行，P1-1 尚未完成。
+- 完整驗證（2026-12-15，`refactor/case-detail` HEAD）：`npm run typecheck`、`npm run build:server`、`npm run build:client`、`npm test` 全數通過（7/7）。僅剩舊實驗 worktree 的未提交變更未處理，不列入主線完成範圍。
 
 > 更新規則：每完成一項，勾選 checkbox，補上 PR/commit、驗證結果（build/test/手測路徑）與剩餘風險。 
 
