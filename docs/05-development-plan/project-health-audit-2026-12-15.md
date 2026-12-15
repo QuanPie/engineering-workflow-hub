@@ -16,3 +16,5 @@
 | 權限與稽核檢查 | `server/src/routes/cases.ts`<br>`server/src/routes/evidence.ts` | 需確認所有 `POST`/`PATCH`/`PUT`/`DELETE` 皆掛載 `requireActor` 且不信任 `req.body.changed_by` / `uploaded_by` | ⚪ 待稽核 | P1（高） | 確保資安與操作稽核紀錄不可被前端偽造 |
 | 測試覆蓋率補強 | `server/tests/` | 目前僅 7 個測試（全數通過），核心案件流程缺乏完整整合測試 | 🟡 偏低 | P1（高） | 在重構 `cases.ts` 與 `CaseDetail.tsx` 前建立安全網，避免改壞既有功能 |
 | 建置與基礎檢查 | 全專案 | `typecheck`、`build:server`、`build:client`、`test` 全數通過；無路由內建表違規 | 🟢 健康 | — | 目前可安心進行漸進式重構 |
+| 效能與打包優化 | `client/src/App.tsx` | `vite build` 產出 `index-*.js` 約 829 kB（超過 500 kB 警告）；建議對大型頁面改用 `React.lazy()` + `Suspense` 做路由層級 Code Splitting | 🟡 需改善 | P2（中） | 降低首屏載入體積與等待時間 |
+| 移除硬編碼名單 | `CaseDispatchModal.tsx`<br>`CaseEditProcessingModal.tsx` | 負責工程師下拉選單仍硬編碼 `eng_1`～`eng_5`（初期測試遺留）；應改由 `/api/users` 動態取得 | 🟡 需改善 | P2（中） | 符合 `AGENTS.md` 單一來源規範，人員異動免改前端 |
