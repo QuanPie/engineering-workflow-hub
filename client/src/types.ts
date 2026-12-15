@@ -81,24 +81,77 @@ export interface AuditLogItem {
   id: string;
   actor_id: string | null;
   actor_name?: string | null;
-  entity_type: string;
-  entity_id: string;
+  entity_type?: string;
+  entity_id?: string;
   action: string;
-  old_value: string | null;
-  new_value: string | null;
-  reason: string | null;
+  old_value?: string | null;
+  new_value?: string | null;
+  reason?: string | null;
   occurred_at: string;
   created_at?: string;
 }
 
+export interface CaseLocationItem {
+  id?: string;
+  location_id?: string;
+  name?: string;
+  location_name?: string;
+  floor?: string | null;
+  drawing_code?: string | null;
+  is_primary?: number | boolean;
+  area?: string | null;
+  zone?: string | null;
+}
+
+export interface CaseUpdateItem {
+  id: string;
+  case_id?: string;
+  body?: string;
+  note?: string;
+  content?: string;
+  entered_by?: string | null;
+  created_by?: string | null;
+  actor_name?: string | null;
+  created_at: string;
+}
+
+export interface CaseBlockerItem {
+  id: string;
+  case_id?: string;
+  blocker_type?: string | null;
+  reason_category?: string | null;
+  reason?: string | null;
+  note?: string | null;
+  description?: string | null;
+  blocked_by_party_id?: string | null;
+  blocked_by_trade_id?: string | null;
+  expected_resume_date?: string | null;
+  started_at?: string;
+  ended_at?: string | null;
+  resolved_at?: string | null;
+  created_by?: string | null;
+  resolved_by?: string | null;
+}
+
+export interface CaseDecisionItem {
+  id: string;
+  case_id?: string;
+  decision: string;
+  reason?: string | null;
+  rework_reason?: string | null;
+  decided_by?: string | null;
+  decided_at?: string;
+  created_at?: string;
+}
+
 export interface CaseDetail extends Case {
-  locations: any[];
-  updates: any[];
-  blockers: any[];
-  decisions: any[];
-  history: any[];
+  locations: CaseLocationItem[];
+  updates: CaseUpdateItem[];
+  blockers: CaseBlockerItem[];
+  decisions: CaseDecisionItem[];
+  history: unknown[];
   evidences: EvidenceItem[];
-  related: any[];
+  related: unknown[];
   audit_logs?: AuditLogItem[];
   timeline?: TimelineItem[];
 }

@@ -34,6 +34,7 @@ import { EvidenceImage } from "../components/EvidenceImage";
 import { PhotoAnnotator, type PhotoAnnotationData } from "../components/PhotoAnnotator";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PhotoUploadModal } from "../components/PhotoUploadModal";
+import { CaseProgressUpdates } from "../components/CaseProgressUpdates";
 import { StitchSelect } from "../components/StitchSelect";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 
@@ -268,7 +269,7 @@ export default function CaseDetail() {
 
   const mergeSuggestions = useMemo(() => {
     if (!c) return [];
-    const curLocObj = c.locations?.find((l: any) => l.is_primary) ?? c.locations?.[0] ?? null;
+    const curLocObj = c.locations?.find((l) => l.is_primary) ?? c.locations?.[0] ?? null;
     const curLocName = (c.primary_location_name || curLocObj?.location_name || "").trim().toLowerCase();
     const curLocCode = (curLocObj?.drawing_code || "").trim().toLowerCase();
     const q = mergeQuery.trim().toLowerCase();
@@ -340,8 +341,8 @@ export default function CaseDetail() {
   const role = getRole();
   const isPM = role === "pm" || role === "admin";
   const activeEvidences = (c.evidences ?? []).filter((e: EvidenceItem) => !e.voided);
-  const activeBlockers = (c.blockers ?? []).filter((b: any) => !b.ended_at);
-  const returnDecision = c.decisions?.find((d: any) => d.decision === "return") ?? null;
+  const activeBlockers = (c.blockers ?? []).filter((b) => !b.ended_at);
+  const returnDecision = c.decisions?.find((d) => d.decision === "return") ?? null;
 
   const handleToggleVisibility = async () => {
     setBusy(true);
@@ -728,7 +729,7 @@ export default function CaseDetail() {
             c.status === "processing" &&
             (Boolean(returnDecision) ||
               (c.audit_logs ?? []).some(
-                (l: any) => l.action === "return" || l.action === "handover_fail",
+                (l) => l.action === "return" || l.action === "handover_fail",
               ));
           const stageIndex =
             c.status === "new" || c.status === "pending_triage" || isReturnedTriage || isStopped
@@ -1236,7 +1237,7 @@ export default function CaseDetail() {
                   <button
                     type="button"
                     onClick={() => {
-                      const primaryLoc = c.locations?.find((l: any) => l.is_primary) ?? c.locations?.[0] ?? null;
+                      const primaryLoc = c.locations?.find((l) => l.is_primary) ?? c.locations?.[0] ?? null;
                       setEditLocationId(primaryLoc?.location_id ?? "");
                       setEditLocationDetail(c.location_detail ?? "");
                       setLocQuery("");
@@ -1274,7 +1275,7 @@ export default function CaseDetail() {
 
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 {(() => {
-                  const primaryLoc = c.locations?.find((l: any) => l.is_primary) ?? c.locations?.[0] ?? null;
+                  const primaryLoc = c.locations?.find((l) => l.is_primary) ?? c.locations?.[0] ?? null;
                   const primaryLabel =
                     c.primary_location_name ||
                     (primaryLoc
@@ -1624,56 +1625,23 @@ export default function CaseDetail() {
         {/* 右欄：進度紀錄、案件進程與稽核軌跡 */}
         <aside className="w-full lg:w-[42%] flex flex-col gap-4">
           {/* 1. 進度紀錄（一句話回報） */}
-          <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-3">
-            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[20px]">chat</span>
-              <span>進度紀錄（一句話回報）</span>
-            </h2>
-            {canEditFieldWork ? (
-            <form onSubmit={handleAddUpdate} className="flex gap-2">
-              <input
-                type="text"
-                value={updateBody}
-                onChange={(e) => setUpdateBody(e.target.value)}
-                placeholder="輸入現場最新一句話進度..."
-                className="h-10 flex-1 border border-border rounded-lg px-3 text-sm bg-surface text-ink"
-              />
-              <button
-                type="submit"
-                disabled={busy || !updateBody.trim()}
-                className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40"
-              >
-                送出
-              </button>
-            </form>
-            ) : (
-              <div className="text-xs text-ink-muted">
-                目前狀態已鎖定新增進度（僅「處理中」可回報現場進度）。
-              </div>
-            )}
-            <ul className="divide-y divide-border/60 text-sm max-h-80 overflow-y-auto pr-1">
-              {(c.updates ?? []).map((u: any) => (
-                <li key={u.id} className="py-2.5 flex items-baseline justify-between gap-3">
-                  <span className="text-ink">{u.body}</span>
-                  <span className="text-xs font-mono-num text-ink-muted shrink-0">
-                    {u.entered_by} · {String(u.created_at).slice(0, 16)}
-                  </span>
-                </li>
-              ))}
-              {(!c.updates || c.updates.length === 0) && (
-                <li className="py-3 text-xs text-ink-muted">尚無進度紀錄</li>
-              )}
-            </ul>
-          </div>
+          <CaseProgressUpdates
+            updates={c.updates ?? []}
+            canEditFieldWork={canEditFieldWork}
+            updateBody={updateBody}
+            onUpdateBodyChange={setUpdateBody}
+            onSubmit={handleAddUpdate}
+            busy={busy}
+          />
 
           {/* 2. 案件進程步驟條（6 階段＋卡關整合展開）＋ 分色可篩選稽核軌跡 */}
           <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-4">
             {(() => {
               // 補齊匯入或既有案件的基準建案／結案紀錄，確保每筆案件都有完整生命週期軌跡
               const rawLogs = [...(c.audit_logs ?? [])];
-              const hasCreated = rawLogs.some((l: any) => l.action === "created" || l.action === "imported");
-              const syntheticLogs: any[] = [];
-              if (c.externally_closed_at && !rawLogs.some((l: any) => l.action === "handover_pass")) {
+              const hasCreated = rawLogs.some((l) => l.action === "created" || l.action === "imported");
+              const syntheticLogs: NonNullable<CaseDetailType["audit_logs"]> = [];
+              if (c.externally_closed_at && !rawLogs.some((l) => l.action === "handover_pass")) {
                 syntheticLogs.push({
                   id: `syn_ext_${c.id}`,
                   action: "handover_pass",
@@ -1682,7 +1650,7 @@ export default function CaseDetail() {
                   reason: c.source_batch_id ? "外部點交結案（匯入紀錄）" : null,
                 });
               }
-              if (c.internally_closed_at && !rawLogs.some((l: any) => l.action === "internal_close")) {
+              if (c.internally_closed_at && !rawLogs.some((l) => l.action === "internal_close")) {
                 syntheticLogs.push({
                   id: `syn_int_${c.id}`,
                   action: "internal_close",
@@ -1691,7 +1659,7 @@ export default function CaseDetail() {
                   occurred_at: c.internally_closed_at,
                 });
               }
-              if (c.submitted_at && !rawLogs.some((l: any) => l.new_value === "submitted")) {
+              if (c.submitted_at && !rawLogs.some((l) => l.new_value === "submitted")) {
                 syntheticLogs.push({
                   id: `syn_sub_${c.id}`,
                   action: "status_change",
@@ -1713,7 +1681,7 @@ export default function CaseDetail() {
               const fullLogs = [...rawLogs, ...syntheticLogs].sort((a, b) =>
                 String(b.occurred_at ?? "").localeCompare(String(a.occurred_at ?? ""))
               );
-              const filteredLogs = fullLogs.filter((log: any) => {
+              const filteredLogs = fullLogs.filter((log) => {
                 if (auditFilter === "all") return true;
                 return [
                   "created",
@@ -1858,7 +1826,7 @@ export default function CaseDetail() {
 
                     {hasActiveBlocker && blockerDetailOpen && (
                       <div className="px-3 pb-3 pt-2 space-y-2 border-t border-orange-200/80 text-xs">
-                        {activeBlockers.map((b: any) => (
+                        {activeBlockers.map((b) => (
                           <div key={b.id} className="space-y-1">
                             <div className="font-semibold text-ink">
                               原因：{b.reason_category}
@@ -1878,7 +1846,7 @@ export default function CaseDetail() {
 
                   {/* 統一黑色精簡稽核軌跡（含建案與匯入基準紀錄） */}
                   <ul className="divide-y divide-border/60 text-sm max-h-80 overflow-y-auto pr-1">
-                    {filteredLogs.map((log: any) => {
+                    {filteredLogs.map((log) => {
                       const isBlockerLog = log.action === "blocker_start" || log.action === "blocker_end";
 
                       const actionLabel =
@@ -1887,7 +1855,7 @@ export default function CaseDetail() {
                           : log.action === "created"
                             ? "通報建案"
                             : log.action === "status" || log.action === "status_change"
-                              ? `狀態變更：${STATUS_LABEL[log.old_value] ?? log.old_value ?? "—"} → ${STATUS_LABEL[log.new_value] ?? log.new_value ?? "—"}`
+                              ? `狀態變更：${log.old_value ? (STATUS_LABEL[log.old_value] ?? log.old_value) : "—"} → ${log.new_value ? (STATUS_LABEL[log.new_value] ?? log.new_value) : "—"}`
                               : log.action === "manager_approve_tracking"
                                 ? `工程主管確認簽核進入追蹤（指派：${log.new_value ?? "—"}）`
                                 : log.action === "manager_reject_return"
@@ -2274,7 +2242,7 @@ export default function CaseDetail() {
                   setBusy(true);
                   setError(null);
                   try {
-                    const primaryLoc = c.locations?.find((l: any) => l.is_primary) ?? c.locations?.[0] ?? null;
+                    const primaryLoc = c.locations?.find((l) => l.is_primary) ?? c.locations?.[0] ?? null;
                     if (editLocationId && editLocationId !== (primaryLoc?.location_id ?? "")) {
                       await attachCaseLocation(c.id, { location_id: editLocationId, is_primary: true });
                     }

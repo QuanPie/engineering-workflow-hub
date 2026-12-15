@@ -22,6 +22,7 @@
 - **Single Role/Name Source**: Rely on `/api/auth/me`; never hardcode account maps or infer roles from string prefixes in frontend components.
 
 ## 4. Dead Code & Verification Discipline
+- **Workspace Isolation**: For large refactors (e.g., splitting >500-line files, multi-file restructuring), create a dedicated branch or `git worktree` before editing instead of modifying `main` directly.
 - **Clean on Change**: When replacing pages, merging routes, or extracting components/modals, immediately delete obsolete state, refs, handlers, dead triggers, and unused imports/API wrappers.
 - **Sync & Full Verification**: Update both frontend and backend callers when changing API paths, fields, types, or component interfaces. Never rely on `vite build` alone; always pass `npm run typecheck` (server + client), `npm run build:server`, `npm run build:client`, and `npm test`.
 
