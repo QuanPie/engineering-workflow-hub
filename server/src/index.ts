@@ -1,6 +1,8 @@
 import express from "express";
 import type { Express } from "express";
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync } from "node:fs";
+import { db } from "./db.js";
 import { UPLOAD_DIR } from "./config.js";
 import { corsOrigin, rateLimit, securityHeaders } from "./security.js";
 import { router as casesRouter } from "./routes/cases.js";
@@ -20,12 +22,25 @@ export function createApp(): Express {
   app.use(securityHeaders);
   app.use(corsOrigin);
   app.use(express.json({ limit: "1mb" }));
+  app.use((req, res, next) => {
+    const headerId = req.headers["x-request-id"];
+    const reqId = typeof headerId === "string" && headerId.trim() ? headerId.trim() : `req_${randomUUID().slice(0, 8)}`;
+    res.locals.requestId = reqId;
+    res.setHeader("x-request-id", reqId);
+    next();
+  });
   app.use("/api", rateLimit(Number(process.env.API_RATE_LIMIT ?? 300), 60_000));
 
   if (!existsSync(UPLOAD_DIR)) mkdirSync(UPLOAD_DIR, { recursive: true });
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true });
+    try {
+      db.prepare("SELECT 1 AS ok").get();
+      res.json({ ok: true, db: "ok" });
+    } catch (err) {
+      console.error("[healthcheck failed]", err);
+      res.status(503).json({ ok: false, db: "error" });
+    }
   });
 
   app.use("/api/cases", casesRouter);
@@ -44,8 +59,9 @@ export function createApp(): Express {
 
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     const e = err as Error;
-    console.error("[api error]", e);
-    res.status(500).json({ error: "internal_error", message: e?.message ?? "unknown" });
+    const requestId = res.locals.requestId as string | undefined;
+    console.error(`[api error] request_id=${requestId ?? "unknown"}`, e);
+    res.status(500).json({ error: "internal_error", message: e?.message ?? "unknown", request_id: requestId });
   });
 
   return app;
