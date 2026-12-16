@@ -1,0 +1,238 @@
+import React, { useState } from "react";
+import { createUser, updateUser } from "../api";
+import { PROFILE_OPTIONS, ROLE_TO_API, type RoleType, type UiProfile, type UserRecord } from "../constants/adminSettings";
+import { useEscapeKey } from "../hooks/useEscapeKey";
+import { ConfirmDialog } from "./ConfirmDialog";
+import { StitchSelect } from "./StitchSelect";
+
+interface AdminUsersTabProps {
+  users: UserRecord[];
+  userError: string | null;
+  setUserError: (v: string | null) => void;
+  runUserAction: (action: () => Promise<unknown>, successMsg?: string) => Promise<boolean>;
+}
+
+export function AdminUsersTab({ users, userError, setUserError, runUserAction }: AdminUsersTabProps) {
+  const [roleFilter, setRoleFilter] = useState<string>("全部");
+  const [newName, setNewName] = useState("");
+  const [newAccount, setNewAccount] = useState("");
+  const [newRole, setNewRole] = useState<RoleType>("工程師");
+  const [newOrg, setNewOrg] = useState("我方工務組");
+  const [newPassword, setNewPassword] = useState("");
+  const [newProfile, setNewProfile] = useState<UiProfile>("restricted");
+  const [toggleTarget, setToggleTarget] = useState<UserRecord | null>(null);
+  const [editUserTarget, setEditUserTarget] = useState<UserRecord | null>(null);
+  const [editUserName, setEditUserName] = useState("");
+  const [editUserAccount, setEditUserAccount] = useState("");
+  const [editUserRole, setEditUserRole] = useState<RoleType>("工程師");
+  const [editUserOrg, setEditUserOrg] = useState("");
+  const [editUserProfile, setEditUserProfile] = useState<UiProfile>("default");
+  const [editUserPassword, setEditUserPassword] = useState("");
+
+  useEscapeKey(Boolean(editUserTarget), () => setEditUserTarget(null));
+
+  const filteredUsers = roleFilter === "全部" ? users : users.filter((u) => u.role === roleFilter);
+
+  const addUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim() || !newAccount.trim()) return;
+    const ok = await runUserAction(
+      () =>
+        createUser({
+          display_name: newName.trim(),
+          login_id: newAccount.trim(),
+          role: ROLE_TO_API[newRole],
+          org: newOrg.trim(),
+          ui_profile: newRole === "第三方" ? newProfile : "default",
+          password: newPassword,
+        }),
+      `已新增帳號「${newName.trim()}」`,
+    );
+    if (ok) {
+      setNewName("");
+      setNewAccount("");
+      setNewPassword("");
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <form onSubmit={addUser} className="bg-white rounded-xl border border-[#C3C6D1] p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div>
+          <label className="block text-xs font-semibold text-[#121C2A] mb-1">姓名 *</label>
+          <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="例如：李工程" className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-sm" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-[#121C2A] mb-1">登入帳號 *</label>
+          <input type="text" value={newAccount} onChange={(e) => setNewAccount(e.target.value)} placeholder="name@site.local" className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-sm" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-[#121C2A] mb-1">角色</label>
+          <StitchSelect
+            ariaLabel="角色"
+            value={newRole}
+            onChange={(v) => setNewRole(v as RoleType)}
+            buttonClassName="h-11 px-3 text-sm"
+            options={[{ value: "管理員", label: "管理員" }, { value: "工程主管", label: "工程主管" }, { value: "工程師", label: "工程師" }, { value: "第三方", label: "第三方" }]}
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-[#121C2A] mb-1">所屬單位</label>
+          <input type="text" value={newOrg} onChange={(e) => setNewOrg(e.target.value)} className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-sm" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-[#121C2A] mb-1">初始密碼 *（至少 6 碼）</label>
+          <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-sm" />
+        </div>
+        {newRole === "第三方" && (
+          <div>
+            <label className="block text-xs font-semibold text-[#121C2A] mb-1">第三方介面</label>
+            <StitchSelect ariaLabel="第三方介面" value={newProfile} onChange={(v) => setNewProfile(v as UiProfile)} buttonClassName="h-11 px-3 text-sm" options={PROFILE_OPTIONS} />
+          </div>
+        )}
+        <button type="submit" className="min-h-[44px] rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-sm font-semibold px-4">＋ 新增帳號</button>
+      </form>
+      {userError && <div className="rounded-lg border border-red-300 bg-red-50 text-[#BA1A1A] text-sm px-3 py-2">{userError}</div>}
+
+      <div className="bg-white rounded-xl border border-[#C3C6D1] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#C3C6D1] flex flex-wrap items-center justify-between gap-2 bg-[#F8F9FF]">
+          <div className="flex flex-wrap gap-1.5">
+            {["全部", "管理員", "工程主管", "工程師", "第三方"].map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRoleFilter(r)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold border ${roleFilter === r ? "bg-[#1E4F8A] text-white border-[#1E4F8A]" : "bg-white text-[#424750] border-[#C3C6D1]"}`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+          <span className="text-xs text-[#424750]">帳號不提供真刪除，僅支援「停用／啟用」（保留稽核軌跡）</span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-slate-50 border-b border-[#C3C6D1] text-xs text-[#424750]">
+              <tr>
+                <th className="px-4 py-3">姓名</th>
+                <th className="px-4 py-3">登入帳號</th>
+                <th className="px-4 py-3">角色</th>
+                <th className="px-4 py-3">所屬單位</th>
+                <th className="px-4 py-3">狀態</th>
+                <th className="px-4 py-3 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filteredUsers.map((u) => (
+                <tr key={u.id} className="hover:bg-[#F8F9FF]">
+                  <td className="px-4 py-3 font-semibold text-[#121C2A]">{u.name}</td>
+                  <td className="px-4 py-3 font-mono-num text-[#424750]">{u.account}</td>
+                  <td className="px-4 py-3">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EFF4FF] text-[#1E4F8A] border border-blue-200">{u.role}</span>
+                    {u.role === "第三方" && <span className="ml-1.5 text-[11px] text-[#424750]">{u.uiProfile === "engineer" ? "工程師介面" : "受限入口"}</span>}
+                  </td>
+                  <td className="px-4 py-3 text-[#424750]">{u.org}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${u.active ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-neutral-100 text-neutral-500 border border-neutral-300"}`}>
+                      {u.active ? "✓ 啟用中" : "✕ 已停用"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditUserTarget(u); setEditUserName(u.name); setEditUserAccount(u.account);
+                          setEditUserRole(u.role); setEditUserOrg(u.org); setEditUserProfile(u.uiProfile);
+                          setUserError(null); setEditUserPassword("");
+                        }}
+                        className="px-3 py-1.5 rounded-md text-xs font-semibold border border-[#C3C6D1] bg-white hover:bg-slate-50 text-[#121C2A]"
+                      >
+                        編輯
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setToggleTarget(u)}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold border ${u.active ? "border-red-300 text-[#BA1A1A] hover:bg-red-50" : "border-emerald-300 text-emerald-800 hover:bg-emerald-50"}`}
+                      >
+                        {u.active ? "停用帳號" : "重新啟用"}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={Boolean(toggleTarget)}
+        title={toggleTarget?.active ? "確認停用此帳號？" : "確認重新啟用此帳號？"}
+        description={toggleTarget?.active ? `停用「${toggleTarget.name}（${toggleTarget.account}）」後，該使用者將無法登入，但歷史紀錄與稽核軌跡會完整保留。` : `確定要重新啟用「${toggleTarget?.name}」的登入權限？`}
+        confirmLabel={toggleTarget?.active ? "確認停用" : "確認啟用"}
+        danger={Boolean(toggleTarget?.active)}
+        onConfirm={() => {
+          if (!toggleTarget) return;
+          void runUserAction(() => updateUser(toggleTarget.id, { status: toggleTarget.active ? "disabled" : "active" }));
+          setToggleTarget(null);
+        }}
+        onCancel={() => setToggleTarget(null)}
+      />
+
+      {editUserTarget && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" onClick={() => setEditUserTarget(null)}>
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!editUserName.trim() || !editUserAccount.trim()) return;
+              void runUserAction(
+                () => updateUser(editUserTarget.id, { display_name: editUserName.trim(), org: editUserOrg.trim(), role: ROLE_TO_API[editUserRole], ui_profile: editUserRole === "第三方" ? editUserProfile : "default", ...(editUserPassword ? { password: editUserPassword } : {}) }),
+                editUserPassword ? `已更新「${editUserName.trim()}」帳號資訊並重設密碼` : `已更新「${editUserName.trim()}」帳號資訊`,
+              ).then((ok) => { if (ok) setEditUserTarget(null); });
+            }}
+            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+          >
+            <h3 className="text-lg font-bold text-[#121C2A]">編輯帳號 — {editUserTarget.name}</h3>
+            <div className="space-y-3 text-sm">
+              <div>
+                <label className="block text-xs font-semibold text-[#121C2A] mb-1">姓名 *</label>
+                <input type="text" required value={editUserName} onChange={(e) => setEditUserName(e.target.value)} className="w-full h-10 rounded-lg border border-[#C3C6D1] bg-white px-3 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#121C2A] mb-1">登入帳號 *</label>
+                <input type="text" required readOnly value={editUserAccount} onChange={(e) => setEditUserAccount(e.target.value)} className="w-full h-10 rounded-lg border border-[#C3C6D1] bg-white px-3 text-sm font-mono-num" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#121C2A] mb-1">角色</label>
+                  <StitchSelect ariaLabel="編輯角色" value={editUserRole} onChange={(v) => setEditUserRole(v as RoleType)} options={[{ value: "管理員", label: "管理員" }, { value: "工程主管", label: "工程主管" }, { value: "工程師", label: "工程師" }, { value: "第三方", label: "第三方" }]} />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#121C2A] mb-1">所屬單位</label>
+                  <input type="text" value={editUserOrg} onChange={(e) => setEditUserOrg(e.target.value)} className="w-full h-10 rounded-lg border border-[#C3C6D1] bg-white px-3 text-sm" />
+                </div>
+              </div>
+              {editUserRole === "第三方" && (
+                <div>
+                  <label className="block text-xs font-semibold text-[#121C2A] mb-1">第三方介面</label>
+                  <StitchSelect ariaLabel="編輯第三方介面" value={editUserProfile === "default" ? "restricted" : editUserProfile} onChange={(v) => setEditUserProfile(v as UiProfile)} options={PROFILE_OPTIONS} />
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-semibold text-[#121C2A] mb-1">重設密碼（選填，留空則不變更）</label>
+                <input type="password" value={editUserPassword} onChange={(e) => setEditUserPassword(e.target.value)} placeholder="輸入新密碼以重設..." className="w-full h-10 rounded-lg border border-[#C3C6D1] bg-white px-3 text-sm" />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setEditUserTarget(null)} className="px-4 py-2 rounded-lg border border-[#C3C6D1] text-sm text-[#121C2A] hover:bg-slate-50">取消</button>
+              <button type="submit" className="px-4 py-2 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-sm font-semibold">儲存變更</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
