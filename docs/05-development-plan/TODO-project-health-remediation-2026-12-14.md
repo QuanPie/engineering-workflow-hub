@@ -190,7 +190,7 @@
 
 ### 目前主線狀態（2026-12-16）
 
-- 本地 `main`：已合併 `refactor/case-detail`，工作區乾淨（尚未 push 至 `origin/main`）。
+- 本地與遠端 `main`：已合併 `refactor/case-detail`（`09d3095`）並同步推送至 `origin/main`，工作區乾淨。
 - 完整驗證（2026-12-16，`main` HEAD）：`npm run typecheck`、`npm run build:server`、`npm run build:client`、`npm test` 全數通過（7/7）。
 - 下一優先目標（P0 / Batch B）：於獨立分支重構 `server/src/routes/cases.ts`（902 行、49 處 `any`）至 `server/src/services/`，並同步盤點多步寫入 Transaction（P2-1）。
 
