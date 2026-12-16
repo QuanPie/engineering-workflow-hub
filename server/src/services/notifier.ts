@@ -7,9 +7,9 @@ const SMTP_USER = process.env.SMTP_USER ?? "";
 const SMTP_PASS = process.env.SMTP_PASS ?? "";
 const SMTP_FROM = process.env.SMTP_FROM ?? "no-reply@engineering.local";
 
-let transporter: any = null;
+let transporter: ReturnType<typeof nodemailer.createTransport> | null = null;
 
-function getTransporter(): any {
+function getTransporter(): ReturnType<typeof nodemailer.createTransport> | null {
   if (!SMTP_HOST) return null;
   if (!transporter) {
     transporter = nodemailer.createTransport({
@@ -33,8 +33,8 @@ export async function sendEmail(to: string, subject: string, html: string, text 
   try {
     await t.sendMail({ from: SMTP_FROM, to, subject, html, text });
     return { sent: true };
-  } catch (e: any) {
-    console.error("[notifier] email send failed:", e?.message ?? e);
-    return { sent: false, reason: e?.message ?? "send_failed" };
+  } catch (e: unknown) {
+    console.error("[notifier] email send failed:", e instanceof Error ? e.message : String(e));
+    return { sent: false, reason: e instanceof Error ? e.message : "send_failed" };
   }
 }

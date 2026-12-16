@@ -368,14 +368,14 @@ export default function ThirdPartyPortal() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {(selectedCase.updates ?? []).map((u: any) => (
+                    {(selectedCase.updates ?? []).map((u) => (
                       <div
                         key={u.id}
                         className="px-3 py-2 rounded-lg border border-[#C3C6D1]/60 bg-[#F8F9FF] text-xs space-y-1"
                       >
                         <div className="flex items-center justify-between gap-2 text-[11px] text-[#424750]">
                           <span className="font-semibold text-[#121C2A]">
-                            {u.entered_by ?? u.author_name ?? u.author_id ?? "系統"}
+                            {u.entered_by ?? u.actor_name ?? "系統"}
                           </span>
                           <span className="font-mono-num whitespace-nowrap">
                             {u.created_at ? String(u.created_at).slice(0, 16).replace("T", " ") : "—"}

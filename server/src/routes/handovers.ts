@@ -138,8 +138,8 @@ router.get("/:id", requireActor, (req, res) => {
       .all(h.id) as Array<Record<string, unknown> & { id: string }>
   ).map((a) => a.engineer_id);
 
-  const locations = db.prepare(`SELECT l.id, l.name, l.drawing_code FROM handover_locations hl JOIN locations l ON l.id=hl.location_id WHERE hl.handover_id=? AND hl.removed_at IS NULL ORDER BY l.drawing_code,l.name`).all(h.id);
-  res.json({ data: { ...h, cases, assignees, locations, location_ids: locations.map((l: any) => l.id) } });
+  const locations = db.prepare(`SELECT l.id, l.name, l.drawing_code FROM handover_locations hl JOIN locations l ON l.id=hl.location_id WHERE hl.handover_id=? AND hl.removed_at IS NULL ORDER BY l.drawing_code,l.name`).all(h.id) as Array<{ id: string; name: string; drawing_code: string | null }>;
+  res.json({ data: { ...h, cases, assignees, locations, location_ids: locations.map((l) => l.id) } });
 });
 
 // POST /api/handovers - 建立點交批次（可同時帶入 case_ids，經資格檢核）

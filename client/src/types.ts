@@ -57,7 +57,7 @@ export interface TimelineItem {
   at: string;
   kind: string;
   label: string;
-  meta?: any;
+  meta?: Record<string, unknown>;
 }
 
 export interface EvidenceItem {
@@ -232,6 +232,7 @@ export interface DashboardCaseSummary {
 }
 
 export interface HandoverReadiness {
+  ready_count?: number;
   id: string;
   name: string;
   planned_date: string | null;

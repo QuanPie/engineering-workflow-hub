@@ -28,13 +28,24 @@ export function revokeToken(token?: string): void {
   if (token) tokens.delete(token);
 }
 
-export function tokenFromRequest(req: any): string | undefined {
+import type { Request, Response, NextFunction } from "express";
+
+declare global {
+  namespace Express {
+    interface Request {
+      actor?: string;
+      actorInfo?: ActorInfo;
+    }
+  }
+}
+
+export function tokenFromRequest(req: Request): string | undefined {
   const h = req.headers?.authorization ?? "";
   if (h.startsWith("Bearer ")) return h.slice(7);
   return (req.headers?.["x-token"] as string) ?? undefined;
 }
 
-export function actorFromRequest(req: any): ActorInfo | null {
+export function actorFromRequest(req: Request): ActorInfo | null {
   const token = tokenFromRequest(req);
   const actorId = resolveActor(token);
   if (!actorId) return null;
@@ -48,19 +59,19 @@ export function actorFromRequest(req: any): ActorInfo | null {
   };
 }
 
-export function requireActor(req: any, res: any, next: any) {
+export function requireActor(req: Request, res: Response, next: NextFunction) {
   const info = actorFromRequest(req);
   if (!info) {
     return res.status(401).json({ error: "unauthorized", message: "需登入後使用此操作" });
   }
-  (req as any).actor = info.actor;
-  (req as any).actorInfo = info;
+  req.actor = info.actor;
+  req.actorInfo = info;
   next();
 }
 
 export function requireRoles(...allowed: Role[]) {
-  return (req: any, res: any, next: any) => {
-    const info: ActorInfo | null = (req as any).actorInfo ?? actorFromRequest(req);
+  return (req: Request, res: Response, next: NextFunction) => {
+    const info: ActorInfo | null = req.actorInfo ?? actorFromRequest(req);
     if (!info) {
       return res.status(401).json({ error: "unauthorized", message: "需登入後使用此操作" });
     }
@@ -70,8 +81,8 @@ export function requireRoles(...allowed: Role[]) {
         message: `權限不足：目前角色（${info.role}）無法執行此操作`,
       });
     }
-    (req as any).actor = info.actor;
-    (req as any).actorInfo = info;
+    req.actor = info.actor;
+    req.actorInfo = info;
     next();
   };
 }

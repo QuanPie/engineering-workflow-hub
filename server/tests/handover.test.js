@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { withServer } from "./test-helper.js";
+
+test("handover add-case guard rejects externally_closed and duplicate cases", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    const pm = await login("pm");
+    const closedId = "case-closed-1";
+    const openId = "case-open-1";
+    createCase(closedId, "eng_1");
+    createCase(openId, "eng_1");
+    db.prepare("UPDATE cases SET status = 'externally_closed' WHERE id = ?").run(closedId);
+
+    db.prepare("INSERT OR IGNORE INTO locations (id, project_id, name, drawing_code, created_at) VALUES ('loc-test-1', 'proj-1', 'Test Area', 'DWG-01', '2026-12-17T00:00:00Z')").run();
+    const locIds = ["loc-test-1"];
+    const createRes = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Batch Test", planned_date: "2026-12-20", location_ids: locIds }),
+    });
+    assert.equal(createRes.status, 201);
+    const handoverId = (await createRes.json()).data.id;
+
+    const closedAdd = await request(`/api/handovers/${handoverId}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [closedId] }),
+    });
+    assert.equal(closedAdd.status, 200);
+    const closedBody = await closedAdd.json();
+    assert.ok(closedBody.data.rejected.length > 0, "externally_closed case should be in rejected");
+
+    const okAdd = await request(`/api/handovers/${handoverId}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [openId] }),
+    });
+    assert.equal(okAdd.status, 200);
+    const okBody = await okAdd.json();
+    assert.equal(okBody.data.added, 1);
+
+    const dupAdd = await request(`/api/handovers/${handoverId}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [openId] }),
+    });
+    assert.equal(dupAdd.status, 200);
+    const dupBody = await dupAdd.json();
+    assert.ok(dupBody.data.rejected.length > 0, "duplicate case in same handover should be in rejected");
+  });
+});
+
+test("handover result registration updates case status atomically (pass/fail)", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    const pm = await login("pm");
+    const passCaseId = "case-pass-1";
+    const failCaseId = "case-fail-1";
+    createCase(passCaseId, "eng_1");
+    createCase(failCaseId, "eng_1");
+    db.prepare("UPDATE cases SET status = 'internally_closed' WHERE id IN (?, ?)").run(passCaseId, failCaseId);
+
+    db.prepare("INSERT OR IGNORE INTO locations (id, project_id, name, drawing_code, created_at) VALUES ('loc-test-1', 'proj-1', 'Test Area', 'DWG-01', '2026-12-17T00:00:00Z')").run();
+    const locIds = ["loc-test-1"];
+    const createRes = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Batch Result Test", planned_date: "2026-12-21", location_ids: locIds }),
+    });
+    assert.equal(createRes.status, 201);
+    const handoverId = (await createRes.json()).data.id;
+
+    for (const cid of [passCaseId, failCaseId]) {
+      const addRes = await request(`/api/handovers/${handoverId}/cases`, {
+        method: "POST",
+        headers: auth(pm, { "content-type": "application/json" }),
+        body: JSON.stringify({ case_ids: [cid] }),
+      });
+      assert.equal(addRes.status, 200);
+    }
+
+    db.prepare("INSERT OR IGNORE INTO project_contacts (id, project_id, title, can_sign_handover, created_at) VALUES ('contact-signer-1', 'proj-1', 'Owner', 1, '2026-12-17T00:00:00Z')").run();
+
+    const res = await request(`/api/handovers/${handoverId}/result`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({
+        signer_contact_id: "contact-signer-1",
+        handover_date: "2026-12-21",
+        results: [
+          { case_id: passCaseId, result: "pass", note: "verified ok" },
+          { case_id: failCaseId, result: "fail", rework_reason: "rework", note: "needs rework" },
+        ],
+      }),
+    });
+    assert.equal(res.status, 200, await res.clone().text());
+    const passRow = db.prepare("SELECT status FROM cases WHERE id = ?").get(passCaseId);
+    assert.equal(passRow.status, "externally_closed");
+    const failRow = db.prepare("SELECT status FROM cases WHERE id = ?").get(failCaseId);
+    assert.equal(failRow.status, "processing");
+  });
+});
