@@ -1,0 +1,133 @@
+import type { Case } from "../types";
+import { StitchSelect } from "./StitchSelect";
+
+const BLOCKER_REASONS = ["材料", "業主進場", "其他工種", "等待前置工序", "設計澄清", "天候", "其他"];
+const TRADES = ["水", "配電", "電通訊", "空調", "消防", "土水", "裝修", "清潔", "設備", "其他"];
+
+export interface BlockerFormState {
+  reason_category: string;
+  blocked_by_party_id: string;
+  blocked_by_trade_id: string;
+  expected_resume_date: string;
+  note: string;
+}
+
+interface MyTaskModalsProps {
+  blockerTarget: Case | null;
+  setBlockerTarget: (c: Case | null) => void;
+  blockerForm: BlockerFormState;
+  setBlockerForm: (f: BlockerFormState) => void;
+  submitBlocker: () => void;
+  uploadTarget: Case | null;
+  setUploadTarget: (c: Case | null) => void;
+  uploadPhase: "before" | "during" | "after" | "other";
+  setUploadPhase: (v: "before" | "during" | "after" | "other") => void;
+  uploadFile: File | null;
+  setUploadFile: (f: File | null) => void;
+  uploadCaption: string;
+  setUploadCaption: (s: string) => void;
+  submitPhoto: () => void;
+  busy: boolean;
+}
+
+export function MyTaskModals({
+  blockerTarget, setBlockerTarget, blockerForm, setBlockerForm, submitBlocker,
+  uploadTarget, setUploadTarget, uploadPhase, setUploadPhase, uploadFile, setUploadFile,
+  uploadCaption, setUploadCaption, submitPhoto, busy,
+}: MyTaskModalsProps) {
+  return (
+    <>
+      {blockerTarget && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" role="dialog" aria-modal="true" onClick={() => setBlockerTarget(null)}>
+          <div className="absolute right-0 top-0 h-full w-full max-w-md bg-white/90 backdrop-blur-md shadow-2xl p-5 overflow-y-auto space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="pb-2 border-b border-[#C3C6D1]/60">
+              <h2 className="font-bold text-lg text-[#121C2A]">登記卡關 — #{blockerTarget.case_no}</h2>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#424750] mb-1.5">卡關原因（必填）</label>
+              <div className="flex flex-wrap gap-1.5">
+                {BLOCKER_REASONS.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setBlockerForm({ ...blockerForm, reason_category: r })}
+                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-medium border transition ${
+                      blockerForm.reason_category === r ? "bg-[#B12D00] text-white border-[#B12D00]" : "bg-white text-[#424750] border-[#C3C6D1] hover:bg-[#EFF4FF]"
+                    }`}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {blockerForm.reason_category === "等待前置工序" || blockerForm.reason_category === "其他工種" ? (
+              <div>
+                <label className="block text-xs font-medium text-[#424750] mb-1">前置工種（必填）</label>
+                <StitchSelect ariaLabel="前置工種" value={blockerForm.blocked_by_trade_id} onChange={(v) => setBlockerForm({ ...blockerForm, blocked_by_trade_id: v })} buttonClassName="h-11 px-3 text-sm" options={TRADES.map((t) => ({ value: t, label: t }))} />
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-medium text-[#424750] mb-1">卡在誰（必填）</label>
+                <StitchSelect
+                  ariaLabel="卡在誰"
+                  value={blockerForm.blocked_by_party_id}
+                  onChange={(v) => setBlockerForm({ ...blockerForm, blocked_by_party_id: v })}
+                  buttonClassName="h-11 px-3 text-sm"
+                  options={[{ value: "承攬商", label: "承攬商" }, { value: "甲方", label: "甲方" }, { value: "監造", label: "監造" }, { value: "平行包", label: "平行包" }, { value: "我方", label: "我方" }]}
+                />
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-medium text-[#424750] mb-1">預計可開始日（必填）</label>
+              <input type="date" value={blockerForm.expected_resume_date} onChange={(e) => setBlockerForm({ ...blockerForm, expected_resume_date: e.target.value })} className="w-full min-h-[44px] border border-[#C3C6D1] rounded-lg px-3 text-sm" />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#424750] mb-1">備註</label>
+              <input placeholder="例如：等鋁窗進料" value={blockerForm.note} onChange={(e) => setBlockerForm({ ...blockerForm, note: e.target.value })} className="w-full min-h-[44px] border border-[#C3C6D1] rounded-lg px-3 text-sm" />
+            </div>
+
+            <div className="text-xs text-[#424750] bg-[#EFF4FF] rounded-lg p-3">卡關不是狀態，Case 仍為處理中。非承攬商造成的卡關，會在延遲統計中扣除。</div>
+
+            <div className="flex gap-2 justify-end pt-2">
+              <button type="button" className="min-h-[44px] px-4 py-2 border border-[#C3C6D1] rounded-lg text-sm font-medium text-[#424750]" onClick={() => setBlockerTarget(null)}>取消</button>
+              <button type="button" disabled={busy} className="min-h-[44px] px-4 py-2 bg-[#B12D00] text-white rounded-lg text-sm font-semibold disabled:opacity-50" onClick={submitBlocker}>{busy ? "登記中..." : "登記卡關"}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {uploadTarget && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center z-50" role="dialog" aria-modal="true" onClick={() => setUploadTarget(null)}>
+          <div className="bg-white/90 backdrop-blur-md w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="font-bold text-lg text-[#121C2A]">上傳照片 — #{uploadTarget.case_no}</h2>
+            <div>
+              <label className="block text-xs font-medium text-[#424750] mb-1">照片階段</label>
+              <StitchSelect
+                ariaLabel="照片階段"
+                value={uploadPhase}
+                onChange={(v) => setUploadPhase(v as "before" | "during" | "after" | "other")}
+                buttonClassName="h-11 px-3 text-sm"
+                options={[{ value: "before", label: "改善前" }, { value: "during", label: "施作中" }, { value: "after", label: "改善後" }]}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#424750] mb-1">選擇圖片</label>
+              <input type="file" accept="image/*" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} className="w-full text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#424750] mb-1">說明（選填）</label>
+              <input placeholder="例如：填縫完工近照" value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)} className="w-full min-h-[44px] border border-[#C3C6D1] rounded-lg px-3 text-sm" />
+            </div>
+            <div className="flex gap-2 justify-end pt-1">
+              <button type="button" className="min-h-[44px] px-4 py-2 border border-[#C3C6D1] rounded-lg text-sm font-medium text-[#424750]" onClick={() => setUploadTarget(null)}>取消</button>
+              <button type="button" disabled={busy || !uploadFile} className="min-h-[44px] px-4 py-2 bg-[#1E4F8A] hover:bg-[#00386D] text-white rounded-lg text-sm font-semibold disabled:opacity-50" onClick={submitPhoto}>{busy ? "上傳中..." : "上傳"}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
