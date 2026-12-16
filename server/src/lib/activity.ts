@@ -61,40 +61,48 @@ export function daysOverdue(dueDate: string | null | undefined, today: string): 
  * Spec v0.4: 最後動靜 = 進度紀錄、照片關聯、卡關登記與結束、狀態變更四者最新時間；
  * 只改備註或其他欄位不算動靜（僅以 created_at 作為初始基準，不取 cases.updated_at）。
  */
-export function getLastActivityMap(): Map<string, string> {
+export function getLastActivityMap(caseIds?: string[]): Map<string, string> {
   const map = new Map<string, string>();
+  if (caseIds && caseIds.length === 0) return map;
+  const scopedIds = caseIds && caseIds.length > 0 ? [...new Set(caseIds)] : null;
+  const placeholders = scopedIds ? scopedIds.map(() => "?").join(",") : "";
+  const idWhere = scopedIds ? ` WHERE id IN (${placeholders})` : "";
+  const caseWhere = scopedIds ? ` WHERE case_id IN (${placeholders})` : "";
+  const targetAnd = scopedIds ? ` AND el.target_id IN (${placeholders})` : "";
+  const args = scopedIds ?? [];
+
   const bump = (caseId: string, t: string | null) => {
     if (!t) return;
     const prev = map.get(caseId);
     if (!prev || t > prev) map.set(caseId, t);
   };
 
-  for (const r of db.prepare("SELECT id, created_at FROM cases").all() as Array<{ id: string; created_at: string }>) {
+  for (const r of db.prepare(`SELECT id, created_at FROM cases${idWhere}`).all(...args) as Array<{ id: string; created_at: string }>) {
     bump(r.id, r.created_at);
   }
-  for (const r of db.prepare("SELECT case_id, MAX(created_at) AS t FROM case_updates GROUP BY case_id").all() as Array<{ case_id: string; t: string }>) {
+  for (const r of db.prepare(`SELECT case_id, MAX(created_at) AS t FROM case_updates${caseWhere} GROUP BY case_id`).all(...args) as Array<{ case_id: string; t: string }>) {
     bump(r.case_id, r.t);
   }
   for (const r of db
     .prepare(
       `SELECT el.target_id AS case_id, MAX(COALESCE(el.removed_at, e.uploaded_at, e.created_at)) AS t
        FROM evidence_links el JOIN evidences e ON e.id = el.evidence_id
-       WHERE el.target_type = 'case' GROUP BY el.target_id`,
+       WHERE el.target_type = 'case'${targetAnd} GROUP BY el.target_id`,
     )
-    .all() as Array<{ case_id: string; t: string }>) {
+    .all(...args) as Array<{ case_id: string; t: string }>) {
     bump(r.case_id, r.t);
   }
   for (const r of db
     .prepare(
       `SELECT case_id, MAX(COALESCE(ended_at, started_at, created_at)) AS t
-       FROM case_blockers GROUP BY case_id`,
+       FROM case_blockers${caseWhere} GROUP BY case_id`,
     )
-    .all() as Array<{ case_id: string; t: string }>) {
+    .all(...args) as Array<{ case_id: string; t: string }>) {
     bump(r.case_id, r.t);
   }
   for (const r of db
-    .prepare("SELECT case_id, MAX(changed_at) AS t FROM case_status_history GROUP BY case_id")
-    .all() as Array<{ case_id: string; t: string }>) {
+    .prepare(`SELECT case_id, MAX(changed_at) AS t FROM case_status_history${caseWhere} GROUP BY case_id`)
+    .all(...args) as Array<{ case_id: string; t: string }>) {
     bump(r.case_id, r.t);
   }
 

@@ -1,0 +1,97 @@
+import type { DatabaseSync } from "node:sqlite";
+
+export interface Migration {
+  version: string;
+  description: string;
+  up: (db: DatabaseSync) => void;
+}
+
+function addColumnIfMissing(db: DatabaseSync, table: string, column: string, definition: string): void {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
+  }
+}
+
+export const MIGRATIONS: Migration[] = [
+  {
+    version: "001_locations_aliases",
+    description: "Add aliases column to locations",
+    up: (db) => {
+      addColumnIfMissing(db, "locations", "aliases", "TEXT NOT NULL DEFAULT ''");
+    },
+  },
+  {
+    version: "002_users_profile_and_auth",
+    description: "Add display_name, org, role, ui_profile, password_hash columns to users",
+    up: (db) => {
+      const defs: Array<[string, string]> = [
+        ["display_name", "TEXT"],
+        ["org", "TEXT"],
+        ["role", "TEXT NOT NULL DEFAULT 'engineer'"],
+        ["ui_profile", "TEXT NOT NULL DEFAULT 'default'"],
+        ["password_hash", "TEXT"],
+      ];
+      for (const [name, def] of defs) {
+        addColumnIfMissing(db, "users", name, def);
+      }
+    },
+  },
+  {
+    version: "003_handover_cases_audit_and_soft_remove",
+    description: "Add created_at, updated_at, removed_at, removed_by, rework_reason to handover_cases",
+    up: (db) => {
+      const defs: Array<[string, string]> = [
+        ["created_at", "TEXT NOT NULL DEFAULT ''"],
+        ["updated_at", "TEXT NOT NULL DEFAULT ''"],
+        ["removed_at", "TEXT"],
+        ["removed_by", "TEXT"],
+        ["rework_reason", "TEXT"],
+      ];
+      for (const [name, def] of defs) {
+        addColumnIfMissing(db, "handover_cases", name, def);
+      }
+    },
+  },
+  {
+    version: "004_handovers_signoff_fields",
+    description: "Add signer_contact_id, on_behalf_of, completed_by to handovers",
+    up: (db) => {
+      const defs: Array<[string, string]> = [
+        ["signer_contact_id", "TEXT"],
+        ["on_behalf_of", "TEXT"],
+        ["completed_by", "TEXT"],
+      ];
+      for (const [name, def] of defs) {
+        addColumnIfMissing(db, "handovers", name, def);
+      }
+    },
+  },
+];
+
+export function runMigrations(db: DatabaseSync): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      version TEXT PRIMARY KEY,
+      description TEXT NOT NULL,
+      applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
+  const applied = new Set(
+    (db.prepare("SELECT version FROM schema_migrations").all() as Array<{ version: string }>).map((r) => r.version),
+  );
+
+  for (const m of MIGRATIONS) {
+    if (applied.has(m.version)) continue;
+    db.exec("BEGIN");
+    try {
+      m.up(db);
+      db.prepare("INSERT INTO schema_migrations (version, description) VALUES (?, ?)").run(m.version, m.description);
+      db.exec("COMMIT");
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+}

@@ -221,3 +221,10 @@
   - `App.tsx` → `constants/navigation.ts`、`AppSidebar.tsx`、`AppMobileNav.tsx` + `React.lazy()` / `<Suspense>`
   - `MyTasks.tsx` → `MyTaskCard.tsx`、`MyTaskModals.tsx`
   - `PhotoAnnotator.tsx` → `utils/photoAnnotatorFabric.ts`、`PhotoAnnotatorToolbar.tsx`
+
+- **P1 收尾**（`refactor/p1-finish` → `main` `70f8362`）：全專案剩餘 `any` 清零、`SEED_PASSWORD` 改讀環境變數、新增 `server/tests/handover.test.js`（9/9 通過）。
+- **P2 穩定性與擴充性收斂**（`refactor/p2-stability` → `main`）：
+  - **P2-1**：於 `server/src/db.ts` 提供支援巢狀 `SAVEPOINT` 與 `db.isTransaction` 偵測的共用 `withTx()`，並套用至 `caseStatus.ts` 與 `caseService.ts`。
+  - **P2-2**：建立 `server/src/migrations.ts`（`schema_migrations` 版本表 + 001～004 交易化 migration），取代 `db.ts` 啟動期散落 `ALTER TABLE`。
+  - **P2-3**：`schema.sql` 補齊 `idx_handover_cases_handover_case` 索引，`getLastActivityMap(caseIds?)` 支援按指定案件範圍查詢。
+  - **P2-5**：`server/src/index.ts` 加入 `x-request-id` 追蹤標頭與錯誤 log 關聯，`GET /api/health` 擴充實際 DB 連線檢查（`SELECT 1`）。

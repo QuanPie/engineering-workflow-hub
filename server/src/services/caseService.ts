@@ -1,4 +1,4 @@
-import { db } from "../db.js";
+import { db, withTx } from "../db.js";
 import type { ActorInfo } from "../auth.js";
 import { sanitizeGuestCase } from "./guestReport.js";
 import {
@@ -307,18 +307,6 @@ export interface EvidenceLinkInput {
   phase?: string;
   is_representative?: boolean | number;
   caption?: string | null;
-}
-
-function withTx<T>(fn: () => T): T {
-  db.exec("BEGIN");
-  try {
-    const result = fn();
-    db.exec("COMMIT");
-    return result;
-  } catch (err) {
-    db.exec("ROLLBACK");
-    throw err;
-  }
 }
 
 function isPmActor(actor?: string): boolean {

@@ -436,4 +436,5 @@ CREATE INDEX IF NOT EXISTS idx_evidence_links_target ON evidence_links(target_ty
 CREATE INDEX IF NOT EXISTS idx_handovers_status ON handovers(status);
 CREATE INDEX IF NOT EXISTS idx_handover_cases_handover ON handover_cases(handover_id);
 CREATE INDEX IF NOT EXISTS idx_handover_cases_case ON handover_cases(case_id);
+CREATE INDEX IF NOT EXISTS idx_handover_cases_handover_case ON handover_cases(handover_id, case_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id);
