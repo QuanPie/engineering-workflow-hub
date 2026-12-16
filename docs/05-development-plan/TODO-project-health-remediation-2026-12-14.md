@@ -122,8 +122,8 @@
 - [ ] **P2-3 效能與查詢熱點**（核心低風險項目已完成，分頁邊界列為選配）
   - 目標：資料量成長時維持可用。
   - 待辦：
-    - [x] `getLastActivityMap(caseIds?)` 支援依指定案件範圍查詢（`WHERE ... IN (...)`），保留向下相容。
-    - [ ] dashboard/handover/case list 補查詢邊界（project/日期/分頁，選配）。
+    - [x] `getLastActivityMap(caseIds?)` 已於 `listCases` 串接依當頁案件範圍聚合（`WHERE ... IN (...)`）。
+    - [x] `GET /api/cases` 已支援後端分頁（`limit` / `offset` / `page` / `total`，向下相容；`dashboard`/`handover` 邊界列為後續選配）。
     - [x] 依實際查詢補索引（`schema.sql` 已補齊 `idx_handover_cases_handover_case` 等 15 個索引）。
 
 - [ ] **P2-4 點交規格缺口補齊（對齊 v0.4）**
