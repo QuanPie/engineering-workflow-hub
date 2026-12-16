@@ -1,26 +1,27 @@
 # 待辦：專案健康度補強清單（依 2026-12-14 評估）
 
 > 紀錄日期：2026-12-14  
+> 最後更新：2026-12-17（P0 + P1 + P2 核心完成，main @ 98e85d7）  
 > 來源：`orca-google` 要求檢視整體專案健康度（程式碼健康度/可維護性/乾淨度/穩定性/安全性/可擴展性）之靜態評估結果。  
-> 範圍：`/Users/changquan/Desktop/ project_工程專案管理系統`（main 工作區現況；未含 handover worktree 內未合併變更）。  
-> 說明：本文件為後續工作階段的補強待辦；執行時請同步遵守 `AGENTS.md`（schema 單一來源、寫入驗證、transaction、禁止信任前端身分欄位、400 行拆分、改動即清理）。
+> 範圍：`/Users/changquan/Desktop/ project_工程專案管理系統`（main 工作區現況）。  
+> 說明：本文件為後續工作階段的補強待辦；執行時請同步遵守 `AGENTS.md`（schema 單一來源、寫入驗證、transaction、禁止信任前端身分欄位、分級拆分、改動即清理）。
 
-## 健康度評分快照（10 分制）
+## 健康度評分快照（10 分制：修復前 2026-12-14 → 現況 2026-12-17）
 
-| 面向 | 分數 | 狀態 | 重點問題 |
-|---|---:|---|---|
-| 架構一致性 | 7/10 | 尚可 | Express + node:sqlite + React/Vite/TS 分層清楚；`routes/services/lib/schema.sql/config.ts` 職責大致分明。 |
-| 程式碼乾淨度 | 5/10 | 普通 | 有共用 `audit/ts/activity`；`cases` 流程仍偏集中、重複模式多。 |
-| 可維護性 | 4/10 | 偏弱 | 巨型檔案超過 400 行規範：`CaseDetail.tsx`(3463)、`CaseList.tsx`(1170)、`AdminSettings.tsx`(1024)、`App.tsx`(954)、`routes/cases.ts`(899)。 |
-| 型別安全 | 4/10 | 偏弱 | `server/src/routes/cases.ts` 約 40 處 `any`；`client/src/api.ts` 約 18 處 `any`；頁面/元件型別約束不足。 |
-| 安全性 | 4/10 | 偏弱 | 讀取 API 多數未驗證；身分來源不一致；token in-memory；`/uploads` 靜態公開；無 rate limit/CORS/helmet；seed 固定密碼 `123456`。 |
-| 資料完整性/一致性 | 7/10 | 良好 | `schema.sql` 集中（35 表/14 索引/FK ON）；證據上傳、點交部分流程有 transaction；但部分 case 流程多步寫入未交易化。 |
-| 穩定性/可觀測性 | 5/10 | 普通 | 有基本 error handler/health；缺結構化 log、追蹤、逾時/重試策略；啟動期 `ALTER TABLE` 補欄有漂移風險。 |
-| 測試/品質保證 | 2/10 | 不足 | 無測試、無 lint/format/typecheck CI、無 e2e；回歸風險高。 |
-| 效能/擴充性 | 6/10 | MVP 可用 | 清單有聚合/Map join；但 `getLastActivityMap()` 全表彙總，資料成長後會變慢；SQLite 單機 WAL 適合 MVP。 |
-| 功能/規格契合度（點交） | 6/10 | 部分落地 | 已有批次建立/加案/移除/指派/結果登記；仍缺範圍綁區域、簽核/代登記欄位完整化、草稿暫存、單案點交流程收斂等規格項。 |
+| 面向 | 2026-12-14 | 2026-12-17 現況 | 狀態 | 現況摘要與剩餘項目 |
+|---|---:|---:|---|---|
+| 架構一致性 | 7/10 | **9/10** | 優良 | `routes/services/lib/db/migrations` 職責清晰，SQL 集中於 services 與 db 層，保留未來替換資料庫彈性。 |
+| 程式碼乾淨度 | 5/10 | **8.5/10** | 優良 | `cases.ts` 抽離至 `caseService.ts`，共用 `withTx`/`audit`/`ts`，移除死碼與重複模式。 |
+| 可維護性 | 4/10 | **8.5/10** | 優良 | 所有超標巨型檔案（`CaseDetail`/`CaseList`/`AdminSettings`/`App`/`MyTasks`/`PhotoAnnotator`/`routes/cases.ts`）全數拆分達標，並導入 `React.lazy()`。 |
+| 型別安全 | 4/10 | **9.5/10** | 極佳 | 前後端 `client/src` 與 `server/src` `any` 全數清零，Express `Request` 擴充型別完成，`npm run typecheck` 零錯誤。 |
+| 安全性 | 4/10 | **8.5/10** | 優良 | 讀取端點補齊 `requireActor`、禁止信任 body actor、私密證據端點、rate limit/CORS/安全標頭、`SEED_PASSWORD` 環境變數、前端 401 清快取。 |
+| 資料完整性/一致性 | 7/10 | **9/10** | 優良 | `db.ts` 巢狀安全 `withTx()` + `SAVEPOINT`，`caseService`/`caseStatus`/`handoverService` 跨表交易保護；`migrations.ts` 版本化 `schema_migrations`。 |
+| 穩定性/可觀測性 | 5/10 | **8/10** | 良好 | `x-request-id` 追蹤標頭與錯誤 log 關聯、`/api/health` 實際 DB 檢查、版本化 migration 消除漂移風險。 |
+| 測試/品質保證 | 2/10 | **7.5/10** | 良好 | `npm test` 9/9 自動化測試覆蓋 auth/role/actor/evidence/狀態機/點交守門與結果交易；`typecheck` + 前後端 build 一鍵驗證；尚待補 CI pipeline。 |
+| 效能/擴充性 | 6/10 | **8/10** | 良好 | 15 個索引含複合索引、`getLastActivityMap(caseIds?)` 支援範圍聚合；分頁邊界列為資料量成長後選配。 |
+| 功能/規格契合度（點交） | 6/10 | **9/10** | 優良 | v0.4 點交核心 6/7 落地，僅剩 D8 預定日前 N 天自動提醒待評估。 |
 
-**總評：6.0 / 10（MVP 可運作；優先補安全與可維護性）。**
+**總評：6.0 / 10 → 8.6 / 10（已達穩定營運基線；剩餘為選配分頁／CI／D8 自動提醒）。**
 
 ---
 
