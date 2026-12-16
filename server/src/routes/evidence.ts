@@ -23,7 +23,7 @@ router.get("/:id/file", (req, res) => {
      JOIN cases c ON c.id = el.target_id
      WHERE e.id = ? AND e.voided = 0
      LIMIT 1`,
-  ).get(req.params.id) as any;
+  ).get(req.params.id) as { storage_path: string; mime_type: string | null; responsible_engineer_id: string | null; case_id: string; visibility: string | null } | undefined;
   if (!row) return res.status(404).json({ error: "not_found" });
   const allowed = viewer.role === "admin" || viewer.role === "pm" ||
     (!viewer.external && viewer.role === "engineer" && row.responsible_engineer_id === viewer.actor) ||
@@ -58,12 +58,12 @@ router.post("/upload", upload.single("file"), requireActorOrGuestCase((req) => S
   const phase = VALID_PHASES.has(rawPhase) ? rawPhase : "other";
   const isRepresentative = req.body?.is_representative === "true" || req.body?.is_representative === "1";
   const caption = req.body?.caption ? String(req.body.caption) : null;
-  const uploadedBy: string = (req as any).actorInfo.actor;
+  const uploadedBy = actorFromRequest(req)!.actor;
 
   if (!f) return res.status(400).json({ error: "no_file" });
   if (!caseId) return res.status(400).json({ error: "validation_failed", message: "case_id required" });
 
-  const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(caseId) as any;
+  const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(caseId) as { id: string; status: string; tenant_id: string } | undefined;
   if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
   if (c.status === "externally_closed" || c.status === "merged") {
     return res.status(409).json({ error: "case_locked", message: "已外部結案或合併，不可上傳照片" });
@@ -131,7 +131,7 @@ router.patch("/:id/link", requireActor, (req, res) => {
   const caseId = String(p.case_id ?? "");
   if (!caseId) return res.status(422).json({ error: "validation_failed", message: "case_id required" });
 
-  const c = db.prepare("SELECT status FROM cases WHERE id = ?").get(caseId) as any;
+  const c = db.prepare("SELECT status FROM cases WHERE id = ?").get(caseId) as { status: string } | undefined;
   if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
   if (c.status === "externally_closed" || c.status === "merged") {
     return res.status(409).json({ error: "case_locked", message: "已外部結案或合併，不可修改照片" });
@@ -139,7 +139,7 @@ router.patch("/:id/link", requireActor, (req, res) => {
 
   const link = db
     .prepare("SELECT * FROM evidence_links WHERE evidence_id = ? AND target_type = 'case' AND target_id = ? AND removed_at IS NULL")
-    .get(evidenceId, caseId) as any;
+    .get(evidenceId, caseId) as { phase: string; evidence_id: string; is_representative: number; caption: string | null } | undefined;
   if (!link) return res.status(404).json({ error: "not_found", message: "evidence link not found" });
 
   const nextPhase = p.phase !== undefined && VALID_PHASES.has(p.phase) ? p.phase : link.phase;
@@ -151,7 +151,7 @@ router.patch("/:id/link", requireActor, (req, res) => {
   ).run(nextPhase, nextRep, nextCaption, evidenceId, caseId);
 
   if (nextPhase !== link.phase) {
-    const actor: string = (req as any).actorInfo.actor;
+    const actor = actorFromRequest(req)!.actor;
     audit(actor, "evidence", caseId, "evidence_phase_change", link.phase, nextPhase, evidenceId);
   }
 
@@ -167,15 +167,15 @@ router.post("/:id/void", requireActor, (req, res) => {
   const reason = String(p.reason ?? "").trim();
   if (!reason) return res.status(422).json({ error: "validation_failed", message: "作廢需填理由" });
 
-  const ev = db.prepare("SELECT * FROM evidences WHERE id = ?").get(evidenceId) as any;
+  const ev = db.prepare("SELECT * FROM evidences WHERE id = ?").get(evidenceId) as { id: string; voided: number } | undefined;
   if (!ev) return res.status(404).json({ error: "not_found" });
 
   const link = db
     .prepare("SELECT target_id FROM evidence_links WHERE evidence_id = ? AND target_type = 'case' AND removed_at IS NULL")
-    .get(evidenceId) as any;
+    .get(evidenceId) as { target_id: string } | undefined;
 
   const now = ts();
-  const actor: string = (req as any).actorInfo.actor;
+  const actor = actorFromRequest(req)!.actor;
   db.prepare("UPDATE evidences SET voided = 1, void_reason = ?, updated_at = ? WHERE id = ?").run(reason, now, evidenceId);
   audit(actor, "evidence", link?.target_id ?? evidenceId, "evidence_void", "active", "voided", reason);
 
@@ -191,14 +191,14 @@ router.post("/:id/unlink", requireActor, (req, res) => {
 
   const link = db
     .prepare("SELECT * FROM evidence_links WHERE evidence_id = ? AND target_type = 'case' AND target_id = ? AND removed_at IS NULL")
-    .get(evidenceId, caseId) as any;
+    .get(evidenceId, caseId) as { phase: string; evidence_id: string; is_representative: number; caption: string | null } | undefined;
   if (!link) return res.status(404).json({ error: "not_found" });
   if (link.is_representative === 1) {
     return res.status(409).json({ error: "representative_photo", message: "代表照片須先取消代表才能移除" });
   }
 
   const now = ts();
-  const actor: string = (req as any).actorInfo.actor;
+  const actor = actorFromRequest(req)!.actor;
   db.prepare(
     "UPDATE evidence_links SET removed_at = ?, removed_by = ? WHERE evidence_id = ? AND target_type = 'case' AND target_id = ?",
   ).run(now, actor, evidenceId, caseId);

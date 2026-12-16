@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { db } from "../db.js";
 import { actorFromRequest, requireActor, requireRoles } from "../auth.js";
 import { audit, ts } from "../lib/activity.js";
@@ -18,7 +18,7 @@ import {
 
 export const router = Router();
 
-const actorOf = (req: any): string => req.actorInfo.actor;
+const actorOf = (req: Request): string => actorFromRequest(req)?.actor ?? "";
 
 router.get("/candidates", requireActor, (req, res) => {
   try {
@@ -33,16 +33,16 @@ router.get("/candidates", requireActor, (req, res) => {
 
 router.get("/signers", requireActor, (_req, res) => res.json({ data: getSignerContacts() }));
 
-function requireHandoverVerifier(req: any, res: any, next: any) {
+function requireHandoverVerifier(req: Request, res: Response, next: NextFunction) {
   const info = actorFromRequest(req);
   if (!info) return res.status(401).json({ error: "unauthorized", message: "需登入後使用此操作" });
   const allowed = info.role === "pm" || info.role === "admin" || (info.external && isAssignedToHandover(info.actor, req.params.id));
   if (!allowed) return res.status(403).json({ error: "forbidden", message: "權限不足：僅被指派的點交驗證人可登記結果" });
-  req.actorInfo = info;
+  (req as Request & { actorInfo?: typeof info }).actorInfo = info;
   next();
 }
 
-function handle(res: any, fn: () => unknown) {
+function handle(res: Response, fn: () => unknown) {
   try {
     res.json({ data: fn() });
   } catch (err) {
@@ -58,10 +58,10 @@ router.get("/", requireActor, (req, res) => {
   const viewer = actorFromRequest(req);
   const allRows = db
     .prepare("SELECT * FROM handovers WHERE status != 'cancelled' ORDER BY created_at DESC")
-    .all() as any[];
+    .all() as Array<Record<string, unknown> & { id: string }>;
   const rows = viewer?.external ? allRows.filter((h) => isAssignedToHandover(viewer.actor, h.id)) : allRows;
 
-  const casesByHandover = new Map<string, any[]>();
+  const casesByHandover = new Map<string, Array<Record<string, unknown>>>();
   const allHc = db
     .prepare(
       `SELECT hc.handover_id, hc.in_scope, hc.result, c.status
@@ -69,7 +69,7 @@ router.get("/", requireActor, (req, res) => {
        JOIN cases c ON c.id = hc.case_id
        WHERE hc.in_scope = 1 AND hc.removed_at IS NULL`,
     )
-    .all() as any[];
+    .all() as Array<Record<string, unknown> & { handover_id: string }>;
   for (const row of allHc) {
     const list = casesByHandover.get(row.handover_id) ?? [];
     list.push(row);
@@ -79,7 +79,7 @@ router.get("/", requireActor, (req, res) => {
   const assigneesByHandover = new Map<string, string[]>();
   const allAssignees = db
     .prepare("SELECT handover_id, engineer_id FROM handover_assignees ORDER BY engineer_id")
-    .all() as any[];
+    .all() as Array<{ handover_id: string; engineer_id: string }>;
   for (const row of allAssignees) {
     const list = assigneesByHandover.get(row.handover_id) ?? [];
     list.push(row.engineer_id);
@@ -100,7 +100,7 @@ router.get("/", requireActor, (req, res) => {
     return {
       ...h,
       locations,
-      location_ids: locations.map((l: any) => l.id),
+      location_ids: locations.map((l) => l.id),
       total_cases: total,
       ready_cases: ready,
       passed_cases: passed,
@@ -115,7 +115,7 @@ router.get("/", requireActor, (req, res) => {
 
 // GET /api/handovers/:id - 取得單一點交批次明細
 router.get("/:id", requireActor, (req, res) => {
-  const h = db.prepare("SELECT * FROM handovers WHERE id = ?").get(req.params.id) as any;
+  const h = db.prepare("SELECT * FROM handovers WHERE id = ?").get(req.params.id) as (Record<string, unknown> & { id: string }) | undefined;
   if (!h) return res.status(404).json({ error: "not_found" });
   const viewer = actorFromRequest(req);
   if (viewer?.external && !isAssignedToHandover(viewer.actor, h.id)) {
@@ -135,7 +135,7 @@ router.get("/:id", requireActor, (req, res) => {
   const assignees = (
     db
       .prepare("SELECT engineer_id FROM handover_assignees WHERE handover_id = ? ORDER BY engineer_id")
-      .all(h.id) as any[]
+      .all(h.id) as Array<Record<string, unknown> & { id: string }>
   ).map((a) => a.engineer_id);
 
   const locations = db.prepare(`SELECT l.id, l.name, l.drawing_code FROM handover_locations hl JOIN locations l ON l.id=hl.location_id WHERE hl.handover_id=? AND hl.removed_at IS NULL ORDER BY l.drawing_code,l.name`).all(h.id);
@@ -241,7 +241,7 @@ router.post("/:id/assignees", requireRoles("pm", "admin"), (req, res) => {
 });
 
 // POST /api/handovers/:id/result - 登記點交結果（簽署人必填；通過 -> 外部結案 / 未過 -> 退回處理中）
-const resultHandler = (req: any, res: any) => {
+const resultHandler = (req: Request, res: Response) => {
   handle(res, () => {
     const results = Array.isArray(req.body?.results) ? req.body.results : [];
     const mode = req.body?.mode === "draft" ? "draft" : "complete";
