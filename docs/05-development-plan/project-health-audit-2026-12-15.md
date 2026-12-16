@@ -4,7 +4,7 @@
 
 | 優化類型 | 檔案 | 細節 | 健康度 | 優先程度 | 效益 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 前端頁面拆分 | `client/src/pages/CaseDetail.tsx` | 3,428 行（已清除 16 處 `any` 並抽離 `CaseProgressUpdates.tsx`，仍超 800 行上限）；待續拆：`CaseAuditTimeline`、Modals（L1958+）、`CaseWorkflowSection`、`CaseInfoCard`、`useCaseDetail` | 🔴 進行中 | P0（最高） | 大幅降低修改風險與閱讀成本，方便後續單獨維護各區塊 |
+| 前端頁面拆分 | `client/src/pages/CaseDetail.tsx` | 298 行（原 3,460 行；已清除 16 處 `any`，並抽離 `useCaseDetail`、`constants/caseDetail` 與 21 個 `Case*` 元件，單檔皆 <= 384 行；已驗證並合併回 `main`） | 🟢 健康（已完成） | P0（最高） | 大幅降低修改風險與閱讀成本，方便後續單獨維護各區塊 |
 | 後端分層重構 | `server/src/routes/cases.ts` | 902 行（超過 400 行上限），且含 49 處 `any`；商業邏輯與路由混雜 | 🔴 嚴重超標 | P0（最高） | 抽離至 `services/caseService.ts` 後，路由更乾淨且邏輯可單元測試 |
 | 前端頁面拆分 | `client/src/pages/CaseList.tsx` | 1,177 行（超過 800 行上限），含 2 處 `any` | 🟠 超標 | P1（高） | 拆出篩選列、列表與批次操作後，元件職責更單一 |
 | 前端頁面拆分 | `client/src/pages/AdminSettings.tsx` | 1,024 行（超過 800 行上限），含 2 處 `any` | 🟠 超標 | P1（高） | 依設定頁籤拆分為獨立子元件，減少單檔狀態耦合 |
@@ -16,3 +16,5 @@
 | 權限與稽核檢查 | `server/src/routes/cases.ts`<br>`server/src/routes/evidence.ts` | 需確認所有 `POST`/`PATCH`/`PUT`/`DELETE` 皆掛載 `requireActor` 且不信任 `req.body.changed_by` / `uploaded_by` | ⚪ 待稽核 | P1（高） | 確保資安與操作稽核紀錄不可被前端偽造 |
 | 測試覆蓋率補強 | `server/tests/` | 目前僅 7 個測試（全數通過），核心案件流程缺乏完整整合測試 | 🟡 偏低 | P1（高） | 在重構 `cases.ts` 與 `CaseDetail.tsx` 前建立安全網，避免改壞既有功能 |
 | 建置與基礎檢查 | 全專案 | `typecheck`、`build:server`、`build:client`、`test` 全數通過；無路由內建表違規 | 🟢 健康 | — | 目前可安心進行漸進式重構 |
+| 效能與打包優化 | `client/src/App.tsx` | `vite build` 產出 `index-*.js` 約 829 kB（超過 500 kB 警告）；建議對大型頁面改用 `React.lazy()` + `Suspense` 做路由層級 Code Splitting | 🟡 需改善 | P2（中） | 降低首屏載入體積與等待時間 |
+| 移除硬編碼名單 | `CaseDispatchModal.tsx`<br>`CaseEditProcessingModal.tsx` | 負責工程師下拉選單仍硬編碼 `eng_1`～`eng_5`（初期測試遺留）；應改由 `/api/users` 動態取得 | 🟡 需改善 | P2（中） | 符合 `AGENTS.md` 單一來源規範，人員異動免改前端 |

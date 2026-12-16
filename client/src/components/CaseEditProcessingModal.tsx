@@ -1,0 +1,159 @@
+import { StitchSelect } from "./StitchSelect";
+
+interface ContractorOption {
+  id: string;
+  name: string;
+  contact_name?: string | null;
+  contact_phone?: string | null;
+}
+
+interface CaseEditProcessingModalProps {
+  open: boolean;
+  caseNo: string;
+  busy: boolean;
+  isPM: boolean;
+  contractors: ContractorOption[];
+  editEngineerId: string;
+  onEditEngineerIdChange: (val: string) => void;
+  editContractorPartyId: string;
+  onEditContractorPartyIdChange: (val: string) => void;
+  editContractorContactId: string;
+  onEditContractorContactIdChange: (val: string) => void;
+  editDueDate: string;
+  onEditDueDateChange: (val: string) => void;
+  onClose: () => void;
+  onSave: () => void;
+}
+
+export function CaseEditProcessingModal({
+  open,
+  caseNo,
+  busy,
+  isPM,
+  contractors,
+  editEngineerId,
+  onEditEngineerIdChange,
+  editContractorPartyId,
+  onEditContractorPartyIdChange,
+  editContractorContactId,
+  onEditContractorContactIdChange,
+  editDueDate,
+  onEditDueDateChange,
+  onClose,
+  onSave,
+}: CaseEditProcessingModalProps) {
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-bold text-ink">編輯處理資訊 — {caseNo}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
+          >
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div className="space-y-3 text-sm">
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">
+              負責工程師{!isPM && <span className="ml-1 text-ink-muted font-normal">（僅管理層可調整）</span>}
+            </label>
+            <StitchSelect
+              ariaLabel="負責工程師"
+              value={editEngineerId}
+              onChange={onEditEngineerIdChange}
+              disabled={!isPM}
+              options={[
+                { value: "", label: "未指派" },
+                { value: "eng_1", label: "eng_1（黃俊堅）" },
+                { value: "eng_2", label: "eng_2（黃慶文）" },
+                { value: "eng_3", label: "eng_3（張豪顯）" },
+                { value: "eng_4", label: "eng_4（林志明）" },
+                { value: "eng_5", label: "eng_5（陳冠宇）" },
+                ...(editEngineerId &&
+                !["eng_1", "eng_2", "eng_3", "eng_4", "eng_5"].includes(editEngineerId)
+                  ? [{ value: editEngineerId, label: editEngineerId }]
+                  : []),
+              ]}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">承攬商</label>
+            <StitchSelect
+              ariaLabel="承攬商"
+              value={editContractorPartyId}
+              onChange={(nextId) => {
+                onEditContractorPartyIdChange(nextId);
+                const matched = contractors.find((o) => o.id === nextId || o.name === nextId);
+                if (!nextId) {
+                  onEditContractorContactIdChange("");
+                } else if (matched) {
+                  const contactParts = [
+                    matched.contact_name?.trim(),
+                    matched.contact_phone?.trim(),
+                  ].filter(Boolean);
+                  onEditContractorContactIdChange(contactParts.join(" / "));
+                }
+              }}
+              options={[
+                { value: "", label: "未指定" },
+                ...contractors.map((o) => ({ value: o.id, label: o.name })),
+                ...(editContractorPartyId &&
+                !contractors.some((o) => o.id === editContractorPartyId || o.name === editContractorPartyId)
+                  ? [{ value: editContractorPartyId, label: editContractorPartyId }]
+                  : []),
+              ]}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">承攬負責人 / 聯繫方式</label>
+            <input
+              value={editContractorContactId}
+              onChange={(e) => onEditContractorContactIdChange(e.target.value)}
+              placeholder="承攬負責人姓名或電話"
+              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">預計改善日</label>
+            <input
+              type="date"
+              value={editDueDate}
+              onChange={(e) => onEditDueDateChange(e.target.value)}
+              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+            />
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onSave}
+            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+          >
+            儲存變更
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

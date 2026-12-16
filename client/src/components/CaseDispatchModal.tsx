@@ -1,0 +1,200 @@
+import type { FormEvent } from "react";
+import { StitchSelect } from "./StitchSelect";
+
+interface ContractorOption {
+  id: string;
+  name: string;
+}
+
+interface CaseDispatchModalProps {
+  open: boolean;
+  caseNo: string;
+  status: string;
+  busy: boolean;
+  contractors: ContractorOption[];
+  trades: readonly string[];
+  symptoms: readonly string[];
+  assignEng: string;
+  onAssignEngChange: (val: string) => void;
+  assignContractor: string;
+  onAssignContractorChange: (val: string) => void;
+  assignTrade: string;
+  onAssignTradeChange: (val: string) => void;
+  assignSymptom: string;
+  onAssignSymptomChange: (val: string) => void;
+  assignDue: string;
+  onAssignDueChange: (val: string) => void;
+  assignPriority: string;
+  onAssignPriorityChange: (val: string) => void;
+  assignNote: string;
+  onAssignNoteChange: (val: string) => void;
+  onClose: () => void;
+  onSubmit: (e: FormEvent) => void;
+}
+
+export function CaseDispatchModal({
+  open,
+  caseNo,
+  status,
+  busy,
+  contractors,
+  trades,
+  symptoms,
+  assignEng,
+  onAssignEngChange,
+  assignContractor,
+  onAssignContractorChange,
+  assignTrade,
+  onAssignTradeChange,
+  assignSymptom,
+  onAssignSymptomChange,
+  assignDue,
+  onAssignDueChange,
+  assignPriority,
+  onAssignPriorityChange,
+  assignNote,
+  onAssignNoteChange,
+  onClose,
+  onSubmit,
+}: CaseDispatchModalProps) {
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={onSubmit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+      >
+        <h3 className="text-lg font-bold text-ink">
+          {status === "processing"
+            ? `變更派工設定 — ${caseNo}`
+            : `工程主管確認簽核進入追蹤 — ${caseNo}`}
+        </h3>
+        <div className="space-y-3 text-sm">
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">
+              負責工程師 <span className="text-danger">*</span>
+            </label>
+            <StitchSelect
+              ariaLabel="負責工程師"
+              value={assignEng}
+              onChange={onAssignEngChange}
+              options={[
+                { value: "eng_1", label: "eng_1（黃俊堅）" },
+                { value: "eng_2", label: "eng_2（黃慶文）" },
+                { value: "eng_3", label: "eng_3（張豪顯）" },
+                { value: "eng_4", label: "eng_4（林志明）" },
+                { value: "eng_5", label: "eng_5（陳冠宇）" },
+              ]}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">
+              承攬商 <span className="text-danger">*</span>
+            </label>
+            <StitchSelect
+              ariaLabel="承攬商"
+              value={assignContractor}
+              onChange={onAssignContractorChange}
+              options={[
+                { value: "", label: "未指定" },
+                ...contractors.map((o) => ({ value: o.id, label: o.name })),
+                ...(assignContractor &&
+                !contractors.some((o) => o.id === assignContractor || o.name === assignContractor)
+                  ? [{ value: assignContractor, label: assignContractor }]
+                  : []),
+              ]}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1">工種分類</label>
+              <StitchSelect
+                ariaLabel="工種分類"
+                value={assignTrade}
+                onChange={onAssignTradeChange}
+                options={[
+                  { value: "", label: "不變更" },
+                  ...trades.map((t) => ({ value: t, label: t })),
+                ]}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1">現象</label>
+              <StitchSelect
+                ariaLabel="現象"
+                value={assignSymptom}
+                onChange={onAssignSymptomChange}
+                options={[
+                  { value: "", label: "不變更" },
+                  ...symptoms.map((s) => ({ value: s, label: s })),
+                ]}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1">
+                預計改善日 <span className="text-danger">*</span>
+              </label>
+              <input
+                type="date"
+                required={status !== "processing"}
+                value={assignDue}
+                onChange={(e) => onAssignDueChange(e.target.value)}
+                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1">優先級</label>
+              <StitchSelect
+                ariaLabel="優先級"
+                value={assignPriority}
+                onChange={onAssignPriorityChange}
+                options={[
+                  { value: "urgent", label: "急" },
+                  { value: "general", label: "一般" },
+                  { value: "low", label: "低" },
+                ]}
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">
+              {status === "processing" ? "變更說明（選填）" : "簽核意見（選填）"}
+            </label>
+            <input
+              type="text"
+              value={assignNote}
+              onChange={(e) => onAssignNoteChange(e.target.value)}
+              placeholder="例：確認列入本週追蹤改善"
+              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
+            />
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+          >
+            取消
+          </button>
+          <button
+            type="submit"
+            disabled={busy}
+            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold"
+          >
+            確認派工
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

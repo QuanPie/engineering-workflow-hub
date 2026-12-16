@@ -1,0 +1,82 @@
+import type { FormEvent } from "react";
+
+interface CaseRejectModalProps {
+  rejectMode: "return" | "void" | null;
+  caseNo: string;
+  busy: boolean;
+  rejectReason: string;
+  onRejectReasonChange: (val: string) => void;
+  onClose: () => void;
+  onSubmit: (e: FormEvent) => void;
+}
+
+export function CaseRejectModal({
+  rejectMode,
+  caseNo,
+  busy,
+  rejectReason,
+  onRejectReasonChange,
+  onClose,
+  onSubmit,
+}: CaseRejectModalProps) {
+  if (!rejectMode) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={onSubmit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+      >
+        <h3 className={`text-lg font-bold ${rejectMode === "void" ? "text-danger" : "text-warning"}`}>
+          {rejectMode === "void" ? `確認作廢案件 — ${caseNo}` : `退回通報補件 — ${caseNo}`}
+        </h3>
+        <p className="text-xs text-ink-muted">
+          {rejectMode === "void"
+            ? "作廢為不可逆終態：完成後本案將鎖定為唯讀，不進入工程追蹤。"
+            : "退回後將通知原通報人補齊照片或資訊，補件後再由工程主管重新簽核。"}
+        </p>
+        <div>
+          <label className="block text-xs font-semibold text-ink mb-1">
+            {rejectMode === "void" ? "作廢原因 *" : "退回原因 *"}
+          </label>
+          <textarea
+            rows={3}
+            required
+            value={rejectReason}
+            onChange={(e) => onRejectReasonChange(e.target.value)}
+            placeholder={
+              rejectMode === "void"
+                ? "例：誤報、非本工程契約範圍、重複誤建"
+                : "例：現場照片模糊無法辨識位置，請重拍"
+            }
+            className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-sm focus:border-primary focus:outline-none"
+          />
+        </div>
+        <div className="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+          >
+            取消
+          </button>
+          <button
+            type="submit"
+            disabled={busy || !rejectReason.trim()}
+            className={`px-4 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-50 ${
+              rejectMode === "void" ? "bg-danger hover:opacity-90" : "bg-warning hover:opacity-90"
+            }`}
+          >
+            {rejectMode === "void" ? "確認作廢" : "確認退回"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

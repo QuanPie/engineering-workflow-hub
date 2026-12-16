@@ -1,0 +1,270 @@
+import { useState } from "react";
+import type { CaseBlockerItem, CaseDetail } from "../types";
+
+interface CaseAuditTimelineProps {
+  caseData: CaseDetail;
+  activeBlockers: CaseBlockerItem[];
+  isInternalSelfClose: boolean;
+  statusLabel: Record<string, string>;
+}
+
+const KEY_AUDIT_ACTIONS = new Set([
+  "created",
+  "imported",
+  "manager_approve_tracking",
+  "manager_reject_return",
+  "manager_void_case",
+  "blocker_start",
+  "blocker_end",
+  "return",
+  "internal_close",
+  "handover_pass",
+  "handover_fail",
+  "status",
+  "status_change",
+]);
+
+function formatAuditActionLabel(
+  log: NonNullable<CaseDetail["audit_logs"]>[number],
+  statusLabel: Record<string, string>
+): string {
+  switch (log.action) {
+    case "imported":
+      return "Google Sheet 匯入建案";
+    case "created":
+      return "通報建案";
+    case "status":
+    case "status_change":
+      return `狀態變更：${log.old_value ? (statusLabel[log.old_value] ?? log.old_value) : "—"} → ${log.new_value ? (statusLabel[log.new_value] ?? log.new_value) : "—"}`;
+    case "manager_approve_tracking":
+      return `工程主管確認簽核進入追蹤（指派：${log.new_value ?? "—"}）`;
+    case "manager_reject_return":
+      return "簽核退回補件";
+    case "manager_void_case":
+      return "工程主管作廢案件";
+    case "assign":
+      return `變更派工設定（${log.new_value ?? "—"}）`;
+    case "blocker_start":
+      return `登記卡關：${log.new_value ?? ""}`;
+    case "blocker_end":
+      return `解除卡關：${log.old_value ?? ""}`;
+    case "internal_close":
+      return `內部結案（原因：${log.new_value ?? "—"}）`;
+    case "return":
+      return "內部退回重工（Rework）";
+    case "handover_pass":
+      return "外部點交通過（結案鎖定）";
+    case "handover_fail":
+      return "外部點交未過（退回重工）";
+    case "handover_added":
+      return "加入點交批次";
+    case "handover_removed":
+      return "移出點交批次";
+    case "handover_cancelled":
+      return "所屬點交批次已取消";
+    case "evidence_upload":
+      return "上傳照片證據";
+    case "visibility_change":
+      return `可見範圍變更：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
+    case "location_attach":
+      return "綁定正式區域";
+    default:
+      return log.action;
+  }
+}
+
+export function CaseAuditTimeline({
+  caseData: c,
+  activeBlockers,
+  isInternalSelfClose,
+  statusLabel,
+}: CaseAuditTimelineProps) {
+  const [blockerDetailOpen, setBlockerDetailOpen] = useState(false);
+  const [auditFilter, setAuditFilter] = useState<"all" | "key">("all");
+
+  // 補齊匯入或既有案件的基準建案／結案紀錄，確保每筆案件都有完整生命週期軌跡
+  const rawLogs = [...(c.audit_logs ?? [])];
+  const hasCreated = rawLogs.some((l) => l.action === "created" || l.action === "imported");
+  const syntheticLogs: NonNullable<CaseDetail["audit_logs"]> = [];
+
+  if (c.externally_closed_at && !rawLogs.some((l) => l.action === "handover_pass")) {
+    syntheticLogs.push({
+      id: `syn_ext_${c.id}`,
+      action: "handover_pass",
+      actor_id: "system",
+      occurred_at: c.externally_closed_at,
+      reason: c.source_batch_id ? "外部點交結案（匯入紀錄）" : null,
+    });
+  }
+  if (c.internally_closed_at && !rawLogs.some((l) => l.action === "internal_close")) {
+    syntheticLogs.push({
+      id: `syn_int_${c.id}`,
+      action: "internal_close",
+      actor_id: "system",
+      new_value: c.cause_id ?? "已驗收",
+      occurred_at: c.internally_closed_at,
+    });
+  }
+  if (c.submitted_at && !rawLogs.some((l) => l.new_value === "submitted")) {
+    syntheticLogs.push({
+      id: `syn_sub_${c.id}`,
+      action: "status_change",
+      old_value: "processing",
+      new_value: "submitted",
+      actor_id: c.responsible_engineer_id ?? "engineer",
+      occurred_at: c.submitted_at,
+    });
+  }
+  if (!hasCreated) {
+    syntheticLogs.push({
+      id: `syn_create_${c.id}`,
+      action: c.source_batch_id ? "imported" : "created",
+      actor_id: c.entered_by ?? (c.source_batch_id ? "Google Sheet 匯入" : c.reporter_party_id ?? "system"),
+      occurred_at: c.reported_at ?? c.created_at ?? "",
+      reason: c.source_batch_id ? "由 Google Sheet 匯入建案" : null,
+    });
+  }
+
+  const fullLogs = [...rawLogs, ...syntheticLogs].sort((a, b) =>
+    String(b.occurred_at ?? "").localeCompare(String(a.occurred_at ?? ""))
+  );
+  const filteredLogs =
+    auditFilter === "all" ? fullLogs : fullLogs.filter((log) => KEY_AUDIT_ACTIONS.has(log.action));
+
+  const hasActiveBlocker = activeBlockers.length > 0;
+  const primaryBlocker = activeBlockers[0];
+  const isReturnedTriage = c.status === "returned_triage";
+
+  const currentStageSummary =
+    c.status === "voided"
+      ? "已作廢（終態）"
+      : c.status === "merged"
+        ? "已合併（終態）"
+        : isReturnedTriage
+          ? "[1] 審核退回補件"
+          : c.status === "new" || c.status === "pending_triage"
+            ? "[1] 審核進入（待主管簽核）"
+            : c.status === "processing"
+              ? hasActiveBlocker
+                ? `[2] 處理中／${primaryBlocker?.reason_category || "卡關中"}`
+                : "[2] 處理中（現場追蹤）"
+              : c.status === "submitted"
+                ? "[3] 待內部驗證"
+                : isInternalSelfClose
+                  ? "[4] 內部結案（終態）"
+                  : c.status === "internally_closed"
+                    ? "[4] 內部結案 → 待外部點交"
+                    : "[5] 外部點交結案";
+
+  return (
+    <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary text-[20px]">history</span>
+          <span>案件進程與稽核軌跡（{fullLogs.length}）</span>
+        </h2>
+        <div className="inline-flex rounded-lg border border-border bg-surface-muted/60 p-0.5 text-[11px]">
+          <button
+            type="button"
+            onClick={() => setAuditFilter("all")}
+            className={`px-2 py-1 rounded-md font-medium transition-colors ${
+              auditFilter === "all" ? "bg-primary text-white" : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            全部
+          </button>
+          <button
+            type="button"
+            onClick={() => setAuditFilter("key")}
+            className={`px-2 py-1 rounded-md font-medium transition-colors ${
+              auditFilter === "key" ? "bg-primary text-white" : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            關鍵簽核與卡關
+          </button>
+        </div>
+      </div>
+
+      {/* 合併後的單一「目前階段 ＋ 卡關可收合詳情」卡片 */}
+      <div
+        className={`rounded-lg border overflow-hidden ${
+          hasActiveBlocker ? "border-orange-300 bg-orange-50/50" : "border-border/60 bg-surface-muted/70"
+        }`}
+      >
+        <div
+          onClick={() => {
+            if (hasActiveBlocker) setBlockerDetailOpen((v) => !v);
+          }}
+          className={`flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 ${
+            hasActiveBlocker ? "cursor-pointer hover:bg-orange-50" : ""
+          }`}
+        >
+          <span className="font-semibold text-ink">
+            目前階段：
+            <span className={hasActiveBlocker ? "text-orange-700" : "text-primary"}>
+              {currentStageSummary}
+            </span>
+          </span>
+          {hasActiveBlocker && (
+            <span className="text-[11px] font-semibold text-orange-700 inline-flex items-center gap-0.5">
+              <span>{blockerDetailOpen ? "收合卡關詳情" : `檢視卡關詳情 (${activeBlockers.length})`}</span>
+              <span className="material-symbols-outlined !text-[15px]">
+                {blockerDetailOpen ? "expand_less" : "expand_more"}
+              </span>
+            </span>
+          )}
+        </div>
+
+        {hasActiveBlocker && blockerDetailOpen && (
+          <div className="px-3 pb-3 pt-2 space-y-2 border-t border-orange-200/80 text-xs">
+            {activeBlockers.map((b) => (
+              <div key={b.id} className="space-y-1">
+                <div className="font-semibold text-ink">
+                  原因：{b.reason_category}
+                  {b.note && <span className="font-normal text-ink-muted ml-1.5">（{b.note}）</span>}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
+                  <span>卡在：{b.blocked_by_party_id || b.blocked_by_trade_id || "—"}</span>
+                  <span className="font-mono-num">
+                    預計可開始日：{b.expected_resume_date ? String(b.expected_resume_date).slice(0, 10) : "—"}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 統一黑色精簡稽核軌跡（含建案與匯入基準紀錄） */}
+      <ul className="divide-y divide-border/60 text-sm max-h-80 overflow-y-auto pr-1">
+        {filteredLogs.map((log) => {
+          const isBlockerLog = log.action === "blocker_start" || log.action === "blocker_end";
+          const actionLabel = formatAuditActionLabel(log, statusLabel);
+
+          return (
+            <li
+              key={log.id}
+              onClick={() => {
+                if (isBlockerLog && activeBlockers.length > 0) setBlockerDetailOpen(true);
+              }}
+              className={`py-2.5 flex items-baseline justify-between gap-3 ${
+                isBlockerLog && activeBlockers.length > 0
+                  ? "cursor-pointer hover:bg-surface-muted/60 rounded px-1 -mx-1"
+                  : ""
+              }`}
+            >
+              <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
+                <div className="text-ink">{actionLabel}</div>
+                {log.reason && <div className="text-xs text-ink-muted mt-0.5">說明：{log.reason}</div>}
+              </div>
+              <span className="text-xs font-mono-num text-ink-muted shrink-0">
+                {log.actor_id} · {String(log.occurred_at).slice(0, 16)}
+              </span>
+            </li>
+          );
+        })}
+        {filteredLogs.length === 0 && <li className="py-3 text-xs text-ink-muted">尚無稽核紀錄</li>}
+      </ul>
+    </div>
+  );
+}
