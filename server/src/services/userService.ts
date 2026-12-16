@@ -27,7 +27,7 @@ export class UserError extends Error {
 }
 
 const ROLES: Role[] = ["admin", "pm", "engineer", "third_party"];
-const SEED_PASSWORD = "123456";
+const SEED_PASSWORD = process.env.SEED_PASSWORD || "123456";
 const MIN_PASSWORD_LENGTH = 6;
 
 export function hashPassword(password: string): string {
@@ -128,7 +128,7 @@ export function listUsers() {
     .all();
 }
 
-export function createUser(input: any) {
+export function createUser(input: Record<string, unknown>) {
   const loginId = String(input.login_id ?? "").trim();
   const name = String(input.display_name ?? "").trim();
   if (!loginId || !name) throw new UserError(422, "validation_failed", "姓名與帳號必填");
@@ -154,7 +154,7 @@ export function createUser(input: any) {
   return id;
 }
 
-export function updateUser(id: string, input: any, actor: string) {
+export function updateUser(id: string, input: Record<string, unknown>, actor: string) {
   const user = findUserById(id);
   if (!user) throw new UserError(404, "not_found", "使用者不存在");
   const role = input.role === undefined ? user.role : assertRole(input.role);

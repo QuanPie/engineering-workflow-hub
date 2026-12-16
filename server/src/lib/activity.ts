@@ -69,10 +69,10 @@ export function getLastActivityMap(): Map<string, string> {
     if (!prev || t > prev) map.set(caseId, t);
   };
 
-  for (const r of db.prepare("SELECT id, created_at FROM cases").all() as any[]) {
+  for (const r of db.prepare("SELECT id, created_at FROM cases").all() as Array<{ id: string; created_at: string }>) {
     bump(r.id, r.created_at);
   }
-  for (const r of db.prepare("SELECT case_id, MAX(created_at) AS t FROM case_updates GROUP BY case_id").all() as any[]) {
+  for (const r of db.prepare("SELECT case_id, MAX(created_at) AS t FROM case_updates GROUP BY case_id").all() as Array<{ case_id: string; t: string }>) {
     bump(r.case_id, r.t);
   }
   for (const r of db
@@ -81,7 +81,7 @@ export function getLastActivityMap(): Map<string, string> {
        FROM evidence_links el JOIN evidences e ON e.id = el.evidence_id
        WHERE el.target_type = 'case' GROUP BY el.target_id`,
     )
-    .all() as any[]) {
+    .all() as Array<{ case_id: string; t: string }>) {
     bump(r.case_id, r.t);
   }
   for (const r of db
@@ -89,12 +89,12 @@ export function getLastActivityMap(): Map<string, string> {
       `SELECT case_id, MAX(COALESCE(ended_at, started_at, created_at)) AS t
        FROM case_blockers GROUP BY case_id`,
     )
-    .all() as any[]) {
+    .all() as Array<{ case_id: string; t: string }>) {
     bump(r.case_id, r.t);
   }
   for (const r of db
     .prepare("SELECT case_id, MAX(changed_at) AS t FROM case_status_history GROUP BY case_id")
-    .all() as any[]) {
+    .all() as Array<{ case_id: string; t: string }>) {
     bump(r.case_id, r.t);
   }
 
@@ -123,7 +123,7 @@ export function getPrimaryLocationMap(): Map<string, string> {
        WHERE cl.removed_at IS NULL
        ORDER BY cl.is_primary DESC`,
     )
-    .all() as any[];
+    .all() as Array<{ case_id: string; name: string }>;
   for (const r of rows) {
     if (!map.has(r.case_id)) map.set(r.case_id, r.name);
   }
@@ -146,7 +146,7 @@ export function getPrimaryLocationMetaMap(): Map<string, PrimaryLocationMeta> {
        WHERE cl.removed_at IS NULL
        ORDER BY cl.is_primary DESC`,
     )
-    .all() as any[];
+    .all() as Array<{ case_id: string; name: string; drawing_code: string | null; aliases: string | null }>;
   for (const r of rows) {
     if (!map.has(r.case_id)) {
       map.set(r.case_id, {
@@ -163,7 +163,7 @@ export function getActiveBlockerCountMap(): Map<string, number> {
   const map = new Map<string, number>();
   const rows = db
     .prepare("SELECT case_id, COUNT(*) AS cnt FROM case_blockers WHERE ended_at IS NULL GROUP BY case_id")
-    .all() as any[];
+    .all() as Array<{ case_id: string; cnt: number }>;
   for (const r of rows) map.set(r.case_id, Number(r.cnt));
   return map;
 }
@@ -178,7 +178,7 @@ export function getEvidenceCountsMap(): Map<string, { before: number; during: nu
        WHERE el.target_type = 'case' AND el.removed_at IS NULL AND e.voided = 0
        GROUP BY el.target_id, el.phase`,
     )
-    .all() as any[];
+    .all() as Array<{ case_id: string; phase: string | null; cnt: number }>;
   for (const r of rows) {
     const cur = map.get(r.case_id) ?? { before: 0, during: 0, after: 0, other: 0 };
     if (r.phase === "before" || r.phase === "during" || r.phase === "after" || r.phase === "other") {

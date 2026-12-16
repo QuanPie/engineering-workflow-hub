@@ -25,7 +25,45 @@ router.get("/stats", requireActor, (_req, res) => {
   const locationMap = getPrimaryLocationMap();
   const blockerCountMap = getActiveBlockerCountMap();
 
-  const allCases = db.prepare("SELECT * FROM cases ORDER BY updated_at DESC").all() as any[];
+interface DashboardCaseRow {
+  id: string;
+  case_no: string;
+  title: string;
+  description: string | null;
+  status: string;
+  category: string;
+  priority: string | null;
+  is_emergency: number;
+  location_id: string | null;
+  assigned_to: string | null;
+  responsible_engineer_id: string | null;
+  contractor_party_id: string | null;
+  visibility: string | null;
+  created_at: string;
+  updated_at: string;
+  due_date: string | null;
+}
+
+interface DashboardHandoverRow {
+  id: string;
+  title: string;
+  status: string;
+  planned_date: string | null;
+  location_id: string | null;
+  [key: string]: string | number | null;
+}
+
+interface DashboardHandoverCaseRow {
+  id: string;
+  handover_id: string;
+  case_id: string;
+  in_scope: number;
+  result: string;
+  status: string;
+  due_date?: string | null;
+}
+
+  const allCases = db.prepare("SELECT * FROM cases ORDER BY updated_at DESC").all() as unknown as DashboardCaseRow[];
   const openRows = allCases.filter((c) => OPEN_STATUSES.includes(c.status));
 
   const byStatus: Record<string, number> = {};
@@ -44,7 +82,7 @@ router.get("/stats", requireActor, (_req, res) => {
 
   // 待我處理 = 待確認 ∪ Submitted 待內部驗證 ∪ 卡關需檢視（去重）
   const pendingIds = new Set<string>();
-  const pendingMe: any[] = [];
+  const pendingMe: DashboardCaseRow[] = [];
   for (const c of [...pendingTriage, ...awaitingInternal, ...needsBlockerReview]) {
     if (pendingIds.has(c.id)) continue;
     pendingIds.add(c.id);
@@ -54,7 +92,7 @@ router.get("/stats", requireActor, (_req, res) => {
   // 預定點交待登記結果 (handovers status = 'planned' and planned_date <= today)
   const plannedHandovers = db
     .prepare("SELECT * FROM handovers WHERE status = 'planned' ORDER BY planned_date ASC")
-    .all() as any[];
+    .all() as DashboardHandoverRow[];
   const pendingHandoverList = plannedHandovers.filter(
     (h) => h.planned_date && String(h.planned_date).slice(0, 10) <= today,
   );
@@ -88,12 +126,12 @@ router.get("/stats", requireActor, (_req, res) => {
   }
 
   const openBlockers = (
-    db.prepare("SELECT COUNT(*) AS n FROM case_blockers WHERE ended_at IS NULL").get() as any
+    db.prepare("SELECT COUNT(*) AS n FROM case_blockers WHERE ended_at IS NULL").get() as { n: number } | undefined
   )?.n;
 
   // 區域點交準備度（真實資料，無資料時回空陣列）
   const plannedIds = plannedHandovers.map((h) => h.id);
-  const handoverCasesMap = new Map<string, any[]>();
+  const handoverCasesMap = new Map<string, DashboardHandoverCaseRow[]>();
   if (plannedIds.length > 0) {
     const placeholders = plannedIds.map(() => "?").join(",");
     const hcRows = db
@@ -102,7 +140,7 @@ router.get("/stats", requireActor, (_req, res) => {
          FROM handover_cases hc JOIN cases c ON c.id = hc.case_id
          WHERE hc.handover_id IN (${placeholders}) AND hc.in_scope = 1 AND hc.removed_at IS NULL`,
       )
-      .all(...plannedIds) as any[];
+      .all(...plannedIds) as unknown as DashboardHandoverCaseRow[];
     for (const row of hcRows) {
       const list = handoverCasesMap.get(row.handover_id) ?? [];
       list.push(row);
@@ -142,7 +180,7 @@ router.get("/stats", requireActor, (_req, res) => {
     };
   });
 
-  const summarizeCase = (c: any) => ({
+  const summarizeCase = (c: DashboardCaseRow) => ({
     id: c.id,
     case_no: c.case_no,
     description: c.description,

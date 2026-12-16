@@ -1,5 +1,6 @@
 import { unlinkSync } from "node:fs";
 import { actorFromRequest, requireActor } from "../auth.js";
+import type { Request, Response, NextFunction } from "express";
 import { db } from "../db.js";
 
 export const GUEST_ACTOR = "guest_third_party";
@@ -10,7 +11,7 @@ export function isGuestReportCase(caseId: string): boolean {
   );
 }
 
-export function sanitizeGuestCase(body: any) {
+export function sanitizeGuestCase(body: Record<string, unknown>) {
   return {
     description: body.description,
     trade_id: body.trade_id ?? null,
@@ -24,8 +25,8 @@ export function sanitizeGuestCase(body: any) {
   };
 }
 
-export function requireActorOrGuestCase(caseIdOf: (req: any) => string) {
-  return (req: any, res: any, next: any) => {
+export function requireActorOrGuestCase(caseIdOf: (req: Request) => string) {
+  return (req: Request & { file?: { originalname?: string; path?: string } }, res: Response, next: NextFunction) => {
     if (actorFromRequest(req)) return requireActor(req, res, next);
     if (isGuestReportCase(caseIdOf(req))) {
       req.actorInfo = { actor: GUEST_ACTOR, role: "third_party", external: false, display_name: null };

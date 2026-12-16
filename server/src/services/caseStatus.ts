@@ -1,15 +1,16 @@
+import type { SQLInputValue } from "node:sqlite";
 import { db } from "../db.js";
 import { audit, ts } from "../lib/activity.js";
 
 export function updateCaseStatus(caseId: string, toStatus: string, changedBy: string) {
-  const row = db.prepare("SELECT status, case_no FROM cases WHERE id = ?").get(caseId) as any;
-  const fromStatus = row?.status;
+  const row = db.prepare("SELECT status, case_no FROM cases WHERE id = ?").get(caseId) as { status: string; case_no: string } | undefined;
+  const fromStatus = row?.status ?? null;
   if (!row) return null;
   if (fromStatus === toStatus) return row;
 
   const now = ts();
   const extra: string[] = ["status = ?", "updated_at = ?"];
-  const vals: any[] = [toStatus, now];
+  const vals: SQLInputValue[] = [toStatus, now];
   if (toStatus === "submitted") {
     extra.push("submitted_at = ?");
     vals.push(now);
@@ -38,5 +39,5 @@ export function updateCaseStatus(caseId: string, toStatus: string, changedBy: st
   );
 
   audit(changedBy, "case", caseId, "status_change", fromStatus, toStatus, null);
-  return db.prepare("SELECT * FROM cases WHERE id = ?").get(caseId) as any;
+  return db.prepare("SELECT * FROM cases WHERE id = ?").get(caseId) as Record<string, unknown> | undefined;
 }

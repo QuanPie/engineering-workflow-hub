@@ -638,7 +638,7 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm">
-                {emergencies.slice(0, 8).map((c: any) => (
+                {emergencies.slice(0, 8).map((c) => (
                   <tr key={c.id} className="hover:bg-surface-muted/40 transition-colors">
                     <td className="py-3 px-4 font-mono-num font-medium text-primary">
                       <Link to={`/cases/${c.id}`} className="hover:underline">
@@ -715,7 +715,7 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="space-y-2.5">
-                {handovers.map((h: any) => {
+                {handovers.map((h) => {
                   const isOverdue = Boolean(h.planned_date && String(h.planned_date).slice(0, 10) < today);
                   return (
                     <Link

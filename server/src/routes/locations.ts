@@ -12,10 +12,10 @@ router.get("/locations", requireActor, (req, res) => {
   const rows = projectId
     ? (db
         .prepare("SELECT * FROM locations WHERE project_id = ? ORDER BY COALESCE(drawing_code, ''), name")
-        .all(projectId) as any[])
+        .all(projectId) as Array<Record<string, unknown>>)
     : (db
         .prepare("SELECT * FROM locations ORDER BY COALESCE(drawing_code, ''), name")
-        .all() as any[]);
+        .all() as Array<Record<string, unknown>>);
   res.json({ data: rows });
 });
 
@@ -34,7 +34,7 @@ router.post("/locations", requireRoles("pm", "admin"), (req, res) => {
   const projectId = p.project_id ?? "t_demo";
   const dup = db
     .prepare("SELECT id, drawing_code, name FROM locations WHERE UPPER(drawing_code) = UPPER(?) LIMIT 1")
-    .get(drawingCode) as any;
+    .get(drawingCode) as { id: string; drawing_code: string; name: string } | undefined;
   if (dup) {
     return res.status(409).json({
       error: "duplicate_location",
@@ -59,7 +59,7 @@ router.post("/locations", requireRoles("pm", "admin"), (req, res) => {
     now,
     now,
   );
-  const actor: string = (req as any).actorInfo.actor;
+  const actor: string = req.actorInfo?.actor ?? "system";
   audit(actor, "location", id, "location_create", null, `${drawingCode} ${name}`, null);
   res.status(201).json({
     data: {
@@ -79,7 +79,7 @@ router.post("/locations", requireRoles("pm", "admin"), (req, res) => {
 // PATCH /api/locations/:id — 更新區域名稱、別稱或類型（僅 PM／管理員）
 router.patch("/locations/:id", requireRoles("pm", "admin"), (req, res) => {
   const { id } = req.params;
-  const existing = db.prepare("SELECT * FROM locations WHERE id = ?").get(id) as any;
+  const existing = db.prepare("SELECT * FROM locations WHERE id = ?").get(id) as Record<string, string | number | null> | undefined;
   if (!existing) {
     return res.status(404).json({ error: "not_found", message: "找不到該區域" });
   }
@@ -99,7 +99,7 @@ router.patch("/locations/:id", requireRoles("pm", "admin"), (req, res) => {
     now,
     id,
   );
-  const actor: string = (req as any).actorInfo.actor;
+  const actor: string = req.actorInfo?.actor ?? "system";
   audit(
     actor,
     "location",
@@ -130,7 +130,7 @@ router.post("/cases/:id/locations", requireActorOrGuestCase((req) => req.params.
      ON CONFLICT(case_id, location_id)
      DO UPDATE SET is_primary = excluded.is_primary, removed_at = NULL, removed_by = NULL`,
   ).run(id, locId, isPrimary);
-  const actor: string = (req as any).actorInfo.actor;
+  const actor: string = req.actorInfo?.actor ?? "system";
   audit(actor, "case_location", id, "location_attach", null, locId, null);
   res.json({ data: { case_id: id, location_id: locId, is_primary: isPrimary } });
 });

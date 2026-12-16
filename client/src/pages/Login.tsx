@@ -55,8 +55,8 @@ export default function Login() {
       const actorId = account.trim() || role;
       const r = await login(actorId, password);
       redirectByRole(r.role);
-    } catch (e: any) {
-      setErr(String(e?.message ?? e));
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : String(e));
     }
     setBusy(false);
   };
@@ -245,8 +245,8 @@ export default function Login() {
                     try {
                       const res = await login(r.id, QUICK_LOGIN_PASSWORD);
                       redirectByRole(res.role);
-                    } catch (e: any) {
-                      setErr(String(e?.message ?? e));
+                    } catch (e: unknown) {
+                      setErr(e instanceof Error ? e.message : String(e));
                     }
                     setBusy(false);
                   }}
@@ -264,8 +264,8 @@ export default function Login() {
                   try {
                     const res = await login("third_party", QUICK_LOGIN_PASSWORD);
                     redirectByRole(res.role);
-                  } catch (e: any) {
-                    setErr(String(e?.message ?? e));
+                  } catch (e: unknown) {
+                    setErr(e instanceof Error ? e.message : String(e));
                   }
                   setBusy(false);
                 }}

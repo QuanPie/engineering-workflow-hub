@@ -26,7 +26,7 @@ function parseWorkTypes(raw: unknown): string[] {
   return [];
 }
 
-function serializeRow(row: any) {
+function serializeRow(row: Record<string, unknown> | undefined) {
   if (!row) return row;
   return {
     id: row.id,
@@ -73,7 +73,7 @@ router.post("/", requireActor, requireRoles("admin", "pm"), (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(id, name, contactName, contactPhone, JSON.stringify(workTypes), now, now);
 
-  audit("organization", id, "created", "name", null, name, (req as any).actorInfo?.actor ?? "system");
+  audit("organization", id, "created", "name", null, name, req.actorInfo?.actor ?? "system");
   const created = db
     .prepare(`SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at FROM organizations WHERE id = ?`)
     .get(id);
@@ -124,7 +124,7 @@ router.patch("/:id", requireActor, requireRoles("admin", "pm"), (req, res) => {
     `UPDATE organizations SET name = ?, contact_name = ?, contact_phone = ?, work_types = ?, updated_at = ? WHERE id = ?`
   ).run(name, contactName, contactPhone, JSON.stringify(workTypes), now, id);
 
-  audit("organization", id, "updated", "name", existing.name, name, (req as any).actorInfo?.actor ?? "system");
+  audit("organization", id, "updated", "name", existing.name, name, req.actorInfo?.actor ?? "system");
   const updated = db
     .prepare(`SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at FROM organizations WHERE id = ?`)
     .get(id);
@@ -145,6 +145,6 @@ router.delete("/:id", requireActor, requireRoles("admin", "pm"), (req, res) => {
   }
 
   db.prepare(`DELETE FROM organizations WHERE id = ?`).run(id);
-  audit("organization", id, "deleted", "name", existing.name, null, (req as any).actorInfo?.actor ?? "system");
+  audit("organization", id, "deleted", "name", existing.name, null, req.actorInfo?.actor ?? "system");
   return res.json({ ok: true });
 });

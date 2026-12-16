@@ -75,20 +75,16 @@ export function CaseHandoverModal({
             <label className="block text-xs font-semibold text-ink mb-1">
               簽署人 <span className="text-danger">*</span>
             </label>
-            <select
-              required
+            <StitchSelect
+              ariaLabel="簽署人"
               value={handoverSigner}
-              onChange={(e) => onHandoverSignerChange(e.target.value)}
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
-            >
-              <option value="">選擇簽署人</option>
-              {handoverSigners.map((s) => (
-                <option key={s.signer_contact_id} value={s.signer_contact_id}>
-                  {s.name ?? "未命名"}
-                  {s.title ? `（${s.title}）` : ""}
-                </option>
-              ))}
-            </select>
+              onChange={onHandoverSignerChange}
+              placeholder="選擇簽署人"
+              options={handoverSigners.map((s) => ({
+                value: s.signer_contact_id,
+                label: `${s.name ?? "未命名"}${s.title ? `（${s.title}）` : ""}`,
+              }))}
+            />
           </div>
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">點交日期 *</label>
