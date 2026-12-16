@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "../db.js";
-import { requireActor, requireRoles } from "../auth.js";
+import { actorFromRequest, requireActor, requireRoles } from "../auth.js";
 import { ts } from "../lib/activity.js";
 import { sendEmail } from "../services/notifier.js";
 
@@ -8,7 +8,7 @@ export const router = Router();
 
 // GET /api/notification-rules
 router.get("/notification-rules", requireActor, requireRoles("admin", "pm"), (_req, res) => {
-  const rows = db.prepare("SELECT * FROM notification_rules ORDER BY created_at").all() as any[];
+  const rows = db.prepare("SELECT * FROM notification_rules ORDER BY created_at").all() as Array<Record<string, unknown>>;
   res.json({ data: rows });
 });
 
@@ -25,20 +25,21 @@ router.post("/notification-rules", requireActor, requireRoles("admin", "pm"), (r
 
 // GET /api/notifications
 router.get("/", requireActor, (req, res) => {
-  const actor = (req as any).actorInfo.actor as string;
-  const role = (req as any).actorInfo.role as string;
-  const requestedUser = String((req.query as any).user_id ?? actor);
+  const info = actorFromRequest(req)!;
+  const actor = info.actor;
+  const role = info.role;
+  const requestedUser = String(req.query.user_id ?? actor);
   if (requestedUser !== actor && role !== "admin" && role !== "pm") {
     return res.status(403).json({ error: "forbidden", message: "僅能檢視自己的通知" });
   }
-  const { event_type } = req.query as any;
+  const event_type = typeof req.query.event_type === "string" ? req.query.event_type : undefined;
   const where: string[] = [];
-  const params: any[] = [];
+  const params: string[] = [];
   where.push("user_id = ?"); params.push(requestedUser);
   if (event_type) { where.push("event_type = ?"); params.push(event_type); }
   const rows = db
     .prepare(`SELECT * FROM notifications ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY sent_at DESC LIMIT 200`)
-    .all(...params) as any[];
+    .all(...params) as Array<Record<string, unknown>>;
   res.json({ data: rows });
 });
 
@@ -53,7 +54,7 @@ router.post("/", requireActor, async (req, res) => {
   let sent = false;
   let sendReason: string | undefined;
   if ((p.channel ?? "inapp") === "email") {
-    const uc = db.prepare("SELECT * FROM user_channels WHERE user_id = ? ORDER BY created_at DESC LIMIT 1").all(p.user_id ?? "u_1") as any[];
+    const uc = db.prepare("SELECT * FROM user_channels WHERE user_id = ? ORDER BY created_at DESC LIMIT 1").all(p.user_id ?? "u_1") as Array<Record<string, unknown>>;
     const addr = uc[0]?.address ?? p.recipient_email ?? null;
     if (addr) {
       const subject = `[工程專案] 案件通知：${p.event_type ?? "case_submitted"}`;
@@ -69,24 +70,26 @@ router.post("/", requireActor, async (req, res) => {
 
 // GET /api/user-channels?user_id=
 router.get("/user-channels", requireActor, (req, res) => {
-  const actor = (req as any).actorInfo.actor as string;
-  const role = (req as any).actorInfo.role as string;
-  const userId = String((req.query as any).user_id ?? actor);
+  const info = actorFromRequest(req)!;
+  const actor = info.actor;
+  const role = info.role;
+  const userId = String(req.query.user_id ?? actor);
   if (userId !== actor && role !== "admin" && role !== "pm") {
     return res.status(403).json({ error: "forbidden", message: "僅能檢視自己的通知管道" });
   }
   const rows = db
     .prepare("SELECT * FROM user_channels WHERE user_id = ? ORDER BY created_at")
-    .all(userId) as any[];
+    .all(userId) as Array<Record<string, unknown>>;
   res.json({ data: rows });
 });
 
 // POST /api/user-channels
 router.post("/user-channels", requireActor, (req, res) => {
   const p = req.body ?? {};
-  const actor: string = (req as any).actorInfo.actor;
+  const info = actorFromRequest(req)!;
+  const actor = info.actor;
   const userId = String(p.user_id ?? actor);
-  const role = (req as any).actorInfo.role as string;
+  const role = info.role;
   if (userId !== actor && role !== "admin" && role !== "pm") {
     return res.status(403).json({ error: "forbidden", message: "僅能修改自己的通知管道" });
   }
@@ -110,8 +113,8 @@ router.post("/user-channels", requireActor, (req, res) => {
 
 // POST /api/notifications/digest — 產生每日彙整（MVP stub：查詢待辦並產生通知記錄）
 router.post("/digest", requireActor, (req, res) => {
-  const userId = (req as any).actorInfo.actor as string;
-  const open = db.prepare(`SELECT * FROM cases WHERE status IN ('new','processing','submitted','internally_closed')`).all() as any[];
+  const userId = actorFromRequest(req)!.actor;
+  const open = db.prepare(`SELECT * FROM cases WHERE status IN ('new','processing','submitted','internally_closed')`).all() as Array<{ id: string; due_date: string | null; status: string; case_no: string }>;
   const actionable = open.filter((c) => c.status === "submitted" || c.status === "processing");
   const notifications = actionable.map((c) => ({
     user_id: userId,

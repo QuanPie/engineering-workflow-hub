@@ -21,7 +21,7 @@ export async function api<T>(path: string, opts?: RequestInit): Promise<T> {
     headers.set("Content-Type", "application/json");
   }
   const res = await fetch(path, { ...opts, headers });
-  const data = (await res.json().catch(() => ({}))) as any;
+  const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
   if (!res.ok) {
     if (res.status === 401 && !path.startsWith("/api/auth/login")) {
       localStorage.removeItem("eng_token");
@@ -136,19 +136,19 @@ export const getDashboardStats = async () => {
   return r.data;
 };
 
-export const createCase = (body: any) =>
+export const createCase = (body: Record<string, unknown>) =>
   api<{ data: Case }>("/api/cases", { method: "POST", body: JSON.stringify(body) });
 
-export const assignCase = (id: string, body: any) =>
+export const assignCase = (id: string, body: Record<string, unknown>) =>
   api<{ data: Case }>(`/api/cases/${id}/assign`, { method: "POST", body: JSON.stringify(body) });
 
-export const submitCase = (id: string, body?: any) =>
+export const submitCase = (id: string, body?: Record<string, unknown>) =>
   api<{ data: Case }>(`/api/cases/${id}/submit`, { method: "POST", body: JSON.stringify(body ?? {}) });
 
-export const internalCloseCase = (id: string, body?: any) =>
+export const internalCloseCase = (id: string, body?: Record<string, unknown>) =>
   api<{ data: Case }>(`/api/cases/${id}/internal-close`, { method: "POST", body: JSON.stringify(body ?? {}) });
 
-export const returnCase = (id: string, body: any) =>
+export const returnCase = (id: string, body: Record<string, unknown>) =>
   api<{ data: Case }>(`/api/cases/${id}/return`, { method: "POST", body: JSON.stringify(body) });
 
 export const handoverCase = (
@@ -213,19 +213,19 @@ export const mergeCase = (id: string, body: { duplicate_of_case_id: string }) =>
 export const rejectCase = (id: string, body: { action: "void" | "return"; reason: string }) =>
   api<{ data: Case }>(`/api/cases/${id}/reject`, { method: "POST", body: JSON.stringify(body) });
 
-export const addUpdate = (id: string, body: any) =>
-  api<{ data: any }>(`/api/cases/${id}/updates`, { method: "POST", body: JSON.stringify(body) });
+export const addUpdate = (id: string, body: Record<string, unknown>) =>
+  api<{ data: Record<string, unknown> }>(`/api/cases/${id}/updates`, { method: "POST", body: JSON.stringify(body) });
 
-export const addBlocker = (id: string, body: any) =>
-  api<{ data: any }>(`/api/cases/${id}/blockers`, { method: "POST", body: JSON.stringify(body) });
+export const addBlocker = (id: string, body: Record<string, unknown>) =>
+  api<{ data: Record<string, unknown> }>(`/api/cases/${id}/blockers`, { method: "POST", body: JSON.stringify(body) });
 
-export const endBlocker = (id: string, blockerId: string, body?: any) =>
-  api<{ data: any }>(`/api/cases/${id}/blockers/${blockerId}/end`, {
+export const endBlocker = (id: string, blockerId: string, body?: Record<string, unknown>) =>
+  api<{ data: Record<string, unknown> }>(`/api/cases/${id}/blockers/${blockerId}/end`, {
     method: "POST",
     body: JSON.stringify(body ?? {}),
   });
 
-export const patchCase = (id: string, body: any) =>
+export const patchCase = (id: string, body: Record<string, unknown>) =>
   api<{ data: Case }>(`/api/cases/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export async function uploadEvidence(opts: {
@@ -241,19 +241,19 @@ export async function uploadEvidence(opts: {
   fd.append("phase", opts.phase);
   if (opts.caption) fd.append("caption", opts.caption);
   if (opts.is_representative) fd.append("is_representative", "1");
-  return api<{ data: any }>("/api/evidence/upload", { method: "POST", body: fd });
+  return api<{ data: Record<string, unknown> }>("/api/evidence/upload", { method: "POST", body: fd });
 }
 
 export const updateEvidenceLink = (
   evidenceId: string,
   body: { case_id: string; phase?: string; is_representative?: boolean; caption?: string },
-) => api<{ data: any }>(`/api/evidence/${evidenceId}/link`, { method: "PATCH", body: JSON.stringify(body) });
+) => api<{ data: Record<string, unknown> }>(`/api/evidence/${evidenceId}/link`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const voidEvidence = (evidenceId: string, body: { reason: string }) =>
-  api<{ data: any }>(`/api/evidence/${evidenceId}/void`, { method: "POST", body: JSON.stringify(body) });
+  api<{ data: Record<string, unknown> }>(`/api/evidence/${evidenceId}/void`, { method: "POST", body: JSON.stringify(body) });
 
 export const unlinkEvidence = (evidenceId: string, body: { case_id: string; reason?: string }) =>
-  api<{ data: any }>(`/api/evidence/${evidenceId}/unlink`, { method: "POST", body: JSON.stringify(body) });
+  api<{ data: Record<string, unknown> }>(`/api/evidence/${evidenceId}/unlink`, { method: "POST", body: JSON.stringify(body) });
 
 export const listLocations = async () => {
   const r = await api<{ data: LocationItem[] }>("/api/locations");
@@ -267,7 +267,7 @@ export const updateLocation = (id: string, body: { name?: string; aliases?: stri
   api<{ data: LocationItem }>(`/api/locations/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const attachCaseLocation = (caseId: string, body: { location_id: string; is_primary?: boolean }) =>
-  api<{ data: any }>(`/api/cases/${caseId}/locations`, { method: "POST", body: JSON.stringify(body) });
+  api<{ data: Record<string, unknown> }>(`/api/cases/${caseId}/locations`, { method: "POST", body: JSON.stringify(body) });
 
 export interface ContractorItem {
   id: string;
