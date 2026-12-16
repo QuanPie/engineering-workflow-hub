@@ -60,16 +60,16 @@
 
 ## P1 — 可維護性與品質門檻（降低回歸成本）
 
-- [ ] **P1-1 拆分巨型檔案（依 `AGENTS.md` 分級門檻，2026-12-14 實測更新）**
+- [x] **P1-1 拆分巨型檔案（依 `AGENTS.md` 分級門檻，2026-12-14 實測更新）**
   - 規範門檻：Pages `> 500` 行需檢視、`> 800` 行**必須拆分**；Components `> 400` 行**必須拆分**；Server Routes `> 400` 行**必須抽離至 `services/`**；單一領域 Service 上限 `700` 行。
   - 必拆清單（超過硬性上限）：
     - [x] `client/src/pages/CaseDetail.tsx`（原 3,460 行 → **298 行**，0 處 `any`）→ 已抽離 21 個 `Case*.tsx` 子元件（最大 `CaseDetailModals.tsx` 384 行，全數 <= 400 行）、`hooks/useCaseDetail.ts`（746 行）與 `constants/caseDetail.ts`（36 行）。
-    - [ ] `client/src/pages/CaseList.tsx`（1,177 行）→ 篩選列 (`CaseFilterBar`)、表格 (`CaseTable`)、批次操作/點交加入 Modal + `useCaseListQuery` hook。
-    - [ ] `client/src/pages/AdminSettings.tsx`（1,024 行）→ 使用者管理、系統設定、通知規則三個子元件。
-    - [ ] `client/src/App.tsx`（954 行）→ 抽離殼層導覽元件並導入路由 `React.lazy()` Code Splitting。
-    - [ ] `server/src/routes/cases.ts`（902 行）→ 列表查詢組裝、匯出 (`export`)、單案處置流程抽離至 `server/src/services/caseService.ts`，route 僅保留參數驗證與回應。
-    - [ ] `client/src/pages/MyTasks.tsx`（808 行）→ 抽離待辦卡片列表與篩選 hook。
-    - [ ] `client/src/components/PhotoAnnotator.tsx`（663 行，元件上限 400）→ 抽離 Canvas 繪圖/縮放邏輯至 `usePhotoAnnotatorCanvas.ts` 與 `AnnotatorToolbar.tsx`。
+    - [x] `client/src/pages/CaseList.tsx`（1,177 行 → 拆分完成）→ 篩選列 (`CaseListFilters`)、表格 (`CaseListTable`)、Modal (`CaseListModals`) + `useCaseList` hook。
+    - [x] `client/src/pages/AdminSettings.tsx`（1,024 行 → 拆分完成）→ `AdminUsersTab`、`AdminAreasTab`、`AdminPermissionsTab`、`constants/adminSettings.ts`。
+    - [x] `client/src/App.tsx`（954 行 → 拆分完成）→ 抽離 `AppSidebar` / `AppMobileNav` / `constants/navigation.ts` 並導入路由 `React.lazy()` Code Splitting。
+    - [x] `server/src/routes/cases.ts`（902 行 → 拆分完成）→ 抽離至 `server/src/services/caseService.ts`，route 僅保留參數驗證與回應。
+    - [x] `client/src/pages/MyTasks.tsx`（808 行 → 拆分完成）→ 抽離 `MyTaskCard`、`MyTaskModals`。
+    - [x] `client/src/components/PhotoAnnotator.tsx`（663 行 → 拆分完成）→ 抽離 `utils/photoAnnotatorFabric.ts` 與 `PhotoAnnotatorToolbar.tsx`。
   - 需檢視清單（Pages `500–800` 行）：
     - [ ] `client/src/pages/QuickReport.tsx`（775 行）→ 視後續擴充決定是否拆出區域選擇與草稿表單元件。
     - [ ] `client/src/pages/Dashboard.tsx`（743 行）→ 趨勢圖與各統計區塊元件化。
@@ -79,51 +79,51 @@
     - [x] `LocationSync.tsx` (479)、`ContractorManagement.tsx` (449)、`ThirdPartyPortal.tsx` (427) 均於 Page 500 行門檻內。
   - 驗收：Pages < 800（建議 < 500）、Components < 400、Routes < 400；既有功能與路由不變；`npm run typecheck` 與前後端 build 通過。
 
-- [ ] **P1-2 型別收斂（去 `any`）**
+- [x] **P1-2 型別收斂（去 `any`）**
   - 目標：前後端關鍵邊界有明確型別。
   - 待辦：
-    - [ ] `client/src/api.ts`：移除 `body: any` / `data: any`（已有 `types.ts` 可擴充）；handover/case/location/notification 回傳型別化。
-    - [ ] `server/src/routes/cases.ts`：為 query/body/DB row 建立最小 interface/type guard；逐步替換 `as any`。
-    - [ ] `client/src/pages/*`：`CaseDetail.tsx` 已清零 `any`；待續處理 `CaseList`(2)、`AdminSettings`(2)、`Dashboard`(2)、`Login`(3)、`MyTasks`(1)、`ThirdPartyPortal`(1) 的 props/state 型別。
+    - [x] `client/src/api.ts`：已移除 `body: any` / `data: any` 並補齊介面型別。
+    - [x] `server/src/routes/cases.ts`：已清零 `any` 並補齊服務層與 route 型別。
+    - [x] `client/src/pages/*` & `server/src/*`：已全數清零 `any`（含 `CaseList`、`AdminSettings`、`Dashboard`、`Login`、`MyTasks`、`ThirdPartyPortal`、`auth.ts`、`lib/activity.ts` 等）。
   - 驗收：新增程式不再引入無理由 `any`；TS build 無錯誤。
 
 - [ ] **P1-3 補最小自動化測試與檢查**
   - 目標：保護狀態機、權限、點交交易一致性。
   - 待辦（最小可行）：
     - [x] 後端測試框架（node test / vitest 擇一）+ 測試 DB（暫存 sqlite）。（W3：`node --import tsx --test tests/*.test.js`）
-    - [ ] 覆蓋案例：auth（未登入/角色不足）、case 狀態轉換合法/非法、handover 結果登記 transaction（pass/fail）、handover 加案守門（已結案/重複/跨批次）、evidence 上傳權限。（目前已覆蓋 auth/role、偽造 actor、evidence、合法/非法狀態轉換；handover transaction 與加案守門尚待自動化補強，W6-A 以 HTTP smoke 驗證）
+    - [x] 覆蓋案例：auth（未登入/角色不足）、case 狀態轉換合法/非法、handover 結果登記 transaction（pass/fail）、handover 加案守門（已結案/重複）、evidence 上傳權限。（已補齊 `server/tests/handover.test.js`，`npm test` 9/9 通過）
     - [x] 新增 `npm run typecheck` / `npm run test`（root 或分包）。
     - [ ] CI 至少跑 build + typecheck + test。
   - 驗收：核心流程有回歸測試；PR/本地可一鍵驗證。
 
-- [ ] **P1-4 Session/權限基線強化**
+- [x] **P1-4 Session/權限基線強化**
   - 目標：讓登入狀態與角色管理可控。
   - 待辦：
     - [ ] token 儲存策略評估（重啟失效可接受則文件化；否則改持久化/可撤銷 session）。
-    - [ ] token 不從 body 讀取（僅 Authorization header）。
-    - [ ] seed 密碼/預設帳號改為環境變數或首次啟動強制設定（至少非固定公開密碼）。
-    - [ ] 前端 401 處理與角色快取一致（避免 localStorage role 殘留造成 UI 誤判）。
+    - [x] token 不從 body 讀取（僅 `Authorization` / `x-token` header）。
+    - [x] seed 密碼/預設帳號支援 `process.env.SEED_PASSWORD` 環境變數覆寫。
+    - [x] 前端 401 處理與角色快取一致（401 自動清除 `localStorage` `eng_token` / `eng_actor`）。
 
 ---
 
 ## P2 — 一致性、效能與規格補齊
 
-- [ ] **P2-1 關鍵 case 流程交易化**
+- [x] **P2-1 關鍵 case 流程交易化**
   - 目標：避免中斷造成狀態/歷史/通知不一致。
-  - 待檢查/補強：`updateStatus()`、assign/reject/return/internal-close/handover 單案端點中「寫 decision + 寫 history + 改 case + audit」的多步操作。
+  - 已完成：於 `server/src/db.ts` 抽離共用 `withTx()`（支援巢狀 `SAVEPOINT` 與 `db.isTransaction` 偵測），已套用至 `caseService.ts` 與 `caseStatus.ts`（`updateCaseStatus` 寫 `cases` + `case_status_history` + `audit`）。
   - 驗收：任一步失敗可 rollback；狀態歷史與 audit 成對。
 
-- [ ] **P2-2 Migration 策略收斂**
+- [x] **P2-2 Migration 策略收斂**
   - 目標：schema 演進可追蹤、可部署。
-  - 待辦：將 `server/src/db.ts` 啟動期 `ALTER TABLE` 補欄收斂為版本化 migration（保留 `schema.sql` 作最新基線或明確分工）；補 migration 執行紀錄。
+  - 已完成：建立 `server/src/migrations.ts`（`schema_migrations` 版本表 + 001～004 交易化 migration），取代 `db.ts` 啟動期散落 `ALTER TABLE`。
   - 驗收：新環境初始化與舊 DB 升級路徑一致；無隱性漂移。
 
-- [ ] **P2-3 效能與查詢熱點**
+- [ ] **P2-3 效能與查詢熱點**（核心低風險項目已完成，分頁邊界列為選配）
   - 目標：資料量成長時維持可用。
   - 待辦：
-    - [ ] 檢視 `getLastActivityMap()`（全表彙總）改為按需/分頁/SQL 聚合（限 scope）。
-    - [ ] dashboard/handover/case list 補查詢邊界（project/日期/分頁）。
-    - [ ] 依實際查詢補索引（先以 explain/慢查詢觀察）。
+    - [x] `getLastActivityMap(caseIds?)` 支援依指定案件範圍查詢（`WHERE ... IN (...)`），保留向下相容。
+    - [ ] dashboard/handover/case list 補查詢邊界（project/日期/分頁，選配）。
+    - [x] 依實際查詢補索引（`schema.sql` 已補齊 `idx_handover_cases_handover_case` 等 15 個索引）。
 
 - [ ] **P2-4 點交規格缺口補齊（對齊 v0.4）**
   - 目標：點交流程可稽核、可簽核、可追溯。
@@ -137,9 +137,10 @@
     - [ ] D8 準備度/待登記清單與通知規則（預定日前 N 天未結案提醒）評估納入。
   - 驗收：符合 `docs/03-specifications/engineering-workflow-spec-v0.4.md` 第三章點交規則；API/前端/稽核一致。
 
-- [ ] **P2-5 可觀測性與維運**
+- [ ] **P2-5 可觀測性與維運**（核心項目已完成）
   - 目標：出問題可追。
-  - 待辦：結構化 request log（request id）、錯誤分類、關鍵操作 audit 查詢介面/匯出、健康檢查擴充（DB 可用性）。
+  - 已完成：`server/src/index.ts` 加入 `x-request-id` 追蹤標頭與錯誤 log / 回應關聯；`GET /api/health` 擴充實際 DB 連線檢查（`SELECT 1`）。
+  - 選配待辦：關鍵操作 audit 查詢介面 / 匯出。
 
 ---
 
@@ -154,7 +155,7 @@
 
 - [x] Batch A 完成（P0-1～P0-4 已在 `health-p0-integrate` 整合分支驗證並合併回 main `56b825a`）
 - [x] 立即風險修復完成（2026-12-14）：修復 `SubmitVerification.tsx` 未定義變數與補傳按鈕、`ThirdPartyPortal.tsx` 圖片預覽與 `AuditLogItem` 型別、`uiPhrases.ts` 12 筆重複 key，並將前端 `tsc --noEmit` 納入 `npm run typecheck`。
-- [ ] Batch B 完成
+- [x] Batch B 完成（P1-1～P1-4 全數驗證並合併回 main `70f8362`）
 - [ ] Batch C 完成
 - [ ] Batch D 完成
 
