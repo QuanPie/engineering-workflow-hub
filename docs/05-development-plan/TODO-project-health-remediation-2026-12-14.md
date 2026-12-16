@@ -63,9 +63,10 @@
 - [ ] **P1-1 拆分巨型檔案（依 `AGENTS.md` 分級門檻，2026-12-14 實測更新）**
   - 規範門檻：Pages `> 500` 行需檢視、`> 800` 行**必須拆分**；Components `> 400` 行**必須拆分**；Server Routes `> 400` 行**必須抽離至 `services/`**；單一領域 Service 上限 `700` 行。
   - 必拆清單（超過硬性上限）：
-    - [ ] `client/src/pages/CaseDetail.tsx`（3,460 行）→ 容器頁 + Header / Stage 處置卡片 / 照片與留言 / Modal 群 + `useCaseDetailActions` hook。
+    - [x] `client/src/pages/CaseDetail.tsx`（原 3,460 行 → **298 行**，0 處 `any`）→ 已抽離 21 個 `Case*.tsx` 子元件（最大 `CaseDetailModals.tsx` 384 行，全數 <= 400 行）、`hooks/useCaseDetail.ts`（746 行）與 `constants/caseDetail.ts`（36 行）。
     - [ ] `client/src/pages/CaseList.tsx`（1,177 行）→ 篩選列 (`CaseFilterBar`)、表格 (`CaseTable`)、批次操作/點交加入 Modal + `useCaseListQuery` hook。
     - [ ] `client/src/pages/AdminSettings.tsx`（1,024 行）→ 使用者管理、系統設定、通知規則三個子元件。
+    - [ ] `client/src/App.tsx`（954 行）→ 抽離殼層導覽元件並導入路由 `React.lazy()` Code Splitting。
     - [ ] `server/src/routes/cases.ts`（902 行）→ 列表查詢組裝、匯出 (`export`)、單案處置流程抽離至 `server/src/services/caseService.ts`，route 僅保留參數驗證與回應。
     - [ ] `client/src/pages/MyTasks.tsx`（808 行）→ 抽離待辦卡片列表與篩選 hook。
     - [ ] `client/src/components/PhotoAnnotator.tsx`（663 行，元件上限 400）→ 抽離 Canvas 繪圖/縮放邏輯至 `usePhotoAnnotatorCanvas.ts` 與 `AnnotatorToolbar.tsx`。
@@ -83,7 +84,7 @@
   - 待辦：
     - [ ] `client/src/api.ts`：移除 `body: any` / `data: any`（已有 `types.ts` 可擴充）；handover/case/location/notification 回傳型別化。
     - [ ] `server/src/routes/cases.ts`：為 query/body/DB row 建立最小 interface/type guard；逐步替換 `as any`。
-    - [ ] `client/src/pages/*`：優先處理 CaseDetail/CaseList/Handovers/Dashboard 的 props/state 型別。
+    - [ ] `client/src/pages/*`：`CaseDetail.tsx` 已清零 `any`；待續處理 `CaseList`(2)、`AdminSettings`(2)、`Dashboard`(2)、`Login`(3)、`MyTasks`(1)、`ThirdPartyPortal`(1) 的 props/state 型別。
   - 驗收：新增程式不再引入無理由 `any`；TS build 無錯誤。
 
 - [ ] **P1-3 補最小自動化測試與檢查**
@@ -180,11 +181,18 @@
 - 驗證：合併後 server/client build、typecheck 與 `npm test` 7/7 通過。
 - 未完成：P2-4 之 D8 準備度/待登記清單與通知規則評估；P2-1 關鍵流程全面交易化仍須另行盤點驗證。
 
-### 目前主線狀態（2026-12-15）
+### CaseDetail 拆分執行紀錄（2026-12-16，P1-1 / P1-2 部分完成）
 
-- 本地 `main`：`f22d60a`，比 `origin/main` 超前 22 個 commits，尚未 push。
-- 目前主工作區分支：`refactor/case-detail` `9f259ec`，比本地 `main` 超前 3 個 commits 且已 push 到 `origin/refactor/case-detail`；內容含抽出 10 個 CaseDetail modals 與拆分進度文件。`CaseDetail.tsx` 仍約 2737 行，P1-1 尚未完成。
-- 完整驗證（2026-12-15，`refactor/case-detail` HEAD）：`npm run typecheck`、`npm run build:server`、`npm run build:client`、`npm test` 全數通過（7/7）。僅剩舊實驗 worktree 的未提交變更未處理，不列入主線完成範圍。
+- 來源：`refactor/case-detail` `09d3095`，已透過 `--no-ff` 合併回本地 `main`。
+- 已完成：`client/src/pages/CaseDetail.tsx` 由 3,460 行縮減至 298 行，並移除該頁全部 16 處 `any`（於 `client/src/types.ts` 補齊 `CaseLocationItem`、`CaseUpdateItem`、`CaseBlockerItem`、`CaseDecisionItem` 等明確介面）；拆出 21 個 `Case*.tsx` 元件（單檔皆 <= 384 行）、`client/src/hooks/useCaseDetail.ts`（746 行）與 `client/src/constants/caseDetail.ts`（36 行）。
+- 驗證：合併回 `main` 後執行 `npm run typecheck`、`npm run build:server`、`npm run build:client`、`npm test`（7/7）全數通過。
+- 剩餘風險：`CaseDispatchModal.tsx` 與 `CaseEditProcessingModal.tsx` 仍保留初期測試用硬編碼工程師選項 `eng_1`～`eng_5`（待串接 `/api/users`）；前端打包單一 chunk 約 838.8 kB（> 500 kB 警告，待於 `App.tsx` 導入 `React.lazy()`）。
+
+### 目前主線狀態（2026-12-16）
+
+- 本地 `main`：已合併 `refactor/case-detail`，工作區乾淨（尚未 push 至 `origin/main`）。
+- 完整驗證（2026-12-16，`main` HEAD）：`npm run typecheck`、`npm run build:server`、`npm run build:client`、`npm test` 全數通過（7/7）。
+- 下一優先目標（P0 / Batch B）：於獨立分支重構 `server/src/routes/cases.ts`（902 行、49 處 `any`）至 `server/src/services/`，並同步盤點多步寫入 Transaction（P2-1）。
 
 > 更新規則：每完成一項，勾選 checkbox，補上 PR/commit、驗證結果（build/test/手測路徑）與剩餘風險。 
 
