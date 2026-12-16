@@ -210,3 +210,14 @@
 | 4 | 簽署人/代登記來源 | **A**：簽署人從 `project_contacts.can_sign_handover` 選取；`完成點交` 時必填簽署人與實際 `handover_date`；PM 代登記填 `on_behalf_of`，並寫入 audit/decision。 |
 | 5 | `CaseDetail` 單案點交入口 | **A：保留，但必須選擇所屬 `planned` 批次**（或導向該案所在批次 D7）才能登記；禁止無批次/硬編碼 `handover_id` 的外部結案路徑。**硬編碼處理（已確認）**：移除前後端固定 `ho_demo` 寫入路徑；新寫入必須提供有效 `planned` 批次且 case 在 scope 內；舊 `ho_demo` 資料僅只讀顯示為「舊資料/未綁批次」不擋查詢、不再接受新寫入；CaseDetail 若案已在某 `planned` 批次則預設帶入，否則必選批次或提供「加入批次並前往 D7」導流，不給直接送出。 |
 
+
+
+### 2026-12-16 ~ 2026-12-17 P0 & P1 完成紀錄
+- **P0 `server/src/routes/cases.ts` 重構**（`refactor/server-cases` → `main`）：抽離 `server/src/services/caseService.ts`，補齊型別介面、消除 49 處 `any`，並以 `withTx` 將跨表寫入包進 SQLite Transaction。
+- **P0 剩餘高頻 `any` 清理**（`refactor/p0-remove-any` → `main`）：清除 `client/src/api.ts`（18）、`server/src/routes/notifications.ts`（16）、`server/src/routes/evidence.ts`（11）、`server/src/routes/handovers.ts`（12）共 57 處 `any`。
+- **P1 超大型頁面與元件拆分**（皆通過 `typecheck`、`build:server`、`build:client`、`npm test` 7/7 後合併至 `main`）：
+  - `CaseList.tsx` → `hooks/useCaseList.ts`、`CaseListFilters.tsx`、`CaseListTable.tsx`、`CaseListModals.tsx`
+  - `AdminSettings.tsx` → `constants/adminSettings.ts`、`AdminUsersTab.tsx`、`AdminAreasTab.tsx`、`AdminPermissionsTab.tsx`
+  - `App.tsx` → `constants/navigation.ts`、`AppSidebar.tsx`、`AppMobileNav.tsx` + `React.lazy()` / `<Suspense>`
+  - `MyTasks.tsx` → `MyTaskCard.tsx`、`MyTaskModals.tsx`
+  - `PhotoAnnotator.tsx` → `utils/photoAnnotatorFabric.ts`、`PhotoAnnotatorToolbar.tsx`
