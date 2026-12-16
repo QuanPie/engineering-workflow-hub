@@ -1,0 +1,138 @@
+import { Link } from "react-router-dom";
+import type { Case, HandoverSummary } from "../types";
+import { STATUS_META } from "../hooks/useCaseList";
+
+interface CaseListTableProps {
+  paged: Case[];
+  today: string;
+  selectedIds: Set<string>;
+  toggleSelectAll: () => void;
+  toggleRow: (id: string) => void;
+  page: number;
+  totalPages: number;
+  setPage: (fn: (p: number) => number) => void;
+  handoverId: string;
+  handovers: HandoverSummary[];
+  addingToHandover: boolean;
+  onOpenAddToHandover: () => void;
+  onOpenRemoveFromHandover: () => void;
+  onClearSelection: () => void;
+}
+
+export function CaseListTable({
+  paged, today, selectedIds, toggleSelectAll, toggleRow, page, totalPages, setPage,
+  handoverId, handovers, addingToHandover, onOpenAddToHandover, onOpenRemoveFromHandover, onClearSelection,
+}: CaseListTableProps) {
+  return (
+    <>
+      <section className="bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="bg-surface-muted/70 border-b border-border text-xs font-semibold text-ink-muted">
+                <th className="py-3 pl-4 pr-2 w-10">
+                  <input type="checkbox" checked={paged.length > 0 && paged.every((c) => selectedIds.has(c.id))} onChange={toggleSelectAll} className="w-4 h-4 rounded border-border text-primary focus:ring-primary cursor-pointer" />
+                </th>
+                <th className="py-3 px-3 whitespace-nowrap">案號</th>
+                <th className="py-3 px-3 whitespace-nowrap">主要區域</th>
+                <th className="py-3 px-3 min-w-[220px]">描述</th>
+                <th className="py-3 px-3 whitespace-nowrap">狀態</th>
+                <th className="py-3 px-3 whitespace-nowrap">工種</th>
+                <th className="py-3 px-3 whitespace-nowrap">承攬商</th>
+                <th className="py-3 px-3 whitespace-nowrap">優先級</th>
+                <th className="py-3 px-3 whitespace-nowrap">負責工程師</th>
+                <th className="py-3 px-3 whitespace-nowrap">預計改善日</th>
+                <th className="py-3 px-3 whitespace-nowrap">點交批次</th>
+                <th className="py-3 pl-3 pr-4 whitespace-nowrap min-w-[80px]">可見範圍</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {paged.map((c) => {
+                const isSelected = selectedIds.has(c.id);
+                const statusInfo = STATUS_META[c.status] ?? { label: c.status, icon: "circle", badge: "bg-surface-muted text-ink-muted" };
+                const isOverdue = c.due_date && String(c.due_date).slice(0, 10) < today && c.status !== "externally_closed" && c.status !== "merged" && c.status !== "voided";
+                const dueDateStr = c.due_date ? String(c.due_date).slice(0, 10) : null;
+                const initDueStr = c.initial_due_date ? String(c.initial_due_date).slice(0, 10) : null;
+                return (
+                  <tr key={c.id} className={`transition-colors ${isSelected ? "bg-primary-light/25" : "hover:bg-surface-muted/40"}`}>
+                    <td className="py-3 pl-4 pr-2">
+                      <input type="checkbox" checked={isSelected} onChange={() => toggleRow(c.id)} className="w-4 h-4 rounded border-border text-primary focus:ring-primary cursor-pointer" />
+                    </td>
+                    <td className="py-3 px-3 font-mono-num whitespace-nowrap">
+                      <div className="flex items-center gap-1">
+                        {c.is_emergency ? <span className="material-symbols-outlined text-[16px] text-danger" title="緊急">flag</span> : null}
+                        <Link className="text-primary font-semibold hover:underline" to={`/cases/${c.id}`}>{c.case_no}</Link>
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 text-ink-muted whitespace-nowrap max-w-[140px] truncate" title={c.primary_location_name ?? ""}>{c.primary_location_name ?? "—"}</td>
+                    <td className="py-3 px-3 max-w-[280px] truncate text-ink" title={c.description}>{c.description}</td>
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${statusInfo.badge}`}>
+                        <span className="material-symbols-outlined text-[14px]">{statusInfo.icon}</span>
+                        <span>{statusInfo.label}</span>
+                      </span>
+                      {(c.active_blocker_count ?? 0) > 0 && (
+                        <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs bg-warning-bg text-warning font-medium">
+                          <span className="material-symbols-outlined text-[13px]">block</span>
+                          <span>卡關中</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-ink-muted whitespace-nowrap">{c.trade_id ?? "—"}</td>
+                    <td className="py-3 px-3 text-ink-muted whitespace-nowrap max-w-[130px] truncate" title={c.contractor_party_id ?? "未指定"}>{c.contractor_party_id?.trim() || "—"}</td>
+                    <td className="py-3 px-3 whitespace-nowrap">{c.priority === "general" ? "一般" : c.priority === "urgent" ? "急" : c.priority === "low" ? "低" : c.priority}</td>
+                    <td className="py-3 px-3 max-w-[100px] truncate whitespace-nowrap text-ink-muted" title={c.responsible_engineer_id ?? "未指派"}>{c.responsible_engineer_id ?? "未指派"}</td>
+                    <td className="py-3 px-3 font-mono-num whitespace-nowrap">
+                      <div className={isOverdue ? "text-danger font-semibold" : "text-ink-muted"}>{dueDateStr ?? "—"}</div>
+                      {initDueStr && dueDateStr && initDueStr !== dueDateStr && <div className="text-[11px] text-ink-muted/80">最初 {initDueStr.slice(5)}</div>}
+                    </td>
+                    <td className="py-3 px-3 text-xs text-ink-muted whitespace-nowrap">
+                      {c.handover_names && c.handover_names.length > 0 ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded bg-surface-muted text-ink font-medium">{c.handover_names.join("、")}</span>
+                      ) : "—"}
+                    </td>
+                    <td className="py-3 pl-3 pr-4 text-xs whitespace-nowrap min-w-[80px]">
+                      <span className={`inline-flex items-center gap-1 font-medium ${c.visibility === "shared" ? "text-primary" : "text-ink-muted"}`}>
+                        <span className="material-symbols-outlined text-[15px]">{c.visibility === "shared" ? "share" : "lock"}</span>
+                        <span>{c.visibility === "shared" ? "共享" : "內部"}</span>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+              {paged.length === 0 && (
+                <tr><td colSpan={12} className="py-10 text-center text-sm text-ink-muted">沒有符合條件的 Case</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {totalPages > 1 && (
+          <div className="px-4 py-3 border-t border-border flex items-center justify-between text-xs text-ink-muted">
+            <span className="font-mono-num">第 {page} / {totalPages} 頁</span>
+            <div className="flex items-center gap-2">
+              <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted disabled:opacity-40 transition-colors">上一頁</button>
+              <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted disabled:opacity-40 transition-colors">下一頁</button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {selectedIds.size > 0 && (
+        <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 bg-surface border-t border-border shadow-lg px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-primary text-white text-xs font-semibold font-mono-num">{selectedIds.size}</span>
+            <span className="text-sm font-semibold text-ink font-mono-num">已選取 {selectedIds.size} 筆</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={onOpenAddToHandover} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors">加入點交批次</button>
+            {handoverId && handovers.find((h) => h.id === handoverId)?.status === "planned" && (
+              <button type="button" disabled={addingToHandover} onClick={onOpenRemoveFromHandover} className="px-4 py-2 rounded-lg border border-danger/40 text-danger hover:bg-danger-bg text-xs font-semibold transition-colors disabled:opacity-50">移出此批次</button>
+            )}
+            <button type="button" onClick={onClearSelection} className="px-3 py-2 rounded-lg border border-border text-xs text-ink hover:bg-surface-muted transition-colors">取消選取</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
