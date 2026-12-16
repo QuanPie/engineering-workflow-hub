@@ -123,7 +123,7 @@ export const listCases = (params?: Record<string, string>) => {
     }
   }
   const qs = Object.keys(clean).length ? `?${new URLSearchParams(clean)}` : "";
-  return api<{ data: Case[]; count: number }>(`/api/cases${qs}`);
+  return api<{ data: Case[]; count: number; total?: number; limit?: number | null; offset?: number }>(`/api/cases${qs}`);
 };
 
 export const getCase = async (id: string) => {

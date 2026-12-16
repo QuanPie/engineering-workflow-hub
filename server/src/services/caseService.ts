@@ -175,6 +175,9 @@ export interface ListCasesQuery {
   emergency?: string;
   tab?: string;
   visibility?: string;
+  limit?: string | number;
+  offset?: string | number;
+  page?: string | number;
 }
 
 export interface CreateCaseInput {
@@ -446,12 +449,44 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
     where.push("status NOT IN ('externally_closed','merged')");
   }
 
-  let sql = "SELECT * FROM cases";
-  if (where.length) sql += ` WHERE ${where.join(" AND ")}`;
-  sql += " ORDER BY updated_at DESC, case_no DESC LIMIT 2000";
+  const parsedLimit = query.limit !== undefined && query.limit !== "" ? Number(query.limit) : NaN;
+  const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(500, Math.floor(parsedLimit)) : null;
+  const parsedOffset = query.offset !== undefined && query.offset !== "" ? Number(query.offset) : NaN;
+  const parsedPage = query.page !== undefined && query.page !== "" ? Number(query.page) : NaN;
+  const offset =
+    Number.isFinite(parsedOffset) && parsedOffset >= 0
+      ? Math.floor(parsedOffset)
+      : limit !== null && Number.isFinite(parsedPage) && parsedPage >= 1
+        ? (Math.floor(parsedPage) - 1) * limit
+        : 0;
 
-  let rows = db.prepare(sql).all(...params) as unknown as CaseRow[];
-  const activityMap = getLastActivityMap();
+  const whereSql = where.length ? ` WHERE ${where.join(" AND ")}` : "";
+  let total = 0;
+  let sql = `SELECT * FROM cases${whereSql} ORDER BY updated_at DESC, case_no DESC`;
+  const sqlParams: Array<string | number> = [...params];
+  if (tab !== "stale") {
+    const countRow = db.prepare(`SELECT COUNT(*) AS n FROM cases${whereSql}`).get(...params) as { n: number } | undefined;
+    total = countRow?.n ?? 0;
+    if (limit !== null) {
+      sql += " LIMIT ? OFFSET ?";
+      sqlParams.push(limit, offset);
+    } else {
+      sql += " LIMIT 2000";
+    }
+  } else {
+    sql += " LIMIT 2000";
+  }
+
+  let rows = db.prepare(sql).all(...sqlParams) as unknown as CaseRow[];
+  const activityMap = getLastActivityMap(rows.map((c) => c.id));
+  if (tab === "stale") {
+    rows = rows.filter((c) => isStaleNeedingReview(c, activityMap.get(c.id)));
+    total = rows.length;
+    if (limit !== null) {
+      rows = rows.slice(offset, offset + limit);
+    }
+  }
+
   const locationMetaMap = getPrimaryLocationMetaMap();
   const blockerCountMap = getActiveBlockerCountMap();
   const evidenceCountMap = getEvidenceCountsMap();
@@ -471,10 +506,6 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
     handoverMap.set(row.case_id, entry);
   }
 
-  if (tab === "stale") {
-    rows = rows.filter((c) => isStaleNeedingReview(c, activityMap.get(c.id)));
-  }
-
   const enriched = rows.map((c) => {
     const ev = evidenceCountMap.get(c.id) ?? { before: 0, during: 0, after: 0, other: 0 };
     const locMeta = locationMetaMap.get(c.id);
@@ -492,7 +523,7 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
     };
   });
 
-  return { data: enriched, count: enriched.length };
+  return { data: enriched, count: enriched.length, total, limit, offset };
 }
 
 export function createCase(body: CreateCaseInput, creator: ActorInfo | null): CaseRow {
