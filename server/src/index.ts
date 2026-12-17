@@ -67,7 +67,9 @@ export function createApp(): Express {
   return app;
 }
 
-ensureSeedUsers();
+if (process.env.NODE_ENV !== "production") {
+  ensureSeedUsers();
+}
 const port = Number(process.env.PORT ?? 3001);
 const app = createApp();
 if (process.env.SKIP_SERVER_LISTEN !== "1" && process.env.NODE_ENV !== "test") {

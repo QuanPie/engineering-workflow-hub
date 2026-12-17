@@ -20,6 +20,7 @@ const Login = lazy(() => import("./pages/Login"));
 const AdminSettings = lazy(() => import("./pages/AdminSettings"));
 const ContractorManagement = lazy(() => import("./pages/ContractorManagement"));
 const ThirdPartyPortal = lazy(() => import("./pages/ThirdPartyPortal"));
+const SignerWorkbench = lazy(() => import("./pages/SignerWorkbench"));
 const FloorplanOverview = lazy(() => import("./pages/FloorplanOverview"));
 const LocationSync = lazy(() => import("./pages/LocationSync"));
 const Feedback = lazy(() => import("./pages/Feedback"));

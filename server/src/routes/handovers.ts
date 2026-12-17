@@ -252,6 +252,6 @@ router.post("/:id/results", requireHandoverVerifier, resultHandler);
 router.post("/:id/result", requireHandoverVerifier, resultHandler);
 
 router.patch("/:id/draft", requireHandoverVerifier, (req, res) => handle(res, () => recordHandoverResults(req.params.id, Array.isArray(req.body?.results) ? req.body.results : [], "", actorOf(req), "draft")));
-router.post("/:id/complete", requireRoles("pm", "admin"), (req, res) => handle(res, () => completeHandover(req.params.id, Array.isArray(req.body?.results) ? req.body.results : [], String(req.body?.signer_contact_id ?? ""), actorOf(req), { handoverDate: req.body?.handover_date, onBehalfOf: req.body?.on_behalf_of })));
+router.post("/:id/complete", requireRoles("pm", "admin", "third_party"), (req, res) => handle(res, () => completeHandover(req.params.id, Array.isArray(req.body?.results) ? req.body.results : [], String(req.body?.signer_contact_id ?? ""), actorOf(req), { handoverDate: req.body?.handover_date, onBehalfOf: req.body?.on_behalf_of })));
 
 export default router;

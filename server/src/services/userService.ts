@@ -27,6 +27,9 @@ export class UserError extends Error {
 }
 
 const ROLES: Role[] = ["admin", "pm", "engineer", "third_party"];
+if (process.env.NODE_ENV === "production" && !process.env.SEED_PASSWORD) {
+  throw new Error("SEED_PASSWORD must be explicitly set when NODE_ENV=production");
+}
 const SEED_PASSWORD = process.env.SEED_PASSWORD || "123456";
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -61,6 +64,27 @@ const SEED_USERS: Array<{ id: string; name: string; role: Role; org: string; ui_
   { id: "partner.chang@ext.local", name: "張協力", role: "third_party", org: "外部協力單位", ui_profile: "restricted" },
 ];
 
+function syncSignerContact(userId: string, name: string, org: string | null, role: Role, profile: UiProfile, status: string) {
+  const now = ts();
+  const personId = `per_${userId}`;
+  const contactId = `pc_${userId}`;
+  if (role === "third_party" && profile === "engineer" && status === "active") {
+    db.prepare("INSERT OR IGNORE INTO tenants (id, name) VALUES ('t_demo', '預設租戶')").run();
+    db.prepare("INSERT OR IGNORE INTO projects (id, tenant_id, name) VALUES ('p_demo', 't_demo', '預設專案')").run();
+    db.prepare(
+      `INSERT INTO persons (id, name, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, title = excluded.title, updated_at = excluded.updated_at`,
+    ).run(personId, name, org || "點交人員", now, now);
+    db.prepare(
+      `INSERT INTO project_contacts (id, project_id, person_id, title, can_sign_handover, created_at, updated_at)
+       VALUES (?, 'p_demo', ?, ?, 1, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET title = excluded.title, can_sign_handover = 1, updated_at = excluded.updated_at`,
+    ).run(contactId, personId, org || "點交人員", now, now);
+  } else {
+    db.prepare("UPDATE project_contacts SET can_sign_handover = 0, updated_at = ? WHERE id = ?").run(now, contactId);
+  }
+}
+
 export function ensureSeedUsers() {
   const exists = db.prepare("SELECT 1 FROM users WHERE id = ?");
   const insert = db.prepare(
@@ -74,16 +98,19 @@ export function ensureSeedUsers() {
     insert.run(u.id, u.id, u.name, u.org, u.role, u.ui_profile, defaultHash, now, now);
   }
   db.prepare("UPDATE users SET password_hash = ? WHERE password_hash IS NULL").run(defaultHash);
-  const signerCount = db.prepare("SELECT COUNT(*) AS n FROM project_contacts WHERE can_sign_handover = 1").get() as { n: number };
-  if (signerCount.n === 0) {
-    db.prepare("INSERT OR IGNORE INTO tenants (id,name) VALUES ('t_demo','預設租戶')").run();
-    db.prepare("INSERT OR IGNORE INTO projects (id,tenant_id,name) VALUES ('p_demo','t_demo','預設專案')").run();
-    const insertPerson=db.prepare("INSERT OR IGNORE INTO persons (id,name,title,created_at,updated_at) VALUES (?,?,?,?,?)");
-    insertPerson.run("per_signer_owner","林業主","業主代表",now,now);
-    insertPerson.run("per_signer_cm","陳監造","監造主任",now,now);
-    const insertContact=db.prepare("INSERT OR IGNORE INTO project_contacts (id,project_id,person_id,title,can_sign_handover,created_at,updated_at) VALUES (?,?,?,?,1,?,?)");
-    insertContact.run("pc_signer_owner","p_demo","per_signer_owner","業主代表",now,now);
-    insertContact.run("pc_signer_cm","p_demo","per_signer_cm","監造主任",now,now);
+  db.prepare("DELETE FROM project_contacts WHERE id = 'pc_signer'").run();
+  db.prepare("DELETE FROM users WHERE id = 'signer'").run();
+  db.prepare("UPDATE project_contacts SET can_sign_handover = 0 WHERE id IN ('pc_signer_owner', 'pc_signer_cm')").run();
+  const extEngineers = db.prepare("SELECT id, display_name, org, role, ui_profile, status FROM users WHERE role = 'third_party' AND ui_profile = 'engineer'").all() as Array<{
+    id: string;
+    display_name: string;
+    org: string | null;
+    role: Role;
+    ui_profile: UiProfile;
+    status: string;
+  }>;
+  for (const su of extEngineers) {
+    syncSignerContact(su.id, su.display_name, su.org, su.role, su.ui_profile, su.status);
   }
 }
 
@@ -137,6 +164,8 @@ export function createUser(input: Record<string, unknown>) {
   const password = assertPassword(input.password);
   const id = `u_${Date.now().toString(36)}${randomBytes(2).toString("hex")}`;
   const now = ts();
+  const orgVal = String(input.org ?? "").trim() || null;
+  const profile = normalizeProfile(role, input.ui_profile);
   db.prepare(
     `INSERT INTO users (id, login_id, display_name, org, role, ui_profile, status, password_hash, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
@@ -144,13 +173,14 @@ export function createUser(input: Record<string, unknown>) {
     id,
     loginId,
     name,
-    String(input.org ?? "").trim() || null,
+    orgVal,
     role,
-    normalizeProfile(role, input.ui_profile),
+    profile,
     hashPassword(password),
     now,
     now,
   );
+  syncSignerContact(id, name, orgVal, role, profile, "active");
   return id;
 }
 
@@ -164,11 +194,13 @@ export function updateUser(id: string, input: Record<string, unknown>, actor: st
   }
   const profile = normalizeProfile(role, input.ui_profile === undefined ? user.ui_profile : input.ui_profile);
   const hash = input.password ? hashPassword(assertPassword(input.password)) : user.password_hash;
+  const nextName = input.display_name === undefined ? (user.display_name ?? user.login_id) : String(input.display_name).trim();
+  const nextOrg = input.org === undefined ? user.org : String(input.org).trim() || null;
   db.prepare(
     `UPDATE users SET display_name = ?, org = ?, role = ?, ui_profile = ?, status = ?, password_hash = ?, updated_at = ? WHERE id = ?`,
   ).run(
-    input.display_name === undefined ? user.display_name : String(input.display_name).trim(),
-    input.org === undefined ? user.org : String(input.org).trim() || null,
+    nextName,
+    nextOrg,
     role,
     profile,
     status,
@@ -176,4 +208,5 @@ export function updateUser(id: string, input: Record<string, unknown>, actor: st
     ts(),
     id,
   );
+  syncSignerContact(id, nextName, nextOrg, role, profile, status);
 }

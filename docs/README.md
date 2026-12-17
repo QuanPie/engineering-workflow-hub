@@ -2,6 +2,8 @@
 
 此目錄集中管理專案的 Markdown 文件。檔名建議使用 `YYYY-MM-DD-主題.md`，並在文件開頭標示版本、狀態與最後更新日期。
 
+規格以 `docs/03-specifications/engineering-workflow-spec-v0.4.md` 為準。
+
 | 目錄 | 用途 |
 | --- | --- |
 | `01-reference` | 外部參考資料、研究筆記與來源連結 |

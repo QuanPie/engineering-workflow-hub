@@ -169,7 +169,7 @@ router.post("/:id/return", requireRoles("pm", "admin"), (req, res) => {
 });
 
 // ---------- handover / externally close ----------
-router.post("/:id/handover", requireRoles("pm", "admin"), (req, res) => {
+router.post("/:id/handover", requireRoles("pm", "admin", "third_party"), (req, res) => {
   const id = req.params.id;
   const p = req.body ?? {};
   if (!p.handover_id) return json(res, 422, { error: "validation_failed", message: "handover_id required" });

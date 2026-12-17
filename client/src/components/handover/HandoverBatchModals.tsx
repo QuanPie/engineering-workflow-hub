@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
-import { assignHandoverEngineers, deleteHandover, updateHandover } from "../../api";
-import type { HandoverSummary } from "../../types";
-import { StitchSelect } from "../StitchSelect";
+import { useEffect, useRef, useState } from "react";
+import { assignHandoverEngineers, deleteHandover, listHandoverSigners, updateHandover } from "../../api";
+import type { HandoverSigner, HandoverSummary } from "../../types";
 
 interface HandoverManagerModalProps {
   open: boolean;
@@ -21,7 +20,10 @@ export function HandoverManagerModal({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editDate, setEditDate] = useState("");
-  const [editSigner, setEditSigner] = useState("");
+  const [editSigners, setEditSigners] = useState<string[]>([]);
+  const [signerOptions, setSignerOptions] = useState<HandoverSigner[]>([]);
+  const [signerDropdownOpen, setSignerDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,10 +31,26 @@ export function HandoverManagerModal({
   useEffect(() => {
     if (!open) {
       setEditingId(null);
+      setSignerDropdownOpen(false);
       setCancellingId(null);
       setError(null);
+      return;
     }
+    listHandoverSigners()
+      .then((res) => setSignerOptions(res.data))
+      .catch(() => {});
   }, [open]);
+
+  useEffect(() => {
+    if (!signerDropdownOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setSignerDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    return () => document.removeEventListener("mousedown", onMouseDown);
+  }, [signerDropdownOpen]);
 
   if (!open) return null;
 
@@ -96,20 +114,66 @@ export function HandoverManagerModal({
                           className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                         />
                       </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-ink mb-1">點交簽署人</label>
-                        <StitchSelect
-                          ariaLabel="點交簽署人"
-                          value={editSigner}
-                          onChange={setEditSigner}
-                          options={[
-                            { value: "", label: "未指定" },
-                            { value: "王監造", label: "王監造" },
-                            { value: "陳主任", label: "陳主任" },
-                            { value: "林經理", label: "林經理" },
-                            { value: "業主代表", label: "業主代表" },
-                          ]}
-                        />
+                      <div ref={dropdownRef} className="relative">
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-xs font-semibold text-ink">點交簽署人（可複選）</label>
+                          <span className="text-[11px] text-ink-muted">
+                            {editSigners.length === 0 ? "未指定" : `已選 ${editSigners.length} 位`}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="點交簽署人"
+                          aria-expanded={signerDropdownOpen}
+                          onClick={() => setSignerDropdownOpen((v) => !v)}
+                          className="h-10 w-full px-3 rounded-lg border border-border bg-surface text-sm text-ink flex items-center justify-between gap-2 transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+                        >
+                          <span className={`truncate ${editSigners.length === 0 ? "text-ink-muted" : "text-ink"}`}>
+                            {editSigners.length > 0 ? editSigners.join("、") : "未指定"}
+                          </span>
+                          <span className="material-symbols-outlined text-[18px] text-ink-muted shrink-0">expand_more</span>
+                        </button>
+                        {signerDropdownOpen && (
+                          <div className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto rounded-xl border border-border bg-white shadow-lg p-1.5 space-y-0.5">
+                            {(() => {
+                              const optionMap = new Map<string, string>();
+                              for (const s of signerOptions) {
+                                const name = s.name ?? "未命名";
+                                const label = s.title ? `${name}（${s.title}）` : name;
+                                if (!optionMap.has(name)) optionMap.set(name, label);
+                              }
+                              for (const existing of editSigners) {
+                                if (existing && !optionMap.has(existing)) optionMap.set(existing, existing);
+                              }
+                              const items = Array.from(optionMap.entries());
+                              if (items.length === 0) {
+                                return <div className="text-xs text-ink-muted px-2.5 py-2">尚無可選簽署人</div>;
+                              }
+                              return items.map(([val, label]) => {
+                                const selected = editSigners.includes(val);
+                                return (
+                                  <button
+                                    key={val}
+                                    type="button"
+                                    onClick={() =>
+                                      setEditSigners((prev) =>
+                                        prev.includes(val) ? prev.filter((item) => item !== val) : [...prev, val],
+                                      )
+                                    }
+                                    className={`w-full px-2.5 py-2 rounded-lg text-xs text-left flex items-center gap-2 transition-colors ${
+                                      selected ? "bg-primary-light/70 text-primary font-semibold" : "text-ink hover:bg-surface-muted"
+                                    }`}
+                                  >
+                                    <span className="material-symbols-outlined text-[16px] shrink-0">
+                                      {selected ? "check_box" : "check_box_outline_blank"}
+                                    </span>
+                                    <span className="truncate">{label}</span>
+                                  </button>
+                                );
+                              });
+                            })()}
+                          </div>
+                        )}
                       </div>
                       <div className="flex justify-end gap-2 pt-1">
                         <button
@@ -131,7 +195,7 @@ export function HandoverManagerModal({
                                   name: editName.trim(),
                                   planned_date: editDate || null,
                                 }),
-                                assignHandoverEngineers(h.id, editSigner ? [editSigner] : []),
+                                assignHandoverEngineers(h.id, editSigners),
                               ]);
                               setEditingId(null);
                               await onUpdated(`已更新點交批次「${editName.trim()}」`);
@@ -172,9 +236,10 @@ export function HandoverManagerModal({
                             type="button"
                             onClick={() => {
                               setEditingId(h.id);
+                              setSignerDropdownOpen(false);
                               setEditName(h.name);
                               setEditDate(h.planned_date ? String(h.planned_date).slice(0, 10) : "");
-                              setEditSigner(h.assignees?.[0] ?? "");
+                              setEditSigners(h.assignees ?? []);
                               setCancellingId(null);
                             }}
                             className="px-2.5 py-1 rounded-lg border border-border text-xs text-ink hover:bg-surface-muted"
