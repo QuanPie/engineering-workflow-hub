@@ -94,7 +94,7 @@
     - [x] 後端測試框架（node test / vitest 擇一）+ 測試 DB（暫存 sqlite）。（W3：`node --import tsx --test tests/*.test.js`）
     - [x] 覆蓋案例：auth（未登入/角色不足）、case 狀態轉換合法/非法、handover 結果登記 transaction（pass/fail）、handover 加案守門（已結案/重複）、evidence 上傳權限。（已補齊 `server/tests/handover.test.js`，`npm test` 9/9 通過）
     - [x] 新增 `npm run typecheck` / `npm run test`（root 或分包）。
-    - [ ] CI 至少跑 build + typecheck + test。
+    - [x] CI 至少跑 build + typecheck + test。（已建立 `.github/workflows/ci.yml`）
   - 驗收：核心流程有回歸測試；PR/本地可一鍵驗證。
 
 - [x] **P1-4 Session/權限基線強化**
