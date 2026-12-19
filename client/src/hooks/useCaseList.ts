@@ -79,27 +79,48 @@ export function useCaseList() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  useEffect(() => {
+  const fetchCases = async (): Promise<boolean> => {
     const params: Record<string, string> = {};
     if (status) params.status = status;
     if (tab && tab !== "overdue") params.tab = tab;
     if (emergencyOnly) params.emergency = "1";
-    listCases(params)
-      .then((r) => setCases(r.data ?? []))
-      .catch((e) => setError(String((e as Error)?.message ?? e)));
+    try {
+      const r = await listCases(params);
+      setCases(r.data ?? []);
+      setError(null);
+      return true;
+    } catch (e) {
+      setError(String((e as Error)?.message ?? e));
+      return false;
+    }
+  };
+
+  const fetchMeta = async (): Promise<boolean> => {
+    try {
+      const [hRes, cRes] = await Promise.all([listHandovers(), listContractors()]);
+      setHandovers(hRes.data ?? []);
+      const map: Record<string, string> = {};
+      for (const r of cRes?.data ?? []) {
+        if (r.id && r.name) map[r.id] = r.name;
+      }
+      setContractorNameMap(map);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const reload = async (): Promise<boolean> => {
+    const [casesOk] = await Promise.all([fetchCases(), fetchMeta()]);
+    return casesOk;
+  };
+
+  useEffect(() => {
+    void fetchCases();
   }, [status, tab, emergencyOnly]);
 
   useEffect(() => {
-    listHandovers().then((r) => setHandovers(r.data ?? [])).catch(() => {});
-    listContractors()
-      .then((res) => {
-        const map: Record<string, string> = {};
-        for (const r of res?.data ?? []) {
-          if (r.id && r.name) map[r.id] = r.name;
-        }
-        setContractorNameMap(map);
-      })
-      .catch(() => {});
+    void fetchMeta();
   }, []);
 
   useEffect(() => {
@@ -265,6 +286,6 @@ export function useCaseList() {
     creatingHandover, setCreatingHandover, locations, selectedLocationIds, setSelectedLocationIds,
     candidates, selectedCandidateIds, setSelectedCandidateIds, candidateLoading,
     today, unclassifiedCount, engineerOptions, contractorOptions, hasUnassignedContractor, contractorNameMap,
-    activeFilterCount, filtered, totalPages, paged, clearFilters, toggleSelectAll, toggleRow,
+    activeFilterCount, filtered, totalPages, paged, clearFilters, toggleSelectAll, toggleRow, reload,
   };
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Dialog } from "./Dialog";
 import { useI18n } from "../i18n";
 
 export function RefreshButton({
@@ -52,6 +53,21 @@ export function RefreshButton({
         </span>
         <span>{refreshing ? t("dash.refreshing") : t("dash.refresh")}</span>
       </button>
+
+      <Dialog
+        open={refreshing}
+        closeOnBackdropClick={false}
+        closeOnEscape={false}
+        ariaLabel={t("dash.refreshing")}
+        panelClassName="bg-surface border border-border rounded-xl shadow-xl px-6 py-5 flex items-center gap-3"
+      >
+        <span className="material-symbols-outlined text-[24px] text-primary animate-spin shrink-0">
+          refresh
+        </span>
+        <span className="text-sm font-medium text-ink" aria-live="polite" aria-busy="true">
+          {t("dash.refreshing")}
+        </span>
+      </Dialog>
 
       {doneOpen && (
         <div

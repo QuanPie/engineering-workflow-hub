@@ -127,7 +127,7 @@ export function Dialog({
     >
       <dialog
         open
-        className={`${panelClassName ? `m-0 border-0 text-inherit ${panelClassName}` : "contents"} ${
+        className={`${panelClassName ? `relative m-0 border-0 text-inherit ${panelClassName}` : "contents"} ${
           panelClassName
             ? `transition-[opacity,transform] ease-out motion-reduce:transition-none ${getPanelTransition(variant, active)}`
             : ""

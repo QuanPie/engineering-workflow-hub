@@ -3,6 +3,7 @@ import { HandoverBatchBanner } from "../components/handover/HandoverBatchBanner"
 import { CaseListFilters } from "../components/CaseListFilters";
 import { CaseListModals } from "../components/CaseListModals";
 import { CaseListTable } from "../components/CaseListTable";
+import { RefreshButton } from "../components/RefreshButton";
 import { PAGE_SIZE, useCaseList } from "../hooks/useCaseList";
 
 export default function CaseList() {
@@ -21,6 +22,7 @@ export default function CaseList() {
           </span>
         </div>
         <div className="flex items-center gap-2">
+          <RefreshButton onRefresh={s.reload} className="h-10" />
           <button
             type="button"
             onClick={() => s.setShowHandoverManager(true)}

@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { clearAuth, login } from "../api";
+import { login } from "../api";
+import { Dialog } from "../components/Dialog";
 import { LanguageSwitcher, useI18n } from "../i18n";
 
 const QUICK_LOGIN_PASSWORD = "123456";
 
-const ROLES = [
+const QUICK_LOGIN_ROLES = [
   { id: "pm", labelKey: "auth.role.pm" },
-  { id: "eng_1", labelKey: "auth.role.engineer" },
+  { id: "engineer", labelKey: "auth.role.engineer" },
   { id: "admin", labelKey: "auth.role.admin" },
+  { id: "third_party", labelKey: "auth.role.third_party_restricted" },
+  { id: "partner.chang@ext.local", labelKey: "auth.role.third_party_engineer" },
 ] as const;
+
+type InfoDialogKind = "forgot" | "register" | null;
 
 const FEATURES = [
   {
@@ -30,15 +34,14 @@ const FEATURES = [
 ];
 
 export default function Login() {
-  const navigate = useNavigate();
   const { t } = useI18n();
-  const [role, setRole] = useState<(typeof ROLES)[number]["id"]>("pm");
   const [account, setAccount] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [infoDialog, setInfoDialog] = useState<InfoDialogKind>(null);
 
   const redirectByRole = (r: string) => {
     if (r === "admin") window.location.href = "/admin";
@@ -52,9 +55,21 @@ export default function Login() {
     setBusy(true);
     setErr(null);
     try {
-      const actorId = account.trim() || role;
+      const actorId = account.trim() || "pm";
       const r = await login(actorId, password);
       redirectByRole(r.role);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : String(e));
+    }
+    setBusy(false);
+  };
+
+  const quickLogin = async (actorId: string) => {
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await login(actorId, QUICK_LOGIN_PASSWORD);
+      redirectByRole(res.role);
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : String(e));
     }
@@ -116,8 +131,7 @@ export default function Login() {
                 <LanguageSwitcher />
               </div>
             </div>
-            <h2 className="text-[22px] leading-[30px] font-bold text-ink mb-1">{t("auth.login")}</h2>
-            <p className="text-sm text-ink-muted">{t("auth.prompt")}</p>
+            <h2 className="text-[22px] leading-[30px] font-bold text-ink">{t("auth.login")}</h2>
           </div>
 
           {err && (
@@ -179,13 +193,13 @@ export default function Login() {
                 />
                 <span className="text-sm text-ink">{t("auth.rememberMe")}</span>
               </label>
-              <a
-                href="#forgot"
-                onClick={(e) => e.preventDefault()}
-                className="text-[13px] font-semibold text-primary hover:underline"
+              <button
+                type="button"
+                onClick={() => setInfoDialog("forgot")}
+                className="text-[13px] font-semibold text-primary hover:underline cursor-pointer"
               >
                 {t("auth.forgotPassword")}
-              </a>
+              </button>
             </div>
 
             <button
@@ -196,9 +210,20 @@ export default function Login() {
               <span>{busy ? t("auth.signingIn") : t("auth.signIn")}</span>
               <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
+
+            <div className="pt-1 text-center text-sm text-ink-muted">
+              <span>{t("auth.noAccount")}</span>{" "}
+              <button
+                type="button"
+                onClick={() => setInfoDialog("register")}
+                className="font-semibold text-primary hover:underline cursor-pointer"
+              >
+                {t("auth.register")}
+              </button>
+            </div>
           </form>
 
-          {/* 第三方 / 外部單位入口 & LINE 登入 */}
+          {/* LINE 登入 */}
           <div className="mt-6 space-y-3">
             <div className="relative flex items-center justify-center mb-3">
               <div className="border-t border-border w-full" />
@@ -207,18 +232,6 @@ export default function Login() {
               </span>
               <div className="border-t border-border w-full" />
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                clearAuth();
-                window.location.href = "/portal";
-              }}
-              className="w-full h-[48px] flex items-center justify-center gap-2 rounded-lg border border-primary/40 bg-primary-light/40 hover:bg-primary-light text-sm font-semibold text-primary transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px]">apartment</span>
-              <span>{t("login.thirdPartyBtn")}</span>
-            </button>
 
             <button
               type="button"
@@ -234,45 +247,17 @@ export default function Login() {
           <div className="mt-8 pt-4 border-t border-border space-y-2.5 text-center">
             <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-ink-muted">
               <span>{t("login.quickLogin")}</span>
-              {ROLES.map((r) => (
+              {QUICK_LOGIN_ROLES.map((r) => (
                 <button
                   key={r.id}
                   type="button"
                   disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    setErr(null);
-                    try {
-                      const res = await login(r.id, QUICK_LOGIN_PASSWORD);
-                      redirectByRole(res.role);
-                    } catch (e: unknown) {
-                      setErr(e instanceof Error ? e.message : String(e));
-                    }
-                    setBusy(false);
-                  }}
+                  onClick={() => quickLogin(r.id)}
                   className="px-2 py-1 rounded bg-surface-muted hover:bg-primary-light hover:text-primary font-medium transition-colors"
                 >
                   {t(r.labelKey)}
                 </button>
               ))}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  setErr(null);
-                  try {
-                    const res = await login("third_party", QUICK_LOGIN_PASSWORD);
-                    redirectByRole(res.role);
-                  } catch (e: unknown) {
-                    setErr(e instanceof Error ? e.message : String(e));
-                  }
-                  setBusy(false);
-                }}
-                className="px-2 py-1 rounded bg-surface-muted hover:bg-primary-light hover:text-primary font-medium transition-colors"
-              >
-                {t("auth.role.third_party")}
-              </button>
             </div>
             <div className="text-xs text-ink-muted tracking-wide">
               {t("login.footer")}
@@ -280,6 +265,41 @@ export default function Login() {
           </div>
         </div>
       </div>
+
+      <Dialog
+        open={infoDialog !== null}
+        onClose={() => setInfoDialog(null)}
+        ariaLabelledBy="login-info-dialog-title"
+        panelClassName="w-full max-w-[380px] bg-surface rounded-lg border border-border p-6 shadow-xl"
+      >
+        <div className="space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <h3 id="login-info-dialog-title" className="text-lg font-bold text-ink">
+              {infoDialog === "register" ? t("auth.registerTitle") : t("auth.forgotPasswordTitle")}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setInfoDialog(null)}
+              aria-label={t("auth.dialogConfirm")}
+              className="text-ink-muted hover:text-ink flex items-center cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[20px]">close</span>
+            </button>
+          </div>
+          <p className="text-sm text-ink-muted leading-relaxed">
+            {infoDialog === "register" ? t("auth.registerDesc") : t("auth.forgotPasswordDesc")}
+          </p>
+          <div className="flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={() => setInfoDialog(null)}
+              className="h-10 px-5 bg-primary hover:bg-primary-hover text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+            >
+              {t("auth.dialogConfirm")}
+            </button>
+          </div>
+        </div>
+      </Dialog>
     </main>
   );
 }
