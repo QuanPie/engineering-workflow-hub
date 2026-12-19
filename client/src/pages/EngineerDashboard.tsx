@@ -13,7 +13,7 @@ function ExternalDashboard() {
     <div className="pb-20 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] leading-[30px] font-bold text-ink">第三方工作台</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold text-ink">點交工作台</h1>
           <p className="text-xs text-ink-muted mt-0.5">
             點交簽核與問題通報 · <span className="font-mono-num font-semibold text-ink">{actor}</span>
           </p>

@@ -118,7 +118,7 @@ export function Sidebar({
                 }`}
               >
                 <span className="material-symbols-outlined text-[20px]" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
-                <span>{item.to === "/engineer" && (external || role === "third_party") ? "第三方工作台" : t(item.labelKey)}</span>
+                <span>{item.to === "/engineer" && (external || role === "third_party") ? "點交工作台" : t(item.labelKey)}</span>
               </Link>
             );
           })}
