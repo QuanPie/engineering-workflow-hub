@@ -40,6 +40,7 @@ export type UserRole = "admin" | "pm" | "engineer" | "third_party";
 
 export const saveToken = (t: string) => localStorage.setItem("eng_token", t);
 export const saveActor = (a: string) => localStorage.setItem("eng_actor", a);
+export const getActor = () => localStorage.getItem("eng_actor");
 export const saveRole = (r: string) => localStorage.setItem("eng_role", r);
 export const getRole = (): UserRole | null => {
   const r = localStorage.getItem("eng_role");

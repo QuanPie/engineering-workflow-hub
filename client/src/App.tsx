@@ -6,7 +6,7 @@ import { Sidebar } from "./components/AppSidebar";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { FeedbackModal } from "./components/FeedbackModal";
 import { RoleFlowDrawer } from "./components/RoleFlowDrawer";
-import { formatActorName, homeForRole, ROLE_KEY } from "./constants/navigation";
+import { homeForRole, ROLE_KEY } from "./constants/navigation";
 import { useI18n } from "./i18n";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -181,6 +181,7 @@ export default function App() {
       <MobileBottomNav
         role={role}
         actor={actor}
+        displayName={displayName}
         onOpenFlow={() => setFlowOpen(true)}
         onOpenFeedback={() => setFeedbackOpen(true)}
         onOpenProfile={() => setProfileOpen(true)}
@@ -206,7 +207,7 @@ export default function App() {
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-border/60">
                 <span className="text-ink-muted">使用者名稱</span>
-                <span className="font-semibold text-ink">{formatActorName(actor)}</span>
+                <span className="font-semibold text-ink">{displayName || actor}</span>
               </div>
               <div className="flex items-center justify-between py-1.5">
                 <span className="text-ink-muted">角色類型</span>

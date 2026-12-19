@@ -32,8 +32,10 @@ export function CasePhotosSection({
         {canEditInfo && (
           <button
             type="button"
+            disabled={!canUploadPhoto}
+            title={!canUploadPhoto ? "目前狀態已鎖定照片異動" : undefined}
             onClick={onOpenUpload}
-            className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1 shrink-0"
+            className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface"
           >
             <span className="material-symbols-outlined !text-[15px]">edit</span>
             <span>編輯</span>
@@ -64,14 +66,18 @@ export function CasePhotosSection({
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="text-ink-muted truncate">{ev.caption || "無說明"}</span>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            title="設為代表照片"
-                            onClick={() => onToggleRepresentative(ev)}
-                            className={ev.is_representative ? "text-warning font-bold" : "text-ink-muted"}
-                          >
-                            {ev.is_representative ? "★" : "☆"}
-                          </button>
+                          {canUploadPhoto ? (
+                            <button
+                              type="button"
+                              title="設為代表照片"
+                              onClick={() => onToggleRepresentative(ev)}
+                              className={ev.is_representative ? "text-warning font-bold" : "text-ink-muted"}
+                            >
+                              {ev.is_representative ? "★" : "☆"}
+                            </button>
+                          ) : ev.is_representative ? (
+                            <span className="text-warning font-bold" title="代表照片">★</span>
+                          ) : null}
                           {canUploadPhoto && (
                             <button
                               type="button"
@@ -107,7 +113,7 @@ export function CasePhotosSection({
         </div>
       ) : (
         <div className="pt-2 border-t border-border/60 text-xs text-ink-muted">
-          目前狀態已鎖定照片異動（僅「新建立／處理中」可上傳或移除照片）。
+          目前狀態已鎖定照片異動（僅「處理中／退回重派」可上傳或移除照片）。
         </div>
       )}
     </div>

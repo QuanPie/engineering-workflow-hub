@@ -6,11 +6,14 @@ import {
   listHandoverSigners,
   logout,
   saveHandoverDraft,
-  type HandoverDetail,
-  type HandoverResultInput,
-  type HandoverSigner,
-  type HandoverSummary,
 } from "../api";
+import type {
+  HandoverCaseRow,
+  HandoverDetail,
+  HandoverResultInput,
+  HandoverSigner,
+  HandoverSummary,
+} from "../types";
 import { StitchSelect } from "../components/StitchSelect";
 const REWORK_REASONS = ["施工品質未達標", "清潔未完成", "二次破壞", "缺件/設備問題", "其他"] as const;
 
@@ -73,7 +76,7 @@ export default function SignerWorkbench() {
         for (const c of inScope) {
           next[c.case_id] = {
             decision: c.result === "pass" || c.result === "fail" ? c.result : "",
-            note: c.result_note ?? "",
+            note: c.note ?? "",
             rework_reason: c.rework_reason ?? REWORK_REASONS[0],
           };
         }
@@ -83,16 +86,16 @@ export default function SignerWorkbench() {
       .finally(() => setLoadingCases(false));
   }, [selectedId]);
 
-  const editableCases = useMemo(() => cases.filter((c) => c.case_status === "internally_closed"), [cases]);
+  const editableCases = useMemo(() => cases.filter((c: HandoverCaseRow) => c.case_status === "internally_closed"), [cases]);
 
   const buildPayload = (): HandoverResultInput[] =>
-    editableCases.flatMap((c) => {
+    editableCases.flatMap((c: HandoverCaseRow) => {
       const d = drafts[c.case_id];
       if (!d || !d.decision) return [];
       return [
         {
           case_id: c.case_id,
-          decision: d.decision,
+          result: d.decision,
           note: d.note.trim() || undefined,
           rework_reason: d.decision === "fail" ? d.rework_reason : undefined,
         },
@@ -202,7 +205,7 @@ export default function SignerWorkbench() {
                       : "bg-canvas text-ink border-border hover:bg-surface-muted"
                   }`}
                 >
-                  {b.name}（{b.case_count ?? 0} 案）
+                  {b.name}（{b.total_cases ?? 0} 案）
                 </button>
               ))}
             </div>

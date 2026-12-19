@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCase, submitCase, updateEvidenceLink, uploadEvidence } from "../api";
+import { getActor, getCase, getRole, submitCase, updateEvidenceLink, uploadEvidence } from "../api";
 import { EvidenceImage } from "../components/EvidenceImage";
 import type { CaseDetail } from "../types";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -120,8 +120,16 @@ export default function SubmitVerification() {
     }
   };
 
+  const isUnauthorizedEngineer = getRole() === "engineer" && c.responsible_engineer_id !== getActor();
+  const canEdit = !isUnauthorizedEngineer && c.status === "processing";
+
   return (
-    <div className="pb-44 md:pb-32 max-w-xl mx-auto space-y-5">
+    <div className="pb-56 md:pb-44 max-w-xl mx-auto space-y-5">
+      {isUnauthorizedEngineer && (
+        <div className="bg-warning-bg border border-warning/40 text-warning rounded-xl px-4 py-3 text-sm font-medium">
+          僅負責此案件的工程師可補件、調整照片與提交驗證（目前為唯讀檢視）。
+        </div>
+      )}
       {/* 浮動操作提示 Dialog（無邊框半透明模糊，30 秒自動清除） */}
       {(msg || error) && (
         <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none">
@@ -303,8 +311,9 @@ export default function SubmitVerification() {
         </div>
         <button
           type="button"
+          disabled={!canEdit}
           onClick={() => setShowUploadModal(true)}
-          className="h-10 px-4 rounded-xl bg-[#1E4F8A] hover:bg-[#163C6B] text-white font-semibold text-sm inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
+          className="h-10 px-4 rounded-xl bg-[#1E4F8A] hover:bg-[#163C6B] text-white font-semibold text-sm inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <span className="material-symbols-outlined !text-[18px]">add_a_photo</span>
           <span>補上傳照片</span>
@@ -361,8 +370,9 @@ export default function SubmitVerification() {
                         <button
                           key={p.key}
                           type="button"
+                          disabled={!canEdit}
                           onClick={() => handlePhaseChange(e.id, p.key)}
-                          className={`h-10 rounded-lg text-xs font-semibold border transition-colors ${
+                          className={`h-10 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                             active
                               ? "bg-[#1E4F8A] text-white border-[#1E4F8A]"
                               : "bg-white text-[#424750] border-[#C3C6D1] hover:bg-[#EFF4FF]"
@@ -379,9 +389,10 @@ export default function SubmitVerification() {
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <button
                     type="button"
+                    disabled={!canEdit}
                     aria-pressed={Boolean(e.is_representative)}
                     onClick={() => handleRepToggle(e.id, e.is_representative)}
-                    className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                       e.is_representative
                         ? "border-[#1E4F8A] bg-[#D5E3FF] text-[#124782]"
                         : "border-[#C3C6D1] bg-white text-[#424750] hover:bg-[#EFF4FF]"
@@ -433,10 +444,10 @@ export default function SubmitVerification() {
           )}
           <button
             type="button"
-            disabled={busy || !complete || c.status !== "processing"}
+            disabled={busy || !complete || !canEdit}
             onClick={doSubmit}
             className={`w-full h-12 rounded-xl font-semibold text-base text-white transition-colors ${
-              busy || !complete || c.status !== "processing"
+              busy || !complete || !canEdit
                 ? "bg-slate-400 cursor-not-allowed"
                 : "bg-[#1E4F8A] hover:bg-[#163C6B]"
             }`}

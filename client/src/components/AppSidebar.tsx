@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { isExternalUser, type UserRole } from "../api";
-import { formatActorName, NAV_ITEMS, ROLE_KEY } from "../constants/navigation";
+import { NAV_ITEMS, ROLE_KEY } from "../constants/navigation";
 import { LanguageSwitcher, useI18n } from "../i18n";
 
 function SidebarAdminDropdown({
@@ -86,7 +86,7 @@ export function Sidebar({
         </div>
         <div className="min-w-0">
           <div className="text-sm font-semibold text-ink truncate">{t("app.title")}</div>
-          <div className="text-xs text-ink-muted">{role ? t(ROLE_KEY[role]) : ""}</div>
+          <div className="text-xs text-ink-muted">{external || role === "third_party" ? "第三方／協力單位" : role ? t(ROLE_KEY[role]) : ""}</div>
         </div>
       </div>
 
@@ -101,6 +101,7 @@ export function Sidebar({
                   ? [
                       { to: "/admin/users", label: "使用者與帳號管理", icon: "group" },
                       { to: "/admin/permissions", label: "頁面與操作權限", icon: "admin_panel_settings" },
+                      { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
                       { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
                     ]
                   : [{ to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" }];
@@ -116,7 +117,7 @@ export function Sidebar({
                 }`}
               >
                 <span className="material-symbols-outlined text-[20px]" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
-                <span>{t(item.labelKey)}</span>
+                <span>{item.to === "/engineer" && (external || role === "third_party") ? "第三方工作台" : t(item.labelKey)}</span>
               </Link>
             );
           })}
@@ -144,7 +145,7 @@ export function Sidebar({
         {actor && (
           <button type="button" onClick={onOpenProfile} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
             <span className="material-symbols-outlined text-[18px]">account_circle</span>
-            <span className="truncate">{`個人資料（${displayName || formatActorName(actor)}）`}</span>
+            <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
           </button>
         )}
         <button type="button" onClick={onOpenFeedback} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">

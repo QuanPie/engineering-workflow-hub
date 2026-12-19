@@ -4,6 +4,7 @@ import {
   addUpdate,
   assignCase,
   endBlocker,
+  getActor,
   getCase,
   getRole,
   handoverCase,
@@ -560,11 +561,13 @@ export function useCaseDetail(id: string | undefined) {
     c && (c.status === "externally_closed" || c.status === "merged" || c.status === "voided"),
   );
   const isTerminal = isHardTerminal || isInternalSelfClose;
-  const canUploadPhoto = Boolean(c && (c.status === "processing" || c.status === "returned_triage"));
+  const isEngineerRole = getRole() === "engineer";
+  const canEngineerEdit = !isEngineerRole || c?.responsible_engineer_id === getActor();
+  const canUploadPhoto = Boolean(c && canEngineerEdit && (c.status === "processing" || c.status === "returned_triage"));
   const canEditInfo = Boolean(
-    c && ["new", "pending_triage", "returned_triage", "processing", "submitted"].includes(c.status),
+    c && canEngineerEdit && ["new", "pending_triage", "returned_triage", "processing", "submitted"].includes(c.status),
   );
-  const canEditFieldWork = Boolean(c && c.status === "processing");
+  const canEditFieldWork = Boolean(c && canEngineerEdit && c.status === "processing");
   const beforeCount = activeEvidences.filter((e: EvidenceItem) => e.phase === "before").length;
   const afterCount = activeEvidences.filter((e: EvidenceItem) => e.phase === "after").length;
   const hasBeforeGate = Boolean(beforeCount > 0 || c?.no_before_photo_reason);

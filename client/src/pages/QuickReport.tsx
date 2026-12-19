@@ -284,7 +284,7 @@ export default function QuickReport() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link
-            to={isGuest ? "/portal" : "/tasks"}
+            to={isGuest ? "/portal" : getRole() === "pm" || getRole() === "admin" ? "/" : "/tasks"}
             className="min-h-[48px] px-2 inline-flex items-center text-[#1E4F8A] font-medium"
           >
             ← {t("report.back")}
