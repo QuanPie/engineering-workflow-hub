@@ -45,20 +45,38 @@ export default function Dashboard() {
     }
   }, [activePipeline]);
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshDoneOpen, setRefreshDoneOpen] = useState(false);
 
-  const load = () => {
+  const load = (showDoneDialog = false) => {
     setRefreshing(true);
-    Promise.all([getDashboardStats(), listCases({})])
+    let hasError = false;
+    const minSpin = new Promise<void>((resolve) => window.setTimeout(resolve, 3000));
+    const fetchAll = Promise.all([getDashboardStats(), listCases({})])
       .then(([s, cRes]) => {
         setStats(s);
         setCases(cRes.data ?? []);
       })
-      .catch((e) => setError(String((e as Error)?.message ?? e)))
-      .finally(() => setRefreshing(false));
+      .catch((e) => {
+        hasError = true;
+        setError(String((e as Error)?.message ?? e));
+      });
+
+    Promise.all([fetchAll, minSpin]).finally(() => {
+      setRefreshing(false);
+      if (showDoneDialog && !hasError) {
+        setRefreshDoneOpen(true);
+      }
+    });
   };
 
   useEffect(() => {
-    load();
+    if (!refreshDoneOpen) return;
+    const timer = window.setTimeout(() => setRefreshDoneOpen(false), 3500);
+    return () => window.clearTimeout(timer);
+  }, [refreshDoneOpen]);
+
+  useEffect(() => {
+    load(false);
   }, []);
 
   const trendData = useMemo(() => {
@@ -330,7 +348,7 @@ export default function Dashboard() {
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={load}
+            onClick={() => load(true)}
             disabled={refreshing}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm font-medium text-ink transition-colors disabled:opacity-60"
           >
@@ -738,6 +756,28 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      {refreshDoneOpen && (
+        <div
+          role="status"
+          className="fixed top-4 right-4 z-50 max-w-sm bg-white/90 backdrop-blur-md border border-border shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="material-symbols-outlined text-[18px] text-success shrink-0">
+              check_circle
+            </span>
+            <span className="truncate">資料更新完成</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRefreshDoneOpen(false)}
+            className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors shrink-0"
+            aria-label="關閉"
+          >
+            <span className="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
