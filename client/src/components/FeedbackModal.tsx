@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { createFeedback, listMyFeedbacks } from "../api";
-import { useEscapeKey } from "../hooks/useEscapeKey";
 import type { FeedbackItem } from "../types";
+import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
 const REPORT_TYPES = ["系統問題", "功能建議", "介面錯誤"];
@@ -56,8 +56,6 @@ export function FeedbackModal({
   const [items, setItems] = useState<FeedbackItem[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
-  useEscapeKey(open, onClose);
-
   useEffect(() => {
     if (!open) return;
     setAffectedPage(inferPageLabel(loc.pathname));
@@ -74,8 +72,6 @@ export function FeedbackModal({
       .catch((e) => setErr(e instanceof Error ? e.message : "載入失敗"))
       .finally(() => setLoadingHistory(false));
   }, [open, tab]);
-
-  if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,17 +100,12 @@ export function FeedbackModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="意見回饋與系統問題回報"
-      onClick={onClose}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      ariaLabel="意見回饋與系統問題回報"
+      panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col"
-      >
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-ink">意見回饋與系統問題回報</h2>
@@ -299,7 +290,6 @@ export function FeedbackModal({
             </ul>
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

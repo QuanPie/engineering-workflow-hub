@@ -1,3 +1,4 @@
+import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
 interface CaseEditProblemModalProps {
@@ -53,19 +54,12 @@ export function CaseEditProblemModal({
   onClose,
   onSave,
 }: CaseEditProblemModalProps) {
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
-      >
         <h3 className="text-lg font-bold text-ink">編輯問題與處置說明 — {caseNo}</h3>
         <div className="space-y-3 text-sm">
           <div>
@@ -181,7 +175,6 @@ export function CaseEditProblemModal({
             儲存變更
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

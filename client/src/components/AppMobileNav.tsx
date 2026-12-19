@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { isExternalUser, type UserRole } from "../api";
 import { homeForRole, NAV_ITEMS } from "../constants/navigation";
-import { useEscapeKey } from "../hooks/useEscapeKey";
 import { LanguageSwitcher, useI18n } from "../i18n";
+import { Dialog } from "./Dialog";
 
 export function MobileHeader({ role }: { actor: string; role: UserRole | null }) {
   const { t } = useI18n();
@@ -41,10 +41,6 @@ export function MobileBottomNav({
   const { t } = useI18n();
   const [moreOpen, setMoreOpen] = useState(false);
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
-  useEscapeKey(moreOpen || adminMenuOpen, () => {
-    setMoreOpen(false);
-    setAdminMenuOpen(false);
-  });
   if (!role) return null;
 
   const primaryItems = NAV_ITEMS.filter((item) => {
@@ -104,9 +100,15 @@ export function MobileBottomNav({
         </button>
       </nav>
 
-      {adminMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-[48] bg-ink/40 flex items-end" onClick={() => setAdminMenuOpen(false)}>
-          <div className="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <Dialog
+        open={adminMenuOpen}
+        onClose={() => setAdminMenuOpen(false)}
+        variant="sheet-bottom"
+        zIndexClass="z-[48]"
+        backdropClassName="md:hidden bg-ink/40"
+        panelClassName="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl"
+        ariaLabel="後台設定"
+      >
             <div className="text-xs font-semibold text-ink-muted px-2 pb-1">後台設定</div>
             <Link to="/admin/users" onClick={() => setAdminMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
               <span className="material-symbols-outlined text-[20px] text-primary">group</span>
@@ -120,13 +122,17 @@ export function MobileBottomNav({
               <span className="material-symbols-outlined text-[20px] text-primary">engineering</span>
               <span>承包商管理與維護</span>
             </Link>
-          </div>
-        </div>
-      )}
+      </Dialog>
 
-      {moreOpen && (
-        <div className="md:hidden fixed inset-0 z-[48] bg-ink/40 flex items-end" onClick={() => setMoreOpen(false)}>
-          <div className="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <Dialog
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        variant="sheet-bottom"
+        zIndexClass="z-[48]"
+        backdropClassName="md:hidden bg-ink/40"
+        panelClassName="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl"
+        ariaLabel="其他功能"
+      >
             <div className="text-xs font-semibold text-ink-muted px-2 pb-1">其他功能</div>
             {role === "pm" && (
               <>
@@ -185,9 +191,7 @@ export function MobileBottomNav({
                 <span>{t("auth.signIn")}</span>
               </Link>
             )}
-          </div>
-        </div>
-      )}
+      </Dialog>
     </>
   );
 }

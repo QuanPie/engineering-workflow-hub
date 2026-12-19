@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useEscapeKey } from "../hooks/useEscapeKey";
+import { Dialog } from "./Dialog";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -28,30 +28,21 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const [reason, setReason] = useState("");
 
-  useEscapeKey(open, () => {
+  const handleCancel = () => {
     setReason("");
     onCancel();
-  });
-
-  if (!open) return null;
+  };
 
   const canConfirm = !requireReason || reason.trim().length > 0;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="confirm-dialog-title"
-      onClick={() => {
-        setReason("");
-        onCancel();
-      }}
+    <Dialog
+      open={open}
+      onClose={handleCancel}
+      backdropClassName="bg-black/40 backdrop-blur-sm"
+      panelClassName="w-full max-w-md rounded-2xl bg-white/90 backdrop-blur-md p-6 shadow-2xl space-y-4"
+      ariaLabelledBy="confirm-dialog-title"
     >
-      <div
-        className="w-full max-w-md rounded-2xl bg-white/90 backdrop-blur-md p-6 shadow-2xl space-y-4"
-        onClick={(e) => e.stopPropagation()}
-      >
         <div className="space-y-1.5">
           <h3
             id="confirm-dialog-title"
@@ -106,7 +97,6 @@ export function ConfirmDialog({
             {confirmLabel}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

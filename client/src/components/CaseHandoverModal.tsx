@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
 interface SignerOption {
@@ -46,19 +47,16 @@ export function CaseHandoverModal({
   onClose,
   onSubmit,
 }: CaseHandoverModalProps) {
-  if (!handoverMode) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
+    <Dialog
+      open={Boolean(handoverMode)}
+      onClose={onClose}
+      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl"
     >
+      {handoverMode && (
       <form
         onSubmit={onSubmit}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+        className="space-y-4"
       >
         <h3 className={`text-lg font-bold ${handoverMode === "fail" ? "text-danger" : "text-ink"}`}>
           {handoverMode === "pass"
@@ -145,6 +143,7 @@ export function CaseHandoverModal({
           </button>
         </div>
       </form>
-    </div>
+      )}
+    </Dialog>
   );
 }

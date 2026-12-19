@@ -5,7 +5,7 @@ import { EvidenceImage } from "../components/EvidenceImage";
 import type { Case, CaseDetail, EvidenceItem } from "../types";
 import { StatusBadge } from "../components/StatusBadge";
 import { LanguageSwitcher, useI18n } from "../i18n";
-import { useEscapeKey } from "../hooks/useEscapeKey";
+import { Dialog } from "../components/Dialog";
 import { StitchSelect } from "../components/StitchSelect";
 import { CaseAuditLog } from "../components/CaseAuditLog";
 
@@ -27,8 +27,6 @@ export default function ThirdPartyPortal() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<{ id: string; caption?: string } | null>(null);
 
-  useEscapeKey(Boolean(previewPhoto), () => setPreviewPhoto(null));
-  useEscapeKey(Boolean(selectedCase) && !previewPhoto, () => setSelectedCase(null));
 
   const openDetail = async (id: string) => {
     setDetailLoading(true);
@@ -217,26 +215,26 @@ export default function ThirdPartyPortal() {
       </div>
 
       {/* 載入中提示 */}
-      {detailLoading && (
-        <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center">
-          <div className="bg-white rounded-xl px-5 py-3 text-sm text-[#121C2A] shadow-lg">
-            載入案件詳情中...
-          </div>
-        </div>
-      )}
+      <Dialog
+        open={detailLoading}
+        backdropClassName="bg-black/30"
+        closeOnBackdropClick={false}
+        closeOnEscape={false}
+        panelClassName="bg-white rounded-xl px-5 py-3 text-sm text-[#121C2A] shadow-lg"
+      >
+        載入案件詳情中...
+      </Dialog>
 
       {/* 第三方唯讀案件詳情彈窗（僅顯示對外資訊與改善前後照片） */}
-      {selectedCase && (
-        <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setSelectedCase(null)}
-        >
-          <div
-            className="w-full max-w-2xl max-h-[85vh] bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Dialog
+        open={Boolean(selectedCase)}
+        onClose={() => setSelectedCase(null)}
+        closeOnEscape={!previewPhoto}
+        backdropClassName="bg-black/45 backdrop-blur-sm"
+        panelClassName="w-full max-w-2xl max-h-[85vh] bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+      >
+        {selectedCase && (
+          <>
             <div className="px-5 py-4 border-b border-[#C3C6D1] bg-[#F8F9FF] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <span className="font-mono-num text-lg font-bold text-[#1E4F8A]">
@@ -390,20 +388,21 @@ export default function ThirdPartyPortal() {
                 )}
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Dialog>
 
       {/* 圖片點擊放大預覽 */}
-      {previewPhoto && (
-        <div
-          className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setPreviewPhoto(null)}
-        >
-          <div
-            className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center gap-3"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Dialog
+        open={Boolean(previewPhoto)}
+        onClose={() => setPreviewPhoto(null)}
+        zIndexClass="z-[60]"
+        backdropClassName="bg-black/75 backdrop-blur-sm"
+        panelClassName="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center gap-3"
+        ariaLabel="現場照片預覽"
+      >
+        {previewPhoto && (
+          <>
             <EvidenceImage
               evidenceId={previewPhoto.id}
               alt={previewPhoto.caption ?? "現場照片預覽"}
@@ -419,9 +418,9 @@ export default function ThirdPartyPortal() {
                 關閉預覽
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Dialog>
     </div>
   );
 }

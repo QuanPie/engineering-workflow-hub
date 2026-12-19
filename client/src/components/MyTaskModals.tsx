@@ -1,4 +1,5 @@
 import type { Case } from "../types";
+import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
 const BLOCKER_REASONS = ["材料", "業主進場", "其他工種", "等待前置工序", "設計澄清", "天候", "其他"];
@@ -37,9 +38,15 @@ export function MyTaskModals({
 }: MyTaskModalsProps) {
   return (
     <>
-      {blockerTarget && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" role="dialog" aria-modal="true" onClick={() => setBlockerTarget(null)}>
-          <div className="absolute right-0 top-0 h-full w-full max-w-md bg-white/90 backdrop-blur-md shadow-2xl p-5 overflow-y-auto space-y-4" onClick={(e) => e.stopPropagation()}>
+      <Dialog
+        open={Boolean(blockerTarget)}
+        onClose={() => setBlockerTarget(null)}
+        variant="drawer-right"
+        backdropClassName="bg-black/40 backdrop-blur-sm"
+        panelClassName="h-full w-full max-w-md bg-white/90 backdrop-blur-md shadow-2xl p-5 overflow-y-auto space-y-4"
+      >
+        {blockerTarget && (
+          <>
             <div className="pb-2 border-b border-[#C3C6D1]/60">
               <h2 className="font-bold text-lg text-[#121C2A]">登記卡關 — #{blockerTarget.case_no}</h2>
             </div>
@@ -95,13 +102,19 @@ export function MyTaskModals({
               <button type="button" className="min-h-[44px] px-4 py-2 border border-[#C3C6D1] rounded-lg text-sm font-medium text-[#424750]" onClick={() => setBlockerTarget(null)}>取消</button>
               <button type="button" disabled={busy} className="min-h-[44px] px-4 py-2 bg-[#B12D00] text-white rounded-lg text-sm font-semibold disabled:opacity-50" onClick={submitBlocker}>{busy ? "登記中..." : "登記卡關"}</button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Dialog>
 
-      {uploadTarget && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center z-50" role="dialog" aria-modal="true" onClick={() => setUploadTarget(null)}>
-          <div className="bg-white/90 backdrop-blur-md w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <Dialog
+        open={Boolean(uploadTarget)}
+        onClose={() => setUploadTarget(null)}
+        variant="responsive-bottom"
+        backdropClassName="bg-black/40 backdrop-blur-sm"
+        panelClassName="bg-white/90 backdrop-blur-md w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-2xl"
+      >
+        {uploadTarget && (
+          <>
             <h2 className="font-bold text-lg text-[#121C2A]">上傳照片 — #{uploadTarget.case_no}</h2>
             <div>
               <label className="block text-xs font-medium text-[#424750] mb-1">照片階段</label>
@@ -125,9 +138,9 @@ export function MyTaskModals({
               <button type="button" className="min-h-[44px] px-4 py-2 border border-[#C3C6D1] rounded-lg text-sm font-medium text-[#424750]" onClick={() => setUploadTarget(null)}>取消</button>
               <button type="button" disabled={busy || !uploadFile} className="min-h-[44px] px-4 py-2 bg-[#1E4F8A] hover:bg-[#00386D] text-white rounded-lg text-sm font-semibold disabled:opacity-50" onClick={submitPhoto}>{busy ? "上傳中..." : "上傳"}</button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Dialog>
     </>
   );
 }

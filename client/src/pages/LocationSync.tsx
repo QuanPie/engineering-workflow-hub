@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { attachCaseLocation, createLocation, listCases, listLocations, updateLocation } from "../api";
 import type { Case, LocationItem } from "../types";
-import { useEscapeKey } from "../hooks/useEscapeKey";
+import { Dialog } from "../components/Dialog";
 import { StitchSelect } from "../components/StitchSelect";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 
@@ -33,7 +33,6 @@ export default function LocationSync() {
   const [bindModalQuery, setBindModalQuery] = useState("");
   const [bindingCaseId, setBindingCaseId] = useState<string | null>(null);
 
-  useEscapeKey(Boolean(bindModalCase), () => setBindModalCase(null));
 
   const loadAll = async () => {
     setLoading(true);
@@ -407,17 +406,14 @@ export default function LocationSync() {
         </div>
       </div>
       {/* 綁定正式區域共用搜尋彈窗 */}
-      {bindModalCase && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setBindModalCase(null)}
-        >
-          <div
-            className="bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Dialog
+        open={Boolean(bindModalCase)}
+        onClose={() => setBindModalCase(null)}
+        backdropClassName="bg-black/40 backdrop-blur-sm"
+        panelClassName="bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
+      >
+        {bindModalCase && (
+          <>
             <div className="px-5 py-3.5 border-b border-border/60">
               <h3 className="text-base font-bold text-ink">
                 綁定正式區域 — #{bindModalCase.case_no}
@@ -471,9 +467,9 @@ export default function LocationSync() {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Dialog>
     </div>
   );
 }

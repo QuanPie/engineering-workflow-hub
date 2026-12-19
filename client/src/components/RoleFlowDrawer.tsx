@@ -1,5 +1,5 @@
 import React from "react";
-import { useEscapeKey } from "../hooks/useEscapeKey";
+import { Dialog } from "./Dialog";
 
 interface RoleFlowDrawerProps {
   open: boolean;
@@ -63,20 +63,14 @@ const ROLE_MATRIX = [
 ];
 
 export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
-  useEscapeKey(open, onClose);
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      variant="drawer-right"
+      backdropClassName="bg-black/40 backdrop-blur-sm"
+      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md h-full shadow-2xl flex flex-col"
     >
-      <div
-        className="w-full max-w-md bg-white/90 backdrop-blur-md h-full shadow-2xl flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
         <div className="px-5 py-4 border-b border-[#C3C6D1]/60">
           <h2 className="text-lg font-bold text-[#121C2A]">流程與角色權限說明</h2>
           <p className="text-xs text-[#424750]">對齊工程進度與工作流管理規範</p>
@@ -125,7 +119,6 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
             關閉
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

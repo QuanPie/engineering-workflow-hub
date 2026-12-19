@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation, useParams } from "react-router-do
 import { getRole, isExternalUser, logout, type UserRole } from "./api";
 import { MobileBottomNav, MobileHeader } from "./components/AppMobileNav";
 import { Sidebar } from "./components/AppSidebar";
+import { Dialog } from "./components/Dialog";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { FeedbackModal } from "./components/FeedbackModal";
 import { RoleFlowDrawer } from "./components/RoleFlowDrawer";
@@ -172,38 +173,39 @@ export default function App() {
         onRequestLogout={() => setLogoutConfirmOpen(true)}
       />
       <RoleFlowDrawer open={flowOpen} onClose={() => setFlowOpen(false)} />
-      {profileOpen && (
-        <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setProfileOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="個人資料" className="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-xl space-y-4" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">badge</span>
-                <h2 className="text-base font-bold text-ink">個人資料</h2>
-              </div>
-              <button type="button" onClick={() => setProfileOpen(false)} aria-label="關閉" className="text-ink-muted hover:text-ink">
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
-            <div className="space-y-2.5 text-sm">
-              <div className="flex items-center justify-between py-1.5 border-b border-border/60">
-                <span className="text-ink-muted">帳號</span>
-                <span className="font-mono-num text-ink">{actor.includes("@") ? actor : `${actor}@localhost.com`}</span>
-              </div>
-              <div className="flex items-center justify-between py-1.5 border-b border-border/60">
-                <span className="text-ink-muted">使用者名稱</span>
-                <span className="font-semibold text-ink">{displayName || actor}</span>
-              </div>
-              <div className="flex items-center justify-between py-1.5">
-                <span className="text-ink-muted">角色類型</span>
-                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary-light text-primary">{role ? t(ROLE_KEY[role]) : "未指定"}</span>
-              </div>
-            </div>
-            <div className="flex justify-end pt-1">
-              <button type="button" onClick={() => setProfileOpen(false)} className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover">關閉</button>
-            </div>
+      <Dialog
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        ariaLabel="個人資料"
+        panelClassName="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-xl space-y-4"
+      >
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary">badge</span>
+            <h2 className="text-base font-bold text-ink">個人資料</h2>
+          </div>
+          <button type="button" onClick={() => setProfileOpen(false)} aria-label="關閉" className="text-ink-muted hover:text-ink">
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div className="space-y-2.5 text-sm">
+          <div className="flex items-center justify-between py-1.5 border-b border-border/60">
+            <span className="text-ink-muted">帳號</span>
+            <span className="font-mono-num text-ink">{actor.includes("@") ? actor : `${actor}@localhost.com`}</span>
+          </div>
+          <div className="flex items-center justify-between py-1.5 border-b border-border/60">
+            <span className="text-ink-muted">使用者名稱</span>
+            <span className="font-semibold text-ink">{displayName || actor}</span>
+          </div>
+          <div className="flex items-center justify-between py-1.5">
+            <span className="text-ink-muted">角色類型</span>
+            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary-light text-primary">{role ? t(ROLE_KEY[role]) : "未指定"}</span>
           </div>
         </div>
-      )}
+        <div className="flex justify-end pt-1">
+          <button type="button" onClick={() => setProfileOpen(false)} className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover">關閉</button>
+        </div>
+      </Dialog>
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
       <ConfirmDialog
         open={logoutConfirmOpen}

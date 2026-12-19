@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { Dialog } from "./Dialog";
 
 interface CaseRejectModalProps {
   rejectMode: "return" | "void" | null;
@@ -19,20 +20,14 @@ export function CaseRejectModal({
   onClose,
   onSubmit,
 }: CaseRejectModalProps) {
-  if (!rejectMode) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
+    <Dialog
+      open={Boolean(rejectMode)}
+      onClose={onClose}
+      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl"
     >
-      <form
-        onSubmit={onSubmit}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-      >
+      {rejectMode && (
+      <form onSubmit={onSubmit} className="space-y-4">
         <h3 className={`text-lg font-bold ${rejectMode === "void" ? "text-danger" : "text-warning"}`}>
           {rejectMode === "void" ? `確認作廢案件 — ${caseNo}` : `退回通報補件 — ${caseNo}`}
         </h3>
@@ -77,6 +72,7 @@ export function CaseRejectModal({
           </button>
         </div>
       </form>
-    </div>
+      )}
+    </Dialog>
   );
 }

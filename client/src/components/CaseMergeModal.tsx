@@ -1,5 +1,6 @@
 import React from "react";
 import type { Case } from "../types";
+import { Dialog } from "./Dialog";
 
 export interface MergeSuggestionItem {
   item: Case;
@@ -37,20 +38,13 @@ export function CaseMergeModal({
   onClose,
   onSubmit,
 }: CaseMergeModalProps) {
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      panelClassName="w-full max-w-xl bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl max-h-[90vh] flex flex-col"
     >
-      <form
-        onSubmit={onSubmit}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col"
-      >
+      <form onSubmit={onSubmit} className="space-y-4 flex flex-col min-h-0">
         <div>
           <h3 className="text-lg font-bold text-ink">合併重複案件 — {caseNo}</h3>
           <p className="text-xs text-ink-muted mt-0.5">
@@ -151,6 +145,6 @@ export function CaseMergeModal({
           </button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }

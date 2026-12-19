@@ -1,4 +1,5 @@
 import type { EvidenceItem } from "../types";
+import { Dialog } from "./Dialog";
 import { EvidenceImage } from "./EvidenceImage";
 
 interface CaseLightboxModalProps {
@@ -8,17 +9,16 @@ interface CaseLightboxModalProps {
 }
 
 export function CaseLightboxModal({ photo, phaseLabel, onClose }: CaseLightboxModalProps) {
-  if (!photo) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center p-4"
-      onClick={onClose}
+    <Dialog
+      open={Boolean(photo)}
+      onClose={onClose}
+      backdropClassName="bg-black/85"
+      panelClassName="relative max-w-4xl w-full flex flex-col items-center gap-3"
+      ariaLabel="照片預覽"
     >
-      <div
-        className="relative max-w-4xl w-full flex flex-col items-center gap-3"
-        onClick={(e) => e.stopPropagation()}
-      >
+      {photo && (
+        <>
         <button
           type="button"
           onClick={onClose}
@@ -41,7 +41,8 @@ export function CaseLightboxModal({ photo, phaseLabel, onClose }: CaseLightboxMo
             {photo.uploaded_by ?? "—"} · {String(photo.uploaded_at ?? "").slice(0, 19)}
           </div>
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Dialog>
   );
 }

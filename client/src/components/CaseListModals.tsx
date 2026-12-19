@@ -3,6 +3,7 @@ import { addHandoverCases, createHandover, listCases, listHandovers, removeHando
 import type { Case, HandoverCandidate, HandoverSummary, LocationItem } from "../types";
 import { HandoverManagerModal } from "./handover/HandoverBatchModals";
 import { HandoverResultModal } from "./handover/HandoverResultModal";
+import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
 function HandoverLocationDropdown({
@@ -183,9 +184,7 @@ export function CaseListModals(p: CaseListModalsProps) {
 
   return (
     <>
-      {p.showAddToHandover && (
-        <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" onClick={() => p.setShowAddToHandover(false)}>
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4">
+      <Dialog open={p.showAddToHandover} onClose={() => p.setShowAddToHandover(false)} panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4">
             <h3 className="text-lg font-bold text-ink">加入點交批次（已選 {p.selectedIds.size} 筆）</h3>
             <div className="space-y-3 text-sm">
               <div>
@@ -237,16 +236,13 @@ export function CaseListModals(p: CaseListModalsProps) {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+      </Dialog>
 
-      {p.showCreateHandover && (() => {
+      {(() => {
         const defaultHandoverName = `${(p.newHandoverDate || p.today).replace(/-/g, "")}點交`;
         const resolvedHandoverName = p.newHandoverName.trim() || defaultHandoverName;
         return (
-          <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" onClick={() => p.setShowCreateHandover(false)}>
-            <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4">
+          <Dialog open={p.showCreateHandover} onClose={() => p.setShowCreateHandover(false)} panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4">
               <h3 className="text-lg font-bold text-ink">{p.confirmingHandover ? "確認建立點交批次" : "新增點交批次"}</h3>
               {!p.confirmingHandover ? (
                 <div className="space-y-3 text-sm">
@@ -324,14 +320,11 @@ export function CaseListModals(p: CaseListModalsProps) {
                   </div>
                 </div>
               )}
-            </div>
-          </div>
+          </Dialog>
         );
       })()}
 
-      {p.showRemoveFromHandover && p.handoverId && (
-        <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" onClick={() => p.setShowRemoveFromHandover(false)}>
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4">
+      <Dialog open={Boolean(p.showRemoveFromHandover && p.handoverId)} onClose={() => p.setShowRemoveFromHandover(false)} panelClassName="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4">
             <h3 className="text-lg font-bold text-danger">確認移出點交批次</h3>
             <p className="text-sm text-ink">
               確定要將選取的 <span className="font-mono-num font-bold">{p.selectedIds.size}</span> 筆案件從「
@@ -363,9 +356,7 @@ export function CaseListModals(p: CaseListModalsProps) {
                 {p.addingToHandover ? "移出中..." : "確認移出"}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Dialog>
 
       <HandoverResultModal
         handoverId={p.resultHandoverId}

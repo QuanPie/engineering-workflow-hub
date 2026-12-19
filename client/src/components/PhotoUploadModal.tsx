@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { uploadEvidence } from "../api";
-import { useEscapeKey } from "../hooks/useEscapeKey";
+import { Dialog } from "./Dialog";
 import { PhotoAnnotator, type PhotoAnnotationData } from "./PhotoAnnotator";
 import { StitchSelect } from "./StitchSelect";
 
@@ -42,10 +42,6 @@ export function PhotoUploadModal({
     }
   }, [open, defaultPhase]);
 
-  useEscapeKey(open && !annotating, onClose);
-
-  if (!open) return null;
-
   const handleUpload = async () => {
     if (!file) return;
     setBusy(true);
@@ -71,16 +67,12 @@ export function PhotoUploadModal({
 
   return (
     <>
-      <div
-        className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-        role="dialog"
-        aria-modal="true"
-        onClick={onClose}
+      <Dialog
+        open={open}
+        onClose={onClose}
+        closeOnEscape={!annotating}
+        panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
       >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-        >
           <h3 className="text-lg font-bold text-ink">上傳照片 — {caseNo}</h3>
           <div className="space-y-3 text-sm">
             <div>
@@ -164,8 +156,7 @@ export function PhotoUploadModal({
               {busy ? "上傳中..." : "上傳照片"}
             </button>
           </div>
-        </div>
-      </div>
+      </Dialog>
 
       {annotating && previewUrl && (
         <PhotoAnnotator

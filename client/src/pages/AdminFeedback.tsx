@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { listAllFeedbacks, updateFeedback } from "../api";
+import { AlertToast } from "../components/AlertToast";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { RefreshButton } from "../components/RefreshButton";
 import { StitchSelect } from "../components/StitchSelect";
-import { useEscapeKey } from "../hooks/useEscapeKey";
 import type { FeedbackItem, FeedbackListSummary } from "../types";
 
 function formatTime(iso: string | null): string {
@@ -31,6 +31,11 @@ interface PendingStatusChange {
   nextStatus: FeedbackItem["status"];
 }
 
+interface PendingNoteSave {
+  item: FeedbackItem;
+  note: string;
+}
+
 export default function AdminFeedback() {
   const [items, setItems] = useState<FeedbackItem[]>([]);
   const [summary, setSummary] = useState<FeedbackListSummary>({ total: 0, open: 0, resolved: 0, completed: 0 });
@@ -41,11 +46,10 @@ export default function AdminFeedback() {
   const [err, setErr] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ title: string; message: string } | null>(null);
   const [pendingStatus, setPendingStatus] = useState<PendingStatusChange | null>(null);
+  const [pendingNote, setPendingNote] = useState<PendingNoteSave | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
-
-  useEscapeKey(Boolean(notice), () => setNotice(null));
 
   const load = useCallback(async (): Promise<boolean> => {
     setLoading(true);
@@ -100,7 +104,7 @@ export default function AdminFeedback() {
     }
   };
 
-  const handleSaveNote = async (item: FeedbackItem) => {
+  const requestSaveNote = (item: FeedbackItem) => {
     const trimmed = noteDraft.trim();
     if (trimmed.length < MIN_NOTE_LENGTH) {
       setErr(`回覆內容不可為空白，且至少需 ${MIN_NOTE_LENGTH} 個字`);
@@ -114,10 +118,17 @@ export default function AdminFeedback() {
       setErr("回覆內容尚未變更");
       return;
     }
+    setPendingNote({ item, note: trimmed });
+  };
+
+  const confirmSaveNote = async () => {
+    if (!pendingNote) return;
+    const { item, note } = pendingNote;
+    setPendingNote(null);
     setSavingId(item.id);
     setErr(null);
     try {
-      await updateFeedback(item.id, { admin_note: trimmed });
+      await updateFeedback(item.id, { admin_note: note });
       setEditingId(null);
       setNoteDraft("");
       setNotice({
@@ -168,13 +179,6 @@ export default function AdminFeedback() {
           <div className="text-2xl font-bold font-mono-num text-success mt-1">{summary.completed}</div>
         </div>
       </div>
-
-      {err && (
-        <div className="bg-danger-bg border border-danger/30 text-danger rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between">
-          <span>{err}</span>
-          <button type="button" onClick={() => setErr(null)} className="underline">關閉</button>
-        </div>
-      )}
 
       <div className="bg-surface border border-border rounded-xl shadow-sm overflow-visible">
         <div className="px-4 py-3 border-b border-border rounded-t-xl flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-canvas/40 relative z-10">
@@ -330,7 +334,7 @@ export default function AdminFeedback() {
                           <button
                             type="button"
                             disabled={!canSaveNote}
-                            onClick={() => void handleSaveNote(item)}
+                            onClick={() => requestSaveNote(item)}
                             className="h-8 px-3 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-40"
                           >
                             {isSaving ? "儲存中..." : "儲存回覆"}
@@ -371,39 +375,39 @@ export default function AdminFeedback() {
         onCancel={() => setPendingStatus(null)}
       />
 
-      {notice && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="feedback-notice-title"
-          onClick={() => setNotice(null)}
-        >
-          <div
-            className="w-full max-w-sm rounded-2xl bg-white/95 backdrop-blur-md p-6 shadow-2xl space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-success">
-                <span className="material-symbols-outlined text-[22px]">check_circle</span>
-                <h3 id="feedback-notice-title" className="text-lg font-bold text-ink">
-                  {notice.title}
-                </h3>
-              </div>
-              <p className="text-sm text-ink-muted leading-relaxed">{notice.message}</p>
-            </div>
-            <div className="flex justify-end pt-1">
-              <button
-                type="button"
-                onClick={() => setNotice(null)}
-                className="min-h-[40px] px-5 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors"
-              >
-                確定
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={pendingNote !== null}
+        title="確認儲存回覆？"
+        description={
+          pendingNote
+            ? `${pendingNote.item.id}（${pendingNote.item.title}）確定要儲存此管理員回覆並記錄於稽核日誌嗎？`
+            : ""
+        }
+        confirmLabel="確認儲存"
+        cancelLabel="取消"
+        onConfirm={() => void confirmSaveNote()}
+        onCancel={() => {
+          setPendingNote(null);
+          setEditingId(null);
+          setNoteDraft("");
+        }}
+      />
+
+      <AlertToast
+        open={notice !== null}
+        title={notice?.title}
+        message={notice?.message ?? ""}
+        tone="success"
+        onClose={() => setNotice(null)}
+      />
+
+      <AlertToast
+        open={err !== null}
+        title="操作失敗"
+        message={err ?? ""}
+        tone="error"
+        onClose={() => setErr(null)}
+      />
     </div>
   );
 }

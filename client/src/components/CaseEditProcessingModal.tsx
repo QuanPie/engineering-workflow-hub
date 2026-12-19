@@ -1,3 +1,4 @@
+import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
 interface ContractorOption {
@@ -42,19 +43,12 @@ export function CaseEditProcessingModal({
   onClose,
   onSave,
 }: CaseEditProcessingModalProps) {
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
     >
-      <div
-        className="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold text-ink">編輯處理資訊 — {caseNo}</h3>
           <button
@@ -153,7 +147,6 @@ export function CaseEditProcessingModal({
             儲存變更
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

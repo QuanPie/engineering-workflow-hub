@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { assignHandoverEngineers, deleteHandover, listHandoverSigners, updateHandover } from "../../api";
 import type { HandoverSigner, HandoverSummary } from "../../types";
+import { Dialog } from "../Dialog";
 
 interface HandoverManagerModalProps {
   open: boolean;
@@ -52,14 +53,12 @@ export function HandoverManagerModal({
     return () => document.removeEventListener("mousedown", onMouseDown);
   }, [signerDropdownOpen]);
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[85vh] flex flex-col bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-      >
+    <Dialog
+      open={open}
+      onClose={onClose}
+      panelClassName="w-full max-w-lg max-h-[85vh] flex flex-col bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+    >
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-lg font-bold text-ink">編輯點交批次</h3>
           <div className="flex items-center gap-2">
@@ -285,7 +284,6 @@ export function HandoverManagerModal({
             })
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

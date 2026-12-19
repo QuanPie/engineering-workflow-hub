@@ -1,3 +1,5 @@
+import { Dialog } from "./Dialog";
+
 interface CaseTriageChoiceModalProps {
   open: boolean;
   caseNo: string;
@@ -17,19 +19,12 @@ export function CaseTriageChoiceModal({
   onMerge,
   onVoid,
 }: CaseTriageChoiceModalProps) {
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      panelClassName="w-full max-w-sm bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-      >
         <h3 className="text-lg font-bold text-ink">選擇簽核判定 — {caseNo}</h3>
         <div className="flex flex-col gap-2.5">
           <button
@@ -71,7 +66,6 @@ export function CaseTriageChoiceModal({
             取消
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

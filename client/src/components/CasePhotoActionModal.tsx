@@ -1,3 +1,4 @@
+import { Dialog } from "./Dialog";
 import { EvidenceImage } from "./EvidenceImage";
 import type { EvidenceItem } from "../types";
 
@@ -22,19 +23,14 @@ export function CasePhotoActionModal({
   onClose,
   onConfirm,
 }: CasePhotoActionModalProps) {
-  if (!target) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
+    <Dialog
+      open={Boolean(target)}
+      onClose={onClose}
+      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
-      >
+      {target && (
+        <>
         <h3 className="text-lg font-bold text-ink">移除或作廢照片</h3>
         <div className="flex items-center gap-3 p-2.5 rounded-lg bg-canvas border border-border">
           <EvidenceImage
@@ -122,7 +118,8 @@ export function CasePhotoActionModal({
             {mode === "void" ? "確認作廢" : "確認移除"}
           </button>
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Dialog>
   );
 }

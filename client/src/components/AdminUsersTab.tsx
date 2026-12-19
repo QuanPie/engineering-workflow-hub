@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { createUser, updateUser } from "../api";
 import { PROFILE_OPTIONS, ROLE_TO_API, type RoleType, type UiProfile, type UserRecord } from "../constants/adminSettings";
-import { useEscapeKey } from "../hooks/useEscapeKey";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
 interface AdminUsersTabProps {
@@ -29,7 +29,6 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
   const [editUserProfile, setEditUserProfile] = useState<UiProfile>("default");
   const [editUserPassword, setEditUserPassword] = useState("");
 
-  useEscapeKey(Boolean(editUserTarget), () => setEditUserTarget(null));
 
   const filteredUsers = roleFilter === "全部" ? users : users.filter((u) => u.role === roleFilter);
 
@@ -181,10 +180,14 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
         onCancel={() => setToggleTarget(null)}
       />
 
-      {editUserTarget && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" onClick={() => setEditUserTarget(null)}>
+      <Dialog
+        open={Boolean(editUserTarget)}
+        onClose={() => setEditUserTarget(null)}
+        backdropClassName="bg-black/40 backdrop-blur-sm"
+        panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl"
+      >
+        {editUserTarget && (
           <form
-            onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => {
               e.preventDefault();
               if (!editUserName.trim() || !editUserAccount.trim()) return;
@@ -193,7 +196,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                 editUserPassword ? `已更新「${editUserName.trim()}」帳號資訊並重設密碼` : `已更新「${editUserName.trim()}」帳號資訊`,
               ).then((ok) => { if (ok) setEditUserTarget(null); });
             }}
-            className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+            className="space-y-4"
           >
             <h3 className="text-lg font-bold text-[#121C2A]">編輯帳號 — {editUserTarget.name}</h3>
             <div className="space-y-3 text-sm">
@@ -231,8 +234,8 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
               <button type="submit" className="px-4 py-2 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-sm font-semibold">儲存變更</button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
     </div>
   );
 }
