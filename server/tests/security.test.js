@@ -95,7 +95,14 @@ test("evidence upload records the authenticated actor despite body spoofing", as
     form.set("case_id", "upload-case");
     form.set("phase", "before");
     form.set("uploaded_by", "attacker");
-    form.set("file", new Blob(["test evidence file"], { type: "text/plain" }), "evidence.txt");
+    const validPng = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+      0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+      0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+      0x89,
+    ]);
+    form.set("file", new Blob([validPng], { type: "image/png" }), "evidence.png");
     const response = await request("/api/evidence/upload", {
       method: "POST",
       headers: auth(pm),

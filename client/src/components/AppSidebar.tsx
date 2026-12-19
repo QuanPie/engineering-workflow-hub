@@ -103,6 +103,7 @@ export function Sidebar({
                       { to: "/admin/permissions", label: "頁面與操作權限", icon: "admin_panel_settings" },
                       { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
                       { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
+                      { to: "/admin/feedback", label: "意見回報紀錄", icon: "feedback" },
                     ]
                   : [{ to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" }];
               const isAdminSettingsActive = active && !loc.pathname.startsWith("/admin/areas") && !loc.pathname.startsWith("/admin/experimental");

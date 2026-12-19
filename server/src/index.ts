@@ -14,6 +14,7 @@ import { router as authRouter } from "./routes/auth.js";
 import { router as handoversRouter } from "./routes/handovers.js";
 import { router as contractorsRouter } from "./routes/contractors.js";
 import { router as usersRouter } from "./routes/users.js";
+import { router as feedbacksRouter } from "./routes/feedbacks.js";
 import { ensureSeedUsers } from "./services/userService.js";
 
 export function createApp(): Express {
@@ -52,6 +53,7 @@ export function createApp(): Express {
   app.use("/api/handovers", handoversRouter);
   app.use("/api/contractors", contractorsRouter);
   app.use("/api/users", usersRouter);
+  app.use("/api/feedbacks", feedbacksRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: "not_found" });

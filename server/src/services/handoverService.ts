@@ -238,13 +238,17 @@ export function cancelHandover(handoverId: string, actor: string) {
     throw new HandoverError(409, "result_recorded", "此點交批次已有案件登記結果，無法取消");
   }
 
+  const affectedCases = db
+    .prepare("SELECT case_id FROM handover_cases WHERE handover_id = ? AND removed_at IS NULL")
+    .all(h.id) as Array<{ case_id: string }>;
+
   const now = ts();
   transaction(() => {
     db.prepare(
       `UPDATE handover_cases SET in_scope = 0, removed_at = ?, removed_by = ?, updated_at = ? WHERE handover_id = ? AND removed_at IS NULL`,
     ).run(now, actor, now, h.id);
     db.prepare("UPDATE handovers SET status = 'cancelled', updated_at = ? WHERE id = ?").run(now, h.id);
-    for (const r of active) audit(actor, "case", r.case_id, "handover_cancelled", h.name, null, null);
+    for (const r of affectedCases) audit(actor, "case", r.case_id, "handover_cancelled", h.name, null, null);
     audit(actor, "handover", h.id, "cancel_handover", h.name, null, null);
   });
 }

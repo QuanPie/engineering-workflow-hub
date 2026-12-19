@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { RefreshButton } from "../components/RefreshButton";
 import { getDashboardStats, listCases } from "../api";
 import type { Case, DashboardStats } from "../types";
 import { WorkflowPipelineStepper, type PipelineStage } from "../components/WorkflowPipeline";
@@ -44,39 +45,20 @@ export default function Dashboard() {
       });
     }
   }, [activePipeline]);
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshDoneOpen, setRefreshDoneOpen] = useState(false);
-
-  const load = (showDoneDialog = false) => {
-    setRefreshing(true);
-    let hasError = false;
-    const minSpin = new Promise<void>((resolve) => window.setTimeout(resolve, 3000));
-    const fetchAll = Promise.all([getDashboardStats(), listCases({})])
-      .then(([s, cRes]) => {
-        setStats(s);
-        setCases(cRes.data ?? []);
-      })
-      .catch((e) => {
-        hasError = true;
-        setError(String((e as Error)?.message ?? e));
-      });
-
-    Promise.all([fetchAll, minSpin]).finally(() => {
-      setRefreshing(false);
-      if (showDoneDialog && !hasError) {
-        setRefreshDoneOpen(true);
-      }
-    });
+  const load = async (): Promise<boolean> => {
+    try {
+      const [s, cRes] = await Promise.all([getDashboardStats(), listCases({})]);
+      setStats(s);
+      setCases(cRes.data ?? []);
+      return true;
+    } catch (e) {
+      setError(String((e as Error)?.message ?? e));
+      return false;
+    }
   };
 
   useEffect(() => {
-    if (!refreshDoneOpen) return;
-    const timer = window.setTimeout(() => setRefreshDoneOpen(false), 3500);
-    return () => window.clearTimeout(timer);
-  }, [refreshDoneOpen]);
-
-  useEffect(() => {
-    load(false);
+    void load();
   }, []);
 
   const trendData = useMemo(() => {
@@ -347,16 +329,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => load(true)}
-            disabled={refreshing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm font-medium text-ink transition-colors disabled:opacity-60"
-          >
-            <span className={`material-symbols-outlined text-[18px] ${refreshing ? "animate-spin text-primary" : ""}`}>
-              refresh
-            </span>
-            <span>{refreshing ? t("dash.refreshing") : t("dash.refresh")}</span>
-          </button>
+          <RefreshButton onRefresh={load} />
         </div>
       </div>
 
@@ -756,28 +729,6 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
-
-      {refreshDoneOpen && (
-        <div
-          role="status"
-          className="fixed top-4 right-4 z-50 max-w-sm bg-white/90 backdrop-blur-md border border-border shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3"
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="material-symbols-outlined text-[18px] text-success shrink-0">
-              check_circle
-            </span>
-            <span className="truncate">資料更新完成</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setRefreshDoneOpen(false)}
-            className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors shrink-0"
-            aria-label="關閉"
-          >
-            <span className="material-symbols-outlined text-[18px]">close</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 }

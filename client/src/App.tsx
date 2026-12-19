@@ -23,7 +23,7 @@ const ThirdPartyPortal = lazy(() => import("./pages/ThirdPartyPortal"));
 const SignerWorkbench = lazy(() => import("./pages/SignerWorkbench"));
 const FloorplanOverview = lazy(() => import("./pages/FloorplanOverview"));
 const LocationSync = lazy(() => import("./pages/LocationSync"));
-const Feedback = lazy(() => import("./pages/Feedback"));
+const AdminFeedback = lazy(() => import("./pages/AdminFeedback"));
 const ExperimentalMcpLlm = lazy(() => import("./pages/ExperimentalMcpLlm"));
 const ExperimentalAiDispatch = lazy(() => import("./pages/ExperimentalAiDispatch"));
 
@@ -80,6 +80,7 @@ export default function App() {
   }
 
   if (loc.pathname === "/portal" || loc.pathname === "/third-party") {
+    if (!role) return <Navigate to="/login" replace />;
     return (
       <div className="min-h-screen bg-canvas text-ink">
         <Suspense fallback={PageFallback}>
@@ -117,23 +118,6 @@ export default function App() {
     return <Navigate to="/portal" replace />;
   }
 
-  if (!role && loc.pathname === "/report") {
-    return (
-      <div className="min-h-screen bg-canvas text-ink">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-12 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-              訪客通報（將送交工程主管審核）
-            </span>
-          </div>
-          <Suspense fallback={PageFallback}>
-            <QuickReport />
-          </Suspense>
-        </div>
-      </div>
-    );
-  }
-
   if (!role) {
     return <Navigate to="/login" replace />;
   }
@@ -169,8 +153,8 @@ export default function App() {
               <Route path="/admin/permissions" element={<RequireRole role={role} allowed={["admin"]}><AdminSettings section="permissions" /></RequireRole>} />
               <Route path="/admin/contractors" element={<RequireRole role={role} allowed={["admin", "pm"]}><ContractorManagement /></RequireRole>} />
               <Route path="/admin/locations" element={<RequireRole role={role} allowed={["pm", "admin"]}><LocationSync /></RequireRole>} />
+              <Route path="/admin/feedback" element={<RequireRole role={role} allowed={["admin"]}><AdminFeedback /></RequireRole>} />
               <Route path="/report" element={<RequireRole role={role} allowed={["pm", "admin", "engineer"]}><QuickReport /></RequireRole>} />
-              <Route path="/feedback" element={<RequireRole role={role} allowed={["pm", "admin", "engineer"]} internalOnly><Feedback /></RequireRole>} />
               <Route path="/admin/experimental/mcp-llm" element={<RequireRole role={role} allowed={["admin"]}><ExperimentalMcpLlm /></RequireRole>} />
               <Route path="/admin/experimental/ai-dispatch-assistant" element={<RequireRole role={role} allowed={["admin"]}><ExperimentalAiDispatch /></RequireRole>} />
               <Route path="*" element={<Navigate to={homeForRole(role)} replace />} />

@@ -1,6 +1,5 @@
 import { db, withTx } from "../db.js";
 import type { ActorInfo } from "../auth.js";
-import { sanitizeGuestCase } from "./guestReport.js";
 import {
   audit,
   getActiveBlockerCountMap,
@@ -424,7 +423,8 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
     where.push("responsible_engineer_id = ?");
     params.push(reqActor.actor);
   } else if (reqActor.role === "third_party") {
-    where.push("(visibility = 'shared' OR entered_by = 'third_party')");
+    where.push("(visibility = 'shared' OR entered_by = ?)");
+    params.push(reqActor.actor);
   }
 
   if (status) { where.push("status = ?"); params.push(status); }
@@ -527,9 +527,14 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
 }
 
 export function createCase(body: CreateCaseInput, creator: ActorInfo | null): CaseRow {
-  const c: CreateCaseInput = !creator
-    ? (sanitizeGuestCase(body as Record<string, unknown>) as CreateCaseInput)
-    : { ...body, entered_by: creator.actor };
+  if (!creator) {
+    throw new CaseServiceError(401, "unauthorized", "需登入後建立案件");
+  }
+  const c: CreateCaseInput = {
+    ...body,
+    entered_by: creator.actor,
+    visibility: body.visibility ?? (creator.role === "third_party" ? "shared" : "internal"),
+  };
   if (!c.description || !String(c.description).trim()) {
     throw new CaseServiceError(422, "validation_failed", "description required");
   }

@@ -33,8 +33,28 @@ export function StitchSelect({
   searchPlaceholder = "搜尋選項...",
 }: StitchSelectProps) {
   const [open, setOpen] = useState(false);
+  const [openUpward, setOpenUpward] = useState(false);
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
+
+  const toggleOpen = () => {
+    if (disabled) return;
+    setOpen((v) => {
+      if (!v) {
+        setQuery("");
+        const rect = rootRef.current?.getBoundingClientRect();
+        if (rect) {
+          const estimatedHeight = Math.min(options.length * 40 + (searchable ? 48 : 16), 270);
+          const safeBottomInset = window.innerWidth < 768 ? 84 : 16;
+          const spaceBelow = window.innerHeight - rect.bottom - safeBottomInset;
+          setOpenUpward(spaceBelow < estimatedHeight && rect.top > spaceBelow);
+        } else {
+          setOpenUpward(false);
+        }
+      }
+      return !v;
+    });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -71,13 +91,7 @@ export function StitchSelect({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => {
-          if (disabled) return;
-          setOpen((v) => {
-            if (!v) setQuery("");
-            return !v;
-          });
-        }}
+        onClick={toggleOpen}
         className={`w-full rounded-lg border bg-surface text-ink flex items-center justify-between gap-2 transition-colors text-left disabled:opacity-50 ${
           open
             ? "border-primary ring-2 ring-primary/15"
@@ -99,7 +113,9 @@ export function StitchSelect({
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 z-[60] max-h-64 overflow-y-auto rounded-xl bg-white/95 backdrop-blur-md shadow-2xl py-1.5"
+          className={`absolute left-0 right-0 z-[60] max-h-64 overflow-y-auto rounded-xl bg-white/95 backdrop-blur-md shadow-2xl py-1.5 ${
+            openUpward ? "bottom-full mb-1.5" : "mt-1.5"
+          }`}
         >
           {searchable && (
             <div className="px-2 pb-1.5 pt-0.5 sticky top-0 bg-white/95 backdrop-blur-md">

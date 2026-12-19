@@ -438,3 +438,23 @@ CREATE INDEX IF NOT EXISTS idx_handover_cases_handover ON handover_cases(handove
 CREATE INDEX IF NOT EXISTS idx_handover_cases_case ON handover_cases(case_id);
 CREATE INDEX IF NOT EXISTS idx_handover_cases_handover_case ON handover_cases(handover_id, case_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id);
+
+CREATE TABLE IF NOT EXISTS feedbacks (
+  id TEXT PRIMARY KEY,
+  report_type TEXT NOT NULL,
+  affected_page TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  screenshot_name TEXT,
+  status TEXT NOT NULL DEFAULT 'open',
+  admin_note TEXT,
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  resolved_at TEXT,
+  resolved_by TEXT,
+  FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_feedbacks_status_created ON feedbacks(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_feedbacks_created_by ON feedbacks(created_by);

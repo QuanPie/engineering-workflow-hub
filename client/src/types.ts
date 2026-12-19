@@ -284,3 +284,28 @@ export interface LocationItem {
   aliases?: string;
   location_type: string;
 }
+
+export interface FeedbackItem {
+  id: string;
+  report_type: string;
+  affected_page: string;
+  title: string;
+  description: string;
+  screenshot_name: string | null;
+  status: "open" | "resolved" | "completed";
+  admin_note: string | null;
+  created_by: string;
+  created_by_name: string | null;
+  created_by_login: string | null;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+}
+
+export interface FeedbackListSummary {
+  total: number;
+  open: number;
+  resolved: number;
+  completed: number;
+}

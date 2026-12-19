@@ -105,7 +105,7 @@ export function MobileBottomNav({
       </nav>
 
       {adminMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-30 bg-ink/40 flex items-end" onClick={() => setAdminMenuOpen(false)}>
+        <div className="md:hidden fixed inset-0 z-[48] bg-ink/40 flex items-end" onClick={() => setAdminMenuOpen(false)}>
           <div className="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="text-xs font-semibold text-ink-muted px-2 pb-1">後台設定</div>
             <Link to="/admin/users" onClick={() => setAdminMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
@@ -125,7 +125,7 @@ export function MobileBottomNav({
       )}
 
       {moreOpen && (
-        <div className="md:hidden fixed inset-0 z-30 bg-ink/40 flex items-end" onClick={() => setMoreOpen(false)}>
+        <div className="md:hidden fixed inset-0 z-[48] bg-ink/40 flex items-end" onClick={() => setMoreOpen(false)}>
           <div className="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="text-xs font-semibold text-ink-muted px-2 pb-1">其他功能</div>
             {role === "pm" && (

@@ -1,20 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { createFeedback, listMyFeedbacks } from "../api";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import type { FeedbackItem } from "../types";
 import { StitchSelect } from "./StitchSelect";
 
-interface FeedbackItem {
-  id: string;
-  type: string;
-  page: string;
-  title: string;
-  description: string;
-  screenshotName?: string;
-  status: "待處理" | "已修復";
-  createdAt: string;
-  actor: string;
-}
-
-const STORAGE_KEY = "eng_feedback_items";
 const REPORT_TYPES = ["系統問題", "功能建議", "介面錯誤"];
 const AFFECTED_PAGES = [
   "工程主管首頁",
@@ -29,6 +19,23 @@ const AFFECTED_PAGES = [
   "其他頁面",
 ];
 
+function inferPageLabel(pathname: string): string {
+  if (pathname === "/") return "工程主管首頁";
+  if (pathname === "/cases") return "Case 清單";
+  if (pathname.startsWith("/cases/")) return "Case 詳情";
+  if (pathname === "/engineer") return "工程師首頁";
+  if (pathname === "/tasks") return "我的任務";
+  if (pathname === "/report") return "快速回報";
+  if (pathname === "/map") return "平面圖總覽";
+  if (pathname.startsWith("/admin")) return "系統與區域設定";
+  if (pathname.startsWith("/portal") || pathname.startsWith("/third-party")) return "第三方受限入口";
+  return "其他頁面";
+}
+
+function formatTime(iso: string): string {
+  return iso ? iso.slice(0, 16).replace("T", " ") : "—";
+}
+
 export function FeedbackModal({
   open,
   onClose,
@@ -36,46 +43,64 @@ export function FeedbackModal({
   open: boolean;
   onClose: () => void;
 }) {
-  const actor = localStorage.getItem("eng_actor") ?? "user";
+  const loc = useLocation();
+  const [tab, setTab] = useState<"submit" | "history">("submit");
   const [reportType, setReportType] = useState("系統問題");
-  const [affectedPage, setAffectedPage] = useState("工程主管首頁");
+  const [affectedPage, setAffectedPage] = useState(() => inferPageLabel(loc.pathname));
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [items, setItems] = useState<FeedbackItem[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as FeedbackItem[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [err, setErr] = useState<string | null>(null);
+  const [items, setItems] = useState<FeedbackItem[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
 
   useEscapeKey(open, onClose);
+
+  useEffect(() => {
+    if (!open) return;
+    setAffectedPage(inferPageLabel(loc.pathname));
+    setMsg(null);
+    setErr(null);
+  }, [open, loc.pathname]);
+
+  useEffect(() => {
+    if (!open || tab !== "history") return;
+    setLoadingHistory(true);
+    setErr(null);
+    listMyFeedbacks()
+      .then((res) => setItems(res.data ?? []))
+      .catch((e) => setErr(e instanceof Error ? e.message : "載入失敗"))
+      .finally(() => setLoadingHistory(false));
+  }, [open, tab]);
+
   if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !description.trim()) return;
-    const nextItem: FeedbackItem = {
-      id: `FB-${String(Date.now()).slice(-5)}`,
-      type: reportType,
-      page: affectedPage,
-      title: title.trim(),
-      description: description.trim(),
-      screenshotName: screenshot?.name,
-      status: "待處理",
-      createdAt: new Date().toISOString().slice(0, 16).replace("T", " "),
-      actor,
-    };
-    const next = [nextItem, ...items];
-    setItems(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setTitle("");
-    setDescription("");
-    setScreenshot(null);
-    setMsg(`已送出回饋（${nextItem.id}），感謝您的回報！`);
+    if (!title.trim() || !description.trim() || submitting) return;
+    setSubmitting(true);
+    setMsg(null);
+    setErr(null);
+    try {
+      const res = await createFeedback({
+        report_type: reportType,
+        affected_page: affectedPage,
+        title: title.trim(),
+        description: description.trim(),
+        screenshot_name: screenshot?.name ?? null,
+      });
+      setItems((prev) => [res.data, ...prev]);
+      setTitle("");
+      setDescription("");
+      setScreenshot(null);
+      setMsg(`已送出回報（${res.data.id}），感謝您的回饋！`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "送出失敗，請稍後再試");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -83,109 +108,197 @@ export function FeedbackModal({
       className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
+      aria-label="意見回饋與系統問題回報"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col"
       >
-        <div>
-          <h2 className="text-lg font-bold text-ink">意見回饋與系統問題回報</h2>
-          <p className="text-xs text-ink-muted mt-0.5">
-            遇到操作問題、介面異常或有功能優化建議，歡迎隨時回報給開發團隊
-          </p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-ink">意見回饋與系統問題回報</h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="關閉"
+            className="text-ink-muted hover:text-ink shrink-0"
+          >
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-surface-muted border border-border/60 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => setTab("submit")}
+            className={`flex-1 py-1.5 rounded-md transition-colors ${
+              tab === "submit" ? "bg-surface text-primary shadow-sm" : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            送出回報
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("history")}
+            className={`flex-1 py-1.5 rounded-md transition-colors ${
+              tab === "history" ? "bg-surface text-primary shadow-sm" : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            我的紀錄
+          </button>
         </div>
 
         {msg && (
-          <div className="bg-success-bg/80 text-success rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between">
+          <div className="bg-success-bg border border-success/30 text-success rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2">
             <span>{msg}</span>
-            <button type="button" onClick={() => setMsg(null)} className="underline">
+            <button type="button" onClick={() => setMsg(null)} className="underline shrink-0">
+              關閉
+            </button>
+          </div>
+        )}
+        {err && (
+          <div className="bg-danger-bg border border-danger/30 text-danger rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2">
+            <span>{err}</span>
+            <button type="button" onClick={() => setErr(null)} className="underline shrink-0">
               關閉
             </button>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5 text-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">
-                回報類型 <span className="text-danger">*</span>
-              </label>
-              <StitchSelect
-                ariaLabel="回報類型"
-                value={reportType}
-                onChange={setReportType}
-                options={REPORT_TYPES.map((t) => ({ value: t, label: t }))}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">
-                影響頁面 <span className="text-danger">*</span>
-              </label>
-              <StitchSelect
-                ariaLabel="影響頁面"
-                value={affectedPage}
-                onChange={setAffectedPage}
-                options={AFFECTED_PAGES.map((p) => ({ value: p, label: p }))}
-              />
-            </div>
-          </div>
+        <div className="overflow-y-auto flex-1 pr-0.5">
+          {tab === "submit" ? (
+            <form onSubmit={handleSubmit} className="space-y-3.5 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-ink mb-1">
+                    回報類型 <span className="text-danger">*</span>
+                  </label>
+                  <StitchSelect
+                    ariaLabel="回報類型"
+                    value={reportType}
+                    onChange={setReportType}
+                    options={REPORT_TYPES.map((t) => ({ value: t, label: t }))}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-ink mb-1">
+                    影響頁面 <span className="text-danger">*</span>
+                  </label>
+                  <StitchSelect
+                    ariaLabel="影響頁面"
+                    value={affectedPage}
+                    onChange={setAffectedPage}
+                    options={AFFECTED_PAGES.map((p) => ({ value: p, label: p }))}
+                  />
+                </div>
+              </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-ink mb-1">
-              標題 <span className="text-danger">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="簡述問題或建議..."
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
-            />
-          </div>
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1">
+                  標題 <span className="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="簡述問題或建議（例如：手機版篩選選單文字未置中）"
+                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm focus:outline-none focus:border-primary"
+                />
+              </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-ink mb-1">
-              詳細說明 <span className="text-danger">*</span>
-            </label>
-            <textarea
-              rows={3}
-              required
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="請描述發生步驟、預期行為或改善建議..."
-              className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-sm"
-            />
-          </div>
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1">
+                  詳細說明 <span className="text-danger">*</span>
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="請描述發生步驟、預期行為或改善建議..."
+                  className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-sm focus:outline-none focus:border-primary"
+                />
+              </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-ink mb-1">螢幕截圖（選填）</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setScreenshot(e.target.files?.[0] ?? null)}
-              className="w-full text-xs text-ink-muted"
-            />
-          </div>
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1">畫面截圖（選填）</label>
+                <label className="flex items-center justify-center gap-2 border border-dashed border-border rounded-xl p-3.5 bg-canvas/50 hover:bg-surface-muted/50 cursor-pointer transition-colors text-xs text-ink-muted">
+                  <span className="material-symbols-outlined text-[20px] text-primary">add_photo_alternate</span>
+                  <span className="truncate">
+                    {screenshot ? `已選擇：${screenshot.name}` : "點擊選擇或拖曳上傳問題截圖（暫僅記錄檔名）"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => setScreenshot(e.target.files?.[0] ?? null)}
+                  />
+                </label>
+              </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-            >
-              關閉
-            </button>
-            <button
-              type="submit"
-              disabled={!title.trim() || !description.trim()}
-              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40"
-            >
-              送出回報
-            </button>
-          </div>
-        </form>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+                >
+                  關閉
+                </button>
+                <button
+                  type="submit"
+                  disabled={!title.trim() || !description.trim() || submitting}
+                  className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5"
+                >
+                  <span className="material-symbols-outlined text-[16px]">send</span>
+                  <span>{submitting ? "送出中..." : "送出回報"}</span>
+                </button>
+              </div>
+            </form>
+          ) : loadingHistory ? (
+            <div className="py-10 text-center text-xs text-ink-muted">載入紀錄中...</div>
+          ) : items.length === 0 ? (
+            <div className="py-10 text-center text-xs text-ink-muted">尚無回報紀錄</div>
+          ) : (
+            <ul className="divide-y divide-border text-sm">
+              {items.map((item) => (
+                <li key={item.id} className="py-3 space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <span className="font-mono-num font-semibold text-primary">{item.id}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-surface-muted text-ink-muted">
+                        {item.report_type}
+                      </span>
+                      <span className="text-ink-muted">· {item.affected_page}</span>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                        item.status === "completed" || item.status === "resolved"
+                          ? "bg-success-bg text-success"
+                          : "bg-warning-bg text-warning"
+                      }`}
+                    >
+                      {item.status === "completed" ? "處理完成" : item.status === "resolved" ? "已修復" : "待處理"}
+                    </span>
+                  </div>
+                  <div className="font-semibold text-ink">{item.title}</div>
+                  <div className="text-xs text-ink-muted whitespace-pre-wrap">{item.description}</div>
+                  {item.admin_note && (
+                    <div className="text-xs bg-primary-light/60 text-primary rounded-lg px-2.5 py-1.5 mt-1">
+                      管理員回覆：{item.admin_note}
+                    </div>
+                  )}
+                  <div className="text-[11px] font-mono-num text-ink-muted">
+                    {formatTime(item.created_at)}
+                    {item.screenshot_name ? ` · 附件：${item.screenshot_name}` : ""}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   );

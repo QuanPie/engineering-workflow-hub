@@ -3,6 +3,8 @@ import type {
   Case,
   CaseDetail,
   DashboardStats,
+  FeedbackItem,
+  FeedbackListSummary,
   HandoverDetail,
   HandoverResultInput,
   HandoverSummary,
@@ -310,3 +312,38 @@ export const updateContractor = (
 
 export const deleteContractor = (id: string) =>
   api<{ ok: boolean }>(`/api/contractors/${id}`, { method: "DELETE" });
+
+export const listMyFeedbacks = () =>
+  api<{ data: FeedbackItem[] }>("/api/feedbacks/mine");
+
+export const createFeedback = (body: {
+  report_type: string;
+  affected_page: string;
+  title: string;
+  description: string;
+  screenshot_name?: string | null;
+}) =>
+  api<{ data: FeedbackItem }>("/api/feedbacks", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export const listAllFeedbacks = (params?: { status?: string; report_type?: string; q?: string }) => {
+  const qs = new URLSearchParams();
+  if (params?.status) qs.set("status", params.status);
+  if (params?.report_type) qs.set("report_type", params.report_type);
+  if (params?.q) qs.set("q", params.q);
+  const query = qs.toString();
+  return api<{ data: FeedbackItem[]; summary: FeedbackListSummary }>(
+    `/api/feedbacks${query ? `?${query}` : ""}`
+  );
+};
+
+export const updateFeedback = (
+  id: string,
+  body: { status?: "open" | "resolved" | "completed"; admin_note?: string | null }
+) =>
+  api<{ data: FeedbackItem }>(`/api/feedbacks/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });

@@ -10,6 +10,8 @@
     "build:client": "npm run build --prefix client",
     "typecheck": "npm run typecheck --prefix server && npm run typecheck --prefix client",
     "test": "npm test --prefix server",
-    "accept:static": "node scripts/accept-static.mjs"
+    "accept:static": "node scripts/accept-static.mjs",
+    "db:backup": "npm run db:backup --prefix server",
+    "db:backup:verify": "npm run db:backup:verify --prefix server"
   }
 }

@@ -1,10 +1,9 @@
 import { Router } from "express";
 import multer from "multer";
 import { createHash, randomBytes } from "node:crypto";
-import { createReadStream, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { db } from "../db.js";
+import { createReadStream, existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
+import { db, withTx } from "../db.js";
 import { actorFromRequest, requireActor } from "../auth.js";
-import { requireActorOrGuestCase } from "../services/guestReport.js";
 import { canExternalAccessCase } from "../services/handoverService.js";
 import { UPLOAD_DIR } from "../config.js";
 import { audit, ts } from "../lib/activity.js";
@@ -38,6 +37,35 @@ router.get("/:id/file", (req, res) => {
 });
 
 const VALID_PHASES = new Set(["before", "during", "after", "other"]);
+const MAX_EVIDENCES_PER_CASE = 20;
+
+function removeFileQuietly(filePath?: string): void {
+  if (!filePath) return;
+  try {
+    if (existsSync(filePath)) unlinkSync(filePath);
+  } catch {
+    /* noop */
+  }
+}
+
+function detectImageMime(buf: Buffer): { mime: string; ext: string } | null {
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { mime: "image/jpeg", ext: "jpg" };
+  }
+  if (buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 && buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a) {
+    return { mime: "image/png", ext: "png" };
+  }
+  if (buf.length >= 6 && buf.subarray(0, 6).toString("ascii") === "GIF87a") {
+    return { mime: "image/gif", ext: "gif" };
+  }
+  if (buf.length >= 6 && buf.subarray(0, 6).toString("ascii") === "GIF89a") {
+    return { mime: "image/gif", ext: "gif" };
+  }
+  if (buf.length >= 12 && buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP") {
+    return { mime: "image/webp", ext: "webp" };
+  }
+  return null;
+}
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -51,7 +79,7 @@ const upload = multer({
 });
 
 // POST /api/evidence/upload — multipart field "file"; body: case_id, phase, caption?, is_representative?, taken_at?
-router.post("/upload", upload.single("file"), requireActorOrGuestCase((req) => String(req.body?.case_id ?? "")), (req, res) => {
+router.post("/upload", requireActor, upload.single("file"), (req, res) => {
   const f = (req as typeof req & { file?: { path: string; filename: string } }).file;
   const caseId = String(req.body?.case_id ?? "");
   const rawPhase = String(req.body?.phase ?? "");
@@ -61,15 +89,41 @@ router.post("/upload", upload.single("file"), requireActorOrGuestCase((req) => S
   const uploadedBy = actorFromRequest(req)!.actor;
 
   if (!f) return res.status(400).json({ error: "no_file" });
-  if (!caseId) return res.status(400).json({ error: "validation_failed", message: "case_id required" });
+  if (!caseId) {
+    removeFileQuietly(f.path);
+    return res.status(400).json({ error: "validation_failed", message: "case_id required" });
+  }
 
   const c = db.prepare("SELECT * FROM cases WHERE id = ?").get(caseId) as { id: string; status: string; tenant_id: string } | undefined;
-  if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
+  if (!c) {
+    removeFileQuietly(f.path);
+    return res.status(404).json({ error: "not_found", message: "case not found" });
+  }
   if (c.status === "externally_closed" || c.status === "merged") {
+    removeFileQuietly(f.path);
     return res.status(409).json({ error: "case_locked", message: "已外部結案或合併，不可上傳照片" });
   }
 
   const content = readFileSync(f.path);
+  const detected = detectImageMime(content);
+  if (!detected) {
+    removeFileQuietly(f.path);
+    return res.status(415).json({ error: "unsupported_media_type", message: "僅支援 JPEG、PNG、GIF、WebP 圖片檔案" });
+  }
+
+  const activeCountRow = db
+    .prepare(
+      `SELECT COUNT(*) AS n
+       FROM evidence_links el
+       JOIN evidences e ON e.id = el.evidence_id
+       WHERE el.target_type = 'case' AND el.target_id = ? AND el.removed_at IS NULL AND e.voided = 0`,
+    )
+    .get(caseId) as { n: number };
+  if ((activeCountRow?.n ?? 0) >= MAX_EVIDENCES_PER_CASE) {
+    removeFileQuietly(f.path);
+    return res.status(422).json({ error: "evidence_limit_exceeded", message: `單一案件最多上傳 ${MAX_EVIDENCES_PER_CASE} 張有效照片` });
+  }
+
   const fileHash = createHash("sha256").update(content).digest("hex");
   const evidenceId = `ev_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   const now = ts();
@@ -77,33 +131,33 @@ router.post("/upload", upload.single("file"), requireActorOrGuestCase((req) => S
   const takenAt = req.body?.taken_at ? String(req.body.taken_at) : null;
   const timeSource = takenAt ? String(req.body?.time_source ?? "exif") : "unknown";
 
-  db.exec("BEGIN");
   try {
-    db.prepare(
-      `INSERT INTO evidences (id, project_id, storage_path, file_hash, taken_at, time_source, uploaded_at, uploaded_by, voided, void_reason, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?)`,
-    ).run(
-      evidenceId,
-      c.tenant_id ?? "t_demo",
-      publicPath,
-      fileHash,
-      takenAt,
-      timeSource,
-      now,
-      uploadedBy,
-      now,
-      now,
-    );
+    withTx(() => {
+      db.prepare(
+        `INSERT INTO evidences (id, project_id, storage_path, file_hash, taken_at, time_source, uploaded_at, uploaded_by, voided, void_reason, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?)`,
+      ).run(
+        evidenceId,
+        c.tenant_id ?? "t_demo",
+        publicPath,
+        fileHash,
+        takenAt,
+        timeSource,
+        now,
+        uploadedBy,
+        now,
+        now,
+      );
 
-    db.prepare(
-      "INSERT INTO evidence_links (evidence_id, target_type, target_id, phase, is_representative, caption, sort_order, removed_at, removed_by) VALUES (?,?,?,?,?,?,0,NULL,NULL)",
-    ).run(evidenceId, "case", caseId, phase, isRepresentative ? 1 : 0, caption);
+      db.prepare(
+        "INSERT INTO evidence_links (evidence_id, target_type, target_id, phase, is_representative, caption, sort_order, removed_at, removed_by) VALUES (?,?,?,?,?,?,0,NULL,NULL)",
+      ).run(evidenceId, "case", caseId, phase, isRepresentative ? 1 : 0, caption);
 
-    db.prepare("UPDATE cases SET updated_at = ? WHERE id = ?").run(now, caseId);
-    audit(uploadedBy, "evidence", caseId, "evidence_upload", null, phase, caption);
-    db.exec("COMMIT");
+      db.prepare("UPDATE cases SET updated_at = ? WHERE id = ?").run(now, caseId);
+      audit(uploadedBy, "evidence", caseId, "evidence_upload", null, phase, caption);
+    });
   } catch (err) {
-    db.exec("ROLLBACK");
+    removeFileQuietly(f.path);
     throw err;
   }
 
@@ -117,6 +171,7 @@ router.post("/upload", upload.single("file"), requireActorOrGuestCase((req) => S
       storage_path: publicPath,
       url: publicPath,
       file_hash: fileHash,
+      mime_type: detected.mime,
       taken_at: takenAt,
       time_source: timeSource,
       uploaded_at: now,
