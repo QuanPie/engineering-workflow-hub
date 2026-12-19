@@ -12,6 +12,7 @@ import { useI18n } from "./i18n";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const CaseList = lazy(() => import("./pages/CaseList"));
+const HandoversPage = lazy(() => import("./pages/HandoversPage"));
 const CaseDetail = lazy(() => import("./pages/CaseDetail"));
 const MyTasks = lazy(() => import("./pages/MyTasks"));
 const QuickReport = lazy(() => import("./pages/QuickReport"));
@@ -142,7 +143,7 @@ export default function App() {
               <Route path="/" element={<RequireRole role={role} allowed={["pm", "admin"]}><Dashboard /></RequireRole>} />
               <Route path="/map" element={<RequireRole role={role} allowed={["pm", "admin"]}><FloorplanOverview /></RequireRole>} />
               <Route path="/cases" element={<RequireRole role={role} allowed={["pm", "admin"]}><CaseList /></RequireRole>} />
-              <Route path="/handovers" element={<Navigate to="/cases" replace />} />
+              <Route path="/handovers" element={<RequireRole role={role} allowed={["pm", "admin"]}><HandoversPage /></RequireRole>} />
               <Route path="/cases/:id" element={<RequireRole role={role} allowed={["pm", "admin", "engineer"]} internalOnly><CaseDetail /></RequireRole>} />
               <Route path="/cases/:id/pm" element={<RedirectToCaseDetail />} />
               <Route path="/cases/:id/submit" element={<RequireRole role={role} allowed={["pm", "admin", "engineer"]} internalOnly><SubmitVerification /></RequireRole>} />

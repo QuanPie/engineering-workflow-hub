@@ -46,6 +46,7 @@ export function MobileBottomNav({
   const primaryItems = NAV_ITEMS.filter((item) => {
     if (!item.roles.includes(role)) return false;
     if (isExternalUser() && !item.externalOk) return false;
+    if (item.to === "/handovers") return false;
     if (role === "pm" && item.to === "/map") return false;
     if (role === "admin" && (item.to === "/map" || item.to === "/report")) return false;
     return true;
@@ -134,6 +135,12 @@ export function MobileBottomNav({
         ariaLabel="其他功能"
       >
             <div className="text-xs font-semibold text-ink-muted px-2 pb-1">其他功能</div>
+            {(role === "pm" || role === "admin") && (
+              <Link to="/handovers" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                <span className="material-symbols-outlined text-[20px] text-primary">inventory_2</span>
+                <span>{t("nav.handovers")}</span>
+              </Link>
+            )}
             {role === "pm" && (
               <>
                 <Link to="/map" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">

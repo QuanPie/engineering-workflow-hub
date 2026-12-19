@@ -99,3 +99,25 @@ test("handover result registration updates case status atomically (pass/fail)", 
     assert.equal(failRow.status, "processing");
   });
 });
+
+test("handover can be created without location_ids", async (t) => {
+  await withServer(t, async ({ request, login, auth }) => {
+    const pm = await login("pm");
+    const createRes = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "No Area Batch", planned_date: "2026-12-22", location_ids: [] }),
+    });
+    assert.equal(createRes.status, 201);
+    const body = await createRes.json();
+    assert.deepEqual(body.data.location_ids, []);
+    assert.equal(body.data.case_count, 0);
+
+    const detailRes = await request(`/api/handovers/${body.data.id}`, {
+      headers: auth(pm),
+    });
+    assert.equal(detailRes.status, 200);
+    const detail = await detailRes.json();
+    assert.deepEqual(detail.data.locations, []);
+  });
+});

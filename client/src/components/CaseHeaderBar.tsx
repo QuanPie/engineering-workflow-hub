@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import type { CaseDetail } from "../types";
+import { ArrowLink } from "./ArrowLink";
+import { CaseHandoverDropdown } from "./CaseHandoverDropdown";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 interface CaseHeaderBarProps {
   caseData: CaseDetail;
@@ -10,9 +12,11 @@ interface CaseHeaderBarProps {
   busy: boolean;
   statusLabel: Record<string, string>;
   statusStyle: Record<string, string>;
-  onError: (msg: string) => void;
+  onBusyChange: (busy: boolean) => void;
+  onError: (msg: string | null) => void;
+  onMessage: (msg: string) => void;
+  onReload: () => Promise<void> | void;
   onToggleVisibility: () => void;
-  onOpenHandoverManager: () => void;
 }
 
 export function CaseHeaderBar({
@@ -23,22 +27,25 @@ export function CaseHeaderBar({
   busy,
   statusLabel,
   statusStyle,
+  onBusyChange,
   onError,
+  onMessage,
+  onReload,
   onToggleVisibility,
-  onOpenHandoverManager,
 }: CaseHeaderBarProps) {
   const [caseNoCopied, setCaseNoCopied] = useState(false);
+  const [confirmVisibilityOpen, setConfirmVisibilityOpen] = useState(false);
+  const nextVisibilityLabel = c.visibility === "shared" ? "內部（僅我方）" : "共享（對外可見）";
 
   return (
     <div className="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm border border-border rounded-xl px-4 sm:px-5 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Link
+        <ArrowLink
           to={isPM ? "/cases" : "/tasks"}
-          className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-        >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-          <span>{isPM ? "返回清單" : "返回我的任務"}</span>
-        </Link>
+          direction="back"
+          label={isPM ? "返回清單" : "返回我的任務"}
+          iconSizeClass="text-[18px]"
+        />
         <span className="text-border">|</span>
         <h1 className="text-[22px] leading-[30px] font-bold font-mono-num text-ink">{c.case_no}</h1>
         <button
@@ -87,7 +94,7 @@ export function CaseHeaderBar({
         {isPM && (
           <button
             type="button"
-            onClick={onToggleVisibility}
+            onClick={() => setConfirmVisibilityOpen(true)}
             disabled={busy}
             className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5"
           >
@@ -99,16 +106,34 @@ export function CaseHeaderBar({
         )}
 
         {isPM && !isHardTerminal && (
-          <button
-            type="button"
-            onClick={onOpenHandoverManager}
-            className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <span className="material-symbols-outlined text-[16px]">inventory_2</span>
-            <span>編輯點交批次</span>
-          </button>
+          <CaseHandoverDropdown
+            caseId={c.id}
+            activeHandoverId={c.active_handover_id}
+            isHardTerminal={isHardTerminal}
+            busy={busy}
+            onBusyChange={onBusyChange}
+            onError={onError}
+            onMessage={onMessage}
+            onReload={onReload}
+          />
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmVisibilityOpen}
+        title="確認切換可見範圍"
+        description={
+          c.visibility === "shared"
+            ? `確定要將案件「${c.case_no}」改為「${nextVisibilityLabel}」嗎？對外／第三方人員將無法檢視此案件。`
+            : `確定要將案件「${c.case_no}」改為「${nextVisibilityLabel}」嗎？對外／第三方人員將可檢視此案件。`
+        }
+        confirmLabel={`切換為${nextVisibilityLabel}`}
+        onCancel={() => setConfirmVisibilityOpen(false)}
+        onConfirm={() => {
+          setConfirmVisibilityOpen(false);
+          onToggleVisibility();
+        }}
+      />
     </div>
   );
 }

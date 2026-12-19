@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AlertToast } from "../components/AlertToast";
 import { HandoverBatchBanner } from "../components/handover/HandoverBatchBanner";
 import { CaseListFilters } from "../components/CaseListFilters";
@@ -8,6 +8,7 @@ import { RefreshButton } from "../components/RefreshButton";
 import { PAGE_SIZE, useCaseList } from "../hooks/useCaseList";
 
 export default function CaseList() {
+  const navigate = useNavigate();
   const s = useCaseList();
   const startIdx = s.filtered.length === 0 ? 0 : (s.page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(s.page * PAGE_SIZE, s.filtered.length);
@@ -24,14 +25,14 @@ export default function CaseList() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <RefreshButton onRefresh={s.reload} className="min-h-10 whitespace-nowrap" />
-          <button
-            type="button"
-            onClick={() => s.setShowHandoverManager(true)}
-            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold whitespace-nowrap transition-colors"
+          <Link
+            to="/handovers"
+            className="group inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-lg border border-primary/30 bg-primary-light/50 hover:bg-primary-light text-primary text-sm font-semibold whitespace-nowrap transition-colors"
           >
             <span className="material-symbols-outlined text-[18px] shrink-0">inventory_2</span>
             <span>編輯點交批次</span>
-          </button>
+            <span className="material-symbols-outlined text-[16px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5">arrow_forward</span>
+          </Link>
           <Link
             to="/report"
             className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-colors"
@@ -81,7 +82,7 @@ export default function CaseList() {
       {selectedHandover && (
         <HandoverBatchBanner
           handover={selectedHandover}
-          onEdit={() => s.setShowHandoverManager(true)}
+          onEdit={() => navigate("/handovers")}
           onRecordResult={() => s.setResultHandoverId(s.handoverId)}
           onClear={() => {
             s.setHandoverId("");
@@ -108,21 +109,12 @@ export default function CaseList() {
         cases={s.cases} setCases={s.setCases}
         handovers={s.handovers} setHandovers={s.setHandovers}
         handoverId={s.handoverId} selectedIds={s.selectedIds} setSelectedIds={s.setSelectedIds}
-        today={s.today} setToast={s.setToast} setError={s.setError}
+        setToast={s.setToast} setError={s.setError}
         showAddToHandover={s.showAddToHandover} setShowAddToHandover={s.setShowAddToHandover}
         targetHandoverId={s.targetHandoverId} setTargetHandoverId={s.setTargetHandoverId}
         addingToHandover={s.addingToHandover} setAddingToHandover={s.setAddingToHandover}
-        showCreateHandover={s.showCreateHandover} setShowCreateHandover={s.setShowCreateHandover}
-        newHandoverName={s.newHandoverName} setNewHandoverName={s.setNewHandoverName}
-        newHandoverDate={s.newHandoverDate} setNewHandoverDate={s.setNewHandoverDate}
-        confirmingHandover={s.confirmingHandover} setConfirmingHandover={s.setConfirmingHandover}
-        creatingHandover={s.creatingHandover} setCreatingHandover={s.setCreatingHandover}
-        locations={s.locations} selectedLocationIds={s.selectedLocationIds} setSelectedLocationIds={s.setSelectedLocationIds}
-        candidates={s.candidates} selectedCandidateIds={s.selectedCandidateIds} setSelectedCandidateIds={s.setSelectedCandidateIds}
-        candidateLoading={s.candidateLoading}
         showRemoveFromHandover={s.showRemoveFromHandover} setShowRemoveFromHandover={s.setShowRemoveFromHandover}
         resultHandoverId={s.resultHandoverId} setResultHandoverId={s.setResultHandoverId}
-        showHandoverManager={s.showHandoverManager} setShowHandoverManager={s.setShowHandoverManager}
       />
     </div>
   );

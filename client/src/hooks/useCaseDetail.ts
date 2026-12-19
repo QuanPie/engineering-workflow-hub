@@ -121,7 +121,6 @@ export function useCaseDetail(id: string | undefined) {
   const [rejectMode, setRejectMode] = useState<"void" | "return" | null>(null);
   const [showTriageChoice, setShowTriageChoice] = useState(false);
 
-  const [showHandoverManager, setShowHandoverManager] = useState(false);
   const [handoversList, setHandoversList] = useState<HandoverSummary[]>([]);
   const [rejectReason, setRejectReason] = useState("");
 
@@ -245,7 +244,6 @@ export function useCaseDetail(id: string | undefined) {
       showReturn ||
       showAssign ||
       editingProcessing ||
-      showHandoverManager ||
       showTriageChoice,
   );
 
@@ -263,7 +261,6 @@ export function useCaseDetail(id: string | undefined) {
     else if (showBlocker) setShowBlocker(false);
     else if (showReturn) setShowReturn(false);
     else if (showAssign) setShowAssign(false);
-    else if (showHandoverManager) setShowHandoverManager(false);
     else if (showTriageChoice) setShowTriageChoice(false);
   });
 
@@ -401,13 +398,6 @@ export function useCaseDetail(id: string | undefined) {
     } finally {
       setBusy(false);
     }
-  };
-
-  const openHandoverManager = () => {
-    setShowHandoverManager(true);
-    listHandovers()
-      .then((r) => setHandoversList(r.data ?? []))
-      .catch(() => {});
   };
 
   const handleHandoverSubmit = async (e: React.FormEvent) => {
@@ -681,8 +671,6 @@ export function useCaseDetail(id: string | undefined) {
     setRejectMode,
     showTriageChoice,
     setShowTriageChoice,
-    showHandoverManager,
-    setShowHandoverManager,
     handoversList,
     setHandoversList,
     rejectReason,
@@ -739,7 +727,6 @@ export function useCaseDetail(id: string | undefined) {
     handleAssign,
     handleInternalClose,
     handleReturn,
-    openHandoverManager,
     handleHandoverSubmit,
     handleAddBlocker,
     handleEndBlocker,

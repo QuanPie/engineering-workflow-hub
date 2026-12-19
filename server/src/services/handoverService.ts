@@ -50,16 +50,21 @@ export function getHandoverCandidates(locationIds: string[]) {
 }
 
 export function createHandover(input: { id: string; projectId: string; name: string; plannedDate: string | null; locationIds: string[]; caseIds: string[]; assigneeIds: string[]; actor: string }) {
-  const locIds = [...new Set(input.locationIds)];
-  if (!locIds.length) throw new HandoverError(422, "validation_failed", "location_ids required");
-  const locations = db.prepare(`SELECT id, project_id FROM locations WHERE id IN (${placeholders(locIds.length)})`).all(...locIds) as Array<{ id: string; project_id: string }>;
-  if (locations.length !== locIds.length) throw new HandoverError(422, "validation_failed", "location_ids 包含無效區域");
-  const conflict = db.prepare(`SELECT hl.location_id, h.name FROM handover_locations hl JOIN handovers h ON h.id=hl.handover_id WHERE hl.location_id IN (${placeholders(locIds.length)}) AND hl.removed_at IS NULL AND h.status='planned' LIMIT 1`).get(...locIds) as { location_id: string; name: string } | undefined;
-  if (conflict) throw new HandoverError(409, "location_locked", `區域已在預定批次「${conflict.name}」中`, conflict);
-  const candidates = getHandoverCandidates(locIds) as Array<{ case_id: string }>;
-  const allowed = new Set(candidates.map((c) => c.case_id));
-  const selected = input.caseIds.length ? [...new Set(input.caseIds)].filter((id) => allowed.has(id)) : candidates.map((c) => c.case_id);
-  const rejected = input.caseIds.filter((id) => !allowed.has(id)).map((case_id) => ({ case_id, reason: "不符合候選條件或已被其他批次鎖定" }));
+  const locIds = [...new Set(input.locationIds.filter(Boolean))];
+  let selected: string[] = [];
+  let rejected: Array<{ case_id: string; reason: string }> = [];
+  if (locIds.length > 0) {
+    const locations = db.prepare(`SELECT id, project_id FROM locations WHERE id IN (${placeholders(locIds.length)})`).all(...locIds) as Array<{ id: string; project_id: string }>;
+    if (locations.length !== locIds.length) throw new HandoverError(422, "validation_failed", "location_ids 包含無效區域");
+    const conflict = db.prepare(`SELECT hl.location_id, h.name FROM handover_locations hl JOIN handovers h ON h.id=hl.handover_id WHERE hl.location_id IN (${placeholders(locIds.length)}) AND hl.removed_at IS NULL AND h.status='planned' LIMIT 1`).get(...locIds) as { location_id: string; name: string } | undefined;
+    if (conflict) throw new HandoverError(409, "location_locked", `區域已在預定批次「${conflict.name}」中`, conflict);
+    const candidates = getHandoverCandidates(locIds) as Array<{ case_id: string }>;
+    const allowed = new Set(candidates.map((c) => c.case_id));
+    selected = input.caseIds.length ? [...new Set(input.caseIds)].filter((id) => allowed.has(id)) : candidates.map((c) => c.case_id);
+    rejected = input.caseIds.filter((id) => !allowed.has(id)).map((case_id) => ({ case_id, reason: "不符合候選條件或已被其他批次鎖定" }));
+  } else if (input.caseIds.length > 0) {
+    rejected = input.caseIds.map((case_id) => ({ case_id, reason: "未指定點交區域時請建立後再加入案件" }));
+  }
   const now = ts();
   transaction(() => {
     db.prepare(`INSERT INTO handovers (id, project_id, name, scope_type, status, planned_date, created_at, updated_at) VALUES (?, ?, ?, 'area', 'planned', ?, ?, ?)`).run(input.id, input.projectId, input.name, input.plannedDate, now, now);
@@ -359,8 +364,14 @@ export function recordHandoverResults(
 
 export function completeHandover(handoverId: string, results: HandoverResultInput[], signer: string, actor: string, options: { handoverDate?: string; onBehalfOf?: string } = {}) {
   const h = getPlannedHandover(handoverId);
-  if (!signer.trim() || !db.prepare("SELECT pc.id FROM project_contacts pc LEFT JOIN persons p ON p.id=pc.person_id WHERE pc.id=? AND pc.can_sign_handover=1").get(signer)) throw new HandoverError(422, "invalid_signer", "簽署人不存在或未具點交簽署資格");
-  if (!options.handoverDate || !/^\d{4}-\d{2}-\d{2}$/.test(options.handoverDate)) throw new HandoverError(422, "validation_failed", "handover_date 必須為 YYYY-MM-DD");
+  let resolvedSigner = signer.trim();
+  if (!resolvedSigner) {
+    const fallback = db.prepare("SELECT id FROM project_contacts WHERE can_sign_handover=1 ORDER BY id LIMIT 1").get() as { id: string } | undefined;
+    resolvedSigner = fallback?.id ?? "";
+  }
+  if (!resolvedSigner || !db.prepare("SELECT pc.id FROM project_contacts pc LEFT JOIN persons p ON p.id=pc.person_id WHERE pc.id=? AND pc.can_sign_handover=1").get(resolvedSigner)) throw new HandoverError(422, "invalid_signer", "簽署人不存在或未具點交簽署資格");
+  const resolvedDate = options.handoverDate?.trim() || new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(new Date());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(resolvedDate)) throw new HandoverError(422, "validation_failed", "handover_date 必須為 YYYY-MM-DD");
   const rows = db.prepare(`SELECT hc.case_id,hc.result,hc.note,hc.rework_reason,c.case_no,c.status,c.responsible_party_id FROM handover_cases hc JOIN cases c ON c.id=hc.case_id WHERE hc.handover_id=? AND hc.in_scope=1 AND hc.removed_at IS NULL`).all(h.id) as Array<{case_id:string;result:string|null;note:string|null;rework_reason:string|null;case_no:string;status:string;responsible_party_id:string|null}>;
   if (!rows.length) throw new HandoverError(422, "validation_failed", "點交批次沒有有效範圍案件");
   const byId = new Map(rows.map((r) => [r.case_id, r]));
@@ -388,7 +399,7 @@ export function completeHandover(handoverId: string, results: HandoverResultInpu
       if (row.status !== "internally_closed") continue;
       const value=merged.get(row.case_id)!;
       update.run(value.result,value.note,value.rework_reason,now,h.id,row.case_id);
-      const effective=options.onBehalfOf?.trim() || signer;
+      const effective=options.onBehalfOf?.trim() || resolvedSigner;
       if(value.result === "pass") {
         decision.run(`dec_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,row.case_id,"external_close","external_handover",null,null,h.id,value.note ?? "外部點交通過",actor,effective,now,now,now);
         updateCaseStatus(row.case_id,"externally_closed",actor);
@@ -399,8 +410,8 @@ export function completeHandover(handoverId: string, results: HandoverResultInpu
         audit(actor,"case",row.case_id,"handover_fail","internally_closed","processing",value.note);
       }
     }
-    db.prepare("UPDATE handovers SET status='completed',handover_date=?,signer_contact_id=?,signed_by_person_id=(SELECT person_id FROM project_contacts WHERE id=?),on_behalf_of=?,completed_by=?,updated_at=? WHERE id=?").run(options.handoverDate ?? null,signer,signer,options.onBehalfOf?.trim()||null,actor,now,h.id);
-    audit(actor,"handover",h.id,"complete_handover","planned","completed",signer);
+    db.prepare("UPDATE handovers SET status='completed',handover_date=?,signer_contact_id=?,signed_by_person_id=(SELECT person_id FROM project_contacts WHERE id=?),on_behalf_of=?,completed_by=?,updated_at=? WHERE id=?").run(resolvedDate,resolvedSigner,resolvedSigner,options.onBehalfOf?.trim()||null,actor,now,h.id);
+    audit(actor,"handover",h.id,"complete_handover","planned","completed",resolvedSigner);
   });
   return {updated: rows.filter((r)=>r.status === "internally_closed").length,completed:true};
 }

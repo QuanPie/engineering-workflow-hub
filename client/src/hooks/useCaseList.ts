@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getHandoverCandidates, listCases, listContractors, listHandovers, listLocations } from "../api";
-import type { Case, HandoverCandidate, HandoverSummary, LocationItem } from "../types";
+import { listCases, listContractors, listHandovers } from "../api";
+import type { Case, HandoverSummary } from "../types";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 
 export const STATUS_META: Record<string, { label: string; icon: string; badge: string }> = {
@@ -43,23 +43,12 @@ export function useCaseList() {
   const [error, setError] = useState<string | null>(null);
   const [handovers, setHandovers] = useState<HandoverSummary[]>([]);
   const [handoverId, setHandoverId] = useState(searchParams.get("handoverId") ?? "");
-  const [showHandoverManager, setShowHandoverManager] = useState(false);
   const [resultHandoverId, setResultHandoverId] = useState<string | null>(null);
   const [showAddToHandover, setShowAddToHandover] = useState(false);
   const [showRemoveFromHandover, setShowRemoveFromHandover] = useState(false);
   const [targetHandoverId, setTargetHandoverId] = useState("");
   const [addingToHandover, setAddingToHandover] = useState(false);
-  const [showCreateHandover, setShowCreateHandover] = useState(false);
-  const [newHandoverName, setNewHandoverName] = useState("");
-  const [newHandoverDate, setNewHandoverDate] = useState("");
-  const [confirmingHandover, setConfirmingHandover] = useState(false);
-  const [creatingHandover, setCreatingHandover] = useState(false);
-  const [locations, setLocations] = useState<LocationItem[]>([]);
   const [contractorNameMap, setContractorNameMap] = useState<Record<string, string>>({});
-  const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
-  const [candidates, setCandidates] = useState<HandoverCandidate[]>([]);
-  const [selectedCandidateIds, setSelectedCandidateIds] = useState<string[]>([]);
-  const [candidateLoading, setCandidateLoading] = useState(false);
 
   useEffect(() => {
     setStatus(searchParams.get("status") ?? "");
@@ -122,30 +111,6 @@ export function useCaseList() {
   useEffect(() => {
     void fetchMeta();
   }, []);
-
-  useEffect(() => {
-    if (!showCreateHandover) return;
-    listLocations().then((r) => setLocations(r ?? [])).catch((e) => setError(String(e?.message ?? e)));
-  }, [showCreateHandover]);
-
-  useEffect(() => {
-    if (!showCreateHandover || selectedLocationIds.length === 0) {
-      setCandidates([]);
-      setSelectedCandidateIds([]);
-      return;
-    }
-    setCandidateLoading(true);
-    getHandoverCandidates(selectedLocationIds)
-      .then((r) => {
-        setCandidates(r.data);
-        setSelectedCandidateIds(r.data.map((c) => c.case_id));
-      })
-      .catch((e) => {
-        setCandidates([]);
-        setError(String(e?.message ?? e));
-      })
-      .finally(() => setCandidateLoading(false));
-  }, [showCreateHandover, selectedLocationIds]);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -278,13 +243,9 @@ export function useCaseList() {
     hideExternallyClosed, setHideExternallyClosed, bannerDismissed, setBannerDismissed,
     filtersOpen, setFiltersOpen, selectedIds, setSelectedIds, page, setPage,
     toast, setToast, error, setError, handovers, setHandovers, handoverId, setHandoverId,
-    showHandoverManager, setShowHandoverManager, resultHandoverId, setResultHandoverId,
+    resultHandoverId, setResultHandoverId,
     showAddToHandover, setShowAddToHandover, showRemoveFromHandover, setShowRemoveFromHandover,
     targetHandoverId, setTargetHandoverId, addingToHandover, setAddingToHandover,
-    showCreateHandover, setShowCreateHandover, newHandoverName, setNewHandoverName,
-    newHandoverDate, setNewHandoverDate, confirmingHandover, setConfirmingHandover,
-    creatingHandover, setCreatingHandover, locations, selectedLocationIds, setSelectedLocationIds,
-    candidates, selectedCandidateIds, setSelectedCandidateIds, candidateLoading,
     today, unclassifiedCount, engineerOptions, contractorOptions, hasUnassignedContractor, contractorNameMap,
     activeFilterCount, filtered, totalPages, paged, clearFilters, toggleSelectAll, toggleRow, reload,
   };

@@ -42,9 +42,11 @@ export default function CaseDetail() {
         busy={vm.busy}
         statusLabel={STATUS_LABEL}
         statusStyle={STATUS_STYLE}
+        onBusyChange={vm.setBusy}
         onError={vm.setError}
+        onMessage={vm.setMsg}
+        onReload={vm.load}
         onToggleVisibility={vm.handleToggleVisibility}
-        onOpenHandoverManager={vm.openHandoverManager}
       />
 
       {/* 頂部整合模組：關卡流程 Pipeline + 關卡驅動行動卡 */}

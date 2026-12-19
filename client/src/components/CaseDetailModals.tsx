@@ -19,7 +19,6 @@ import { CaseDispatchModal } from "./CaseDispatchModal";
 import { CaseEditLocationModal } from "./CaseEditLocationModal";
 import { CaseEditProblemModal } from "./CaseEditProblemModal";
 import { CaseEditProcessingModal } from "./CaseEditProcessingModal";
-import { CaseHandoverManagerModal } from "./CaseHandoverManagerModal";
 import { CaseHandoverModal } from "./CaseHandoverModal";
 import { CaseInternalCloseModal } from "./CaseInternalCloseModal";
 import { CaseLightboxModal } from "./CaseLightboxModal";
@@ -363,21 +362,6 @@ export function CaseDetailModals({ vm }: CaseDetailModalsProps) {
           vm.setRejectMode("void");
           vm.setRejectReason("");
         }}
-      />
-
-      <CaseHandoverManagerModal
-        open={vm.showHandoverManager}
-        caseId={c.id}
-        activeHandoverId={c.active_handover_id}
-        isHardTerminal={vm.isHardTerminal}
-        busy={vm.busy}
-        handoversList={vm.handoversList}
-        onHandoversListChange={vm.setHandoversList}
-        onBusyChange={vm.setBusy}
-        onError={vm.setError}
-        onMessage={vm.setMsg}
-        onReload={vm.load}
-        onClose={() => vm.setShowHandoverManager(false)}
       />
     </>
   );
