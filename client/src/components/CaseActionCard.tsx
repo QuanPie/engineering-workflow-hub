@@ -4,6 +4,7 @@ import type { CaseBlockerItem, CaseDetail } from "../types";
 interface CaseActionCardProps {
   caseData: CaseDetail;
   isPM: boolean;
+  canEditFieldWork: boolean;
   busy: boolean;
   isTerminal: boolean;
   isInternalSelfClose: boolean;
@@ -27,6 +28,7 @@ interface CaseActionCardProps {
 export function CaseActionCard({
   caseData: c,
   isPM,
+  canEditFieldWork,
   busy,
   isTerminal,
   isInternalSelfClose,
@@ -133,26 +135,28 @@ export function CaseActionCard({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-            <button
-              type="button"
-              onClick={() => {
-                if (activeBlockers.length > 0) {
-                  onEndBlocker(activeBlockers[0]);
-                } else {
-                  onOpenBlocker();
-                }
-              }}
-              className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
-                activeBlockers.length > 0
-                  ? "border-amber-600 bg-white text-amber-600 hover:bg-amber-50"
-                  : "border-warning/60 bg-white text-warning hover:bg-warning-bg/50"
-              }`}
-            >
-              <span className="material-symbols-outlined !text-[15px]">
-                {activeBlockers.length > 0 ? "lock_open" : "block"}
-              </span>
-              <span>{activeBlockers.length > 0 ? "結束卡關" : "登記卡關"}</span>
-            </button>
+            {canEditFieldWork && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (activeBlockers.length > 0) {
+                    onEndBlocker(activeBlockers[0]);
+                  } else {
+                    onOpenBlocker();
+                  }
+                }}
+                className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
+                  activeBlockers.length > 0
+                    ? "border-amber-600 bg-white text-amber-600 hover:bg-amber-50"
+                    : "border-warning/60 bg-white text-warning hover:bg-warning-bg/50"
+                }`}
+              >
+                <span className="material-symbols-outlined !text-[15px]">
+                  {activeBlockers.length > 0 ? "lock_open" : "block"}
+                </span>
+                <span>{activeBlockers.length > 0 ? "結束卡關" : "登記卡關"}</span>
+              </button>
+            )}
             {isPM && (
               <>
                 <button
@@ -171,20 +175,22 @@ export function CaseActionCard({
                 </button>
               </>
             )}
-            <button
-              type="button"
-              disabled={activeBlockers.length > 0}
-              title={activeBlockers.length > 0 ? "卡關中無法提交驗證，請先結束卡關" : undefined}
-              onClick={onNavigateSubmit}
-              className={`hidden md:inline-flex h-9 px-4 rounded-lg text-xs font-semibold items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                readyToSubmit
-                  ? "bg-success hover:opacity-90 text-white"
-                  : "bg-primary hover:bg-primary-hover text-white"
-              }`}
-            >
-              <span className="material-symbols-outlined !text-[15px]">task_alt</span>
-              <span>{readyToSubmit ? "提交內部驗證" : "前往補件並提交"}</span>
-            </button>
+            {canEditFieldWork && (
+              <button
+                type="button"
+                disabled={activeBlockers.length > 0}
+                title={activeBlockers.length > 0 ? "卡關中無法提交驗證，請先結束卡關" : undefined}
+                onClick={onNavigateSubmit}
+                className={`hidden md:inline-flex h-9 px-4 rounded-lg text-xs font-semibold items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                  readyToSubmit
+                    ? "bg-success hover:opacity-90 text-white"
+                    : "bg-primary hover:bg-primary-hover text-white"
+                }`}
+              >
+                <span className="material-symbols-outlined !text-[15px]">task_alt</span>
+                <span>{readyToSubmit ? "提交內部驗證" : "前往補件並提交"}</span>
+              </button>
+            )}
           </div>
         </div>
       )}

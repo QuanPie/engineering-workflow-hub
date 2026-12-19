@@ -58,6 +58,7 @@ export default function CaseDetail() {
         <CaseActionCard
           caseData={c}
           isPM={vm.isPM}
+          canEditFieldWork={vm.canEditFieldWork}
           busy={vm.busy}
           isTerminal={vm.isTerminal}
           isInternalSelfClose={vm.isInternalSelfClose}
@@ -282,6 +283,7 @@ export default function CaseDetail() {
       <CaseMobileActionBar
         caseData={c}
         isPM={vm.isPM}
+        canEditFieldWork={vm.canEditFieldWork}
         isTerminal={vm.isTerminal}
         isInternalSelfClose={vm.isInternalSelfClose}
         activeBlockers={vm.activeBlockers}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getHandoverCandidates, listCases, listHandovers, listLocations } from "../api";
+import { getHandoverCandidates, listCases, listContractors, listHandovers, listLocations } from "../api";
 import type { Case, HandoverCandidate, HandoverSummary, LocationItem } from "../types";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 
@@ -55,6 +55,7 @@ export function useCaseList() {
   const [confirmingHandover, setConfirmingHandover] = useState(false);
   const [creatingHandover, setCreatingHandover] = useState(false);
   const [locations, setLocations] = useState<LocationItem[]>([]);
+  const [contractorNameMap, setContractorNameMap] = useState<Record<string, string>>({});
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
   const [candidates, setCandidates] = useState<HandoverCandidate[]>([]);
   const [selectedCandidateIds, setSelectedCandidateIds] = useState<string[]>([]);
@@ -90,6 +91,15 @@ export function useCaseList() {
 
   useEffect(() => {
     listHandovers().then((r) => setHandovers(r.data ?? [])).catch(() => {});
+    listContractors()
+      .then((res) => {
+        const map: Record<string, string> = {};
+        for (const r of res?.data ?? []) {
+          if (r.id && r.name) map[r.id] = r.name;
+        }
+        setContractorNameMap(map);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -254,7 +264,7 @@ export function useCaseList() {
     newHandoverDate, setNewHandoverDate, confirmingHandover, setConfirmingHandover,
     creatingHandover, setCreatingHandover, locations, selectedLocationIds, setSelectedLocationIds,
     candidates, selectedCandidateIds, setSelectedCandidateIds, candidateLoading,
-    today, unclassifiedCount, engineerOptions, contractorOptions, hasUnassignedContractor,
+    today, unclassifiedCount, engineerOptions, contractorOptions, hasUnassignedContractor, contractorNameMap,
     activeFilterCount, filtered, totalPages, paged, clearFilters, toggleSelectAll, toggleRow,
   };
 }

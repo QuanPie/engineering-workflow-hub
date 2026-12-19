@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { isExternalUser, type UserRole } from "../api";
-import { formatActorName, homeForRole, NAV_ITEMS } from "../constants/navigation";
+import { homeForRole, NAV_ITEMS } from "../constants/navigation";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { LanguageSwitcher, useI18n } from "../i18n";
 
@@ -23,6 +23,7 @@ export function MobileHeader({ role }: { actor: string; role: UserRole | null })
 export function MobileBottomNav({
   role,
   actor,
+  displayName,
   onOpenFlow,
   onOpenFeedback,
   onOpenProfile,
@@ -30,6 +31,7 @@ export function MobileBottomNav({
 }: {
   role: UserRole | null;
   actor: string;
+  displayName?: string | null;
   onOpenFlow: () => void;
   onOpenFeedback: () => void;
   onOpenProfile: () => void;
@@ -161,7 +163,7 @@ export function MobileBottomNav({
             {actor && (
               <button type="button" onClick={() => { setMoreOpen(false); onOpenProfile(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
                 <span className="material-symbols-outlined text-[20px] text-primary">account_circle</span>
-                <span className="truncate">{`個人資料（${formatActorName(actor)}）`}</span>
+                <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
               </button>
             )}
             <button type="button" onClick={() => { setMoreOpen(false); onOpenFeedback(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left">

@@ -3,6 +3,7 @@ import type { CaseBlockerItem, CaseDetail } from "../types";
 interface CaseMobileActionBarProps {
   caseData: CaseDetail;
   isPM: boolean;
+  canEditFieldWork: boolean;
   isTerminal: boolean;
   isInternalSelfClose: boolean;
   activeBlockers: CaseBlockerItem[];
@@ -18,6 +19,7 @@ interface CaseMobileActionBarProps {
 export function CaseMobileActionBar({
   caseData: c,
   isPM,
+  canEditFieldWork,
   isTerminal,
   isInternalSelfClose,
   activeBlockers,
@@ -76,7 +78,7 @@ export function CaseMobileActionBar({
             點交通過
           </button>
         </>
-      ) : c.status === "processing" ? (
+      ) : canEditFieldWork && c.status === "processing" ? (
         <>
           <button
             type="button"

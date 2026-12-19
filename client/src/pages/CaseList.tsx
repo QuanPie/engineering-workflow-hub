@@ -94,6 +94,7 @@ export default function CaseList() {
 
       <CaseListTable
         paged={s.paged} today={s.today} selectedIds={s.selectedIds}
+        contractorNameMap={s.contractorNameMap}
         toggleSelectAll={s.toggleSelectAll} toggleRow={s.toggleRow}
         page={s.page} totalPages={s.totalPages} setPage={s.setPage}
         handoverId={s.handoverId} handovers={s.handovers}

@@ -218,8 +218,8 @@ export default function LocationSync() {
               className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
             />
           </div>
-          <div className="flex items-end gap-2">
-            <div className="flex-1">
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex-1 min-w-[140px]">
               <label className="block text-xs font-medium text-ink-muted mb-1">類型</label>
               <StitchSelect
                 ariaLabel="類型"

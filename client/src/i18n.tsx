@@ -52,7 +52,7 @@ const MESSAGES: Record<Locale, Dict> = {
     "auth.role.admin": "系統管理員",
     "auth.role.third_party": "第三方角色",
     "auth.account": "帳號",
-    "auth.accountPlaceholder": "請輸入手機號碼或 Email",
+    "auth.accountPlaceholder": "請輸入帳號、手機號碼或 Email",
     "auth.password": "密碼",
     "auth.passwordPlaceholder": "請輸入登入密碼",
     "auth.rememberMe": "記住我",

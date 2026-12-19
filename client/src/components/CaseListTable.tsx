@@ -6,6 +6,7 @@ interface CaseListTableProps {
   paged: Case[];
   today: string;
   selectedIds: Set<string>;
+  contractorNameMap?: Record<string, string>;
   toggleSelectAll: () => void;
   toggleRow: (id: string) => void;
   page: number;
@@ -20,7 +21,7 @@ interface CaseListTableProps {
 }
 
 export function CaseListTable({
-  paged, today, selectedIds, toggleSelectAll, toggleRow, page, totalPages, setPage,
+  paged, today, selectedIds, contractorNameMap = {}, toggleSelectAll, toggleRow, page, totalPages, setPage,
   handoverId, handovers, addingToHandover, onOpenAddToHandover, onOpenRemoveFromHandover, onClearSelection,
 }: CaseListTableProps) {
   return (
@@ -79,7 +80,7 @@ export function CaseListTable({
                       )}
                     </td>
                     <td className="py-3 px-3 text-ink-muted whitespace-nowrap">{c.trade_id ?? "—"}</td>
-                    <td className="py-3 px-3 text-ink-muted whitespace-nowrap max-w-[130px] truncate" title={c.contractor_party_id ?? "未指定"}>{c.contractor_party_id?.trim() || "—"}</td>
+                    <td className="py-3 px-3 text-ink-muted whitespace-nowrap max-w-[130px] truncate" title={(() => { const id = c.contractor_party_id?.trim(); return id ? (contractorNameMap[id] ?? id) : "未指定"; })()}>{(() => { const id = c.contractor_party_id?.trim(); return id ? (contractorNameMap[id] ?? id) : "—"; })()}</td>
                     <td className="py-3 px-3 whitespace-nowrap">{c.priority === "general" ? "一般" : c.priority === "urgent" ? "急" : c.priority === "low" ? "低" : c.priority}</td>
                     <td className="py-3 px-3 max-w-[100px] truncate whitespace-nowrap text-ink-muted" title={c.responsible_engineer_id ?? "未指派"}>{c.responsible_engineer_id ?? "未指派"}</td>
                     <td className="py-3 px-3 font-mono-num whitespace-nowrap">
