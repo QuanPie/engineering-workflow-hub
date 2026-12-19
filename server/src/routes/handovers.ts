@@ -14,6 +14,7 @@ import {
   isAssignedToHandover,
   recordHandoverResults,
   removeCaseFromHandover,
+  updateHandoverDetails,
 } from "../services/handoverService.js";
 
 export const router = Router();
@@ -59,7 +60,7 @@ router.get("/", requireActor, (req, res) => {
   const allRows = db
     .prepare("SELECT * FROM handovers WHERE status != 'cancelled' ORDER BY created_at DESC")
     .all() as Array<Record<string, unknown> & { id: string }>;
-  const rows = viewer?.external ? allRows.filter((h) => isAssignedToHandover(viewer.actor, h.id)) : allRows;
+  const rows = (viewer?.external || viewer?.role === "third_party") ? allRows.filter((h) => isAssignedToHandover(viewer.actor, h.id)) : allRows;
 
   const casesByHandover = new Map<string, Array<Record<string, unknown>>>();
   const allHc = db
@@ -86,6 +87,37 @@ router.get("/", requireActor, (req, res) => {
     assigneesByHandover.set(row.handover_id, list);
   }
 
+  const locationsByHandover = new Map<string, Array<{ id: string; name: string; drawing_code: string | null }>>();
+  const allLocations = db
+    .prepare(
+      `SELECT hl.handover_id, l.id, l.name, l.drawing_code
+       FROM handover_locations hl
+       JOIN locations l ON l.id = hl.location_id
+       WHERE hl.removed_at IS NULL
+       ORDER BY l.drawing_code, l.name`,
+    )
+    .all() as Array<{ handover_id: string; id: string; name: string; drawing_code: string | null }>;
+  for (const row of allLocations) {
+    const list = locationsByHandover.get(row.handover_id) ?? [];
+    list.push({ id: row.id, name: row.name, drawing_code: row.drawing_code });
+    locationsByHandover.set(row.handover_id, list);
+  }
+
+  const lockedLocationsByHandover = new Map<string, string[]>();
+  const allLockedLocs = db
+    .prepare(
+      `SELECT DISTINCT hc.handover_id, cl.location_id
+       FROM handover_cases hc
+       JOIN case_locations cl ON cl.case_id = hc.case_id AND cl.is_primary = 1 AND cl.removed_at IS NULL
+       WHERE hc.in_scope = 1 AND hc.removed_at IS NULL`,
+    )
+    .all() as Array<{ handover_id: string; location_id: string }>;
+  for (const row of allLockedLocs) {
+    const list = lockedLocationsByHandover.get(row.handover_id) ?? [];
+    list.push(row.location_id);
+    lockedLocationsByHandover.set(row.handover_id, list);
+  }
+
   const data = rows.map((h) => {
     const cases = casesByHandover.get(h.id) ?? [];
     const total = cases.length;
@@ -95,12 +127,13 @@ router.get("/", requireActor, (req, res) => {
     const passed = cases.filter((c) => c.result === "pass" || c.status === "externally_closed").length;
     const failed = cases.filter((c) => c.result === "fail").length;
     const assignees = assigneesByHandover.get(h.id) ?? [];
+    const locations = locationsByHandover.get(h.id) ?? [];
 
-    const locations = db.prepare(`SELECT l.id, l.name, l.drawing_code FROM handover_locations hl JOIN locations l ON l.id=hl.location_id WHERE hl.handover_id=? AND hl.removed_at IS NULL ORDER BY l.drawing_code,l.name`).all(h.id);
     return {
       ...h,
       locations,
       location_ids: locations.map((l) => l.id),
+      locked_location_ids: lockedLocationsByHandover.get(h.id) ?? [],
       total_cases: total,
       ready_cases: ready,
       passed_cases: passed,
@@ -118,7 +151,7 @@ router.get("/:id", requireActor, (req, res) => {
   const h = db.prepare("SELECT * FROM handovers WHERE id = ?").get(req.params.id) as (Record<string, unknown> & { id: string }) | undefined;
   if (!h) return res.status(404).json({ error: "not_found" });
   const viewer = actorFromRequest(req);
-  if (viewer?.external && !isAssignedToHandover(viewer.actor, h.id)) {
+  if ((viewer?.external || viewer?.role === "third_party") && !isAssignedToHandover(viewer.actor, h.id)) {
     return res.status(403).json({ error: "forbidden", message: "僅能檢視指派給自己的點交批次" });
   }
 
@@ -164,30 +197,21 @@ router.post("/", requireRoles("pm", "admin"), (req, res) => {
   }
 });
 
-// PATCH /api/handovers/:id - 編輯點交批次名稱與預計點交日（僅預定中）
+// PATCH /api/handovers/:id - 編輯點交批次名稱、預計點交日與點交區域（僅預定中）
 router.patch("/:id", requireRoles("pm", "admin"), (req, res) => {
   handle(res, () => {
-    const h = getPlannedHandover(req.params.id);
-    const current = db.prepare("SELECT planned_date FROM handovers WHERE id = ?").get(h.id) as { planned_date: string | null };
     const b = req.body ?? {};
-    const name = b.name !== undefined ? String(b.name).trim() : h.name;
-    if (!name) throw new HandoverError(422, "validation_failed", "name required");
-    const plannedDate = b.planned_date !== undefined ? b.planned_date || null : current.planned_date;
-    const actor = actorOf(req);
-
-    db.exec("BEGIN");
-    try {
-      db.prepare("UPDATE handovers SET name = ?, planned_date = ?, updated_at = ? WHERE id = ?").run(name, plannedDate, ts(), h.id);
-      if (name !== h.name) audit(actor, "handover", h.id, "update_handover", h.name, name, null);
-      if (plannedDate !== current.planned_date) {
-        audit(actor, "handover", h.id, "update_planned_date", current.planned_date, plannedDate, null);
-      }
-      db.exec("COMMIT");
-    } catch (err) {
-      db.exec("ROLLBACK");
-      throw err;
-    }
-    return db.prepare("SELECT * FROM handovers WHERE id = ?").get(h.id);
+    return updateHandoverDetails(
+      req.params.id,
+      {
+        name: b.name !== undefined ? String(b.name) : undefined,
+        plannedDate: b.planned_date !== undefined ? (b.planned_date || null) : undefined,
+        locationIds: Array.isArray(b.location_ids) ? b.location_ids.map(String) : undefined,
+        transferLocationIds: Array.isArray(b.transfer_location_ids) ? b.transfer_location_ids.map(String) : undefined,
+        addCaseIds: Array.isArray(b.add_case_ids) ? b.add_case_ids.map(String) : undefined,
+      },
+      actorOf(req),
+    );
   });
 });
 
@@ -199,11 +223,14 @@ router.delete("/:id", requireRoles("pm", "admin"), (req, res) => {
   });
 });
 
-// POST /api/handovers/:id/cases - 將案件加入預定點交批次
+// POST /api/handovers/:id/cases - 將案件加入預定點交批次（可同時加入／改排區域）
 router.post("/:id/cases", requireRoles("pm", "admin"), (req, res) => {
   handle(res, () => {
-    const caseIds: string[] = Array.isArray(req.body?.case_ids) ? req.body.case_ids : [];
-    return addCasesToHandover(req.params.id, caseIds, actorOf(req));
+    const b = req.body ?? {};
+    const caseIds: string[] = Array.isArray(b.case_ids) ? b.case_ids.map(String) : [];
+    const addLocationIds = Array.isArray(b.add_location_ids) ? b.add_location_ids.map(String) : undefined;
+    const transferLocationIds = Array.isArray(b.transfer_location_ids) ? b.transfer_location_ids.map(String) : undefined;
+    return addCasesToHandover(req.params.id, caseIds, actorOf(req), { addLocationIds, transferLocationIds });
   });
 });
 
@@ -252,6 +279,6 @@ router.post("/:id/results", requireHandoverVerifier, resultHandler);
 router.post("/:id/result", requireHandoverVerifier, resultHandler);
 
 router.patch("/:id/draft", requireHandoverVerifier, (req, res) => handle(res, () => recordHandoverResults(req.params.id, Array.isArray(req.body?.results) ? req.body.results : [], "", actorOf(req), "draft")));
-router.post("/:id/complete", requireRoles("pm", "admin", "third_party"), (req, res) => handle(res, () => completeHandover(req.params.id, Array.isArray(req.body?.results) ? req.body.results : [], String(req.body?.signer_contact_id ?? ""), actorOf(req), { handoverDate: req.body?.handover_date, onBehalfOf: req.body?.on_behalf_of })));
+router.post("/:id/complete", requireHandoverVerifier, (req, res) => handle(res, () => completeHandover(req.params.id, Array.isArray(req.body?.results) ? req.body.results : [], String(req.body?.signer_contact_id ?? ""), actorOf(req), { handoverDate: req.body?.handover_date, onBehalfOf: req.body?.on_behalf_of })));
 
 export default router;

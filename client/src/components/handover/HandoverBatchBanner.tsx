@@ -41,7 +41,6 @@ export function HandoverBatchBanner({
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-xs text-ink-muted">
-          {handover.locations?.map((location) => <span key={location.id} className="px-2 py-0.5 rounded-full bg-white border border-primary/20 text-ink">{location.name}</span>)}
           <div className="flex items-center gap-2">
             <span>準備度</span>
             <div className="w-28 h-2 bg-surface rounded-full overflow-hidden border border-border">
@@ -61,23 +60,25 @@ export function HandoverBatchBanner({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={onEdit}
-          className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-semibold flex items-center gap-1"
-        >
-          <span className="material-symbols-outlined text-[16px]">edit</span>
-          <span>編輯批次</span>
-        </button>
         {!isCompleted && (
-          <button
-            type="button"
-            onClick={onRecordResult}
-            className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1"
-          >
-            <span className="material-symbols-outlined text-[16px]">assignment_turned_in</span>
-            <span>登記點交結果</span>
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onEdit}
+              className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-semibold flex items-center gap-1"
+            >
+              <span className="material-symbols-outlined text-[16px]">edit</span>
+              <span>編輯批次</span>
+            </button>
+            <button
+              type="button"
+              onClick={onRecordResult}
+              className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1"
+            >
+              <span className="material-symbols-outlined text-[16px]">assignment_turned_in</span>
+              <span>登記點交結果</span>
+            </button>
+          </>
         )}
         <button
           type="button"

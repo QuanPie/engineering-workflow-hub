@@ -39,6 +39,7 @@ export interface Case {
   on_behalf_of: string | null;
   created_at: string;
   updated_at: string;
+  primary_location_id?: string | null;
   primary_location_name?: string | null;
   primary_location_code?: string | null;
   primary_location_aliases?: string | null;
@@ -175,6 +176,7 @@ export interface HandoverSummary {
   assignees: string[];
   locations: HandoverLocationRef[];
   location_ids: string[];
+  locked_location_ids?: string[];
   signer_contact_id?: string | null;
   on_behalf_of?: string | null;
   completed_by?: string | null;

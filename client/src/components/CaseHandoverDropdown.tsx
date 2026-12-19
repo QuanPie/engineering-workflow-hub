@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { addHandoverCases, listHandovers, removeHandoverCase } from "../api";
 import type { HandoverSummary } from "../types";
 import { ArrowLink } from "./ArrowLink";
-import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -11,6 +10,8 @@ const NONE_VALUE = "";
 interface CaseHandoverDropdownProps {
   caseId: string;
   activeHandoverId: string | null | undefined;
+  primaryLocationId: string | null;
+  primaryLocationName: string | null;
   isHardTerminal: boolean;
   busy: boolean;
   onBusyChange: (busy: boolean) => void;
@@ -22,6 +23,8 @@ interface CaseHandoverDropdownProps {
 export function CaseHandoverDropdown({
   caseId,
   activeHandoverId,
+  primaryLocationId,
+  primaryLocationName,
   isHardTerminal,
   busy,
   onBusyChange,
@@ -35,6 +38,7 @@ export function CaseHandoverDropdown({
   const [handovers, setHandovers] = useState<HandoverSummary[]>([]);
   const [selectedId, setSelectedId] = useState(initialId);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [includeLocation, setIncludeLocation] = useState(true);
 
   useEffect(() => {
     if (!open) {
@@ -63,6 +67,28 @@ export function CaseHandoverDropdown({
 
   const plannedHandovers = handovers.filter((h) => h.status === "planned");
   const isDirty = selectedId !== initialId;
+  const targetHandover = useMemo(
+    () => (selectedId ? handovers.find((h) => h.id === selectedId) : undefined),
+    [handovers, selectedId],
+  );
+
+  const locationConflict = useMemo(() => {
+    if (!selectedId || !primaryLocationId || !targetHandover) return null;
+    if ((targetHandover.location_ids ?? []).includes(primaryLocationId)) return null;
+    for (const h of plannedHandovers) {
+      if (h.id === selectedId) continue;
+      if ((h.location_ids ?? []).includes(primaryLocationId)) {
+        const hasCases = (h.locked_location_ids ?? []).includes(primaryLocationId);
+        return { kind: hasCases ? ("blocked" as const) : ("transferable" as const), batchName: h.name };
+      }
+    }
+    return { kind: "free" as const, batchName: null };
+  }, [selectedId, primaryLocationId, targetHandover, plannedHandovers]);
+
+  const openConfirm = () => {
+    setIncludeLocation(locationConflict?.kind === "free");
+    setConfirmOpen(true);
+  };
 
   const labelOf = (id: string) => {
     if (!id) return "未指定批次（無）";
@@ -78,14 +104,32 @@ export function CaseHandoverDropdown({
         await removeHandoverCase(initialId, caseId);
       }
       if (selectedId) {
-        const addRes = await addHandoverCases(selectedId, [caseId]);
+        const shouldAddLoc =
+          Boolean(primaryLocationId) &&
+          includeLocation &&
+          (locationConflict?.kind === "free" || locationConflict?.kind === "transferable");
+        const addRes = await addHandoverCases(
+          selectedId,
+          [caseId],
+          shouldAddLoc && primaryLocationId
+            ? {
+                add_location_ids: [primaryLocationId],
+                transfer_location_ids:
+                  locationConflict?.kind === "transferable" ? [primaryLocationId] : undefined,
+              }
+            : undefined,
+        );
         const rej = addRes.data.rejected?.[0];
         if (rej) {
           onError(`無法加入：${rej.reason}`);
           await onReload();
           return;
         }
-        onMessage(`已更新點交批次為「${labelOf(selectedId)}」`);
+        onMessage(
+          shouldAddLoc && primaryLocationName
+            ? `已更新點交批次為「${labelOf(selectedId)}」，並納入區域「${primaryLocationName}」`
+            : `已更新點交批次為「${labelOf(selectedId)}」`,
+        );
       } else {
         onMessage(`已將本案從「${labelOf(initialId)}」移出`);
       }
@@ -160,7 +204,7 @@ export function CaseHandoverDropdown({
           <button
             type="button"
             disabled={busy || isHardTerminal || loading || !isDirty}
-            onClick={() => setConfirmOpen(true)}
+            onClick={openConfirm}
             className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? "更新中..." : "更新"}
@@ -168,26 +212,72 @@ export function CaseHandoverDropdown({
         </div>
       </Dialog>
 
-      <ConfirmDialog
+      <Dialog
         open={confirmOpen}
-        title="確認更新點交批次"
-        description={
-          selectedId
-            ? initialId
-              ? `確定要將本案從「${labelOf(initialId)}」改至「${labelOf(selectedId)}」嗎？`
-              : `確定要將本案加入「${labelOf(selectedId)}」嗎？`
-            : `確定要將本案從「${labelOf(initialId)}」移出嗎？`
-        }
-        confirmLabel="確認更新"
-        onCancel={() => {
+        onClose={() => {
           setConfirmOpen(false);
           setOpen(false);
         }}
-        onConfirm={() => {
-          setConfirmOpen(false);
-          void executeUpdate();
-        }}
-      />
+        ariaLabel="確認更新點交批次"
+        panelClassName="w-full max-w-sm bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-2xl space-y-4"
+      >
+        <h3 className="text-base font-bold text-ink">確認更新點交批次</h3>
+        <p className="text-sm text-ink-muted">
+          {selectedId
+            ? initialId
+              ? `確定要將本案從「${labelOf(initialId)}」改至「${labelOf(selectedId)}」嗎？`
+              : `確定要將本案加入「${labelOf(selectedId)}」嗎？`
+            : `確定要將本案從「${labelOf(initialId)}」移出嗎？`}
+        </p>
+
+        {selectedId && primaryLocationId && locationConflict && (
+          <div className="rounded-xl border border-border bg-surface-muted/40 p-3 space-y-1.5 text-xs">
+            {locationConflict.kind === "blocked" ? (
+              <div className="text-warning">
+                區域「{primaryLocationName ?? primaryLocationId}」已在「{locationConflict.batchName}」且有案件，將僅加入本案而不變更區域。
+              </div>
+            ) : (
+              <label className="flex items-start gap-2 cursor-pointer text-ink">
+                <input
+                  type="checkbox"
+                  checked={includeLocation}
+                  onChange={(e) => setIncludeLocation(e.target.checked)}
+                  className="mt-0.5 rounded border-border text-primary"
+                />
+                <span>
+                  {locationConflict.kind === "transferable"
+                    ? `同時將區域「${primaryLocationName ?? primaryLocationId}」從「${locationConflict.batchName}」改排並加入此點交批次`
+                    : `同時將區域「${primaryLocationName ?? primaryLocationId}」加入此點交批次`}
+                </span>
+              </label>
+            )}
+          </div>
+        )}
+
+        <div className="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmOpen(false);
+              setOpen(false);
+            }}
+            className="h-9 px-3.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setConfirmOpen(false);
+              void executeUpdate();
+            }}
+            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
+          >
+            確認更新
+          </button>
+        </div>
+      </Dialog>
     </>
   );
 }

@@ -171,3 +171,87 @@ test("valid workflow advances and illegal transitions return invalid_transition"
     assert.equal((await illegal.json()).error, "invalid_transition");
   });
 });
+
+test("handover write endpoints reject engineer and unassigned external roles, allow assigned verifier", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    const pm = await login("pm");
+    const engineer = await login("eng_1");
+    db.prepare("UPDATE users SET ui_profile = 'engineer' WHERE id = 'partner.chang@ext.local'").run();
+    const extAssigned = await login("partner.chang@ext.local");
+    const extUnassigned = await login("third_party");
+
+    const cId = "case-sec-ho-1";
+    createCase(cId, "eng_1");
+    db.prepare("UPDATE cases SET status = 'internally_closed' WHERE id = ?").run(cId);
+
+    const createRes = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Sec Batch", planned_date: "2026-12-30", location_ids: [] }),
+    });
+    assert.equal(createRes.status, 201);
+    const hoId = (await createRes.json()).data.id;
+
+    await request(`/api/handovers/${hoId}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [cId] }),
+    });
+
+    // Engineer rejected on all handover management/write endpoints
+    assert.equal(
+      (await request("/api/handovers", { method: "POST", headers: auth(engineer, { "content-type": "application/json" }), body: JSON.stringify({ name: "bad", planned_date: "2026-12-30", location_ids: [] }) })).status,
+      403,
+    );
+    assert.equal(
+      (await request(`/api/handovers/${hoId}`, { method: "PATCH", headers: auth(engineer, { "content-type": "application/json" }), body: JSON.stringify({ name: "bad" }) })).status,
+      403,
+    );
+    assert.equal(
+      (await request(`/api/handovers/${hoId}`, { method: "DELETE", headers: auth(engineer) })).status,
+      403,
+    );
+    assert.equal(
+      (await request(`/api/handovers/${hoId}/cases`, { method: "POST", headers: auth(engineer, { "content-type": "application/json" }), body: JSON.stringify({ case_ids: [cId] }) })).status,
+      403,
+    );
+    assert.equal(
+      (await request(`/api/handovers/${hoId}/complete`, { method: "POST", headers: auth(engineer, { "content-type": "application/json" }), body: JSON.stringify({ results: [] }) })).status,
+      403,
+    );
+
+    // Unassigned restricted third_party rejected on /complete, /handovers/:id, and sees empty list
+    assert.equal(
+      (await request(`/api/handovers/${hoId}/complete`, { method: "POST", headers: auth(extUnassigned, { "content-type": "application/json" }), body: JSON.stringify({ results: [] }) })).status,
+      403,
+    );
+    assert.equal(
+      (await request(`/api/handovers/${hoId}`, { headers: auth(extUnassigned) })).status,
+      403,
+    );
+    assert.deepEqual(
+      (await (await request("/api/handovers", { headers: auth(extUnassigned) })).json()).data,
+      [],
+    );
+
+    // Assign partner.chang@ext.local by display name (matches HandoverEditModal storage)
+    const tpDisplay = db.prepare("SELECT display_name FROM users WHERE id = 'partner.chang@ext.local'").get().display_name;
+    await request(`/api/handovers/${hoId}/assignees`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ assignee_ids: [tpDisplay] }),
+    });
+
+    const listRes = await request("/api/handovers", { headers: auth(extAssigned) });
+    assert.equal(listRes.status, 200);
+    const listIds = (await listRes.json()).data.map((row) => row.id);
+    assert.deepEqual(listIds, [hoId]);
+
+    const draftRes = await request(`/api/handovers/${hoId}/draft`, {
+      method: "PATCH",
+      headers: auth(extAssigned, { "content-type": "application/json" }),
+      body: JSON.stringify({ results: [{ case_id: cId, result: "pass", note: "ok" }] }),
+    });
+    assert.equal(draftRes.status, 200);
+  });
+});

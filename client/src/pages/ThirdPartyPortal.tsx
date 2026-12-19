@@ -5,6 +5,7 @@ import { EvidenceImage } from "../components/EvidenceImage";
 import type { Case, CaseDetail, EvidenceItem } from "../types";
 import { StatusBadge } from "../components/StatusBadge";
 import { LanguageSwitcher, useI18n } from "../i18n";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Dialog } from "../components/Dialog";
 import { StitchSelect } from "../components/StitchSelect";
 import { CaseAuditLog } from "../components/CaseAuditLog";
@@ -26,6 +27,7 @@ export default function ThirdPartyPortal() {
   const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<{ id: string; caption?: string } | null>(null);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
 
   const openDetail = async (id: string) => {
@@ -97,7 +99,7 @@ export default function ThirdPartyPortal() {
           </Link>
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => setLogoutConfirmOpen(true)}
             className="h-8 px-3 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-[#121C2A] text-xs font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
           >
             {t("auth.logout")}
@@ -421,6 +423,19 @@ export default function ThirdPartyPortal() {
           </>
         )}
       </Dialog>
+
+      <ConfirmDialog
+        open={logoutConfirmOpen}
+        title="確認登出系統？"
+        description="登出後需重新選擇或登入帳號才能繼續操作。"
+        confirmLabel="確認登出"
+        danger
+        onCancel={() => setLogoutConfirmOpen(false)}
+        onConfirm={() => {
+          setLogoutConfirmOpen(false);
+          void handleLogout();
+        }}
+      />
     </div>
   );
 }

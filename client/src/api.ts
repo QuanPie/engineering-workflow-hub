@@ -186,14 +186,27 @@ export const createHandover = (body: {
       assignees: string[];
     };
   }>("/api/handovers", { method: "POST", body: JSON.stringify(body) });
-export const updateHandover = (id: string, body: { name?: string; planned_date?: string | null }) =>
+export const updateHandover = (
+  id: string,
+  body: {
+    name?: string;
+    planned_date?: string | null;
+    location_ids?: string[];
+    transfer_location_ids?: string[];
+    add_case_ids?: string[];
+  },
+) =>
   api<{ data: HandoverSummary }>(`/api/handovers/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 export const deleteHandover = (id: string) =>
   api<{ data: { ok: boolean } }>(`/api/handovers/${id}`, { method: "DELETE" });
-export const addHandoverCases = (id: string, case_ids: string[]) =>
-  api<{ data: AddHandoverCasesResult }>(`/api/handovers/${id}/cases`, {
+export const addHandoverCases = (
+  id: string,
+  case_ids: string[],
+  options?: { add_location_ids?: string[]; transfer_location_ids?: string[] },
+) =>
+  api<{ data: AddHandoverCasesResult & { added_locations?: string[] } }>(`/api/handovers/${id}/cases`, {
     method: "POST",
-    body: JSON.stringify({ case_ids }),
+    body: JSON.stringify({ case_ids, ...options }),
   });
 export const removeHandoverCase = (id: string, caseId: string) =>
   api<{ data: { ok: boolean } }>(`/api/handovers/${id}/cases/${caseId}`, { method: "DELETE" });

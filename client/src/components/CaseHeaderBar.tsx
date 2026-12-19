@@ -105,18 +105,23 @@ export function CaseHeaderBar({
           </button>
         )}
 
-        {isPM && !isHardTerminal && (
-          <CaseHandoverDropdown
-            caseId={c.id}
-            activeHandoverId={c.active_handover_id}
-            isHardTerminal={isHardTerminal}
-            busy={busy}
-            onBusyChange={onBusyChange}
-            onError={onError}
-            onMessage={onMessage}
-            onReload={onReload}
-          />
-        )}
+        {isPM && !isHardTerminal && (() => {
+          const primaryLoc = c.locations?.find((l) => l.is_primary) ?? c.locations?.[0];
+          return (
+            <CaseHandoverDropdown
+              caseId={c.id}
+              activeHandoverId={c.active_handover_id}
+              primaryLocationId={primaryLoc?.location_id ?? null}
+              primaryLocationName={primaryLoc?.location_name ?? c.primary_location_name ?? null}
+              isHardTerminal={isHardTerminal}
+              busy={busy}
+              onBusyChange={onBusyChange}
+              onError={onError}
+              onMessage={onMessage}
+              onReload={onReload}
+            />
+          );
+        })()}
       </div>
 
       <ConfirmDialog

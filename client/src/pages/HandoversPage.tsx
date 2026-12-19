@@ -1,18 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  assignHandoverEngineers,
   deleteHandover,
   listHandoverSigners,
   listHandovers,
   listLocations,
-  updateHandover,
 } from "../api";
 import { AlertToast } from "../components/AlertToast";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { Dialog } from "../components/Dialog";
 import { RefreshButton } from "../components/RefreshButton";
 import { HandoverCreateModal } from "../components/handover/HandoverCreateModal";
+import { HandoverEditModal } from "../components/handover/HandoverEditModal";
 import type { HandoverSigner, HandoverSummary, LocationItem } from "../types";
 
 type StatusFilter = "all" | "planned" | "completed";
@@ -28,16 +26,8 @@ export default function HandoversPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [editingHandover, setEditingHandover] = useState<HandoverSummary | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editDate, setEditDate] = useState("");
-  const [editSigners, setEditSigners] = useState<string[]>([]);
-  const [signerDropdownOpen, setSignerDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
   const [showCreate, setShowCreate] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<
-    { kind: "edit" | "cancel"; handover: HandoverSummary } | null
-  >(null);
+  const [cancelTarget, setCancelTarget] = useState<HandoverSummary | null>(null);
   const [busy, setBusy] = useState(false);
 
   const today = useMemo(() => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(new Date()), []);
@@ -66,17 +56,6 @@ export default function HandoversPage() {
     void loadAll();
   }, [loadAll]);
 
-  useEffect(() => {
-    if (!signerDropdownOpen) return;
-    const onMouseDown = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setSignerDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onMouseDown);
-    return () => document.removeEventListener("mousedown", onMouseDown);
-  }, [signerDropdownOpen]);
-
   const filtered = useMemo(() => {
     const q = keyword.trim().toLowerCase();
     return handovers.filter((h) => {
@@ -97,40 +76,6 @@ export default function HandoversPage() {
     [handovers],
   );
 
-  const isEditDirty = useMemo(() => {
-    if (!editingHandover) return false;
-    const origDate = editingHandover.planned_date ? String(editingHandover.planned_date).slice(0, 10) : "";
-    const origSigners = [...(editingHandover.assignees ?? [])].sort().join("\0");
-    const nextSigners = [...editSigners].sort().join("\0");
-    return editName.trim() !== editingHandover.name.trim() || editDate !== origDate || nextSigners !== origSigners;
-  }, [editingHandover, editName, editDate, editSigners]);
-
-  const closeEditDialog = () => {
-    setEditingHandover(null);
-    setSignerDropdownOpen(false);
-  };
-
-  const executeEdit = async (h: HandoverSummary) => {
-    setBusy(true);
-    setError(null);
-    try {
-      await Promise.all([
-        updateHandover(h.id, {
-          name: editName.trim(),
-          planned_date: editDate || null,
-        }),
-        assignHandoverEngineers(h.id, editSigners),
-      ]);
-      closeEditDialog();
-      await loadAll();
-      setToast(`已更新點交批次「${editName.trim()}」`);
-    } catch (err) {
-      setError(String((err as Error)?.message ?? err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const executeCancel = async (h: HandoverSummary) => {
     setBusy(true);
     setError(null);
@@ -143,15 +88,6 @@ export default function HandoversPage() {
     } finally {
       setBusy(false);
     }
-  };
-
-  const startEdit = (h: HandoverSummary) => {
-    setEditingHandover(h);
-    setSignerDropdownOpen(false);
-    setEditName(h.name);
-    setEditDate(h.planned_date ? String(h.planned_date).slice(0, 10) : "");
-    setEditSigners(h.assignees ?? []);
-    setConfirmAction(null);
   };
 
   return (
@@ -309,7 +245,7 @@ export default function HandoversPage() {
                       <>
                         <button
                           type="button"
-                          onClick={() => startEdit(h)}
+                          onClick={() => setEditingHandover(h)}
                           className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
                         >
                           編輯
@@ -317,7 +253,7 @@ export default function HandoversPage() {
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => setConfirmAction({ kind: "cancel", handover: h })}
+                          onClick={() => setCancelTarget(h)}
                           className="h-9 px-3 rounded-lg border border-danger/30 text-danger text-xs font-medium hover:bg-danger-bg disabled:opacity-50"
                         >
                           取消批次
@@ -332,139 +268,18 @@ export default function HandoversPage() {
         </div>
       )}
 
-      <Dialog
-        open={editingHandover !== null}
-        onClose={closeEditDialog}
-        ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base sm:text-lg font-bold text-ink">編輯點交批次</h3>
-          <button
-            type="button"
-            onClick={closeEditDialog}
-            aria-label="關閉"
-            className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
-          >
-            <span className="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </div>
-
-        <div className="space-y-3 text-sm">
-          <div>
-            <label className="block text-xs font-semibold text-ink mb-1">批次名稱</label>
-            <input
-              type="text"
-              value={editName}
-              onChange={(e) => setEditName(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-ink mb-1">預計點交時間</label>
-            <input
-              type="date"
-              value={editDate}
-              onChange={(e) => setEditDate(e.target.value)}
-              onClick={(e) => e.currentTarget.showPicker?.()}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
-            />
-          </div>
-          <div ref={dropdownRef} className="relative">
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-semibold text-ink">點交簽署人（可複選）</label>
-              <span className="text-[11px] text-ink-muted">
-                {editSigners.length === 0 ? "未指定" : `已選 ${editSigners.length} 位`}
-              </span>
-            </div>
-            <button
-              type="button"
-              aria-label="點交簽署人"
-              aria-expanded={signerDropdownOpen}
-              onClick={() => setSignerDropdownOpen((v) => !v)}
-              className="h-10 w-full px-3 rounded-lg border border-border bg-surface text-sm text-ink flex items-center justify-between gap-2 transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
-            >
-              <span className={`truncate ${editSigners.length === 0 ? "text-ink-muted" : "text-ink"}`}>
-                {editSigners.length > 0 ? editSigners.join("、") : "未指定"}
-              </span>
-              <span
-                className={`material-symbols-outlined text-[18px] text-ink-muted shrink-0 transition-transform duration-200 ${
-                  signerDropdownOpen ? "rotate-180" : ""
-                }`}
-              >
-                expand_more
-              </span>
-            </button>
-            {signerDropdownOpen && (
-              <div className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto rounded-xl border border-border bg-white shadow-lg p-1.5 space-y-0.5">
-                {(() => {
-                  const optionMap = new Map<string, string>();
-                  for (const s of signerOptions) {
-                    const name = s.name ?? "未命名";
-                    const label = s.title ? `${name}（${s.title}）` : name;
-                    if (!optionMap.has(name)) optionMap.set(name, label);
-                  }
-                  for (const existing of editSigners) {
-                    if (existing && !optionMap.has(existing)) optionMap.set(existing, existing);
-                  }
-                  const items = Array.from(optionMap.entries());
-                  if (items.length === 0) {
-                    return <div className="text-xs text-ink-muted px-2.5 py-2">尚無可選簽署人</div>;
-                  }
-                  return items.map(([val, label]) => {
-                    const selected = editSigners.includes(val);
-                    return (
-                      <button
-                        key={val}
-                        type="button"
-                        onClick={() =>
-                          setEditSigners((prev) =>
-                            prev.includes(val)
-                              ? prev.filter((item) => item !== val)
-                              : [...prev, val],
-                          )
-                        }
-                        className={`w-full px-2.5 py-2 rounded-lg text-xs text-left flex items-center gap-2 transition-colors ${
-                          selected
-                            ? "bg-primary-light/70 text-primary font-semibold"
-                            : "text-ink hover:bg-surface-muted"
-                        }`}
-                      >
-                        <span className="material-symbols-outlined text-[16px] shrink-0">
-                          {selected ? "check_box" : "check_box_outline_blank"}
-                        </span>
-                        <span className="truncate">{label}</span>
-                      </button>
-                    );
-                  });
-                })()}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2 pt-1">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={closeEditDialog}
-            className="h-9 px-3.5 rounded-lg border border-border text-xs font-medium text-ink hover:bg-surface-muted disabled:opacity-50"
-          >
-            取消
-          </button>
-          <button
-            type="button"
-            disabled={busy || !editName.trim() || !editingHandover || !isEditDirty}
-            onClick={() => {
-              if (!editingHandover) return;
-              setConfirmAction({ kind: "edit", handover: editingHandover });
-            }}
-            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            儲存變更
-          </button>
-        </div>
-      </Dialog>
+      <HandoverEditModal
+        handover={editingHandover}
+        allHandovers={handovers}
+        locations={locations}
+        signerOptions={signerOptions}
+        onClose={() => setEditingHandover(null)}
+        onError={(msg) => setError(msg)}
+        onUpdated={async (msg) => {
+          await loadAll();
+          setToast(msg);
+        }}
+      />
 
       <HandoverCreateModal
         open={showCreate}
@@ -479,26 +294,20 @@ export default function HandoversPage() {
       />
 
       <ConfirmDialog
-        open={confirmAction !== null}
-        title={confirmAction?.kind === "cancel" ? "確認取消點交批次" : "確認更新點交批次"}
+        open={cancelTarget !== null}
+        title="確認取消點交批次"
         description={
-          confirmAction?.kind === "cancel"
-            ? `確定要取消點交批次「${confirmAction.handover.name}」？（不會刪除案件本身）`
-            : `確定要儲存點交批次「${editName.trim()}」的變更嗎？`
+          cancelTarget
+            ? `確定要取消點交批次「${cancelTarget.name}」？（不會刪除案件本身）`
+            : ""
         }
-        confirmLabel={confirmAction?.kind === "cancel" ? "確認取消批次" : "確認儲存"}
-        danger={confirmAction?.kind === "cancel"}
-        onCancel={() => {
-          const kind = confirmAction?.kind;
-          setConfirmAction(null);
-          if (kind === "edit") closeEditDialog();
-        }}
+        confirmLabel="確認取消批次"
+        danger
+        onCancel={() => setCancelTarget(null)}
         onConfirm={() => {
-          const action = confirmAction;
-          setConfirmAction(null);
-          if (!action) return;
-          if (action.kind === "cancel") void executeCancel(action.handover);
-          else void executeEdit(action.handover);
+          const target = cancelTarget;
+          setCancelTarget(null);
+          if (target) void executeCancel(target);
         }}
       />
     </div>

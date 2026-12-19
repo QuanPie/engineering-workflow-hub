@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from "react";
 import { addHandoverCases, listCases, listHandovers, removeHandoverCase } from "../api";
 import type { Case, HandoverSummary } from "../types";
 import { HandoverResultModal } from "./handover/HandoverResultModal";
@@ -26,11 +27,114 @@ interface CaseListModalsProps {
   setResultHandoverId: (v: string | null) => void;
 }
 
+interface MissingLocItem {
+  id: string;
+  name: string;
+  kind: "free" | "transferable" | "blocked";
+  fromBatch: string | null;
+}
+
 export function CaseListModals(p: CaseListModalsProps) {
+  const [confirmAddOpen, setConfirmAddOpen] = useState(false);
+  const [selectedLocIdsToAdd, setSelectedLocIdsToAdd] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!p.showAddToHandover) {
+      setConfirmAddOpen(false);
+      setSelectedLocIdsToAdd([]);
+    }
+  }, [p.showAddToHandover]);
+
   const refreshAll = async () => {
     const [casesRes, handoversRes] = await Promise.all([listCases(), listHandovers()]);
     p.setCases(casesRes.data ?? []);
     p.setHandovers(handoversRes.data ?? []);
+  };
+
+  const selectedCases = useMemo(
+    () => p.cases.filter((c) => p.selectedIds.has(c.id)),
+    [p.cases, p.selectedIds],
+  );
+
+  const plannedHandovers = useMemo(
+    () => p.handovers.filter((h) => h.status === "planned"),
+    [p.handovers],
+  );
+
+  const targetHandover = useMemo(
+    () => plannedHandovers.find((h) => h.id === p.targetHandoverId),
+    [plannedHandovers, p.targetHandoverId],
+  );
+
+  const missingLocations = useMemo<MissingLocItem[]>(() => {
+    if (!targetHandover) return [];
+    const targetLocSet = new Set(targetHandover.location_ids ?? []);
+    const seen = new Map<string, string>();
+    for (const c of selectedCases) {
+      if (c.primary_location_id && !targetLocSet.has(c.primary_location_id)) {
+        seen.set(c.primary_location_id, c.primary_location_name ?? c.primary_location_id);
+      }
+    }
+    const items: MissingLocItem[] = [];
+    for (const [id, name] of seen.entries()) {
+      let kind: MissingLocItem["kind"] = "free";
+      let fromBatch: string | null = null;
+      for (const h of plannedHandovers) {
+        if (h.id === targetHandover.id) continue;
+        if ((h.location_ids ?? []).includes(id)) {
+          const hasCases = (h.locked_location_ids ?? []).includes(id);
+          kind = hasCases ? "blocked" : "transferable";
+          fromBatch = h.name;
+          break;
+        }
+      }
+      items.push({ id, name, kind, fromBatch });
+    }
+    return items;
+  }, [targetHandover, selectedCases, plannedHandovers]);
+
+  const openAddConfirm = () => {
+    setSelectedLocIdsToAdd(missingLocations.filter((m) => m.kind === "free").map((m) => m.id));
+    setConfirmAddOpen(true);
+  };
+
+  const executeAdd = async () => {
+    if (!p.targetHandoverId) return;
+    p.setAddingToHandover(true);
+    p.setError(null);
+    try {
+      const transferableSet = new Set(
+        missingLocations.filter((m) => m.kind === "transferable").map((m) => m.id),
+      );
+      const transferIds = selectedLocIdsToAdd.filter((id) => transferableSet.has(id));
+      const addRes = await addHandoverCases(
+        p.targetHandoverId,
+        Array.from(p.selectedIds),
+        selectedLocIdsToAdd.length > 0
+          ? {
+              add_location_ids: selectedLocIdsToAdd,
+              transfer_location_ids: transferIds.length > 0 ? transferIds : undefined,
+            }
+          : undefined,
+      );
+      await refreshAll();
+      const targetName = targetHandover?.name ?? p.targetHandoverId;
+      setConfirmAddOpen(false);
+      p.setShowAddToHandover(false);
+      p.setSelectedIds(new Set());
+      const rejected = addRes.data.rejected ?? [];
+      const locSuffix =
+        selectedLocIdsToAdd.length > 0 ? `，並納入 ${selectedLocIdsToAdd.length} 個區域` : "";
+      p.setToast(
+        rejected.length > 0
+          ? `已加入 ${addRes.data.added} 筆至「${targetName}」${locSuffix}，${rejected.length} 筆被略過（${rejected[0].reason}）`
+          : `已將 ${addRes.data.added} 筆案件加入「${targetName}」${locSuffix}`,
+      );
+    } catch (e) {
+      p.setError(String((e as Error)?.message ?? e));
+    } finally {
+      p.setAddingToHandover(false);
+    }
   };
 
   return (
@@ -41,10 +145,9 @@ export function CaseListModals(p: CaseListModalsProps) {
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">選擇點交批次</label>
             {(() => {
-              const selectedCases = p.cases.filter((c) => p.selectedIds.has(c.id));
-              const plannedIds = new Set(p.handovers.filter((h) => h.status === "planned").map((h) => h.id));
+              const plannedIds = new Set(plannedHandovers.map((h) => h.id));
               const allAlreadyInPlanned = selectedCases.length > 0 && selectedCases.every((c) => (c.handover_ids ?? []).some((hid) => plannedIds.has(hid)));
-              const available = allAlreadyInPlanned ? [] : p.handovers.filter((h) => h.status === "planned");
+              const available = allAlreadyInPlanned ? [] : plannedHandovers;
               if (available.length === 0) {
                 return (
                   <div className="text-xs text-ink-muted py-2">
@@ -73,28 +176,77 @@ export function CaseListModals(p: CaseListModalsProps) {
             <button
               type="button"
               disabled={p.addingToHandover || !p.targetHandoverId}
-              onClick={async () => {
-                p.setAddingToHandover(true);
-                p.setError(null);
-                try {
-                  const addRes = await addHandoverCases(p.targetHandoverId, Array.from(p.selectedIds));
-                  await refreshAll();
-                  const targetName = p.handovers.find((h) => h.id === p.targetHandoverId)?.name ?? p.targetHandoverId;
-                  p.setShowAddToHandover(false);
-                  p.setSelectedIds(new Set());
-                  const rejected = addRes.data.rejected ?? [];
-                  p.setToast(rejected.length > 0 ? `已加入 ${addRes.data.added} 筆至「${targetName}」，${rejected.length} 筆被略過（${rejected[0].reason}）` : `已將 ${addRes.data.added} 筆案件加入「${targetName}」`);
-                } catch (e) {
-                  p.setError(String((e as Error)?.message ?? e));
-                } finally {
-                  p.setAddingToHandover(false);
-                }
-              }}
+              onClick={openAddConfirm}
               className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
             >
-              {p.addingToHandover ? "加入中..." : "確認加入"}
+              下一步
             </button>
           </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={confirmAddOpen}
+        onClose={() => setConfirmAddOpen(false)}
+        ariaLabel="確認加入點交批次"
+        panelClassName="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+      >
+        <h3 className="text-base font-bold text-ink">確認加入點交批次</h3>
+        <p className="text-sm text-ink-muted">
+          確定要將已選取的 <span className="font-mono-num font-bold text-ink">{p.selectedIds.size}</span> 筆案件加入「
+          <span className="font-semibold text-ink">{targetHandover?.name ?? p.targetHandoverId}</span>」嗎？
+        </p>
+
+        {missingLocations.length > 0 && (
+          <div className="rounded-xl border border-border bg-surface-muted/40 p-3 space-y-2 text-xs">
+            <div className="font-semibold text-ink">以下所選案件的主區域尚未納入此批次，是否一併加入？</div>
+            <div className={`space-y-1.5 ${missingLocations.length > 4 ? "max-h-40 overflow-y-auto" : ""}`}>
+              {missingLocations.map((loc) =>
+                loc.kind === "blocked" ? (
+                  <div key={loc.id} className="text-warning">
+                    • {loc.name}（已在「{loc.fromBatch}」且有案件，僅加入案件）
+                  </div>
+                ) : (
+                  <label key={loc.id} className="flex items-start gap-2 cursor-pointer text-ink">
+                    <input
+                      type="checkbox"
+                      checked={selectedLocIdsToAdd.includes(loc.id)}
+                      onChange={(e) =>
+                        setSelectedLocIdsToAdd((prev) =>
+                          e.target.checked ? [...prev, loc.id] : prev.filter((id) => id !== loc.id),
+                        )
+                      }
+                      className="mt-0.5 rounded border-border text-primary"
+                    />
+                    <span>
+                      {loc.kind === "transferable"
+                        ? `${loc.name}（原屬「${loc.fromBatch}」，勾選將改排至此批次）`
+                        : `${loc.name}（加入此點交批次）`}
+                    </span>
+                  </label>
+                ),
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            disabled={p.addingToHandover}
+            onClick={() => setConfirmAddOpen(false)}
+            className="h-9 px-3.5 rounded-lg border border-border text-xs font-medium text-ink hover:bg-surface-muted disabled:opacity-50"
+          >
+            返回
+          </button>
+          <button
+            type="button"
+            disabled={p.addingToHandover}
+            onClick={() => void executeAdd()}
+            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
+          >
+            {p.addingToHandover ? "加入中..." : "確認加入"}
+          </button>
         </div>
       </Dialog>
 

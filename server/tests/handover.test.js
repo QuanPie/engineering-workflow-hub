@@ -121,3 +121,72 @@ test("handover can be created without location_ids", async (t) => {
     assert.deepEqual(detail.data.locations, []);
   });
 });
+
+test("handover location edit enforces case guard, lock conflict, and soft-remove transfer", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    const pm = await login("pm");
+    db.prepare("INSERT OR IGNORE INTO locations (id, project_id, name, drawing_code, created_at) VALUES ('loc-edit-a', 'proj-1', 'Area A', 'DWG-A', '2026-12-17T00:00:00Z')").run();
+    db.prepare("INSERT OR IGNORE INTO locations (id, project_id, name, drawing_code, created_at) VALUES ('loc-edit-b', 'proj-1', 'Area B', 'DWG-B', '2026-12-17T00:00:00Z')").run();
+
+    const caseA = "case-loc-a-1";
+    createCase(caseA, "eng_1");
+    db.prepare("INSERT INTO case_locations (case_id, location_id, is_primary) VALUES (?, 'loc-edit-a', 1)").run(caseA);
+
+    const b1Res = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Batch 1", planned_date: "2026-12-23", location_ids: [] }),
+    });
+    assert.equal(b1Res.status, 201);
+    const b1 = (await b1Res.json()).data.id;
+
+    // Add case + its location atomically
+    const addRes = await request(`/api/handovers/${b1}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [caseA], add_location_ids: ["loc-edit-a"] }),
+    });
+    assert.equal(addRes.status, 200);
+    const addBody = await addRes.json();
+    assert.equal(addBody.data.added, 1);
+    assert.deepEqual(addBody.data.added_locations, ["loc-edit-a"]);
+
+    // Removing loc-edit-a while caseA is in b1 must be blocked (409)
+    const blockedRemove = await request(`/api/handovers/${b1}`, {
+      method: "PATCH",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ location_ids: [] }),
+    });
+    assert.equal(blockedRemove.status, 409);
+
+    // Create Batch 2 with loc-edit-b (empty)
+    const b2Res = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Batch 2", planned_date: "2026-12-24", location_ids: ["loc-edit-b"] }),
+    });
+    assert.equal(b2Res.status, 201);
+    const b2 = (await b2Res.json()).data.id;
+
+    // Adding loc-edit-b to b1 without transfer approval -> 409 location_locked
+    const conflictRes = await request(`/api/handovers/${b1}`, {
+      method: "PATCH",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ location_ids: ["loc-edit-a", "loc-edit-b"] }),
+    });
+    assert.equal(conflictRes.status, 409);
+
+    // With transfer_location_ids -> succeeds and soft-removes loc-edit-b from b2
+    const transferRes = await request(`/api/handovers/${b1}`, {
+      method: "PATCH",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({
+        location_ids: ["loc-edit-a", "loc-edit-b"],
+        transfer_location_ids: ["loc-edit-b"],
+      }),
+    });
+    assert.equal(transferRes.status, 200);
+    const b2Loc = db.prepare("SELECT removed_at FROM handover_locations WHERE handover_id = ? AND location_id = 'loc-edit-b'").get(b2);
+    assert.ok(b2Loc.removed_at, "source handover location should be soft-removed");
+  });
+});

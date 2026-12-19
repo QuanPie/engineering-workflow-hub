@@ -511,6 +511,7 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
     const locMeta = locationMetaMap.get(c.id);
     return {
       ...c,
+      primary_location_id: locMeta?.id ?? null,
       primary_location_name: locMeta?.name ?? null,
       primary_location_code: locMeta?.drawing_code ?? null,
       primary_location_aliases: locMeta?.aliases ?? null,

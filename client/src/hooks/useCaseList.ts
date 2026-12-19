@@ -7,7 +7,7 @@ import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 export const STATUS_META: Record<string, { label: string; icon: string; badge: string }> = {
   pending_triage: { label: "待確認", icon: "hourglass_top", badge: "bg-surface-muted text-ink-muted border border-border" },
   new: { label: "新建立", icon: "fiber_new", badge: "bg-primary-light text-primary" },
-  returned_triage: { label: "已退回補件", icon: "undo", badge: "bg-warning-bg text-warning" },
+  returned_triage: { label: "簽核退回（待補件）", icon: "undo", badge: "bg-danger-bg text-danger font-semibold" },
   processing: { label: "處理中", icon: "engineering", badge: "bg-warning-bg text-warning" },
   submitted: { label: "待內部驗證", icon: "verified", badge: "bg-primary-light text-primary font-semibold" },
   internally_closed: { label: "內部結案", icon: "check_circle", badge: "bg-success-bg text-success" },

@@ -1,16 +1,25 @@
 import { useState } from "react";
 import type { LocationItem } from "../../types";
 
+export interface OtherBatchLocationInfo {
+  handoverName: string;
+  hasCases: boolean;
+}
+
 interface HandoverLocationDropdownProps {
   locations: LocationItem[];
   selectedIds: string[];
   onChange: (ids: string[]) => void;
+  lockedSelectedIds?: Set<string>;
+  otherBatchMap?: Map<string, OtherBatchLocationInfo>;
 }
 
 export function HandoverLocationDropdown({
   locations,
   selectedIds,
   onChange,
+  lockedSelectedIds,
+  otherBatchMap,
 }: HandoverLocationDropdownProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -30,13 +39,22 @@ export function HandoverLocationDropdown({
           })()
         : `已選 ${selectedIds.length} 個區域`;
 
+  const isLockedSelected = (id: string) => Boolean(lockedSelectedIds?.has(id) && selectedIds.includes(id));
+  const isBlockedConflict = (id: string) => {
+    const info = otherBatchMap?.get(id);
+    return Boolean(info && info.hasCases && !selectedIds.includes(id));
+  };
+
   const toggle = (id: string) => {
+    if (isLockedSelected(id) || isBlockedConflict(id)) return;
     onChange(
       selectedIds.includes(id)
         ? selectedIds.filter((x) => x !== id)
         : [...selectedIds, id],
     );
   };
+
+  const selectableFiltered = filtered.filter((l) => !isBlockedConflict(l.id));
 
   return (
     <div className="relative">
@@ -64,20 +82,20 @@ export function HandoverLocationDropdown({
               <label className="inline-flex items-center gap-1.5 cursor-pointer text-ink font-medium select-none">
                 <input
                   type="checkbox"
-                  checked={filtered.length > 0 && filtered.every((l) => selectedIds.includes(l.id))}
+                  checked={selectableFiltered.length > 0 && selectableFiltered.every((l) => selectedIds.includes(l.id))}
                   ref={(el) => {
                     if (!el) return;
-                    const someSelected = filtered.some((l) => selectedIds.includes(l.id));
-                    const allSelected = filtered.length > 0 && filtered.every((l) => selectedIds.includes(l.id));
+                    const someSelected = selectableFiltered.some((l) => selectedIds.includes(l.id));
+                    const allSelected = selectableFiltered.length > 0 && selectableFiltered.every((l) => selectedIds.includes(l.id));
                     el.indeterminate = someSelected && !allSelected;
                   }}
                   onChange={(e) => {
-                    const filteredIds = filtered.map((l) => l.id);
+                    const filteredIds = selectableFiltered.map((l) => l.id);
                     if (e.target.checked) {
                       onChange(Array.from(new Set([...selectedIds, ...filteredIds])));
                     } else {
                       const filteredSet = new Set(filteredIds);
-                      onChange(selectedIds.filter((id) => !filteredSet.has(id)));
+                      onChange(selectedIds.filter((id) => !filteredSet.has(id) || isLockedSelected(id)));
                     }
                   }}
                   className="rounded border-border text-primary"
@@ -95,20 +113,49 @@ export function HandoverLocationDropdown({
             ) : (
               filtered.map((l) => {
                 const checked = selectedIds.includes(l.id);
+                const lockedHere = isLockedSelected(l.id);
+                const otherInfo = otherBatchMap?.get(l.id);
+                const blockedOther = isBlockedConflict(l.id);
+                const disabled = lockedHere || blockedOther;
                 return (
                   <label
                     key={l.id}
-                    className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer hover:bg-surface-muted ${
-                      checked ? "bg-primary-light/50 font-semibold text-primary" : "text-ink"
+                    className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs ${
+                      disabled
+                        ? "opacity-60 cursor-not-allowed bg-surface-muted/40 text-ink-muted"
+                        : checked
+                          ? "cursor-pointer bg-primary-light/50 font-semibold text-primary hover:bg-primary-light/70"
+                          : "cursor-pointer text-ink hover:bg-surface-muted"
                     }`}
                   >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggle(l.id)}
-                      className="rounded border-border text-primary"
-                    />
-                    <span className="truncate">{l.name}{l.drawing_code ? `（${l.drawing_code}）` : ""}</span>
+                    <span className="flex items-center gap-2 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={disabled}
+                        onChange={() => toggle(l.id)}
+                        className="rounded border-border text-primary shrink-0"
+                      />
+                      <span className="truncate">{l.name}{l.drawing_code ? `（${l.drawing_code}）` : ""}</span>
+                    </span>
+                    {lockedHere && (
+                      <span className="px-1.5 py-0.5 rounded bg-surface-muted border border-border text-[10px] text-ink-muted shrink-0">
+                        本批有案
+                      </span>
+                    )}
+                    {!lockedHere && otherInfo && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] shrink-0 ${
+                          otherInfo.hasCases
+                            ? "bg-danger-bg text-danger"
+                            : "bg-warning-bg text-warning"
+                        }`}
+                      >
+                        {otherInfo.hasCases
+                          ? `「${otherInfo.handoverName}」有案`
+                          : `在「${otherInfo.handoverName}」可改排`}
+                      </span>
+                    )}
                   </label>
                 );
               })

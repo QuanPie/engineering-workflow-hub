@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { listHandovers } from "../../api";
 import type { HandoverSummary } from "../../types";
-import { HandoverResultModal } from "./HandoverResultModal";
+import { ExternalHandoverSignModal } from "./ExternalHandoverSignModal";
 
 export function ExternalHandoverPanel() {
   const [batches, setBatches] = useState<HandoverSummary[]>([]);
@@ -60,7 +60,7 @@ export function ExternalHandoverPanel() {
           ))}
         </div>
       )}
-      <HandoverResultModal
+      <ExternalHandoverSignModal
         handoverId={activeId}
         onClose={() => setActiveId(null)}
         onSuccess={async (msg) => {

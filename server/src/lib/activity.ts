@@ -139,6 +139,7 @@ export function getPrimaryLocationMap(): Map<string, string> {
 }
 
 export interface PrimaryLocationMeta {
+  id: string;
   name: string;
   drawing_code: string | null;
   aliases: string;
@@ -148,16 +149,17 @@ export function getPrimaryLocationMetaMap(): Map<string, PrimaryLocationMeta> {
   const map = new Map<string, PrimaryLocationMeta>();
   const rows = db
     .prepare(
-      `SELECT cl.case_id, l.name, l.drawing_code, COALESCE(l.aliases, '') AS aliases
+      `SELECT cl.case_id, l.id, l.name, l.drawing_code, COALESCE(l.aliases, '') AS aliases
        FROM case_locations cl
        JOIN locations l ON l.id = cl.location_id
        WHERE cl.removed_at IS NULL
        ORDER BY cl.is_primary DESC`,
     )
-    .all() as Array<{ case_id: string; name: string; drawing_code: string | null; aliases: string | null }>;
+    .all() as Array<{ case_id: string; id: string; name: string; drawing_code: string | null; aliases: string | null }>;
   for (const r of rows) {
     if (!map.has(r.case_id)) {
       map.set(r.case_id, {
+        id: r.id,
         name: r.name,
         drawing_code: r.drawing_code ?? null,
         aliases: r.aliases ?? "",

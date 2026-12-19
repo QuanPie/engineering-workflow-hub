@@ -108,10 +108,131 @@ export function getPlannedHandover(id: string): HandoverRow {
   return h;
 }
 
-export function addCasesToHandover(handoverId: string, caseIds: string[], actor: string) {
-  const h = getPlannedHandover(handoverId);
-  const ids = Array.from(new Set(caseIds));
-  if (ids.length === 0) throw new HandoverError(422, "validation_failed", "case_ids required");
+function getLocationCaseCounts(handoverId: string, locationIds: string[]): Map<string, number> {
+  if (locationIds.length === 0) return new Map();
+  const rows = db
+    .prepare(
+      `SELECT cl.location_id, COUNT(*) AS cnt
+       FROM handover_cases hc
+       JOIN case_locations cl ON cl.case_id = hc.case_id AND cl.is_primary = 1 AND cl.removed_at IS NULL
+       WHERE hc.handover_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL
+         AND cl.location_id IN (${placeholders(locationIds.length)})
+       GROUP BY cl.location_id`,
+    )
+    .all(handoverId, ...locationIds) as Array<{ location_id: string; cnt: number }>;
+  return new Map(rows.map((r) => [r.location_id, r.cnt]));
+}
+
+function syncHandoverLocationsTx(
+  handoverId: string,
+  mode: "replace" | "add",
+  rawLocationIds: string[],
+  rawTransferIds: string[],
+  actor: string,
+  now: string,
+) {
+  const nextIds = [...new Set(rawLocationIds.filter(Boolean))];
+  if (nextIds.length > 0) {
+    const valid = db
+      .prepare(`SELECT id FROM locations WHERE id IN (${placeholders(nextIds.length)})`)
+      .all(...nextIds) as Array<{ id: string }>;
+    if (valid.length !== nextIds.length) {
+      throw new HandoverError(422, "validation_failed", "location_ids 包含無效區域");
+    }
+  }
+
+  const currentRows = db
+    .prepare("SELECT location_id FROM handover_locations WHERE handover_id = ? AND removed_at IS NULL")
+    .all(handoverId) as Array<{ location_id: string }>;
+  const currentSet = new Set(currentRows.map((r) => r.location_id));
+  const nextSet = new Set(nextIds);
+
+  const toAdd = nextIds.filter((id) => !currentSet.has(id));
+  const toRemove = mode === "replace" ? [...currentSet].filter((id) => !nextSet.has(id)) : [];
+
+  if (toRemove.length > 0) {
+    const counts = getLocationCaseCounts(handoverId, toRemove);
+    const blocking = toRemove.filter((id) => (counts.get(id) ?? 0) > 0);
+    if (blocking.length > 0) {
+      throw new HandoverError(
+        409,
+        "location_has_cases",
+        "無法移除仍有案件的點交區域，請先移出該區案件",
+        { location_ids: blocking },
+      );
+    }
+  }
+
+  const transferSet = new Set(rawTransferIds.filter(Boolean));
+  if (toAdd.length > 0) {
+    const conflicts = db
+      .prepare(
+        `SELECT hl.location_id, hl.handover_id, h.name
+         FROM handover_locations hl
+         JOIN handovers h ON h.id = hl.handover_id
+         WHERE hl.location_id IN (${placeholders(toAdd.length)})
+           AND hl.handover_id != ?
+           AND hl.removed_at IS NULL
+           AND h.status = 'planned'`,
+      )
+      .all(...toAdd, handoverId) as Array<{ location_id: string; handover_id: string; name: string }>;
+
+    const unapproved = conflicts.filter((c) => !transferSet.has(c.location_id));
+    if (unapproved.length > 0) {
+      throw new HandoverError(
+        409,
+        "location_locked",
+        `區域已在預定批次「${unapproved[0].name}」中`,
+        unapproved,
+      );
+    }
+
+    const softRemoveOther = db.prepare(
+      "UPDATE handover_locations SET removed_at = ?, removed_by = ? WHERE handover_id = ? AND location_id = ?",
+    );
+    for (const c of conflicts) {
+      const otherCounts = getLocationCaseCounts(c.handover_id, [c.location_id]);
+      if ((otherCounts.get(c.location_id) ?? 0) > 0) {
+        throw new HandoverError(
+          409,
+          "source_location_has_cases",
+          `區域在原預定批次「${c.name}」中仍有案件，無法直接改排`,
+          c,
+        );
+      }
+      softRemoveOther.run(now, actor, c.handover_id, c.location_id);
+      audit(actor, "handover", c.handover_id, "remove_location", c.location_id, null, `transferred_to:${handoverId}`);
+    }
+  }
+
+  if (toRemove.length > 0) {
+    const softRemove = db.prepare(
+      "UPDATE handover_locations SET removed_at = ?, removed_by = ? WHERE handover_id = ? AND location_id = ?",
+    );
+    for (const locId of toRemove) {
+      softRemove.run(now, actor, handoverId, locId);
+      audit(actor, "handover", handoverId, "remove_location", locId, null, null);
+    }
+  }
+
+  if (toAdd.length > 0) {
+    const upsert = db.prepare(
+      `INSERT INTO handover_locations (handover_id, location_id, removed_at, removed_by)
+       VALUES (?, ?, NULL, NULL)
+       ON CONFLICT(handover_id, location_id) DO UPDATE SET removed_at = NULL, removed_by = NULL`,
+    );
+    for (const locId of toAdd) {
+      upsert.run(handoverId, locId);
+      audit(actor, "handover", handoverId, "add_location", null, locId, null);
+    }
+  }
+
+  return { added_locations: toAdd, removed_locations: toRemove };
+}
+
+function addCasesInsideTx(handover: HandoverRow, rawCaseIds: string[], actor: string, now: string) {
+  const ids = Array.from(new Set(rawCaseIds.filter(Boolean)));
+  if (ids.length === 0) return { added: 0, rejected: [] as Array<{ case_id: string; case_no: string | null; reason: string }> };
 
   const cases = db
     .prepare(`SELECT id, case_no, status FROM cases WHERE id IN (${placeholders(ids.length)})`)
@@ -125,12 +246,12 @@ export function addCasesToHandover(handoverId: string, caseIds: string[], actor:
        WHERE hc.case_id IN (${placeholders(ids.length)}) AND hc.handover_id != ?
          AND hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status = 'planned'`,
     )
-    .all(...ids, h.id) as Array<{ case_id: string; name: string }>;
+    .all(...ids, handover.id) as Array<{ case_id: string; name: string }>;
   const occupiedMap = new Map(occupied.map((o) => [o.case_id, o.name]));
 
   const existing = db
     .prepare(`SELECT case_id, removed_at FROM handover_cases WHERE handover_id = ? AND case_id IN (${placeholders(ids.length)})`)
-    .all(h.id, ...ids) as Array<{ case_id: string; removed_at: string | null }>;
+    .all(handover.id, ...ids) as Array<{ case_id: string; removed_at: string | null }>;
   const existingMap = new Map(existing.map((e) => [e.case_id, e]));
 
   const accepted: string[] = [];
@@ -147,26 +268,94 @@ export function addCasesToHandover(handoverId: string, caseIds: string[], actor:
     else accepted.push(id);
   }
 
+  const insert = db.prepare(
+    `INSERT INTO handover_cases (handover_id, case_id, in_scope, created_at, updated_at) VALUES (?, ?, 1, ?, ?)`,
+  );
+  const revive = db.prepare(
+    `UPDATE handover_cases SET in_scope = 1, removed_at = NULL, removed_by = NULL, result = NULL, note = NULL, updated_at = ?
+     WHERE handover_id = ? AND case_id = ?`,
+  );
+  for (const id of accepted) {
+    if (existingMap.has(id)) revive.run(now, handover.id, id);
+    else insert.run(handover.id, id, now, now);
+    audit(actor, "case", id, "handover_added", null, handover.name, null);
+  }
+  if (accepted.length > 0) {
+    audit(actor, "handover", handover.id, "add_cases", null, accepted.join(","), null);
+  }
+  return { added: accepted.length, rejected };
+}
+
+export function updateHandoverDetails(
+  handoverId: string,
+  input: {
+    name?: string;
+    plannedDate?: string | null;
+    locationIds?: string[];
+    transferLocationIds?: string[];
+    addCaseIds?: string[];
+  },
+  actor: string,
+) {
+  const h = getPlannedHandover(handoverId);
+  const current = db.prepare("SELECT planned_date FROM handovers WHERE id = ?").get(h.id) as { planned_date: string | null };
+  const name = input.name !== undefined ? String(input.name).trim() : h.name;
+  if (!name) throw new HandoverError(422, "validation_failed", "name required");
+  const plannedDate = input.plannedDate !== undefined ? input.plannedDate || null : current.planned_date;
   const now = ts();
+
+  let caseResult = { added: 0, rejected: [] as Array<{ case_id: string; case_no: string | null; reason: string }> };
   transaction(() => {
-    const insert = db.prepare(
-      `INSERT INTO handover_cases (handover_id, case_id, in_scope, created_at, updated_at) VALUES (?, ?, 1, ?, ?)`,
-    );
-    const revive = db.prepare(
-      `UPDATE handover_cases SET in_scope = 1, removed_at = NULL, removed_by = NULL, result = NULL, note = NULL, updated_at = ?
-       WHERE handover_id = ? AND case_id = ?`,
-    );
-    for (const id of accepted) {
-      if (existingMap.has(id)) revive.run(now, h.id, id);
-      else insert.run(h.id, id, now, now);
-      audit(actor, "case", id, "handover_added", null, h.name, null);
+    db.prepare("UPDATE handovers SET name = ?, planned_date = ?, updated_at = ? WHERE id = ?").run(name, plannedDate, now, h.id);
+    if (name !== h.name) audit(actor, "handover", h.id, "update_handover", h.name, name, null);
+    if (plannedDate !== current.planned_date) {
+      audit(actor, "handover", h.id, "update_planned_date", current.planned_date, plannedDate, null);
     }
-    if (accepted.length > 0) {
-      audit(actor, "handover", h.id, "add_cases", null, accepted.join(","), null);
+    if (input.locationIds !== undefined) {
+      syncHandoverLocationsTx(h.id, "replace", input.locationIds, input.transferLocationIds ?? [], actor, now);
+    }
+    if (input.addCaseIds && input.addCaseIds.length > 0) {
+      caseResult = addCasesInsideTx({ ...h, name }, input.addCaseIds, actor, now);
     }
   });
 
-  return { added: accepted.length, rejected };
+  const updated = db.prepare("SELECT * FROM handovers WHERE id = ?").get(h.id) as Record<string, unknown>;
+  const locations = db
+    .prepare(
+      `SELECT l.id, l.name, l.drawing_code FROM handover_locations hl
+       JOIN locations l ON l.id = hl.location_id
+       WHERE hl.handover_id = ? AND hl.removed_at IS NULL
+       ORDER BY l.drawing_code, l.name`,
+    )
+    .all(h.id) as Array<{ id: string; name: string; drawing_code: string | null }>;
+  return {
+    ...updated,
+    locations,
+    location_ids: locations.map((l) => l.id),
+    added_cases: caseResult.added,
+    rejected: caseResult.rejected,
+  };
+}
+
+export function addCasesToHandover(
+  handoverId: string,
+  caseIds: string[],
+  actor: string,
+  options?: { addLocationIds?: string[]; transferLocationIds?: string[] },
+) {
+  const h = getPlannedHandover(handoverId);
+  const ids = Array.from(new Set(caseIds.filter(Boolean)));
+  if (ids.length === 0) throw new HandoverError(422, "validation_failed", "case_ids required");
+
+  const now = ts();
+  return transaction(() => {
+    const locResult =
+      options?.addLocationIds && options.addLocationIds.length > 0
+        ? syncHandoverLocationsTx(h.id, "add", options.addLocationIds, options.transferLocationIds ?? [], actor, now)
+        : { added_locations: [] as string[], removed_locations: [] as string[] };
+    const caseResult = addCasesInsideTx(h, ids, actor, now);
+    return { ...caseResult, added_locations: locResult.added_locations };
+  });
 }
 
 export function canExternalAccessCase(actor: string, caseId: string): boolean {
@@ -188,7 +377,17 @@ export function canExternalAccessCase(actor: string, caseId: string): boolean {
 
 export function isAssignedToHandover(actor: string, handoverId: string): boolean {
   return Boolean(
-    db.prepare("SELECT 1 FROM handover_assignees WHERE handover_id = ? AND engineer_id = ?").get(handoverId, actor),
+    db
+      .prepare(
+        `SELECT 1 FROM handover_assignees ha
+         WHERE ha.handover_id = ?
+           AND (
+             ha.engineer_id = ?
+             OR ha.engineer_id = 'pc_' || ?
+             OR ha.engineer_id = (SELECT display_name FROM users WHERE id = ?)
+           )`,
+      )
+      .get(handoverId, actor, actor, actor),
   );
 }
 
@@ -365,6 +564,21 @@ export function recordHandoverResults(
 export function completeHandover(handoverId: string, results: HandoverResultInput[], signer: string, actor: string, options: { handoverDate?: string; onBehalfOf?: string } = {}) {
   const h = getPlannedHandover(handoverId);
   let resolvedSigner = signer.trim();
+  if (!resolvedSigner) {
+    const assigned = db
+      .prepare(
+        `SELECT pc.id
+         FROM handover_assignees ha
+         JOIN project_contacts pc ON pc.can_sign_handover = 1
+         LEFT JOIN persons p ON p.id = pc.person_id
+         WHERE ha.handover_id = ?
+           AND (pc.id = 'pc_' || ha.engineer_id OR p.name = ha.engineer_id)
+         ORDER BY pc.id
+         LIMIT 1`,
+      )
+      .get(h.id) as { id: string } | undefined;
+    resolvedSigner = assigned?.id ?? "";
+  }
   if (!resolvedSigner) {
     const fallback = db.prepare("SELECT id FROM project_contacts WHERE can_sign_handover=1 ORDER BY id LIMIT 1").get() as { id: string } | undefined;
     resolvedSigner = fallback?.id ?? "";
