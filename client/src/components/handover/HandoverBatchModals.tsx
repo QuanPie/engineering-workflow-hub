@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { assignHandoverEngineers, deleteHandover, listHandoverSigners, updateHandover } from "../../api";
 import type { HandoverSigner, HandoverSummary } from "../../types";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { Dialog } from "../Dialog";
 
 interface HandoverManagerModalProps {
@@ -25,15 +26,50 @@ export function HandoverManagerModal({
   const [signerOptions, setSignerOptions] = useState<HandoverSigner[]>([]);
   const [signerDropdownOpen, setSignerDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<
+    { kind: "edit" | "cancel"; handover: HandoverSummary } | null
+  >(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const executeEdit = async (h: HandoverSummary) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await Promise.all([
+        updateHandover(h.id, {
+          name: editName.trim(),
+          planned_date: editDate || null,
+        }),
+        assignHandoverEngineers(h.id, editSigners),
+      ]);
+      setEditingId(null);
+      await onUpdated(`已更新點交批次「${editName.trim()}」`);
+    } catch (err) {
+      setError(String((err as Error)?.message ?? err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const executeCancel = async (h: HandoverSummary) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteHandover(h.id);
+      await onUpdated(`已取消點交批次「${h.name}」`);
+    } catch (err) {
+      setError(String((err as Error)?.message ?? err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!open) {
       setEditingId(null);
       setSignerDropdownOpen(false);
-      setCancellingId(null);
+      setConfirmAction(null);
       setError(null);
       return;
     }
@@ -89,7 +125,6 @@ export function HandoverManagerModal({
             handovers.map((h) => {
               const isCompleted = h.status === "completed";
               const isEditing = editingId === h.id;
-              const isCancelling = cancellingId === h.id;
               return (
                 <div key={h.id} className={`rounded-xl border border-border bg-surface p-3.5 space-y-2.5 ${isEditing ? "relative z-20" : ""}`}>
                   {isEditing ? (
@@ -185,25 +220,7 @@ export function HandoverManagerModal({
                         <button
                           type="button"
                           disabled={busy || !editName.trim()}
-                          onClick={async () => {
-                            setBusy(true);
-                            setError(null);
-                            try {
-                              await Promise.all([
-                                updateHandover(h.id, {
-                                  name: editName.trim(),
-                                  planned_date: editDate || null,
-                                }),
-                                assignHandoverEngineers(h.id, editSigners),
-                              ]);
-                              setEditingId(null);
-                              await onUpdated(`已更新點交批次「${editName.trim()}」`);
-                            } catch (err) {
-                              setError(String((err as Error)?.message ?? err));
-                            } finally {
-                              setBusy(false);
-                            }
-                          }}
+                          onClick={() => setConfirmAction({ kind: "edit", handover: h })}
                           className="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold disabled:opacity-50"
                         >
                           儲存
@@ -239,42 +256,20 @@ export function HandoverManagerModal({
                               setEditName(h.name);
                               setEditDate(h.planned_date ? String(h.planned_date).slice(0, 10) : "");
                               setEditSigners(h.assignees ?? []);
-                              setCancellingId(null);
+                              setConfirmAction(null);
                             }}
                             className="px-2.5 py-1 rounded-lg border border-border text-xs text-ink hover:bg-surface-muted"
                           >
                             編輯
                           </button>
-                          {isCancelling ? (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={async () => {
-                                setBusy(true);
-                                setError(null);
-                                try {
-                                  await deleteHandover(h.id);
-                                  setCancellingId(null);
-                                  await onUpdated(`已取消點交批次「${h.name}」`);
-                                } catch (err) {
-                                  setError(String((err as Error)?.message ?? err));
-                                } finally {
-                                  setBusy(false);
-                                }
-                              }}
-                              className="px-2.5 py-1 rounded-lg bg-danger text-white text-xs font-semibold"
-                            >
-                              確認取消批次
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setCancellingId(h.id)}
-                              className="px-2.5 py-1 rounded-lg border border-danger/30 text-danger text-xs hover:bg-danger-bg"
-                            >
-                              取消批次
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => setConfirmAction({ kind: "cancel", handover: h })}
+                            className="px-2.5 py-1 rounded-lg border border-danger/30 text-danger text-xs hover:bg-danger-bg disabled:opacity-50"
+                          >
+                            取消批次
+                          </button>
                         </div>
                       )}
                     </div>
@@ -284,6 +279,26 @@ export function HandoverManagerModal({
             })
           )}
         </div>
+
+        <ConfirmDialog
+          open={confirmAction !== null}
+          title={confirmAction?.kind === "cancel" ? "確認取消點交批次" : "確認更新點交批次"}
+          description={
+            confirmAction?.kind === "cancel"
+              ? `確定要取消點交批次「${confirmAction.handover.name}」？（不會刪除案件本身）`
+              : `確定要儲存點交批次「${editName.trim()}」的變更嗎？`
+          }
+          confirmLabel={confirmAction?.kind === "cancel" ? "確認取消批次" : "確認儲存"}
+          danger={confirmAction?.kind === "cancel"}
+          onCancel={() => setConfirmAction(null)}
+          onConfirm={() => {
+            const action = confirmAction;
+            setConfirmAction(null);
+            if (!action) return;
+            if (action.kind === "cancel") void executeCancel(action.handover);
+            else void executeEdit(action.handover);
+          }}
+        />
     </Dialog>
   );
 }

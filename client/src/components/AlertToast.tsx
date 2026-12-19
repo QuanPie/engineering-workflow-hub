@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { getToastStackContainer, type ToastStackPosition } from "../lib/toastStack";
 
 export type AlertTone = "success" | "info" | "error";
 
@@ -8,6 +9,7 @@ export interface AlertToastProps {
   title?: string;
   message: string;
   tone?: AlertTone;
+  position?: ToastStackPosition;
   autoDismissMs?: number;
   exitDurationMs?: number;
   onClose: () => void;
@@ -39,6 +41,7 @@ export function AlertToast({
   title,
   message,
   tone = "success",
+  position = "top-center",
   autoDismissMs = 2800,
   exitDurationMs = 500,
   onClose,
@@ -87,34 +90,31 @@ export function AlertToast({
 
   const node = (
     <div
-      className="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-2rem)] max-w-md pointer-events-none"
+      role={styles.role}
       aria-live={styles.role === "alert" ? "assertive" : "polite"}
+      className={`pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3.5 backdrop-blur-md transition-[opacity,transform] ease-out motion-reduce:transition-none ${styles.container} ${
+        active ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
+      }`}
+      style={{ transitionDuration: `${transitionMs}ms` }}
     >
-      <div
-        role={styles.role}
-        className={`pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3.5 backdrop-blur-md transition-[opacity,transform] ease-out motion-reduce:transition-none ${styles.container} ${
-          active ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
-        }`}
-        style={{ transitionDuration: `${transitionMs}ms` }}
-      >
-        <span className={`material-symbols-outlined text-[22px] shrink-0 mt-0.5 ${styles.iconColor}`}>
-          {styles.icon}
-        </span>
-        <div className="flex-1 min-w-0">
-          {content.title && <div className="text-sm font-bold leading-snug">{content.title}</div>}
-          <div className="text-xs text-ink-muted leading-relaxed break-words">{content.message}</div>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="關閉提示"
-          className="text-ink-muted hover:text-ink p-0.5 rounded-lg hover:bg-surface-muted transition-colors shrink-0"
-        >
-          <span className="material-symbols-outlined text-[18px]">close</span>
-        </button>
+      <span className={`material-symbols-outlined text-[22px] shrink-0 mt-0.5 ${styles.iconColor}`}>
+        {styles.icon}
+      </span>
+      <div className="flex-1 min-w-0">
+        {content.title && <div className="text-sm font-bold leading-snug">{content.title}</div>}
+        <div className="text-xs text-ink-muted leading-relaxed break-words">{content.message}</div>
       </div>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="關閉提示"
+        className="text-ink-muted hover:text-ink p-0.5 rounded-lg hover:bg-surface-muted transition-colors shrink-0"
+      >
+        <span className="material-symbols-outlined text-[18px]">close</span>
+      </button>
     </div>
   );
 
-  return typeof document !== "undefined" ? createPortal(node, document.body) : node;
+  const stack = getToastStackContainer(position);
+  return stack ? createPortal(node, stack) : node;
 }

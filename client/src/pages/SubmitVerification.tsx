@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { getActor, getCase, getRole, submitCase, updateEvidenceLink, uploadEvidence } from "../api";
 import { EvidenceImage } from "../components/EvidenceImage";
+import { getToastStackContainer } from "../lib/toastStack";
 import type { CaseDetail } from "../types";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { PhotoUploadModal } from "../components/PhotoUploadModal";
@@ -131,54 +133,59 @@ export default function SubmitVerification() {
         </div>
       )}
       {/* 浮動操作提示 Dialog（無邊框半透明模糊，30 秒自動清除） */}
-      {(msg || error) && (
-        <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none">
-          {msg && (
-            <div
-              role="status"
-              className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
-            >
-              <span className="material-symbols-outlined text-success !text-[20px] shrink-0 mt-0.5">
-                check_circle
-              </span>
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold text-success">{msg}</div>
-                <div className="text-[11px] text-ink-muted mt-0.5">30 秒後自動關閉</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMsg(null)}
-                aria-label="關閉提示"
-                className="text-ink-muted hover:text-ink p-0.5 shrink-0"
-              >
-                <span className="material-symbols-outlined !text-[18px]">close</span>
-              </button>
-            </div>
-          )}
-          {error && (
-            <div
-              role="alert"
-              className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
-            >
-              <span className="material-symbols-outlined text-danger !text-[20px] shrink-0 mt-0.5">
-                error
-              </span>
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold text-danger">{error}</div>
-                <div className="text-[11px] text-ink-muted mt-0.5">30 秒後自動關閉</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setError(null)}
-                aria-label="關閉錯誤"
-                className="text-ink-muted hover:text-ink p-0.5 shrink-0"
-              >
-                <span className="material-symbols-outlined !text-[18px]">close</span>
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      {(msg || error) &&
+        (() => {
+          const items = (
+            <>
+              {msg && (
+                <div
+                  role="status"
+                  className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                >
+                  <span className="material-symbols-outlined text-success !text-[20px] shrink-0 mt-0.5">
+                    check_circle
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-success">{msg}</div>
+                    <div className="text-[11px] text-ink-muted mt-0.5">30 秒後自動關閉</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMsg(null)}
+                    aria-label="關閉提示"
+                    className="text-ink-muted hover:text-ink p-0.5 shrink-0"
+                  >
+                    <span className="material-symbols-outlined !text-[18px]">close</span>
+                  </button>
+                </div>
+              )}
+              {error && (
+                <div
+                  role="alert"
+                  className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                >
+                  <span className="material-symbols-outlined text-danger !text-[20px] shrink-0 mt-0.5">
+                    error
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-danger">{error}</div>
+                    <div className="text-[11px] text-ink-muted mt-0.5">30 秒後自動關閉</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setError(null)}
+                    aria-label="關閉錯誤"
+                    className="text-ink-muted hover:text-ink p-0.5 shrink-0"
+                  >
+                    <span className="material-symbols-outlined !text-[18px]">close</span>
+                  </button>
+                </div>
+              )}
+            </>
+          );
+          const stack = getToastStackContainer("top-right");
+          return stack ? createPortal(items, stack) : items;
+        })()}
 
       {/* Stitch M4 Top Bar */}
       <div className="flex items-center gap-3">

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { listUsers } from "../api";
+import { getToastStackContainer } from "../lib/toastStack";
 import { AdminAreasTab } from "../components/AdminAreasTab";
 import { AdminPermissionsTab } from "../components/AdminPermissionsTab";
 import { AdminUsersTab } from "../components/AdminUsersTab";
@@ -64,12 +66,17 @@ export default function AdminSettings({
       {section === "areas" && <AdminAreasTab />}
       {section === "permissions" && <AdminPermissionsTab users={users} setPermToast={setPermToast} />}
 
-      {permToast && (
-        <div role="status" className="fixed top-4 right-4 z-50 max-w-sm bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-[#121C2A] flex items-center justify-between gap-3">
-          <span>{permToast}</span>
-          <button type="button" onClick={() => setPermToast(null)} className="text-xs text-[#424750] hover:text-[#121C2A]">關閉</button>
-        </div>
-      )}
+      {permToast &&
+        (() => {
+          const toast = (
+            <div role="status" className="pointer-events-auto max-w-sm bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-[#121C2A] flex items-center justify-between gap-3">
+              <span>{permToast}</span>
+              <button type="button" onClick={() => setPermToast(null)} className="text-xs text-[#424750] hover:text-[#121C2A]">關閉</button>
+            </div>
+          );
+          const stack = getToastStackContainer("top-right");
+          return stack ? createPortal(toast, stack) : toast;
+        })()}
     </div>
   );
 }

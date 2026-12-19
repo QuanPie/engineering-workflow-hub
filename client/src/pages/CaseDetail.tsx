@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { listLocations, updateEvidenceLink } from "../api";
+import { AlertToast } from "../components/AlertToast";
 import { CaseActionCard } from "../components/CaseActionCard";
 import { CaseAuditTimeline } from "../components/CaseAuditTimeline";
 import { CaseDetailModals } from "../components/CaseDetailModals";
@@ -89,55 +90,23 @@ export default function CaseDetail() {
         />
       </section>
 
-      {/* 浮動操作提示 Dialog（30 秒自動清除，亦可手動關閉） */}
-      {(vm.msg || vm.error) && (
-        <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none">
-          {vm.msg && (
-            <div
-              role="status"
-              className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
-            >
-              <span className="material-symbols-outlined text-success !text-[20px] shrink-0 mt-0.5">
-                check_circle
-              </span>
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold text-success">{vm.msg}</div>
-                <div className="text-[11px] text-ink-muted mt-0.5">30 秒後自動關閉</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => vm.setMsg(null)}
-                aria-label="關閉提示"
-                className="text-ink-muted hover:text-ink p-0.5 shrink-0"
-              >
-                <span className="material-symbols-outlined !text-[18px]">close</span>
-              </button>
-            </div>
-          )}
-          {vm.error && (
-            <div
-              role="alert"
-              className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
-            >
-              <span className="material-symbols-outlined text-danger !text-[20px] shrink-0 mt-0.5">
-                error
-              </span>
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold text-danger">{vm.error}</div>
-                <div className="text-[11px] text-ink-muted mt-0.5">30 秒後自動關閉</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => vm.setError(null)}
-                aria-label="關閉錯誤"
-                className="text-ink-muted hover:text-ink p-0.5 shrink-0"
-              >
-                <span className="material-symbols-outlined !text-[18px]">close</span>
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      {/* 浮動操作提示（預設 2.8 秒自動關閉，亦可手動關閉） */}
+      <AlertToast
+        open={Boolean(vm.msg)}
+        title="操作完成"
+        message={vm.msg ?? ""}
+        tone="success"
+        position="top-right"
+        onClose={() => vm.setMsg(null)}
+      />
+      <AlertToast
+        open={Boolean(vm.error)}
+        title="操作失敗"
+        message={vm.error ?? ""}
+        tone="error"
+        position="top-right"
+        onClose={() => vm.setError(null)}
+      />
 
       {vm.returnDecision && (
         <div className="bg-warning-bg/70 border-l-4 border-warning rounded-r-xl p-4 text-sm">

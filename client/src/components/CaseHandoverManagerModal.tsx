@@ -7,6 +7,7 @@ import {
   updateHandover,
 } from "../api";
 import type { HandoverSummary } from "../types";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 
 interface CaseHandoverManagerModalProps {
@@ -41,7 +42,43 @@ export function CaseHandoverManagerModal({
   const [editingHandoverId, setEditingHandoverId] = useState<string | null>(null);
   const [editHandoverName, setEditHandoverName] = useState("");
   const [editHandoverDate, setEditHandoverDate] = useState("");
-  const [deletingHandoverId, setDeletingHandoverId] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<
+    { kind: "edit" | "delete"; handover: HandoverSummary } | null
+  >(null);
+
+  const executeEdit = async (h: HandoverSummary) => {
+    onBusyChange(true);
+    onError(null);
+    try {
+      await updateHandover(h.id, {
+        name: editHandoverName.trim(),
+        planned_date: editHandoverDate || null,
+      });
+      const r = await listHandovers();
+      onHandoversListChange(r.data ?? []);
+      setEditingHandoverId(null);
+      onMessage("已更新點交批次");
+    } catch (err) {
+      onError(String((err as Error)?.message ?? err));
+    } finally {
+      onBusyChange(false);
+    }
+  };
+
+  const executeDelete = async (h: HandoverSummary) => {
+    onBusyChange(true);
+    onError(null);
+    try {
+      await deleteHandover(h.id);
+      const r = await listHandovers();
+      onHandoversListChange(r.data ?? []);
+      onMessage(`已刪除點交批次「${h.name}」`);
+    } catch (err) {
+      onError(String((err as Error)?.message ?? err));
+    } finally {
+      onBusyChange(false);
+    }
+  };
 
   return (
     <Dialog
@@ -100,64 +137,10 @@ export function CaseHandoverManagerModal({
                       <button
                         type="button"
                         disabled={busy || !editHandoverName.trim()}
-                        onClick={async () => {
-                          onBusyChange(true);
-                          onError(null);
-                          try {
-                            await updateHandover(h.id, {
-                              name: editHandoverName.trim(),
-                              planned_date: editHandoverDate || null,
-                            });
-                            const r = await listHandovers();
-                            onHandoversListChange(r.data ?? []);
-                            setEditingHandoverId(null);
-                            onMessage("已更新點交批次");
-                          } catch (err) {
-                            onError(String((err as Error)?.message ?? err));
-                          } finally {
-                            onBusyChange(false);
-                          }
-                        }}
+                        onClick={() => setConfirmAction({ kind: "edit", handover: h })}
                         className="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
                       >
                         儲存
-                      </button>
-                    </div>
-                  </div>
-                ) : deletingHandoverId === h.id ? (
-                  <div className="space-y-2 text-xs">
-                    <div className="font-semibold text-danger">
-                      確定要刪除「{h.name}」？（不會刪除案件本身）
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setDeletingHandoverId(null)}
-                        className="px-3 py-1.5 rounded-lg border border-border text-ink hover:bg-surface-muted"
-                      >
-                        取消
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={async () => {
-                          onBusyChange(true);
-                          onError(null);
-                          try {
-                            await deleteHandover(h.id);
-                            const r = await listHandovers();
-                            onHandoversListChange(r.data ?? []);
-                            setDeletingHandoverId(null);
-                            onMessage(`已刪除點交批次「${h.name}」`);
-                          } catch (err) {
-                            onError(String((err as Error)?.message ?? err));
-                          } finally {
-                            onBusyChange(false);
-                          }
-                        }}
-                        className="px-3 py-1.5 rounded-lg bg-danger text-white font-semibold disabled:opacity-50"
-                      >
-                        確認刪除
                       </button>
                     </div>
                   </div>
@@ -235,6 +218,26 @@ export function CaseHandoverManagerModal({
             ))
           )}
         </div>
+
+        <ConfirmDialog
+          open={confirmAction !== null}
+          title={confirmAction?.kind === "delete" ? "確認刪除點交批次" : "確認更新點交批次"}
+          description={
+            confirmAction?.kind === "delete"
+              ? `確定要刪除「${confirmAction.handover.name}」？（不會刪除案件本身）`
+              : `確定要儲存「${editHandoverName.trim()}」的變更嗎？`
+          }
+          confirmLabel={confirmAction?.kind === "delete" ? "確認刪除" : "確認儲存"}
+          danger={confirmAction?.kind === "delete"}
+          onCancel={() => setConfirmAction(null)}
+          onConfirm={() => {
+            const action = confirmAction;
+            setConfirmAction(null);
+            if (!action) return;
+            if (action.kind === "delete") void executeDelete(action.handover);
+            else void executeEdit(action.handover);
+          }}
+        />
     </Dialog>
   );
 }

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { AlertToast } from "../components/AlertToast";
 import { HandoverBatchBanner } from "../components/handover/HandoverBatchBanner";
 import { CaseListFilters } from "../components/CaseListFilters";
 import { CaseListModals } from "../components/CaseListModals";
@@ -21,37 +22,34 @@ export default function CaseList() {
             共 {s.filtered.length} 筆案件（顯示 {startIdx}–{endIdx} 筆）
           </span>
         </div>
-        <div className="flex items-center gap-2">
-          <RefreshButton onRefresh={s.reload} className="h-10" />
+        <div className="flex flex-wrap items-center gap-2">
+          <RefreshButton onRefresh={s.reload} className="min-h-10 whitespace-nowrap" />
           <button
             type="button"
             onClick={() => s.setShowHandoverManager(true)}
-            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold whitespace-nowrap transition-colors"
           >
-            <span className="material-symbols-outlined text-[18px]">inventory_2</span>
+            <span className="material-symbols-outlined text-[18px] shrink-0">inventory_2</span>
             <span>編輯點交批次</span>
           </button>
           <Link
             to="/report"
-            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-colors"
           >
-            <span className="material-symbols-outlined text-[18px]">add</span>
+            <span className="material-symbols-outlined text-[18px] shrink-0">add</span>
             <span>快速回報</span>
           </Link>
         </div>
       </div>
 
-      {s.toast && (
-        <div role="status" className="fixed top-4 right-4 z-50 max-w-sm bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="material-symbols-outlined text-[18px] text-primary shrink-0">check_circle</span>
-            <span className="truncate">{s.toast}</span>
-          </div>
-          <button type="button" onClick={() => s.setToast(null)} className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors shrink-0" aria-label="關閉">
-            <span className="material-symbols-outlined text-[18px]">close</span>
-          </button>
-        </div>
-      )}
+      <AlertToast
+        open={Boolean(s.toast)}
+        title="操作完成"
+        message={s.toast ?? ""}
+        tone="success"
+        position="top-right"
+        onClose={() => s.setToast(null)}
+      />
 
       {s.error && (
         <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-4 py-2.5 text-sm">

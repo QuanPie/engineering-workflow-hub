@@ -53,7 +53,7 @@ export function MobileBottomNav({
 
   return (
     <>
-      <nav aria-label="主導覽列" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-border shadow-md flex justify-around items-stretch gap-1 px-2 py-1.5">
+      <nav aria-label="主導覽列" className="md:hidden fixed bottom-0 left-0 right-0 z-[48] bg-surface border-t border-border shadow-md flex justify-around items-stretch gap-1 px-2 py-1.5">
         {primaryItems.map((item) => {
           const active =
             item.to === "/admin"
@@ -104,8 +104,8 @@ export function MobileBottomNav({
         open={adminMenuOpen}
         onClose={() => setAdminMenuOpen(false)}
         variant="sheet-bottom"
-        zIndexClass="z-[48]"
-        backdropClassName="md:hidden bg-ink/40"
+        zIndexClass="z-[45]"
+        backdropClassName="md:hidden bg-ink/40 backdrop-blur-sm"
         panelClassName="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl"
         ariaLabel="後台設定"
       >
@@ -128,8 +128,8 @@ export function MobileBottomNav({
         open={moreOpen}
         onClose={() => setMoreOpen(false)}
         variant="sheet-bottom"
-        zIndexClass="z-[48]"
-        backdropClassName="md:hidden bg-ink/40"
+        zIndexClass="z-[45]"
+        backdropClassName="md:hidden bg-ink/40 backdrop-blur-sm"
         panelClassName="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl"
         ariaLabel="其他功能"
       >

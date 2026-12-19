@@ -451,29 +451,23 @@ export default function QuickReport() {
               {/* 樓層 / 區段快速篩選（下拉選單，排除 UNKNOW/UNKNOWN 避免與「不知道編號」重疊） */}
               {prefixGroups.length > 1 && (
                 <div className="flex items-center gap-2">
-                  <div className="relative w-full">
-                    <select
-                      aria-label="區域樓層篩選"
-                      value={selectedPrefix}
-                      onChange={(e) => {
-                        setSelectedPrefix(e.target.value);
-                        setIsDropdownOpen(true);
-                      }}
-                      className="w-full h-10 appearance-none px-3 pr-9 leading-[38px] py-0 rounded-lg border border-[#C3C6D1] bg-white text-sm text-[#121C2A] focus:outline-none focus:ring-2 focus:ring-[#1E4F8A]/20 focus:border-[#1E4F8A]"
-                    >
-                      <option value="ALL">全部區域 ({existingLocations.length})</option>
-                      {prefixGroups
+                  <StitchSelect
+                    ariaLabel="區域樓層篩選"
+                    value={selectedPrefix}
+                    onChange={(v) => {
+                      setSelectedPrefix(v);
+                      setIsDropdownOpen(true);
+                    }}
+                    options={[
+                      { value: "ALL", label: `全部區域 (${existingLocations.length})` },
+                      ...prefixGroups
                         .filter((g) => !/^unknow(n)?$/i.test(g.key))
-                        .map((g) => (
-                          <option key={g.key} value={g.key}>
-                            {g.label} ({g.count})
-                          </option>
-                        ))}
-                    </select>
-                    <span className="material-symbols-outlined text-[18px] text-[#6B7280] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">
-                      expand_more
-                    </span>
-                  </div>
+                        .map((g) => ({
+                          value: g.key,
+                          label: `${g.label} (${g.count})`,
+                        })),
+                    ]}
+                  />
                 </div>
               )}
 
