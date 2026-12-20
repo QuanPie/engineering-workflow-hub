@@ -13,10 +13,9 @@ import {
   isStaleNeedingReview,
   taipeiToday,
 } from "../lib/activity.js";
+import { isClosedCaseStatus, isInternalSelfCloseCase, isOpenCaseStatus } from "../lib/caseStatuses.js";
 
 export const router = Router();
-
-const OPEN_STATUSES = ["pending_triage", "new", "processing", "submitted", "internally_closed"];
 
 // GET /api/dashboard/stats
 // Spec PM 首頁: 待我處理 / 緊急與急件 / 逾期 / 總覽(工程師負載、全場狀態分布、區域點交準備度)
@@ -39,6 +38,7 @@ interface DashboardCaseRow {
   assigned_to: string | null;
   responsible_engineer_id: string | null;
   contractor_party_id: string | null;
+  reporter_party_id?: string | null;
   visibility: string | null;
   created_at: string;
   updated_at: string;
@@ -65,7 +65,24 @@ interface DashboardHandoverCaseRow {
 }
 
   const allCases = db.prepare("SELECT * FROM cases ORDER BY updated_at DESC").all() as unknown as DashboardCaseRow[];
-  const openRows = allCases.filter((c) => OPEN_STATUSES.includes(c.status));
+  const selfPartyIds = new Set(
+    (db.prepare("SELECT id FROM project_parties WHERE is_self = 1").all() as Array<{ id: string }>).map((r) => r.id),
+  );
+  const caseIdsWithHandover = new Set(
+    (
+      db
+        .prepare(
+          `SELECT DISTINCT hc.case_id
+           FROM handover_cases hc
+           JOIN handovers h ON h.id = hc.handover_id
+           WHERE hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status != 'cancelled'`,
+        )
+        .all() as Array<{ case_id: string }>
+    ).map((r) => r.case_id),
+  );
+  const openRows = allCases.filter(
+    (c) => isOpenCaseStatus(c.status) && !isInternalSelfCloseCase(c, selfPartyIds, caseIdsWithHandover.has(c.id)),
+  );
 
   const byStatus: Record<string, number> = {};
   for (const c of openRows) {
@@ -111,7 +128,7 @@ interface DashboardHandoverCaseRow {
     });
   const emergencyOverdue = emergencies.filter((c) => isOverdueCase(c, today));
 
-  // 逾期（未外部結案、未合併且已過預計改善日）
+  // 逾期（僅 new / processing 且已過預計改善日）
   const overdueAll = openRows
     .filter((c) => isOverdueCase(c, today))
     .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
@@ -158,7 +175,7 @@ interface DashboardHandoverCaseRow {
     let blockedCount = 0;
     for (const hc of hCases) {
       statusCounts[hc.status] = (statusCounts[hc.status] ?? 0) + 1;
-      if (hc.status !== "externally_closed" && hc.status !== "merged") openCount += 1;
+      if (!isClosedCaseStatus(hc.status)) openCount += 1;
       if (hc.status === "internally_closed" || hc.status === "externally_closed") readyCount += 1;
       if (isOverdueCase(hc, today)) overdueCount += 1;
       if ((blockerCountMap.get(hc.id) ?? 0) > 0) blockedCount += 1;

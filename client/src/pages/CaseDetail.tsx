@@ -131,6 +131,7 @@ export default function CaseDetail() {
             canEditInfo={vm.canEditInfo}
             isTerminal={vm.isTerminal}
             dueDiffDays={vm.dueDiffDays}
+            waitingVerifyDays={vm.waitingVerifyDays}
             daysSinceReported={vm.daysSinceReported}
             activeBlockersCount={vm.activeBlockers.length}
             onEditLocation={() => {

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import type { Case } from "../types";
 import { useI18n } from "../i18n";
+import { getWaitingVerificationDays, isCaseOverdue, isOverdueEligibleStatus } from "../constants/caseStatuses";
 
 const STATUS_META: Record<string, { label: string; icon: string; badgeClass: string }> = {
   new: { label: "新建立", icon: "fiber_new", badgeClass: "bg-[#D5E3FF] text-[#124782]" },
@@ -25,7 +26,8 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
   const { t } = useI18n();
   const dueStr = c.due_date ? String(c.due_date).slice(0, 10) : null;
   const dueMs = dueStr ? new Date(`${dueStr}T00:00:00Z`).getTime() : null;
-  const isOverdue = Boolean(dueStr && dueStr < today && c.status !== "externally_closed" && c.status !== "merged");
+  const isOverdue = isCaseOverdue(c, today);
+  const waitingVerifyDays = getWaitingVerificationDays(c, today);
   const isToday = Boolean(dueStr && dueStr === today);
   const overdueDays = dueMs !== null && isOverdue ? Math.floor((todayMs - dueMs) / 86400000) : 0;
   const remainDays = dueMs !== null && !isOverdue ? Math.max(0, Math.floor((dueMs - todayMs) / 86400000)) : 0;
@@ -47,7 +49,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
               <span>被退回</span>
             </span>
           )}
-          {c.due_date && String(c.due_date).slice(0, 10) < today && !["internally_closed", "externally_closed", "merged"].includes(c.status) && (
+          {isOverdue && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFDAD6] text-[#BA1A1A] text-xs font-semibold">
               <span className="material-symbols-outlined text-[14px]">schedule</span>
               <span>已逾期</span>
@@ -85,11 +87,13 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C3C6D1]/50 text-xs">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-mono-num text-[#737781]">{dueStr ?? t("tasks.noDueDate")}</span>
-          {dueStr && (
+          {waitingVerifyDays !== null ? (
+            <span className="font-medium text-[#1E4F8A]">等待驗證 {waitingVerifyDays} 天</span>
+          ) : dueStr && isOverdueEligibleStatus(c.status) ? (
             <span className={isOverdue ? "font-semibold text-[#BA1A1A]" : "font-medium text-[#424750]"}>
               {isOverdue ? `${t("tasks.overduePrefix")} ${overdueDays} ${t("tasks.daysUnit")}` : isToday ? t("tasks.today") : `${t("tasks.remainPrefix")} ${remainDays} ${t("tasks.daysUnit")}`}
             </span>
-          )}
+          ) : null}
           {c.contractor_party_id && <span className="text-[#424750]">· {c.contractor_party_id}</span>}
         </div>
         {missingAfter && (

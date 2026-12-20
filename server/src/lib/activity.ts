@@ -1,4 +1,5 @@
 import { db } from "../db.js";
+import { isOverdueEligibleStatus } from "./caseStatuses.js";
 
 export const STALE_PROCESSING_DAYS = 7;
 export const STALE_SUBMITTED_DAYS = 3;
@@ -47,7 +48,7 @@ export function daysAgoIso(days: number): string {
 
 export function isOverdueCase(c: { due_date?: string | null; status?: string }, today: string): boolean {
   if (!c.due_date) return false;
-  if (c.status === "externally_closed" || c.status === "merged") return false;
+  if (!isOverdueEligibleStatus(c.status)) return false;
   return String(c.due_date).slice(0, 10) < today;
 }
 

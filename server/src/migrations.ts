@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { ALL_CASE_STATUSES_SQL } from "./lib/caseStatuses.js";
 
 export interface Migration {
   version: string;
@@ -65,6 +66,27 @@ export const MIGRATIONS: Migration[] = [
       for (const [name, def] of defs) {
         addColumnIfMissing(db, "handovers", name, def);
       }
+    },
+  },
+  {
+    version: "005_cases_status_check_triggers",
+    description: "Enforce valid cases.status values via SQLite triggers on existing DBs",
+    up: (db) => {
+      db.exec(`
+        CREATE TRIGGER IF NOT EXISTS trg_cases_status_insert
+        BEFORE INSERT ON cases
+        WHEN NEW.status NOT IN (${ALL_CASE_STATUSES_SQL})
+        BEGIN
+          SELECT RAISE(ABORT, 'invalid cases.status');
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS trg_cases_status_update
+        BEFORE UPDATE OF status ON cases
+        WHEN NEW.status NOT IN (${ALL_CASE_STATUSES_SQL})
+        BEGIN
+          SELECT RAISE(ABORT, 'invalid cases.status');
+        END;
+      `);
     },
   },
 ];

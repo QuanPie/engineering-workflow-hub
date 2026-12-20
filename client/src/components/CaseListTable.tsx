@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Case, HandoverSummary } from "../types";
 import { STATUS_META } from "../hooks/useCaseList";
+import { getWaitingVerificationDays, isCaseOverdue } from "../constants/caseStatuses";
 
 interface CaseListTableProps {
   paged: Case[];
@@ -51,7 +52,8 @@ export function CaseListTable({
               {paged.map((c) => {
                 const isSelected = selectedIds.has(c.id);
                 const statusInfo = STATUS_META[c.status] ?? { label: c.status, icon: "circle", badge: "bg-surface-muted text-ink-muted" };
-                const isOverdue = c.due_date && String(c.due_date).slice(0, 10) < today && c.status !== "externally_closed" && c.status !== "merged" && c.status !== "voided";
+                const isOverdue = isCaseOverdue(c, today);
+                const waitingVerifyDays = getWaitingVerificationDays(c, today);
                 const dueDateStr = c.due_date ? String(c.due_date).slice(0, 10) : null;
                 const initDueStr = c.initial_due_date ? String(c.initial_due_date).slice(0, 10) : null;
                 return (
@@ -85,7 +87,11 @@ export function CaseListTable({
                     <td className="py-3 px-3 max-w-[100px] truncate whitespace-nowrap text-ink-muted" title={c.responsible_engineer_id ?? "未指派"}>{c.responsible_engineer_id ?? "未指派"}</td>
                     <td className="py-3 px-3 font-mono-num whitespace-nowrap">
                       <div className={isOverdue ? "text-danger font-semibold" : "text-ink-muted"}>{dueDateStr ?? "—"}</div>
-                      {initDueStr && dueDateStr && initDueStr !== dueDateStr && <div className="text-[11px] text-ink-muted/80">最初 {initDueStr.slice(5)}</div>}
+                      {waitingVerifyDays !== null ? (
+                        <div className="text-[11px] text-primary font-medium">等待驗證 {waitingVerifyDays} 天</div>
+                      ) : initDueStr && dueDateStr && initDueStr !== dueDateStr ? (
+                        <div className="text-[11px] text-ink-muted/80">最初 {initDueStr.slice(5)}</div>
+                      ) : null}
                     </td>
                     <td className="py-3 px-3 text-xs text-ink-muted whitespace-nowrap">
                       {c.handover_names && c.handover_names.length > 0 ? (

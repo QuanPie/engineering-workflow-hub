@@ -1,5 +1,6 @@
 import type { ContractorItem } from "../api";
 import type { CaseDetail } from "../types";
+import { isOverdueEligibleStatus } from "../constants/caseStatuses";
 
 interface CaseInfoCardProps {
   caseData: CaseDetail;
@@ -7,6 +8,7 @@ interface CaseInfoCardProps {
   canEditInfo: boolean;
   isTerminal: boolean;
   dueDiffDays: number | null;
+  waitingVerifyDays?: number | null;
   daysSinceReported: number | null;
   activeBlockersCount: number;
   onEditLocation: () => void;
@@ -20,6 +22,7 @@ export function CaseInfoCard({
   canEditInfo,
   isTerminal,
   dueDiffDays,
+  waitingVerifyDays = null,
   daysSinceReported,
   activeBlockersCount,
   onEditLocation,
@@ -210,22 +213,56 @@ export function CaseInfoCard({
       {/* 2.5 M3 3 格即時指標卡 */}
       <div className="grid grid-cols-3 gap-3">
         <div className="bg-surface border border-border rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
-          <span className="text-xs text-ink-muted">距預計改善日</span>
-          <span
-            className={`mt-1 text-lg font-bold font-mono-num ${
-              dueDiffDays !== null && dueDiffDays < 0 && !isTerminal
-                ? "text-danger"
-                : "text-primary"
-            }`}
-          >
-            {dueDiffDays === null
-              ? "未排日期"
-              : dueDiffDays < 0
-                ? `逾期 ${Math.abs(dueDiffDays)} 天`
-                : dueDiffDays === 0
-                  ? "今天"
-                  : `剩 ${dueDiffDays} 天`}
-          </span>
+          {c.status === "submitted" ? (
+            <>
+              <span className="text-xs text-ink-muted">等待內部驗證</span>
+              <span className="mt-1 text-lg font-bold font-mono-num text-primary">
+                {waitingVerifyDays !== null ? `等待驗證 ${waitingVerifyDays} 天` : "待驗證"}
+              </span>
+            </>
+          ) : c.status === "internally_closed" ? (
+            <>
+              <span className="text-xs text-ink-muted">外部確認狀態</span>
+              <span className="mt-1 text-lg font-bold text-primary truncate" title={c.handover_names?.[0] ?? "待外部確認"}>
+                {c.handover_names && c.handover_names.length > 0 ? c.handover_names[0] : "待外部確認"}
+              </span>
+            </>
+          ) : isTerminal ? (
+            <>
+              <span className="text-xs text-ink-muted">距預計改善日</span>
+              <span className="mt-1 text-lg font-bold font-mono-num text-ink-muted">已結束</span>
+            </>
+          ) : !isOverdueEligibleStatus(c.status) ? (
+            <>
+              <span className="text-xs text-ink-muted">距預計改善日</span>
+              <span className="mt-1 text-lg font-bold font-mono-num text-ink-muted">
+                {dueDiffDays === null
+                  ? "未排日期"
+                  : dueDiffDays < 0
+                    ? "待確認"
+                    : dueDiffDays === 0
+                      ? "今天"
+                      : `剩 ${dueDiffDays} 天`}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="text-xs text-ink-muted">距預計改善日</span>
+              <span
+                className={`mt-1 text-lg font-bold font-mono-num ${
+                  dueDiffDays !== null && dueDiffDays < 0 ? "text-danger" : "text-primary"
+                }`}
+              >
+                {dueDiffDays === null
+                  ? "未排日期"
+                  : dueDiffDays < 0
+                    ? `逾期 ${Math.abs(dueDiffDays)} 天`
+                    : dueDiffDays === 0
+                      ? "今天"
+                      : `剩 ${dueDiffDays} 天`}
+              </span>
+            </>
+          )}
         </div>
         <div className="bg-surface border border-border rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
           <span className="text-xs text-ink-muted">提出至今天數</span>
