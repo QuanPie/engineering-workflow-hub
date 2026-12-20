@@ -75,7 +75,7 @@ export default function Dashboard() {
       const day = d.getUTCDay();
       const diffToMon = (day + 6) % 7;
       d.setUTCDate(d.getUTCDate() - diffToMon);
-      return d.toISOString().slice(0, 10);
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
     };
 
     const buckets = new Map<string, { week: string; label: string; created: number; closed: number }>();

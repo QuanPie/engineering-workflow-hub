@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { db } from "../db.js";
+import { taipeiToday } from "../lib/activity.js";
 
 function parseArgs(argv: string[]) {
   const args: Record<string, string> = {};
@@ -185,7 +186,7 @@ function main() {
     const rawEngineer = cols[7] || "";
     const engineerId =
       rawEngineer && !rawEngineer.includes("若無廠商資料") ? rawEngineer : null;
-    const reportedAt = normalizeDate(cols[9]) ?? new Date().toISOString().slice(0, 10);
+    const reportedAt = normalizeDate(cols[9]) ?? taipeiToday();
     const dueDate = normalizeDate(cols[10]);
     const submittedAt = normalizeDate(cols[11]);
     const closedAt = normalizeDate(cols[12]);

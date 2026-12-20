@@ -15,6 +15,7 @@ import type {
   HandoverSummary,
 } from "../types";
 import { StitchSelect } from "../components/StitchSelect";
+import { taipeiToday } from "../utils/date";
 const REWORK_REASONS = ["施工品質未達標", "清潔未完成", "二次破壞", "缺件/設備問題", "其他"] as const;
 
 type DraftMap = Record<string, { decision: "" | "pass" | "fail"; note: string; rework_reason: string }>;
@@ -30,7 +31,7 @@ export default function SignerWorkbench() {
   const [cases, setCases] = useState<HandoverDetail["cases"]>([]);
   const [signers, setSigners] = useState<HandoverSigner[]>([]);
   const [signerId, setSignerId] = useState<string>("");
-  const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState<string>(() => taipeiToday());
   const [drafts, setDrafts] = useState<DraftMap>({});
   const [loading, setLoading] = useState(true);
   const [loadingCases, setLoadingCases] = useState(false);

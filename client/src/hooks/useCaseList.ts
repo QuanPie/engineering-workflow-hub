@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { listCases, listContractors, listHandovers } from "../api";
 import type { Case, HandoverSummary } from "../types";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
+import { taipeiToday } from "../utils/date";
 
 export const STATUS_META: Record<string, { label: string; icon: string; badge: string }> = {
   pending_triage: { label: "待確認", icon: "hourglass_top", badge: "bg-surface-muted text-ink-muted border border-border" },
@@ -112,7 +113,7 @@ export function useCaseList() {
     void fetchMeta();
   }, []);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = taipeiToday();
 
   const unclassifiedCount = useMemo(
     () => cases.filter((c) => !c.trade_id && !c.symptom_id && c.status !== "merged" && c.status !== "voided").length,

@@ -1,5 +1,5 @@
 import { db } from "../db.js";
-import { audit, ts } from "../lib/activity.js";
+import { audit, taipeiToday, ts } from "../lib/activity.js";
 import { updateCaseStatus } from "./caseStatus.js";
 
 export class HandoverError extends Error {
@@ -584,7 +584,7 @@ export function completeHandover(handoverId: string, results: HandoverResultInpu
     resolvedSigner = fallback?.id ?? "";
   }
   if (!resolvedSigner || !db.prepare("SELECT pc.id FROM project_contacts pc LEFT JOIN persons p ON p.id=pc.person_id WHERE pc.id=? AND pc.can_sign_handover=1").get(resolvedSigner)) throw new HandoverError(422, "invalid_signer", "簽署人不存在或未具點交簽署資格");
-  const resolvedDate = options.handoverDate?.trim() || new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(new Date());
+  const resolvedDate = options.handoverDate?.trim() || taipeiToday();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(resolvedDate)) throw new HandoverError(422, "validation_failed", "handover_date 必須為 YYYY-MM-DD");
   const rows = db.prepare(`SELECT hc.case_id,hc.result,hc.note,hc.rework_reason,c.case_no,c.status,c.responsible_party_id FROM handover_cases hc JOIN cases c ON c.id=hc.case_id WHERE hc.handover_id=? AND hc.in_scope=1 AND hc.removed_at IS NULL`).all(h.id) as Array<{case_id:string;result:string|null;note:string|null;rework_reason:string|null;case_no:string;status:string;responsible_party_id:string|null}>;
   if (!rows.length) throw new HandoverError(422, "validation_failed", "點交批次沒有有效範圍案件");

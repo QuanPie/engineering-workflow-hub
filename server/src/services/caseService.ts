@@ -7,6 +7,7 @@ import {
   getLastActivityMap,
   getPrimaryLocationMetaMap,
   isStaleNeedingReview,
+  taipeiToday,
   ts,
 } from "../lib/activity.js";
 import { updateCaseStatus } from "./caseStatus.js";
@@ -405,7 +406,7 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
   const { project_id, status, engineer_id, emergency, tab, visibility } = query;
   const where: string[] = [];
   const params: Array<string | number> = [];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = taipeiToday();
 
   if (project_id) { where.push("tenant_id = ?"); params.push(project_id); }
   if (visibility) { where.push("visibility = ?"); params.push(visibility); }

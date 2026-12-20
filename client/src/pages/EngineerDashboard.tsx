@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { isExternalUser, listCases } from "../api";
 import { ExternalHandoverPanel } from "../components/handover/ExternalHandoverPanel";
 import type { Case } from "../types";
+import { taipeiToday } from "../utils/date";
 
 const OPEN_STATUSES = ["new", "processing", "submitted"];
 const CLOSED_STATUSES = ["internally_closed", "externally_closed"];
@@ -61,7 +62,7 @@ function InternalEngineerDashboard() {
   }, [engId]);
 
   const metrics = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = taipeiToday();
     const active = cases.filter((c) => c.status !== "merged");
     const open = active.filter((c) => OPEN_STATUSES.includes(c.status));
     const completed = active.filter((c) => CLOSED_STATUSES.includes(c.status));

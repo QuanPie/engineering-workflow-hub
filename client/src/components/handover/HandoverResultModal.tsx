@@ -4,6 +4,7 @@ import { completeHandoverBatch, getHandover, getRole } from "../../api";
 import { STATUS_LABEL, STATUS_STYLE } from "../../constants/caseDetail";
 import type { HandoverCaseRow } from "../../types";
 import { Dialog } from "../Dialog";
+import { taipeiToday } from "../../utils/date";
 
 interface HandoverResultModalProps {
   handoverId: string | null;
@@ -36,7 +37,7 @@ export function HandoverResultModal({ handoverId, onClose, onSuccess }: Handover
 
   const complete = async () => {
     if (!handoverId) return;
-    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(new Date());
+    const today = taipeiToday();
     setBusy(true);
     setError(null);
     try {

@@ -36,6 +36,7 @@ import type {
   LocationItem,
 } from "../types";
 import { useEscapeKey } from "./useEscapeKey";
+import { taipeiToday } from "../utils/date";
 
 function textSimilarity(a: string, b: string): number {
   const norm = (s: string) => s.toLowerCase().replace(/[\s，。、；：！？\-_/()（）]/g, "");
@@ -111,7 +112,7 @@ export function useCaseDetail(id: string | undefined) {
   const [handoverMode, setHandoverMode] = useState<"pass" | "fail" | null>(null);
   const [handoverSigner, setHandoverSigner] = useState("");
   const [handoverSigners, setHandoverSigners] = useState<{ signer_contact_id: string; name: string | null; title: string | null }[]>([]);
-  const [handoverDate, setHandoverDate] = useState(new Date().toISOString().slice(0, 10));
+  const [handoverDate, setHandoverDate] = useState(() => taipeiToday());
   const [handoverOnBehalf, setHandoverOnBehalf] = useState("");
   const [handoverFailReason, setHandoverFailReason] = useState(REWORK_REASONS[0]);
   const [handoverNote, setHandoverNote] = useState("");
@@ -529,7 +530,7 @@ export function useCaseDetail(id: string | undefined) {
   const activeBlockers = (c?.blockers ?? []).filter((b) => !b.ended_at);
   const returnDecision = c?.decisions?.find((d) => d.decision === "return") ?? null;
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = taipeiToday();
   const todayMs = new Date(`${todayStr}T00:00:00Z`).getTime();
   const dueStr = c?.due_date ? String(c.due_date).slice(0, 10) : null;
   const dueDiffDays = dueStr

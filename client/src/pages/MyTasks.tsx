@@ -8,6 +8,7 @@ import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useI18n } from "../i18n";
 import type { Case } from "../types";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
+import { taipeiToday } from "../utils/date";
 
 const TABS = [
   { key: "overdue", label: "逾期" },
@@ -143,7 +144,7 @@ export default function MyTasks() {
     return [...list].sort((a, b) => rank(a) - rank(b));
   }, [cases, searchQuery, sortBy]);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = taipeiToday();
   const todayMs = new Date(`${today}T00:00:00Z`).getTime();
 
   return (

@@ -11,6 +11,7 @@ import {
   isEmergencyOrUrgent,
   isOverdueCase,
   isStaleNeedingReview,
+  taipeiToday,
 } from "../lib/activity.js";
 
 export const router = Router();
@@ -20,7 +21,7 @@ const OPEN_STATUSES = ["pending_triage", "new", "processing", "submitted", "inte
 // GET /api/dashboard/stats
 // Spec PM 首頁: 待我處理 / 緊急與急件 / 逾期 / 總覽(工程師負載、全場狀態分布、區域點交準備度)
 router.get("/stats", requireActor, (_req, res) => {
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
+  const today = taipeiToday();
   const activity = getLastActivityMap();
   const locationMap = getPrimaryLocationMap();
   const blockerCountMap = getActiveBlockerCountMap();
