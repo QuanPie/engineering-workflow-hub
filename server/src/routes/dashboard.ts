@@ -43,6 +43,8 @@ interface DashboardCaseRow {
   created_at: string;
   updated_at: string;
   due_date: string | null;
+  internally_closed_at: string | null;
+  externally_closed_at: string | null;
 }
 
 interface DashboardHandoverRow {
@@ -147,6 +149,40 @@ interface DashboardHandoverCaseRow {
     db.prepare("SELECT COUNT(*) AS n FROM case_blockers WHERE ended_at IS NULL").get() as { n: number } | undefined
   )?.n;
 
+  // F-12 (D2=C): 外部點交等待天數對齊實際點交日 handover_date（externally_closed_at 保留為登記時間）
+  const handoverDateMap = new Map<string, string>(
+    (
+      db
+        .prepare(
+          `SELECT hc.case_id, MAX(h.handover_date) AS handover_date
+           FROM handover_cases hc
+           JOIN handovers h ON h.id = hc.handover_id
+           WHERE hc.in_scope = 1 AND hc.removed_at IS NULL AND hc.result = 'pass'
+             AND h.status = 'completed' AND h.handover_date IS NOT NULL
+           GROUP BY hc.case_id`,
+        )
+        .all() as Array<{ case_id: string; handover_date: string }>
+    ).map((r) => [r.case_id, String(r.handover_date).slice(0, 10)]),
+  );
+  const waitDaysList: number[] = [];
+  for (const c of allCases) {
+    if (c.status !== "externally_closed" || !c.internally_closed_at) continue;
+    const endDate = handoverDateMap.get(c.id) ?? (c.externally_closed_at ? String(c.externally_closed_at).slice(0, 10) : null);
+    if (!endDate) continue;
+    const startMs = Date.parse(`${String(c.internally_closed_at).slice(0, 10)}T00:00:00Z`);
+    const endMs = Date.parse(`${endDate}T00:00:00Z`);
+    if (Number.isNaN(startMs) || Number.isNaN(endMs)) continue;
+    waitDaysList.push(Math.max(0, Math.round((endMs - startMs) / 86400000)));
+  }
+  const externalWaitStats = {
+    sample_count: waitDaysList.length,
+    avg_days:
+      waitDaysList.length > 0
+        ? Math.round((waitDaysList.reduce((sum, d) => sum + d, 0) / waitDaysList.length) * 10) / 10
+        : 0,
+    max_days: waitDaysList.length > 0 ? Math.max(...waitDaysList) : 0,
+  };
+
   // 區域點交準備度（真實資料，無資料時回空陣列）
   const plannedIds = plannedHandovers.map((h) => h.id);
   const handoverCasesMap = new Map<string, DashboardHandoverCaseRow[]>();
@@ -242,6 +278,7 @@ interface DashboardHandoverCaseRow {
       all_by_status: allByStatus,
       open_blockers: Number(openBlockers ?? 0),
     },
+    external_wait_stats: externalWaitStats,
     lists: {
       pending_triage: pendingTriage.slice(0, 50).map(summarizeCase),
       pending_me: pendingMe.slice(0, 50).map(summarizeCase),

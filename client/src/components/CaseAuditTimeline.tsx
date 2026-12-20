@@ -20,6 +20,7 @@ const KEY_AUDIT_ACTIONS = new Set([
   "internal_close",
   "handover_pass",
   "handover_fail",
+  "handover_correction",
   "status",
   "status_change",
 ]);
@@ -56,6 +57,10 @@ function formatAuditActionLabel(
       return "外部點交通過（結案鎖定）";
     case "handover_fail":
       return "外部點交未過（退回重工）";
+    case "handover_correction":
+      return "點交更正退回（恢復內部結案）";
+    case "correct_handover_case":
+      return "更正已完成點交";
     case "handover_added":
       return "加入點交批次";
     case "handover_removed":

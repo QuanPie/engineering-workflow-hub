@@ -222,6 +222,11 @@ export const saveHandoverDraft = (id: string, results: HandoverResultInput[]) =>
   api<{ data: { updated: number } }>(`/api/handovers/${id}/draft`, { method: "PATCH", body: JSON.stringify({ results }) });
 export const completeHandoverBatch = (id: string, body: { signer_contact_id: string; handover_date: string; on_behalf_of?: string; results?: HandoverResultInput[] }) =>
   api<{ data: { updated: number; completed: boolean } }>(`/api/handovers/${id}/complete`, { method: "POST", body: JSON.stringify(body) });
+export const correctHandoverCase = (handoverId: string, caseId: string, reason: string) =>
+  api<{ data: { ok: boolean; handover_id: string; case_id: string; status: string; decision_id: string } }>(
+    `/api/handovers/${handoverId}/cases/${caseId}/correct`,
+    { method: "POST", body: JSON.stringify({ reason }) },
+  );
 
 export const mergeCase = (id: string, body: { duplicate_of_case_id: string }) =>
   api<{ data: Case }>(`/api/cases/${id}/merge`, { method: "POST", body: JSON.stringify(body) });

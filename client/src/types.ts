@@ -33,6 +33,8 @@ export interface Case {
   submitted_at: string | null;
   internally_closed_at: string | null;
   externally_closed_at: string | null;
+  external_handover_date?: string | null;
+  completed_handover_id?: string | null;
   lifecycle_stage: string | null;
   visibility: string;
   entered_by: string | null;

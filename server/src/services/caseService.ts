@@ -496,19 +496,35 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
   const blockerCountMap = getActiveBlockerCountMap();
   const evidenceCountMap = getEvidenceCountsMap();
   const handoverMap = new Map<string, { ids: string[]; names: string[] }>();
+  const externalHandoverDateMap = new Map<string, string>();
   for (const row of db
     .prepare(
-      `SELECT hc.case_id, h.id AS handover_id, h.name AS handover_name
+      `SELECT hc.case_id, h.id AS handover_id, h.name AS handover_name, h.status AS handover_status, h.handover_date, hc.result
        FROM handover_cases hc
        JOIN handovers h ON h.id = hc.handover_id
-       WHERE hc.in_scope = 1
+       WHERE hc.in_scope = 1 AND hc.removed_at IS NULL AND h.status != 'cancelled'
        ORDER BY h.created_at DESC`,
     )
-    .all() as Array<{ case_id: string; handover_id: string; handover_name: string }>) {
+    .all() as Array<{
+    case_id: string;
+    handover_id: string;
+    handover_name: string;
+    handover_status: string;
+    handover_date: string | null;
+    result: string | null;
+  }>) {
     const entry = handoverMap.get(row.case_id) ?? { ids: [], names: [] };
     entry.ids.push(row.handover_id);
     entry.names.push(row.handover_name);
     handoverMap.set(row.case_id, entry);
+    if (
+      row.handover_status === "completed" &&
+      row.result === "pass" &&
+      row.handover_date &&
+      !externalHandoverDateMap.has(row.case_id)
+    ) {
+      externalHandoverDateMap.set(row.case_id, String(row.handover_date).slice(0, 10));
+    }
   }
 
   const enriched = rows.map((c) => {
@@ -526,6 +542,7 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
       last_activity_at: activityMap.get(c.id) ?? c.created_at,
       handover_ids: handoverMap.get(c.id)?.ids ?? [],
       handover_names: handoverMap.get(c.id)?.names ?? [],
+      external_handover_date: externalHandoverDateMap.get(c.id) ?? null,
     };
   });
 
@@ -621,14 +638,15 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
 
   const handoverRows = db
     .prepare(
-      `SELECT hc.handover_id AS id, COALESCE(h.name, CASE WHEN hc.handover_id = 'ho_demo' THEN '舊版示範點交（唯讀）' ELSE hc.handover_id END) AS name, h.status, hc.result, hc.note FROM handover_cases hc LEFT JOIN handovers h ON h.id = hc.handover_id
+      `SELECT hc.handover_id AS id, COALESCE(h.name, CASE WHEN hc.handover_id = 'ho_demo' THEN '舊版示範點交（唯讀）' ELSE hc.handover_id END) AS name, h.status, h.handover_date, hc.result, hc.note FROM handover_cases hc LEFT JOIN handovers h ON h.id = hc.handover_id
        WHERE hc.case_id = ? AND hc.in_scope = 1 AND hc.removed_at IS NULL AND (h.status IS NULL OR h.status != 'cancelled')
-       ORDER BY h.created_at DESC`,
+       ORDER BY h.handover_date DESC, h.created_at DESC`,
     )
-    .all(id) as Array<{ id: string; name: string; status: string; result: string | null }>;
+    .all(id) as Array<{ id: string; name: string; status: string; handover_date: string | null; result: string | null }>;
   const handover_ids = handoverRows.map((r) => r.id);
   const handover_names = handoverRows.map((r) => r.name);
   const activeHandover = handoverRows.find((r) => r.status === "planned" && r.id !== "ho_demo") ?? null;
+  const completedHandover = handoverRows.find((r) => r.status === "completed" && r.result === "pass" && r.id !== "ho_demo") ?? null;
 
   return {
     ...c,
@@ -647,6 +665,8 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
     active_handover_id: activeHandover?.id ?? null,
     active_handover_name: activeHandover?.name ?? null,
     active_handover_draft_result: activeHandover?.result ?? null,
+    completed_handover_id: completedHandover?.id ?? null,
+    external_handover_date: completedHandover?.handover_date ? String(completedHandover.handover_date).slice(0, 10) : null,
   };
 }
 
