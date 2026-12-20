@@ -1,5 +1,5 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
-import { db } from "../db.js";
+import { db, withTx } from "../db.js";
 import { actorFromRequest, requireActor, requireRoles } from "../auth.js";
 import { audit, ts } from "../lib/activity.js";
 import {
@@ -7,6 +7,7 @@ import {
   addCasesToHandover,
   cancelHandover,
   completeHandover,
+  correctCompletedHandoverCase,
   createHandover,
   getHandoverCandidates,
   getSignerContacts,
@@ -242,6 +243,18 @@ router.delete("/:id/cases/:caseId", requireRoles("pm", "admin"), (req, res) => {
   });
 });
 
+// POST /api/handovers/:id/cases/:caseId/correct - 系統管理員受控更正已完成點交的單一案件（退回內部結案）
+router.post("/:id/cases/:caseId/correct", requireRoles("admin"), (req, res) => {
+  handle(res, () => {
+    return correctCompletedHandoverCase(
+      req.params.id,
+      req.params.caseId,
+      String(req.body?.reason ?? ""),
+      actorOf(req),
+    );
+  });
+});
+
 // POST /api/handovers/:id/assignees - 指派點交批次給複數工程師（僅預定中）
 router.post("/:id/assignees", requireRoles("pm", "admin"), (req, res) => {
   handle(res, () => {
@@ -250,19 +263,14 @@ router.post("/:id/assignees", requireRoles("pm", "admin"), (req, res) => {
     const actor = actorOf(req);
     const now = ts();
 
-    db.exec("BEGIN");
-    try {
+    withTx(() => {
       db.prepare("DELETE FROM handover_assignees WHERE handover_id = ?").run(h.id);
       const insertAssignee = db.prepare(
         `INSERT OR IGNORE INTO handover_assignees (handover_id, engineer_id, assigned_by, assigned_at) VALUES (?, ?, ?, ?)`,
       );
       for (const eid of assigneeIds) insertAssignee.run(h.id, eid, actor, now);
       audit(actor, "handover", h.id, "assign_engineers", null, assigneeIds.join(","), null);
-      db.exec("COMMIT");
-    } catch (err) {
-      db.exec("ROLLBACK");
-      throw err;
-    }
+    });
     return { ok: true, assignees: assigneeIds };
   });
 });

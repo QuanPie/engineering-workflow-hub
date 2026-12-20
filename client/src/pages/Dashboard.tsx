@@ -98,7 +98,7 @@ export default function Dashboard() {
       }
       const closedDate =
         c.status === "externally_closed"
-          ? (c.externally_closed_at ?? c.internally_closed_at)
+          ? (c.external_handover_date ?? c.externally_closed_at ?? c.internally_closed_at)
           : isInternalSelfCloseCase(c)
             ? c.internally_closed_at
             : null;

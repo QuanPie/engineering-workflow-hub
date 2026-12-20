@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { correctHandoverCase, getRole } from "../api";
 import type { CaseDetail } from "../types";
 import { ArrowLink } from "./ArrowLink";
 import { CaseHandoverDropdown } from "./CaseHandoverDropdown";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Dialog } from "./Dialog";
 
 interface CaseHeaderBarProps {
   caseData: CaseDetail;
@@ -35,6 +37,9 @@ export function CaseHeaderBar({
 }: CaseHeaderBarProps) {
   const [caseNoCopied, setCaseNoCopied] = useState(false);
   const [confirmVisibilityOpen, setConfirmVisibilityOpen] = useState(false);
+  const [correctOpen, setCorrectOpen] = useState(false);
+  const [correctReason, setCorrectReason] = useState("");
+  const isAdmin = getRole() === "admin";
   const nextVisibilityLabel = c.visibility === "shared" ? "內部（僅我方）" : "共享（對外可見）";
 
   return (
@@ -105,6 +110,21 @@ export function CaseHeaderBar({
           </button>
         )}
 
+        {isAdmin && c.status === "externally_closed" && c.completed_handover_id && (
+          <button
+            type="button"
+            onClick={() => {
+              setCorrectReason("");
+              setCorrectOpen(true);
+            }}
+            disabled={busy}
+            className="h-9 px-3 rounded-lg border border-warning/40 bg-warning-bg text-warning hover:bg-warning/15 text-xs font-semibold flex items-center gap-1.5"
+          >
+            <span className="material-symbols-outlined text-[16px]">undo</span>
+            <span>更正點交</span>
+          </button>
+        )}
+
         {isPM && !isHardTerminal && (() => {
           const primaryLoc = c.locations?.find((l) => l.is_primary) ?? c.locations?.[0];
           return (
@@ -139,6 +159,68 @@ export function CaseHeaderBar({
           onToggleVisibility();
         }}
       />
+
+      <Dialog open={correctOpen} onClose={() => setCorrectOpen(false)}>
+        <h3 className="text-base font-bold text-ink mb-3">更正已完成點交</h3>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!c.completed_handover_id) return;
+            const trimmed = correctReason.trim();
+            if (!trimmed) {
+              onError("請填寫更正原因");
+              return;
+            }
+            onBusyChange(true);
+            onError(null);
+            try {
+              await correctHandoverCase(c.completed_handover_id, c.id, trimmed);
+              setCorrectOpen(false);
+              onMessage("已更正點交紀錄並將案件退回「內部結案」");
+              await onReload();
+            } catch (err) {
+              onError(err instanceof Error ? err.message : "更正點交失敗");
+            } finally {
+              onBusyChange(false);
+            }
+          }}
+          className="space-y-4"
+        >
+          <p className="text-xs text-ink-muted leading-relaxed">
+            此操作將保留原始點交紀錄，並新增一筆更正紀錄，將案件 <span className="font-mono-num font-semibold text-ink">{c.case_no}</span> 退回「內部結案（待外部點交）」。
+          </p>
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1.5">
+              更正原因 <span className="text-danger">*</span>
+            </label>
+            <textarea
+              value={correctReason}
+              onChange={(e) => setCorrectReason(e.target.value)}
+              rows={3}
+              required
+              placeholder="請說明更正原因（必填）"
+              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setCorrectOpen(false)}
+              disabled={busy}
+              className="h-9 px-3 rounded-lg border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted"
+            >
+              取消
+            </button>
+            <button
+              type="submit"
+              disabled={busy || !correctReason.trim()}
+              className="h-9 px-4 rounded-lg bg-warning text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50"
+            >
+              確認更正退回
+            </button>
+          </div>
+        </form>
+      </Dialog>
     </div>
   );
 }

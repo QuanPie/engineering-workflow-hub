@@ -190,3 +190,275 @@ test("handover location edit enforces case guard, lock conflict, and soft-remove
     assert.ok(b2Loc.removed_at, "source handover location should be soft-removed");
   });
 });
+
+test("F-10 characterization: draft save, null reset, and complete merges draft + overrides", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    const pm = await login("pm");
+    const c1 = "case-char-1";
+    const c2 = "case-char-2";
+    createCase(c1, "eng_1");
+    createCase(c2, "eng_1");
+    db.prepare("UPDATE cases SET status = 'internally_closed', internally_closed_at = '2026-12-10T00:00:00Z' WHERE id IN (?, ?)").run(c1, c2);
+    db.prepare("INSERT OR IGNORE INTO project_contacts (id, project_id, title, can_sign_handover, created_at) VALUES ('contact-char-1', 'proj-1', 'Owner', 1, '2026-12-10T00:00:00Z')").run();
+
+    const createRes = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Char Batch", planned_date: "2026-12-20", location_ids: [] }),
+    });
+    assert.equal(createRes.status, 201);
+    const handoverId = (await createRes.json()).data.id;
+
+    const addRes = await request(`/api/handovers/${handoverId}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [c1, c2] }),
+    });
+    assert.equal(addRes.status, 200);
+
+    // Draft save c1=pass, c2=fail
+    const draft1 = await request(`/api/handovers/${handoverId}/draft`, {
+      method: "PATCH",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({
+        results: [
+          { case_id: c1, result: "pass", note: "draft ok" },
+          { case_id: c2, result: "fail", rework_reason: "rework", note: "draft fail" },
+        ],
+      }),
+    });
+    assert.equal(draft1.status, 200);
+    const hAfterDraft = db.prepare("SELECT status FROM handovers WHERE id = ?").get(handoverId);
+    assert.equal(hAfterDraft.status, "planned");
+
+    // Draft reset c2=null
+    const draftReset = await request(`/api/handovers/${handoverId}/draft`, {
+      method: "PATCH",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ results: [{ case_id: c2, result: null }] }),
+    });
+    assert.equal(draftReset.status, 200);
+    const draftAudit = db.prepare("SELECT COUNT(*) AS n FROM audit_logs WHERE entity_id = ? AND action = 'handover_draft_saved'").get(c2);
+    assert.ok(draftAudit.n >= 2);
+
+    // Complete merges c1 from draft and c2 from payload override, with omitted signer resolved automatically
+    const completeRes = await request(`/api/handovers/${handoverId}/complete`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({
+        handover_date: "2026-12-21",
+        results: [{ case_id: c2, result: "fail", rework_reason: "rework", note: "final fail" }],
+      }),
+    });
+    assert.equal(completeRes.status, 200, await completeRes.clone().text());
+    const completeBody = await completeRes.json();
+    assert.equal(completeBody.data.completed, true);
+
+    assert.equal(db.prepare("SELECT status FROM cases WHERE id = ?").get(c1).status, "externally_closed");
+    assert.equal(db.prepare("SELECT status FROM cases WHERE id = ?").get(c2).status, "processing");
+    const hDone = db.prepare("SELECT status, handover_date, signer_contact_id, completed_by FROM handovers WHERE id = ?").get(handoverId);
+    assert.equal(hDone.status, "completed");
+    assert.equal(hDone.handover_date, "2026-12-21");
+    assert.ok(hDone.signer_contact_id);
+    assert.ok(hDone.completed_by);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM case_decisions WHERE handover_case_id = ?").get(handoverId).n, 2);
+    assert.ok(db.prepare("SELECT COUNT(*) AS n FROM case_status_history WHERE case_id = ? AND to_status = 'externally_closed'").get(c1).n >= 1);
+    assert.ok(db.prepare("SELECT COUNT(*) AS n FROM audit_logs WHERE entity_id = ? AND action = 'complete_handover'").get(handoverId).n >= 1);
+  });
+});
+
+test("F-10 characterization: partial result keeps handover planned until all internally_closed cases are decided", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    const pm = await login("pm");
+    const c1 = "case-part-1";
+    const c2 = "case-part-2";
+    createCase(c1, "eng_1");
+    createCase(c2, "eng_1");
+    db.prepare("UPDATE cases SET status = 'internally_closed' WHERE id IN (?, ?)").run(c1, c2);
+    db.prepare("INSERT OR IGNORE INTO project_contacts (id, project_id, title, can_sign_handover, created_at) VALUES ('contact-part-1', 'proj-1', 'Owner', 1, '2026-12-10T00:00:00Z')").run();
+
+    const createRes = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Partial Batch", planned_date: "2026-12-21", location_ids: [] }),
+    });
+    const handoverId = (await createRes.json()).data.id;
+    await request(`/api/handovers/${handoverId}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [c1, c2] }),
+    });
+
+    const res1 = await request(`/api/handovers/${handoverId}/result`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({
+        signer_contact_id: "contact-part-1",
+        handover_date: "2026-12-21",
+        results: [{ case_id: c1, result: "pass", note: "part 1" }],
+      }),
+    });
+    assert.equal(res1.status, 200);
+    assert.equal((await res1.json()).data.completed, false);
+    assert.equal(db.prepare("SELECT status FROM handovers WHERE id = ?").get(handoverId).status, "planned");
+
+    const res2 = await request(`/api/handovers/${handoverId}/result`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({
+        signer_contact_id: "contact-part-1",
+        handover_date: "2026-12-21",
+        results: [{ case_id: c2, result: "pass", note: "part 2" }],
+      }),
+    });
+    assert.equal(res2.status, 200);
+    assert.equal((await res2.json()).data.completed, true);
+    assert.equal(db.prepare("SELECT status FROM handovers WHERE id = ?").get(handoverId).status, "completed");
+  });
+});
+
+test("F-11: admin-only controlled correction reverts completed handover case to internally_closed", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    const pm = await login("pm");
+    const eng = await login("eng_1");
+    const admin = await login("admin");
+    const caseId = "case-corr-1";
+    createCase(caseId, "eng_1");
+    db.prepare("UPDATE cases SET status = 'internally_closed', internally_closed_at = '2026-12-10T00:00:00Z' WHERE id = ?").run(caseId);
+    db.prepare("INSERT OR IGNORE INTO project_contacts (id, project_id, title, can_sign_handover, created_at) VALUES ('contact-corr-1', 'proj-1', 'Owner', 1, '2026-12-10T00:00:00Z')").run();
+
+    const createRes = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Corr Batch", planned_date: "2026-12-12", location_ids: [] }),
+    });
+    const handoverId = (await createRes.json()).data.id;
+    await request(`/api/handovers/${handoverId}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [caseId] }),
+    });
+
+    // 409 on planned handover
+    const plannedRes = await request(`/api/handovers/${handoverId}/cases/${caseId}/correct`, {
+      method: "POST",
+      headers: auth(admin, { "content-type": "application/json" }),
+      body: JSON.stringify({ reason: "too early" }),
+    });
+    assert.equal(plannedRes.status, 409);
+
+    // Complete handover
+    const completeRes = await request(`/api/handovers/${handoverId}/complete`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ signer_contact_id: "contact-corr-1", handover_date: "2026-12-12", results: [{ case_id: caseId, result: "pass" }] }),
+    });
+    assert.equal(completeRes.status, 200);
+
+    // 403 for pm and engineer
+    assert.equal(
+      (await request(`/api/handovers/${handoverId}/cases/${caseId}/correct`, {
+        method: "POST",
+        headers: auth(pm, { "content-type": "application/json" }),
+        body: JSON.stringify({ reason: "pm attempt" }),
+      })).status,
+      403,
+    );
+    assert.equal(
+      (await request(`/api/handovers/${handoverId}/cases/${caseId}/correct`, {
+        method: "POST",
+        headers: auth(eng, { "content-type": "application/json" }),
+        body: JSON.stringify({ reason: "eng attempt" }),
+      })).status,
+      403,
+    );
+
+    // 422 for blank reason
+    assert.equal(
+      (await request(`/api/handovers/${handoverId}/cases/${caseId}/correct`, {
+        method: "POST",
+        headers: auth(admin, { "content-type": "application/json" }),
+        body: JSON.stringify({ reason: "   " }),
+      })).status,
+      422,
+    );
+
+    // 200 for admin with valid reason
+    const okRes = await request(`/api/handovers/${handoverId}/cases/${caseId}/correct`, {
+      method: "POST",
+      headers: auth(admin, { "content-type": "application/json" }),
+      body: JSON.stringify({ reason: "現場複驗發現滲水，退回重新點交" }),
+    });
+    assert.equal(okRes.status, 200);
+
+    const caseRow = db.prepare("SELECT status, externally_closed_at FROM cases WHERE id = ?").get(caseId);
+    assert.equal(caseRow.status, "internally_closed");
+    assert.equal(caseRow.externally_closed_at, null);
+
+    const decisions = db.prepare("SELECT decision, source, reason FROM case_decisions WHERE case_id = ? ORDER BY created_at ASC").all(caseId);
+    assert.equal(decisions.length, 2);
+    assert.equal(decisions[0].decision, "external_close");
+    assert.equal(decisions[1].decision, "correction");
+    assert.equal(decisions[1].source, "external_handover_correction");
+
+    assert.ok(db.prepare("SELECT COUNT(*) AS n FROM audit_logs WHERE entity_id = ? AND action = 'handover_correction'").get(caseId).n >= 1);
+    assert.ok(db.prepare("SELECT COUNT(*) AS n FROM audit_logs WHERE entity_id = ? AND action = 'correct_handover_case'").get(handoverId).n >= 1);
+
+    // Reverted case can be added to a new planned batch
+    const b2Res = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Re-handover Batch", planned_date: "2026-12-25", location_ids: [] }),
+    });
+    const b2Id = (await b2Res.json()).data.id;
+    const reAddRes = await request(`/api/handovers/${b2Id}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [caseId] }),
+    });
+    assert.equal(reAddRes.status, 200);
+    assert.equal((await reAddRes.json()).data.added, 1);
+  });
+});
+
+test("F-12: external_wait_stats aligns to handover_date while externally_closed_at keeps registration time", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    const pm = await login("pm");
+    const caseId = "case-wait-1";
+    createCase(caseId, "eng_1");
+    db.prepare("UPDATE cases SET status = 'internally_closed', internally_closed_at = '2026-12-10T00:00:00Z' WHERE id = ?").run(caseId);
+    db.prepare("INSERT OR IGNORE INTO project_contacts (id, project_id, title, can_sign_handover, created_at) VALUES ('contact-wait-1', 'proj-1', 'Owner', 1, '2026-12-10T00:00:00Z')").run();
+
+    const createRes = await request("/api/handovers", {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Wait Stats Batch", planned_date: "2026-12-12", location_ids: [] }),
+    });
+    const handoverId = (await createRes.json()).data.id;
+    await request(`/api/handovers/${handoverId}/cases`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ case_ids: [caseId] }),
+    });
+
+    const completeRes = await request(`/api/handovers/${handoverId}/complete`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ signer_contact_id: "contact-wait-1", handover_date: "2026-12-12", results: [{ case_id: caseId, result: "pass" }] }),
+    });
+    assert.equal(completeRes.status, 200);
+
+    const detailRes = await request(`/api/cases/${caseId}`, { headers: auth(pm) });
+    assert.equal(detailRes.status, 200);
+    const detail = (await detailRes.json()).data;
+    assert.equal(detail.external_handover_date, "2026-12-12");
+    assert.ok(detail.externally_closed_at, "externally_closed_at should still record registration timestamp");
+
+    const statsRes = await request("/api/dashboard/stats", { headers: auth(pm) });
+    assert.equal(statsRes.status, 200);
+    const stats = (await statsRes.json()).data;
+    assert.equal(stats.external_wait_stats.sample_count, 1);
+    assert.equal(stats.external_wait_stats.avg_days, 2);
+    assert.equal(stats.external_wait_stats.max_days, 2);
+  });
+});
