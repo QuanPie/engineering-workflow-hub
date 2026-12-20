@@ -4,9 +4,10 @@ import { isExternalUser, listCases } from "../api";
 import { ExternalHandoverPanel } from "../components/handover/ExternalHandoverPanel";
 import type { Case } from "../types";
 import { taipeiToday } from "../utils/date";
+import { isCaseOverdue } from "../constants/caseStatuses";
 
-const OPEN_STATUSES = ["new", "processing", "submitted"];
-const CLOSED_STATUSES = ["internally_closed", "externally_closed"];
+const ENGINEER_OPEN_STATUSES = ["new", "returned_triage", "processing", "submitted"];
+const ENGINEER_DONE_STATUSES = ["internally_closed", "externally_closed"];
 
 function ExternalDashboard() {
   const actor = localStorage.getItem("eng_actor") ?? "";
@@ -63,15 +64,15 @@ function InternalEngineerDashboard() {
 
   const metrics = useMemo(() => {
     const today = taipeiToday();
-    const active = cases.filter((c) => c.status !== "merged");
-    const open = active.filter((c) => OPEN_STATUSES.includes(c.status));
-    const completed = active.filter((c) => CLOSED_STATUSES.includes(c.status));
+    const active = cases.filter((c) => c.status !== "merged" && c.status !== "voided");
+    const open = active.filter((c) => ENGINEER_OPEN_STATUSES.includes(c.status));
+    const completed = active.filter((c) => ENGINEER_DONE_STATUSES.includes(c.status));
     const urgentOrOverdue = open.filter(
       (c) =>
         Number(c.is_emergency) === 1 ||
         c.priority === "urgent" ||
         c.priority === "急" ||
-        (Boolean(c.due_date) && String(c.due_date).slice(0, 10) < today),
+        isCaseOverdue(c, today),
     );
     const reportedByMe = active.filter(
       (c) => c.entered_by === engId || c.reporter_person_id === engId,

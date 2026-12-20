@@ -37,6 +37,7 @@ import type {
 } from "../types";
 import { useEscapeKey } from "./useEscapeKey";
 import { taipeiToday } from "../utils/date";
+import { getWaitingVerificationDays, isClosedCaseStatus, isInternalSelfCloseCase } from "../constants/caseStatuses";
 
 function textSimilarity(a: string, b: string): number {
   const norm = (s: string) => s.toLowerCase().replace(/[\s，。、；：！？\-_/()（）]/g, "");
@@ -541,16 +542,9 @@ export function useCaseDetail(id: string | undefined) {
     ? Math.max(0, Math.floor((todayMs - new Date(`${reportedStr}T00:00:00Z`).getTime()) / 86400000))
     : null;
 
-  const isInternalSelfClose = Boolean(
-    c &&
-      c.status === "internally_closed" &&
-      c.reporter_party_id === "我方" &&
-      !c.active_handover_id &&
-      !(c.handover_ids && c.handover_ids.length > 0),
-  );
-  const isHardTerminal = Boolean(
-    c && (c.status === "externally_closed" || c.status === "merged" || c.status === "voided"),
-  );
+  const isInternalSelfClose = Boolean(c && isInternalSelfCloseCase(c));
+  const isHardTerminal = Boolean(c && isClosedCaseStatus(c.status));
+  const waitingVerifyDays = c ? getWaitingVerificationDays(c, todayStr) : null;
   const isTerminal = isHardTerminal || isInternalSelfClose;
   const isEngineerRole = getRole() === "engineer";
   const canEngineerEdit = !isEngineerRole || c?.responsible_engineer_id === getActor();
@@ -579,6 +573,7 @@ export function useCaseDetail(id: string | undefined) {
     activeBlockers,
     returnDecision,
     dueDiffDays,
+    waitingVerifyDays,
     daysSinceReported,
     isInternalSelfClose,
     isHardTerminal,

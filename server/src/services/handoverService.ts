@@ -1,5 +1,6 @@
 import { db } from "../db.js";
 import { audit, taipeiToday, ts } from "../lib/activity.js";
+import { isClosedCaseStatus } from "../lib/caseStatuses.js";
 import { updateCaseStatus } from "./caseStatus.js";
 
 export class HandoverError extends Error {
@@ -25,8 +26,6 @@ interface HandoverRow {
   name: string;
   status: string;
 }
-
-const NON_HANDOVER_STATUSES = new Set(["externally_closed", "merged", "voided"]);
 
 export function getHandoverCandidates(locationIds: string[]) {
   const ids = [...new Set(locationIds.filter(Boolean))];
@@ -261,7 +260,7 @@ function addCasesInsideTx(handover: HandoverRow, rawCaseIds: string[], actor: st
     const row = existingMap.get(id);
     let reason: string | null = null;
     if (!c) reason = "案件不存在";
-    else if (NON_HANDOVER_STATUSES.has(c.status)) reason = "案件已結案、合併或作廢，不納入點交";
+    else if (isClosedCaseStatus(c.status)) reason = "案件已結案、合併或作廢，不納入點交";
     else if (occupiedMap.has(id)) reason = `已在預定批次「${occupiedMap.get(id)}」中`;
     else if (row && !row.removed_at) reason = "已在此批次中";
     if (reason) rejected.push({ case_id: id, case_no: c?.case_no ?? null, reason });

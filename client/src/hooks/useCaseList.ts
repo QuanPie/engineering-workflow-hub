@@ -4,6 +4,7 @@ import { listCases, listContractors, listHandovers } from "../api";
 import type { Case, HandoverSummary } from "../types";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 import { taipeiToday } from "../utils/date";
+import { isCaseOverdue } from "../constants/caseStatuses";
 
 export const STATUS_META: Record<string, { label: string; icon: string; badge: string }> = {
   pending_triage: { label: "待確認", icon: "hourglass_top", badge: "bg-surface-muted text-ink-muted border border-border" },
@@ -190,10 +191,7 @@ export function useCaseList() {
     if (engineer) rows = rows.filter((c) => c.responsible_engineer_id === engineer);
     if (emergencyOnly) rows = rows.filter((c) => c.is_emergency === 1 || c.priority === "急" || c.priority === "urgent");
     if (overdueOnly) {
-      rows = rows.filter(
-        (c) => c.due_date && String(c.due_date).slice(0, 10) < today &&
-          c.status !== "externally_closed" && c.status !== "merged" && c.status !== "voided",
-      );
+      rows = rows.filter((c) => isCaseOverdue(c, today));
     }
     if (blockedOnly) rows = rows.filter((c) => (c.active_blocker_count ?? 0) > 0);
     if (unclassifiedOnly) rows = rows.filter((c) => !c.trade_id && !c.symptom_id);

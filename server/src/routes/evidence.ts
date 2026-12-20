@@ -7,6 +7,7 @@ import { actorFromRequest, requireActor } from "../auth.js";
 import { canExternalAccessCase } from "../services/handoverService.js";
 import { UPLOAD_DIR } from "../config.js";
 import { audit, ts } from "../lib/activity.js";
+import { isClosedCaseStatus } from "../lib/caseStatuses.js";
 
 export const router = Router();
 
@@ -99,9 +100,9 @@ router.post("/upload", requireActor, upload.single("file"), (req, res) => {
     removeFileQuietly(f.path);
     return res.status(404).json({ error: "not_found", message: "case not found" });
   }
-  if (c.status === "externally_closed" || c.status === "merged") {
+  if (isClosedCaseStatus(c.status)) {
     removeFileQuietly(f.path);
-    return res.status(409).json({ error: "case_locked", message: "已外部結案或合併，不可上傳照片" });
+    return res.status(409).json({ error: "case_locked", message: "案件已結案、合併或作廢，不可上傳照片" });
   }
 
   const content = readFileSync(f.path);
@@ -188,8 +189,8 @@ router.patch("/:id/link", requireActor, (req, res) => {
 
   const c = db.prepare("SELECT status FROM cases WHERE id = ?").get(caseId) as { status: string } | undefined;
   if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
-  if (c.status === "externally_closed" || c.status === "merged") {
-    return res.status(409).json({ error: "case_locked", message: "已外部結案或合併，不可修改照片" });
+  if (isClosedCaseStatus(c.status)) {
+    return res.status(409).json({ error: "case_locked", message: "案件已結案、合併或作廢，不可修改照片" });
   }
 
   const link = db

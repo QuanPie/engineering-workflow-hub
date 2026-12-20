@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS cases (
   description TEXT NOT NULL DEFAULT '',
   improvement_method TEXT,
   remark TEXT,
-  status TEXT NOT NULL DEFAULT 'new',
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('pending_triage','new','returned_triage','processing','submitted','internally_closed','externally_closed','merged','voided')),
   source_batch_id TEXT,
   external_ref TEXT,
   location_detail TEXT,

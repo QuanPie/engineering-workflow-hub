@@ -7,25 +7,30 @@ import { WorkflowPipelineStepper, type PipelineStage } from "../components/Workf
 import { FloorplanOverview, type FloorplanZone } from "../components/FloorplanOverviewWidget";
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n";
+import { isInternalSelfCloseCase } from "../constants/caseStatuses";
 
 const STATUS_LABEL: Record<string, string> = {
   pending_triage: "待確認",
   new: "新建立",
+  returned_triage: "簽核退回（待補件）",
   processing: "處理中",
   submitted: "待內部驗證",
   internally_closed: "內部結案",
   externally_closed: "外部結案",
   merged: "已合併",
+  voided: "已作廢",
 };
 
 const STATUS_DOT: Record<string, string> = {
   pending_triage: "bg-ink-muted",
   new: "bg-primary",
+  returned_triage: "bg-danger",
   processing: "bg-warning",
   submitted: "bg-primary",
   internally_closed: "bg-success",
   externally_closed: "bg-success",
   merged: "bg-ink-muted",
+  voided: "bg-ink-muted",
 };
 
 export default function Dashboard() {
@@ -62,10 +67,10 @@ export default function Dashboard() {
   }, []);
 
   const trendData = useMemo(() => {
-    const activeCases = cases.filter((c) => c.status !== "merged");
+    const activeCases = cases.filter((c) => c.status !== "merged" && c.status !== "voided");
     const total = activeCases.length;
     const completed = activeCases.filter(
-      (c) => c.status === "internally_closed" || c.status === "externally_closed",
+      (c) => c.status === "externally_closed" || isInternalSelfCloseCase(c),
     ).length;
     const completionRate = total > 0 ? Math.round((completed / total) * 1000) / 10 : 0;
 
@@ -91,7 +96,12 @@ export default function Dashboard() {
         const wk = toWeekKey(String(c.reported_at));
         if (wk) ensure(wk).created += 1;
       }
-      const closedDate = c.externally_closed_at ?? c.internally_closed_at;
+      const closedDate =
+        c.status === "externally_closed"
+          ? (c.externally_closed_at ?? c.internally_closed_at)
+          : isInternalSelfCloseCase(c)
+            ? c.internally_closed_at
+            : null;
       if (closedDate) {
         const wk = toWeekKey(String(closedDate));
         if (wk) ensure(wk).closed += 1;
@@ -252,11 +262,11 @@ export default function Dashboard() {
   ];
 
   const maxLoad = Math.max(...engineer_load.map((e) => e.open_count), 1);
-  const statusOrder = ["pending_triage", "new", "processing", "submitted", "internally_closed", "externally_closed", "merged"];
+  const statusOrder = ["pending_triage", "new", "returned_triage", "processing", "submitted", "internally_closed", "externally_closed", "merged", "voided"];
   const statusMap = open.all_by_status ?? open.by_status;
 
   const pipelineStages: PipelineStage[] = [
-    { key: "new", label: t("dash.pipe.dispatch"), owner: t("dash.owner.pm"), count: cases.filter((c) => c.status === "new").length },
+    { key: "new", label: t("dash.pipe.dispatch"), owner: t("dash.owner.pm"), count: cases.filter((c) => c.status === "new" || c.status === "pending_triage" || c.status === "returned_triage").length },
     {
       key: "processing",
       label: t("dash.pipe.fix"),
@@ -270,7 +280,11 @@ export default function Dashboard() {
   ];
 
   const pipelineFilteredCases = activePipeline
-    ? cases.filter((c) => c.status === activePipeline)
+    ? cases.filter((c) =>
+        activePipeline === "new"
+          ? c.status === "new" || c.status === "pending_triage" || c.status === "returned_triage"
+          : c.status === activePipeline,
+      )
     : [];
 
   const floorplanZones: FloorplanZone[] = [

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db } from "../db.js";
 import { actorFromRequest, requireActor, requireRoles } from "../auth.js";
 import { ts } from "../lib/activity.js";
+import { OPEN_STATUSES_SQL } from "../lib/caseStatuses.js";
 import { sendEmail } from "../services/notifier.js";
 
 export const router = Router();
@@ -114,7 +115,7 @@ router.post("/user-channels", requireActor, (req, res) => {
 // POST /api/notifications/digest — 產生每日彙整（MVP stub：查詢待辦並產生通知記錄）
 router.post("/digest", requireActor, (req, res) => {
   const userId = actorFromRequest(req)!.actor;
-  const open = db.prepare(`SELECT * FROM cases WHERE status IN ('new','processing','submitted','internally_closed')`).all() as Array<{ id: string; due_date: string | null; status: string; case_no: string }>;
+  const open = db.prepare(`SELECT * FROM cases WHERE status IN (${OPEN_STATUSES_SQL})`).all() as Array<{ id: string; due_date: string | null; status: string; case_no: string }>;
   const actionable = open.filter((c) => c.status === "submitted" || c.status === "processing");
   const notifications = actionable.map((c) => ({
     user_id: userId,

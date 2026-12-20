@@ -10,13 +10,17 @@ import {
   taipeiToday,
   ts,
 } from "../lib/activity.js";
+import {
+  CLOSED_STATUSES_SQL,
+  OVERDUE_ELIGIBLE_STATUSES_SQL,
+  isClosedCaseStatus,
+  isValidInitialCaseStatus,
+} from "../lib/caseStatuses.js";
 import { updateCaseStatus } from "./caseStatus.js";
 import {
   canExternalAccessCase,
   removeCaseFromPlannedHandovers,
 } from "./handoverService.js";
-
-const TERMINAL = new Set(["externally_closed", "merged", "voided"]);
 
 const STATUS_LABEL_SET: Record<string, string> = {
   new: "新案件",
@@ -436,18 +440,18 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
 
   if (tab === "overdue") {
     where.push("due_date IS NOT NULL AND substr(due_date, 1, 10) < ?");
-    where.push("status NOT IN ('externally_closed','merged')");
+    where.push(`status IN (${OVERDUE_ELIGIBLE_STATUSES_SQL})`);
     params.push(today);
   } else if (tab === "today") {
     where.push("substr(due_date, 1, 10) = ?");
-    where.push("status NOT IN ('externally_closed','merged')");
+    where.push(`status NOT IN (${CLOSED_STATUSES_SQL})`);
     params.push(today);
   } else if (tab === "returned") {
     where.push(`id IN (SELECT case_id FROM case_decisions WHERE decision = 'return') AND status = 'processing'`);
   } else if (tab === "stale") {
     where.push("status IN ('processing','submitted')");
   } else if (tab === "open") {
-    where.push("status NOT IN ('externally_closed','merged')");
+    where.push(`status NOT IN (${CLOSED_STATUSES_SQL})`);
   }
 
   const parsedLimit = query.limit !== undefined && query.limit !== "" ? Number(query.limit) : NaN;
@@ -544,6 +548,9 @@ export function createCase(body: CreateCaseInput, creator: ActorInfo | null): Ca
   const caseNo = c.case_no ? String(c.case_no).trim() : generateCaseNo(c);
   const now = ts();
   const initialStatus = c.status ?? "new";
+  if (!isValidInitialCaseStatus(initialStatus)) {
+    throw new CaseServiceError(422, "validation_failed", `不合法的初始案件狀態: ${initialStatus}`);
+  }
 
   return withTx(() => {
     db.prepare(
@@ -728,7 +735,7 @@ export function exportCase(id: string) {
 export function patchCase(id: string, p: PatchCaseInput, actor: string): CaseRow {
   const c = getCaseOrThrow(id);
   const isVisibilityOnly = p.visibility !== undefined && Object.keys(p).every((k) => k === "visibility");
-  if (TERMINAL.has(c.status) && !isVisibilityOnly) {
+  if (isClosedCaseStatus(c.status) && !isVisibilityOnly) {
     throw new CaseServiceError(409, "case_locked", "已外部結案或合併，不可修改");
   }
   if (!actorCanEditCase(actor, c)) {
@@ -952,7 +959,7 @@ export function returnCase(id: string, p: ReturnCaseInput, actor: string) {
 
 export function mergeCase(id: string, p: MergeCaseInput, actorId: string) {
   const c = getCaseOrThrow(id);
-  if (TERMINAL.has(c.status)) {
+  if (isClosedCaseStatus(c.status)) {
     throw new CaseServiceError(409, "case_locked", "已外部結案或合併");
   }
   const dupId = p.duplicate_of_case_id;
@@ -972,7 +979,7 @@ export function mergeCase(id: string, p: MergeCaseInput, actorId: string) {
 
 export function addCaseUpdate(id: string, p: AddUpdateInput, updActor: string) {
   const c = getCaseOrThrow(id);
-  if (TERMINAL.has(c.status)) {
+  if (isClosedCaseStatus(c.status)) {
     throw new CaseServiceError(409, "case_locked", "已外部結案或合併，不可新增進度");
   }
   if (!actorCanEditCase(updActor, c)) {
@@ -1048,7 +1055,7 @@ export function endCaseBlocker(id: string, bid: string, blkEndActor: string) {
 
 export function linkCaseEvidence(id: string, p: EvidenceLinkInput, evActor: string) {
   const c = getCaseOrThrow(id);
-  if (TERMINAL.has(c.status)) {
+  if (isClosedCaseStatus(c.status)) {
     throw new CaseServiceError(409, "case_locked", "已外部結案或合併");
   }
   if (!actorCanEditCase(evActor, c)) {
