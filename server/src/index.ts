@@ -16,6 +16,7 @@ import { router as contractorsRouter } from "./routes/contractors.js";
 import { router as usersRouter } from "./routes/users.js";
 import { router as feedbacksRouter } from "./routes/feedbacks.js";
 import { ensureSeedUsers } from "./services/userService.js";
+import { idempotencyGuard } from "./lib/idempotency.js";
 
 export function createApp(): Express {
   const app = express();
@@ -31,6 +32,7 @@ export function createApp(): Express {
     next();
   });
   app.use("/api", rateLimit(Number(process.env.API_RATE_LIMIT ?? 300), 60_000));
+  app.use("/api", idempotencyGuard());
 
   if (!existsSync(UPLOAD_DIR)) mkdirSync(UPLOAD_DIR, { recursive: true });
 

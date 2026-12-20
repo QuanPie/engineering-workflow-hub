@@ -5,6 +5,7 @@ import { CaseActionCard } from "../components/CaseActionCard";
 import { CaseAuditTimeline } from "../components/CaseAuditTimeline";
 import { CaseDetailModals } from "../components/CaseDetailModals";
 import { CaseHeaderBar } from "../components/CaseHeaderBar";
+import { ErrorState, LoadingState } from "../components/PageState";
 import { CaseInfoCard } from "../components/CaseInfoCard";
 import { CaseMobileActionBar } from "../components/CaseMobileActionBar";
 import { CasePhotosSection } from "../components/CasePhotosSection";
@@ -21,14 +22,10 @@ export default function CaseDetail() {
   const c = vm.c;
 
   if (vm.error && !c) {
-    return (
-      <div className="p-6 bg-danger-bg border border-danger/30 text-danger rounded-xl">
-        載入失敗：{vm.error}
-      </div>
-    );
+    return <ErrorState message={vm.error} onRetry={vm.load} />;
   }
   if (!c) {
-    return <div className="p-6 text-ink-muted">載入中...</div>;
+    return <LoadingState />;
   }
 
   return (

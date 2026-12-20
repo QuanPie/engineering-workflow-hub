@@ -2,7 +2,7 @@
 
 此目錄集中管理專案的 Markdown 文件。檔名建議使用 `YYYY-MM-DD-主題.md`，並在文件開頭標示版本、狀態與最後更新日期。
 
-規格以 `docs/03-specifications/engineering-workflow-spec-v0.4.md` 為準。
+本系統以 `docs/03-specifications/engineering-workflow-spec-v0.4.md` 為唯一正式規格書（PostgreSQL Schema 文件若日後納入僅作目標遷移參考，不覆蓋現行規格）。
 
 | 目錄 | 用途 |
 | --- | --- |
