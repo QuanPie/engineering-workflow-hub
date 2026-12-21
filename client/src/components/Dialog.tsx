@@ -144,9 +144,9 @@ export function Dialog({
 
   // Default viewport cap for panels; callers may opt out with their own
   // max-h-* / h-dvh / overflow-* utilities (e.g. full-screen annotator).
-  const panelHasHeight = /\b(?:max-h-|h-dvh|h-screen|h-\[[^\]]*d?vh\])/.test(panelClassName ?? "");
+  const panelHasHeight = /\b(?:max-h-|h-dvh|h-screen|h-full|h-\[[^\]]*d?vh\])/.test(panelClassName ?? "");
   const panelHasOverflow = /\boverflow-(?:y-auto|auto|hidden|scroll|y-scroll)\b/.test(panelClassName ?? "");
-  const heightClass = panelClassName && !panelHasHeight ? "max-h-[85dvh]" : "";
+  const heightClass = panelClassName && !panelHasHeight && variant !== "drawer-right" ? "max-h-[85dvh]" : "";
   const overflowClass = panelClassName && !panelHasOverflow ? "overflow-y-auto" : "";
 
   const dialogNode = (

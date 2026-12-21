@@ -283,8 +283,8 @@ export default function LocationSync() {
           <h2 className="text-base font-bold text-ink">新增正式區域（圖面有、系統尚未建檔）</h2>
           <span className="text-xs text-ink-muted">限工程主管 / 管理員</span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
-          <div>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-2">
             <label className="block text-xs font-medium text-ink-muted mb-1">區域編號 *</label>
             <input
               type="text"
@@ -294,7 +294,7 @@ export default function LocationSync() {
               className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm font-mono uppercase focus:border-primary focus:outline-none"
             />
           </div>
-          <div className="md:col-span-2">
+          <div className="md:col-span-3">
             <label className="block text-xs font-medium text-ink-muted mb-1">區域名稱 *</label>
             <input
               type="text"
@@ -304,7 +304,7 @@ export default function LocationSync() {
               className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
             />
           </div>
-          <div className="md:col-span-2">
+          <div className="md:col-span-3">
             <label className="block text-xs font-medium text-ink-muted mb-1">別稱（選填，逗號分隔）</label>
             <input
               type="text"
@@ -314,8 +314,8 @@ export default function LocationSync() {
               className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
             />
           </div>
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="flex-1 min-w-[140px]">
+          <div className="md:col-span-4 flex flex-wrap lg:flex-nowrap items-end gap-2">
+            <div className="flex-1 min-w-[130px]">
               <label className="block text-xs font-medium text-ink-muted mb-1">類型</label>
               <StitchSelect
                 ariaLabel="類型"
@@ -331,7 +331,7 @@ export default function LocationSync() {
             <button
               type="submit"
               disabled={creating}
-              className="min-h-[40px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 whitespace-nowrap"
+              className="min-h-[40px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               {creating ? "建立中..." : "＋ 新增區域"}
             </button>

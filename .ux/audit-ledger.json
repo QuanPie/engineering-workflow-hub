@@ -1,7 +1,7 @@
 {
   "rubricVersion": "8.6",
   "skillVersion": "8.6.0",
-  "updatedAt": "2026-12-21T14:06:43.578Z",
+  "updatedAt": "2026-12-21T14:23:02.666Z",
   "entries": {
     "client/src/components/CaseAuditTimeline.tsx": {
       "fileHash": "31086f92f408",
@@ -147,17 +147,17 @@
       "judgeVerifiedAt": "2026-12-21T06:35:57.390Z"
     },
     "client/src/pages/LocationSync.tsx": {
-      "fileHash": "6d3bf2e0ed2f",
+      "fileHash": "2580d4ecb273",
       "status": "PASS_WITH_EXCEPTION",
       "rubricVersion": "8.6",
       "notes": "PASS: 17 files reviewed against R1-R6, 0 hotspots",
       "exceptionReason": "CROSS_FILE_ENTITY_CARD_DRIFT",
       "initialSeenHash": "e743c05bcce8",
       "modifiedInSession": true,
-      "updatedAt": "2026-12-21T14:06:43.578Z",
-      "judgeHash": "6d3bf2e0ed2f",
+      "updatedAt": "2026-12-21T14:23:02.666Z",
+      "judgeHash": "2580d4ecb273",
       "judgeNotes": "Independent Final Judge PASS",
-      "judgeVerifiedAt": "2026-12-21T14:06:43.578Z"
+      "judgeVerifiedAt": "2026-12-21T14:23:02.666Z"
     },
     "client/src/pages/QuickReport.tsx": {
       "fileHash": "bb8b964e1a44",
@@ -439,17 +439,17 @@
       "updatedAt": "2026-12-21T07:14:09.060Z"
     },
     "client/src/components/Dialog.tsx": {
-      "fileHash": "6d54316464bf",
+      "fileHash": "78c67900c281",
       "status": "PASS",
       "rubricVersion": "8.6",
       "notes": "PASS: 17 files reviewed against R1-R6, 0 hotspots",
       "exceptionReason": "P0+P1+P2 complete: scanner now reports only 6 heuristic CROSS_FILE_ENTITY_CARD_DRIFT prop-name false positives (markup centralized in EntityCard/EntityRow); all mechanical R2/R4/R5/R6 findings cleared",
       "initialSeenHash": "ed44539b1049",
       "modifiedInSession": true,
-      "updatedAt": "2026-12-21T09:19:22.941Z",
-      "judgeHash": "6d54316464bf",
-      "judgeNotes": "PASS: 17 files reviewed against R1-R6, 0 hotspots",
-      "judgeVerifiedAt": "2026-12-21T09:19:22.941Z"
+      "updatedAt": "2026-12-21T14:14:01.108Z",
+      "judgeHash": "78c67900c281",
+      "judgeNotes": "Independent Final Judge PASS",
+      "judgeVerifiedAt": "2026-12-21T14:14:01.108Z"
     },
     "client/src/components/FeedbackModal.tsx": {
       "fileHash": "f436960be821",
