@@ -1,7 +1,7 @@
 {
   "rubricVersion": "8.6",
   "skillVersion": "8.6.0",
-  "updatedAt": "2026-12-21T07:14:09.063Z",
+  "updatedAt": "2026-12-21T08:40:42.283Z",
   "entries": {
     "client/src/components/CaseAuditTimeline.tsx": {
       "fileHash": "31086f92f408",
@@ -147,17 +147,17 @@
       "judgeVerifiedAt": "2026-12-21T06:35:57.390Z"
     },
     "client/src/pages/LocationSync.tsx": {
-      "fileHash": "c0191646782b",
+      "fileHash": "4eed9777ee14",
       "status": "PASS_WITH_EXCEPTION",
       "rubricVersion": "8.6",
-      "notes": "Independent git-diff review PASS: 16 files reviewed, P0 R1/R6 fixes verified, no regressions found",
-      "exceptionReason": "P0+P1+P2 complete: scanner now reports only 6 heuristic CROSS_FILE_ENTITY_CARD_DRIFT prop-name false positives (markup centralized in EntityCard/EntityRow); all mechanical R2/R4/R5/R6 findings cleared",
+      "notes": "PASS: 3 modified files reviewed against R1-R6, no regressions",
+      "exceptionReason": "Table row uses shared EntityIdBadge; CROSS_FILE_ENTITY_CARD_DRIFT is a prop-name heuristic false positive",
       "initialSeenHash": "e743c05bcce8",
       "modifiedInSession": true,
-      "updatedAt": "2026-12-21T07:14:09.060Z",
-      "judgeHash": "e743c05bcce8",
-      "judgeNotes": "Independent git-diff review PASS: 16 files reviewed, P0 R1/R6 fixes verified, no regressions found",
-      "judgeVerifiedAt": "2026-12-21T06:35:57.390Z"
+      "updatedAt": "2026-12-21T08:34:30.352Z",
+      "judgeHash": "4eed9777ee14",
+      "judgeNotes": "PASS: 3 modified files reviewed against R1-R6, no regressions",
+      "judgeVerifiedAt": "2026-12-21T08:34:30.352Z"
     },
     "client/src/pages/QuickReport.tsx": {
       "fileHash": "eefbdb6a5757",
@@ -186,14 +186,14 @@
       "judgeVerifiedAt": "2026-12-21T06:35:57.390Z"
     },
     "client/src/pages/SubmitVerification.tsx": {
-      "fileHash": "aa71f94ee592",
-      "status": "PASS_WITH_EXCEPTION",
+      "fileHash": "4005ac0ae79f",
+      "status": "PASS",
       "rubricVersion": "8.6",
-      "notes": "Independent git-diff review PASS: 16 files reviewed, P0 R1/R6 fixes verified, no regressions found",
+      "notes": "Mode B R1-R6 verified",
       "exceptionReason": "P0+P1+P2 complete: scanner now reports only 6 heuristic CROSS_FILE_ENTITY_CARD_DRIFT prop-name false positives (markup centralized in EntityCard/EntityRow); all mechanical R2/R4/R5/R6 findings cleared",
       "initialSeenHash": "4e66b954d9dd",
       "modifiedInSession": true,
-      "updatedAt": "2026-12-21T07:14:09.060Z",
+      "updatedAt": "2026-12-21T08:14:24.847Z",
       "judgeHash": "4e66b954d9dd",
       "judgeNotes": "Independent git-diff review PASS: 16 files reviewed, P0 R1/R6 fixes verified, no regressions found",
       "judgeVerifiedAt": "2026-12-21T06:35:57.390Z"
@@ -650,6 +650,174 @@
       "initialSeenHash": "40e75b55289d",
       "modifiedInSession": true,
       "updatedAt": "2026-12-21T07:14:09.060Z"
+    },
+    "client/src/App.tsx": {
+      "fileHash": "a0b7f5d6b8f7",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "a0b7f5d6b8f7",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/i18n.tsx": {
+      "fileHash": "e8d197cea17d",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "e8d197cea17d",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/AlertToast.tsx": {
+      "fileHash": "32b0d4a51b19",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "32b0d4a51b19",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/AppMobileNav.tsx": {
+      "fileHash": "fbef3213efe0",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Removed /map from nav; R1-R6 verified",
+      "initialSeenHash": "bc32f841872c",
+      "updatedAt": "2026-12-21T08:40:42.283Z",
+      "modifiedInSession": true,
+      "judgeHash": "a7de3f2c39fa",
+      "judgeNotes": "PASS: 3 modified files reviewed against R1-R6, no regressions",
+      "judgeVerifiedAt": "2026-12-21T08:34:30.352Z"
+    },
+    "client/src/components/AppSidebar.tsx": {
+      "fileHash": "5d7037b0f441",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Removed /map from nav; R1-R6 verified",
+      "initialSeenHash": "297d26ac59aa",
+      "updatedAt": "2026-12-21T08:40:42.283Z",
+      "modifiedInSession": true,
+      "judgeHash": "a0bc9bd5b866",
+      "judgeNotes": "PASS: 3 modified files reviewed against R1-R6, no regressions",
+      "judgeVerifiedAt": "2026-12-21T08:34:30.352Z"
+    },
+    "client/src/components/PageState.tsx": {
+      "fileHash": "5f3a938d70fe",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "5f3a938d70fe",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/EvidenceImage.tsx": {
+      "fileHash": "0d2cdb06ce50",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "0d2cdb06ce50",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/AdminPermissionsTab.tsx": {
+      "fileHash": "6b16a96a8912",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "6b16a96a8912",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/CaseActionCard.tsx": {
+      "fileHash": "5d95ae082af4",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "5d95ae082af4",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/CaseDetailModals.tsx": {
+      "fileHash": "0b790519aaac",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "0b790519aaac",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/CaseListTable.tsx": {
+      "fileHash": "7da3427771c9",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "7da3427771c9",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/CaseMobileActionBar.tsx": {
+      "fileHash": "4381e1123b0e",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "4381e1123b0e",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/FloorplanOverviewWidget.tsx": {
+      "fileHash": "6198e2f80b91",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "6198e2f80b91",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/components/handover/HandoverBatchBanner.tsx": {
+      "fileHash": "6652fac85622",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "6652fac85622",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/pages/CaseDetail.tsx": {
+      "fileHash": "72fb8b168478",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "72fb8b168478",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/pages/CaseList.tsx": {
+      "fileHash": "669ce788f5ec",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "669ce788f5ec",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/pages/EngineerDashboard.tsx": {
+      "fileHash": "1eaf6868550c",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "1eaf6868550c",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/pages/ExperimentalAiDispatch.tsx": {
+      "fileHash": "b1091863ca6e",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "b1091863ca6e",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/pages/ExperimentalMcpLlm.tsx": {
+      "fileHash": "634fac508117",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "634fac508117",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
+    },
+    "client/src/pages/FloorplanOverview.tsx": {
+      "fileHash": "7dfd6ef76e07",
+      "status": "PASS",
+      "rubricVersion": "8.6",
+      "notes": "Mode B R1-R6 verified",
+      "initialSeenHash": "7dfd6ef76e07",
+      "updatedAt": "2026-12-21T08:14:24.847Z"
     }
   }
 }

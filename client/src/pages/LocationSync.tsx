@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import { attachCaseLocation, createLocation, deleteLocation, listCases, listLocations, updateLocation } from "../api";
 import type { Case, LocationItem } from "../types";
 import { AlertToast } from "../components/AlertToast";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Dialog } from "../components/Dialog";
 import { StitchSelect } from "../components/StitchSelect";
 import { EntityIdBadge } from "../components/entity/EntityIdBadge";
 import { EntityRow } from "../components/entity/EntityRow";
+import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 
 export default function LocationSync() {
@@ -22,6 +24,14 @@ export default function LocationSync() {
   const [newAliases, setNewAliases] = useState("");
   const [newType, setNewType] = useState<"space" | "area">("space");
   const [creating, setCreating] = useState(false);
+  const hasUnsavedCreateForm = Boolean(newCode.trim() || newName.trim() || newAliases.trim());
+  useDirtyExitGuard(hasUnsavedCreateForm && !creating);
+  const [pendingCreate, setPendingCreate] = useState<{
+    code: string;
+    name: string;
+    aliases: string;
+    location_type: "space" | "area";
+  } | null>(null);
 
   // 編輯正式區域 Modal
   const [editLoc, setEditLoc] = useState<LocationItem | null>(null);
@@ -67,7 +77,7 @@ export default function LocationSync() {
     loadAll();
   }, []);
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (creating) return;
     const code = newCode.trim().toUpperCase();
@@ -76,26 +86,39 @@ export default function LocationSync() {
       setError("請填寫區域編號與區域名稱");
       return;
     }
-    if (!window.confirm(`確定要新增正式區域「${code} ${name}」嗎？`)) return;
+    setError(null);
+    setPendingCreate({
+      code,
+      name,
+      aliases: newAliases.trim(),
+      location_type: newType,
+    });
+  };
+
+  const executeCreate = async () => {
+    if (!pendingCreate || creating) return;
+    const target = pendingCreate;
     setCreating(true);
     setError(null);
     try {
       await createLocation({
         project_id: "t_demo",
-        drawing_code: code,
-        name,
-        aliases: newAliases.trim(),
-        location_type: newType,
+        drawing_code: target.code,
+        name: target.name,
+        aliases: target.aliases,
+        location_type: target.location_type,
       });
-      setToast({ title: "新增區域成功", message: `已新增正式區域：${code} ${name}`, tone: "success" });
+      setToast({ title: "新增區域成功", message: `已新增正式區域：${target.code} ${target.name}`, tone: "success" });
       setNewCode("");
       setNewName("");
       setNewAliases("");
+      setPendingCreate(null);
       await loadAll();
     } catch (err) {
       const m = (err as Error)?.message ?? String(err);
       setError(m);
       setToast({ title: "新增區域失敗", message: m, tone: "error" });
+      setPendingCreate(null);
     } finally {
       setCreating(false);
     }
@@ -654,6 +677,21 @@ export default function LocationSync() {
           </>
         )}
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(pendingCreate)}
+        title="確認新增正式區域"
+        description={
+          pendingCreate
+            ? `確定要新增正式區域「${pendingCreate.code} ${pendingCreate.name}」嗎？`
+            : ""
+        }
+        confirmLabel={creating ? "建立中..." : "確認新增"}
+        onCancel={() => !creating && setPendingCreate(null)}
+        onConfirm={() => {
+          void executeCreate();
+        }}
+      />
     </div>
   );
 }

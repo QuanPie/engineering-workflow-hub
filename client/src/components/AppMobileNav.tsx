@@ -47,8 +47,7 @@ export function MobileBottomNav({
     if (!item.roles.includes(role)) return false;
     if (isExternalUser() && !item.externalOk) return false;
     if (item.to === "/handovers") return false;
-    if (role === "pm" && item.to === "/map") return false;
-    if (role === "admin" && (item.to === "/map" || item.to === "/report")) return false;
+    if (role === "admin" && item.to === "/report") return false;
     return true;
   }).slice(0, 3);
 
@@ -119,6 +118,10 @@ export function MobileBottomNav({
               <span className="material-symbols-outlined text-[20px] text-primary">admin_panel_settings</span>
               <span>頁面與操作權限</span>
             </Link>
+            <Link to="/admin/locations" onClick={() => setAdminMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+              <span className="material-symbols-outlined text-[20px] text-primary">location_on</span>
+              <span>區域主檔與位置管理</span>
+            </Link>
             <Link to="/admin/contractors" onClick={() => setAdminMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
               <span className="material-symbols-outlined text-[20px] text-primary">engineering</span>
               <span>承包商管理與維護</span>
@@ -136,16 +139,14 @@ export function MobileBottomNav({
       >
             <div className="text-xs font-semibold text-ink-muted px-2 pb-1">其他功能</div>
             {(role === "pm" || role === "admin") && (
-              <Link to="/handovers" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
-                <span className="material-symbols-outlined text-[20px] text-primary">inventory_2</span>
-                <span>{t("nav.handovers")}</span>
-              </Link>
-            )}
-            {role === "pm" && (
               <>
-                <Link to="/map" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
-                  <span className="material-symbols-outlined text-[20px] text-primary">map</span>
-                  <span>平面圖總覽</span>
+                <Link to="/handovers" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                  <span className="material-symbols-outlined text-[20px] text-primary">inventory_2</span>
+                  <span>{t("nav.handovers")}</span>
+                </Link>
+                <Link to="/admin/locations" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                  <span className="material-symbols-outlined text-[20px] text-primary">location_on</span>
+                  <span>區域主檔與位置管理</span>
                 </Link>
                 <Link to="/admin/contractors" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
                   <span className="material-symbols-outlined text-[20px] text-primary">engineering</span>
@@ -155,13 +156,17 @@ export function MobileBottomNav({
             )}
             {role === "admin" && (
               <>
+                <Link to="/admin/users" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                  <span className="material-symbols-outlined text-[20px] text-primary">group</span>
+                  <span>使用者與帳號管理</span>
+                </Link>
+                <Link to="/admin/permissions" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                  <span className="material-symbols-outlined text-[20px] text-primary">admin_panel_settings</span>
+                  <span>頁面與操作權限</span>
+                </Link>
                 <Link to="/admin/areas" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
                   <span className="material-symbols-outlined text-[20px] text-primary">science</span>
                   <span>{t("experimental.badge")}：{t("nav.adminAreas")}</span>
-                </Link>
-                <Link to="/map" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
-                  <span className="material-symbols-outlined text-[20px] text-primary">map</span>
-                  <span>{t("experimental.badge")}：{t("nav.floorplanOverview")}</span>
                 </Link>
                 <Link to="/admin/experimental/mcp-llm" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
                   <span className="material-symbols-outlined text-[20px] text-primary">smart_toy</span>

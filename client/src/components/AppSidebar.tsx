@@ -92,7 +92,6 @@ export function Sidebar({
 
       <nav className="flex-1 space-y-1 overflow-y-auto">
         {visibleItems
-          .filter((item) => !(role === "admin" && item.to === "/map"))
           .map((item) => {
             const active = item.match(loc.pathname);
             if (item.to === "/admin") {
@@ -105,7 +104,10 @@ export function Sidebar({
                       { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
                       { to: "/admin/feedback", label: "意見回報紀錄", icon: "feedback" },
                     ]
-                  : [{ to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" }];
+                  : [
+                      { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
+                      { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
+                    ];
               const isAdminSettingsActive = active && !loc.pathname.startsWith("/admin/areas") && !loc.pathname.startsWith("/admin/experimental");
               return <SidebarAdminDropdown key={item.to} active={isAdminSettingsActive} pathname={loc.pathname} label={t(item.labelKey)} subItems={adminSubItems} />;
             }
@@ -124,13 +126,12 @@ export function Sidebar({
           })}
         {role === "admin" && (
           <SidebarAdminDropdown
-            active={loc.pathname.startsWith("/admin/areas") || loc.pathname.startsWith("/admin/experimental") || loc.pathname.startsWith("/map")}
+            active={loc.pathname.startsWith("/admin/areas") || loc.pathname.startsWith("/admin/experimental")}
             pathname={loc.pathname}
             label={t("nav.experimentalGroup")}
             icon="science"
             subItems={[
               { to: "/admin/areas", label: t("nav.adminAreas"), icon: "architecture" },
-              { to: "/map", label: t("nav.floorplanOverview"), icon: "map" },
               { to: "/admin/experimental/mcp-llm", label: t("nav.experimentalMcpLlm"), icon: "smart_toy" },
               { to: "/admin/experimental/ai-dispatch-assistant", label: t("nav.experimentalAiDispatch"), icon: "auto_awesome" },
             ]}
