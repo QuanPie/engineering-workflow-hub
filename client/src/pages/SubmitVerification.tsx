@@ -6,6 +6,7 @@ import { getToastStackContainer } from "../lib/toastStack";
 import type { CaseDetail } from "../types";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { PhotoUploadModal } from "../components/PhotoUploadModal";
+import { EntityCard } from "../components/entity/EntityCard";
 
 const PHASES: { key: "before" | "during" | "after"; label: string }[] = [
   { key: "before", label: "改善前" },
@@ -126,7 +127,7 @@ export default function SubmitVerification() {
   const canEdit = !isUnauthorizedEngineer && c.status === "processing";
 
   return (
-    <div className="pb-56 md:pb-44 max-w-xl mx-auto space-y-5">
+    <div className="pb-56 md:pb-44 max-w-xl lg:max-w-3xl mx-auto space-y-5">
       {isUnauthorizedEngineer && (
         <div className="bg-warning-bg border border-warning/40 text-warning rounded-xl px-4 py-3 text-sm font-medium">
           僅負責此案件的工程師可補件、調整照片與提交驗證（目前為唯讀檢視）。
@@ -140,7 +141,7 @@ export default function SubmitVerification() {
               {msg && (
                 <div
                   role="status"
-                  className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                  className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
                 >
                   <span className="material-symbols-outlined text-success !text-[20px] shrink-0 mt-0.5">
                     check_circle
@@ -162,7 +163,7 @@ export default function SubmitVerification() {
               {error && (
                 <div
                   role="alert"
-                  className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                  className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
                 >
                   <span className="material-symbols-outlined text-danger !text-[20px] shrink-0 mt-0.5">
                     error
@@ -255,7 +256,7 @@ export default function SubmitVerification() {
                     value={noBeforeReason}
                     onChange={(e) => setNoBeforeReason(e.target.value)}
                     placeholder="例如：緊急事件，當時無法拍攝"
-                    className="w-full h-11 px-3 bg-white border border-[#C3C6D1] rounded-lg text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
+                    className="w-full h-11 px-3 bg-white border border-[#C3C6D1] rounded-lg text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
                   />
                 </div>
               )}
@@ -355,69 +356,68 @@ export default function SubmitVerification() {
         ) : (
           <div className="space-y-3">
             {activeEvidences.map((e, idx) => (
-              <div key={e.id} className="border border-[#C3C6D1] rounded-xl p-3 space-y-3">
-                <div className="relative w-full h-44 rounded-lg overflow-hidden border border-[#C3C6D1] bg-[#EFF4FF]">
-                  <EvidenceImage
-                    evidenceId={e.id}
-                    alt={e.caption ?? e.phase}
-                    className="w-full h-full object-cover"
-                  />
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#121C2A]/75 text-white font-mono-num text-xs">
-                    #{idx + 1}
-                  </span>
-                </div>
-
-                {/* 3 階段 Pill 切換（不再使用原生 select） */}
-                <div className="space-y-1.5">
-                  <span className="block text-xs font-medium text-[#424750]">工程階段</span>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {PHASES.map((p) => {
-                      const active = e.phase === p.key;
-                      return (
-                        <button
-                          key={p.key}
-                          type="button"
-                          disabled={!canEdit}
-                          onClick={() => handlePhaseChange(e.id, p.key)}
-                          className={`h-10 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                            active
-                              ? "bg-[#1E4F8A] text-white border-[#1E4F8A]"
-                              : "bg-white text-[#424750] border-[#C3C6D1] hover:bg-[#EFF4FF]"
-                          }`}
-                        >
-                          {p.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 代表照片切換 ＋ 說明 */}
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <button
-                    type="button"
-                    disabled={!canEdit}
-                    aria-pressed={Boolean(e.is_representative)}
-                    onClick={() => handleRepToggle(e.id, e.is_representative)}
-                    className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                      e.is_representative
-                        ? "border-[#1E4F8A] bg-[#D5E3FF] text-[#124782]"
-                        : "border-[#C3C6D1] bg-white text-[#424750] hover:bg-[#EFF4FF]"
-                    }`}
-                  >
-                    <span
-                      className="material-symbols-outlined !text-[18px]"
-                      style={e.is_representative ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                    >
-                      star
+              <EntityCard
+                key={e.id}
+                gap="relaxed"
+                padding="compact"
+                mediaSlot={
+                  <div className="relative w-full h-44 rounded-lg overflow-hidden border border-[#C3C6D1] bg-[#EFF4FF]">
+                    <EvidenceImage
+                      evidenceId={e.id}
+                      alt={e.caption ?? e.phase}
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#121C2A]/75 text-white font-mono-num text-xs">
+                      #{idx + 1}
                     </span>
-                    <span>{e.is_representative ? "代表照片" : "設為代表"}</span>
-                  </button>
-                  <span className="text-xs text-[#424750] truncate">
-                    {e.caption || "無說明"}
-                  </span>
-                </div>
-              </div>
+                  </div>
+                }
+                titleSlot={
+                  <label className="block space-y-1.5">
+                    <span className="block text-xs font-medium text-[#424750]">工程階段</span>
+                    <select
+                      aria-label="工程階段"
+                      disabled={!canEdit}
+                      value={e.phase}
+                      onChange={(ev) => handlePhaseChange(e.id, ev.target.value as (typeof PHASES)[number]["key"])}
+                      className="w-full h-10 px-3 rounded-lg border border-[#C3C6D1] bg-white text-base md:text-sm font-medium text-[#121C2A] focus:outline-none focus:ring-2 focus:ring-[#1E4F8A]/30 focus:border-[#1E4F8A] disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {PHASES.map((p) => (
+                        <option key={p.key} value={p.key}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                }
+                actionSlot={
+                  /* 代表照片切換 ＋ 說明 */
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      disabled={!canEdit}
+                      aria-pressed={Boolean(e.is_representative)}
+                      onClick={() => handleRepToggle(e.id, e.is_representative)}
+                      className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                        e.is_representative
+                          ? "border-[#1E4F8A] bg-[#D5E3FF] text-[#124782]"
+                          : "border-[#C3C6D1] bg-white text-[#424750] hover:bg-[#EFF4FF]"
+                      }`}
+                    >
+                      <span
+                        className="material-symbols-outlined !text-[18px]"
+                        style={e.is_representative ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                      >
+                        star
+                      </span>
+                      <span>{e.is_representative ? "代表照片" : "設為代表"}</span>
+                    </button>
+                    <span className="text-xs text-[#424750] truncate">
+                      {e.caption || "無說明"}
+                    </span>
+                  </div>
+                }
+              />
             ))}
           </div>
         )}
@@ -432,13 +432,13 @@ export default function SubmitVerification() {
           type="datetime-local"
           value={contractorReportedAt}
           onChange={(e) => setContractorReportedAt(e.target.value)}
-          className="w-full h-12 px-3 bg-white border border-[#C3C6D1] rounded-lg text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
+          className="w-full h-12 px-3 bg-white border border-[#C3C6D1] rounded-lg text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
         />
       </section>
 
       {/* 5. 底部固定送出列（對齊 QuickReport，避開手機底部導覽列與桌面側邊欄） */}
       <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 bg-white/95 backdrop-blur-md border-t border-[#C3C6D1] px-4 py-3 z-30">
-        <div className="max-w-xl mx-auto space-y-1.5">
+        <div className="max-w-xl lg:max-w-3xl mx-auto space-y-1.5">
           {!complete && (
             <p className="text-xs font-medium text-[#BA1A1A] text-center">
               還缺：{missingList.join(" / ")}

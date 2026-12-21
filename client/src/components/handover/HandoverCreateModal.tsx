@@ -94,7 +94,7 @@ export function HandoverCreateModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+      panelClassName="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
     >
       <h3 className="text-lg font-bold text-ink">
         {confirming ? "確認建立點交批次" : "新增點交批次"}
@@ -108,7 +108,7 @@ export function HandoverCreateModal({
               selectedIds={selectedLocationIds}
               onChange={setSelectedLocationIds}
             />
-            <p className="text-[11px] text-ink-muted mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               可不選區域直接建立空批次，後續再從 Case 清單或案件明細加入；若選取區域，將帶入該區「內部結案」且未納入其他批次的候選案件。
             </p>
           </div>
@@ -149,7 +149,7 @@ export function HandoverCreateModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={`留空預設為「${defaultHandoverName}」`}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
           <div>
@@ -160,7 +160,7 @@ export function HandoverCreateModal({
               value={plannedDate}
               onChange={(e) => setPlannedDate(e.target.value)}
               onClick={(e) => e.currentTarget.showPicker?.()}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -187,7 +187,7 @@ export function HandoverCreateModal({
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-ink-muted">點交批次名稱</span>
               {!name.trim() && (
-                <span className="px-2 py-0.5 rounded bg-primary-light text-primary text-[11px] font-semibold">
+                <span className="px-2 py-0.5 rounded bg-primary-light text-primary text-xs font-semibold">
                   自動帶入預設名稱
                 </span>
               )}

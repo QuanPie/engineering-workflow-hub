@@ -69,7 +69,7 @@ export default function AdminSettings({
       {permToast &&
         (() => {
           const toast = (
-            <div role="status" className="pointer-events-auto max-w-sm bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl px-4 py-3 text-sm text-[#121C2A] flex items-center justify-between gap-3">
+            <div role="status" className="pointer-events-auto max-w-sm bg-white/90 backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-[#121C2A] flex items-center justify-between gap-3">
               <span>{permToast}</span>
               <button type="button" onClick={() => setPermToast(null)} className="text-xs text-[#424750] hover:text-[#121C2A]">關閉</button>
             </div>

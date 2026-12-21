@@ -43,7 +43,7 @@ export function CaseInfoCard({
 
   return (
     <>
-      {/* 1. 位置與區域、問題與處置說明、處理資訊（整合卡片） */}
+      {/* 1. 位置與區域、處理資訊、問題與處置說明（整合卡片） */}
       <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-5">
         {/* 位置與區域 */}
         <div className="space-y-3">
@@ -71,6 +71,73 @@ export function CaseInfoCard({
             {c.location_detail && (
               <span className="text-sm text-ink-muted">詳細位置：{c.location_detail}</span>
             )}
+          </div>
+        </div>
+
+        {/* 處理資訊 */}
+        <div className="pt-4 border-t border-border/60 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+              <span className="material-symbols-outlined text-primary text-[20px]">engineering</span>
+              <span>處理資訊</span>
+            </h2>
+            {canEditInfo && (
+              <button
+                type="button"
+                onClick={onEditProcessing}
+                className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+              >
+                <span className="material-symbols-outlined !text-[15px]">edit</span>
+                <span>編輯</span>
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm">
+            <div>
+              <span className="text-xs text-ink-muted block">負責工程師</span>
+              <span className="font-semibold text-ink">{c.responsible_engineer_id ?? "未指派"}</span>
+            </div>
+            <div>
+              <span className="text-xs text-ink-muted block">承攬商</span>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="font-semibold text-ink">{contractorDisplayName}</span>
+                {(contactPhone || c.contractor_party_id) && (
+                  <a
+                    href={`tel:${contactPhone || c.contractor_contact_id || "0900000000"}`}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-primary/40 bg-primary-light/50 text-primary text-xs font-semibold hover:bg-primary-light"
+                  >
+                    <span className="material-symbols-outlined !text-[13px]">call</span>
+                    <span>致電</span>
+                  </a>
+                )}
+              </div>
+            </div>
+            <div>
+              <span className="text-xs text-ink-muted block">承攬負責人 / 聯繫方式</span>
+              <span className="font-semibold text-ink">
+                {contactName}
+                {contactPhone ? ` / ${contactPhone}` : ""}
+              </span>
+            </div>
+            <div>
+              <span className="text-xs text-ink-muted block">預計改善日</span>
+              <span className="font-mono-num font-semibold text-ink">
+                {c.due_date ? String(c.due_date).slice(0, 10) : "—"}
+              </span>
+            </div>
+            <div>
+              <span className="text-xs text-ink-muted block">提交時間</span>
+              <span className="font-mono-num text-ink-muted">
+                {c.submitted_at ? String(c.submitted_at).slice(0, 10) : "—"}
+              </span>
+            </div>
+            <div>
+              <span className="text-xs text-ink-muted block">內部／外部結案</span>
+              <span className="font-mono-num text-ink-muted">
+                {c.internally_closed_at ? String(c.internally_closed_at).slice(0, 10) : "—"} /{" "}
+                {c.externally_closed_at ? String(c.externally_closed_at).slice(0, 10) : "—"}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -137,73 +204,6 @@ export function CaseInfoCard({
               <span className="text-xs text-ink-muted block">優先級</span>
               <span className="font-semibold text-ink">
                 {c.priority === "general" ? "一般" : c.priority === "urgent" ? "急" : c.priority === "low" ? "低" : c.priority}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* 處理資訊 */}
-        <div className="pt-4 border-t border-border/60 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[20px]">engineering</span>
-              <span>處理資訊</span>
-            </h2>
-            {canEditInfo && (
-              <button
-                type="button"
-                onClick={onEditProcessing}
-                className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
-              >
-                <span className="material-symbols-outlined !text-[15px]">edit</span>
-                <span>編輯</span>
-              </button>
-            )}
-          </div>
-          <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm">
-            <div>
-              <span className="text-xs text-ink-muted block">負責工程師</span>
-              <span className="font-semibold text-ink">{c.responsible_engineer_id ?? "未指派"}</span>
-            </div>
-            <div>
-              <span className="text-xs text-ink-muted block">承攬商</span>
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="font-semibold text-ink">{contractorDisplayName}</span>
-                {(contactPhone || c.contractor_party_id) && (
-                  <a
-                    href={`tel:${contactPhone || c.contractor_contact_id || "0900000000"}`}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-primary/40 bg-primary-light/50 text-primary text-[11px] font-semibold hover:bg-primary-light"
-                  >
-                    <span className="material-symbols-outlined !text-[13px]">call</span>
-                    <span>致電</span>
-                  </a>
-                )}
-              </div>
-            </div>
-            <div>
-              <span className="text-xs text-ink-muted block">承攬負責人 / 聯繫方式</span>
-              <span className="font-semibold text-ink">
-                {contactName}
-                {contactPhone ? ` / ${contactPhone}` : ""}
-              </span>
-            </div>
-            <div>
-              <span className="text-xs text-ink-muted block">預計改善日</span>
-              <span className="font-mono-num font-semibold text-ink">
-                {c.due_date ? String(c.due_date).slice(0, 10) : "—"}
-              </span>
-            </div>
-            <div>
-              <span className="text-xs text-ink-muted block">提交時間</span>
-              <span className="font-mono-num text-ink-muted">
-                {c.submitted_at ? String(c.submitted_at).slice(0, 10) : "—"}
-              </span>
-            </div>
-            <div>
-              <span className="text-xs text-ink-muted block">內部／外部結案</span>
-              <span className="font-mono-num text-ink-muted">
-                {c.internally_closed_at ? String(c.internally_closed_at).slice(0, 10) : "—"} /{" "}
-                {c.externally_closed_at ? String(c.externally_closed_at).slice(0, 10) : "—"}
               </span>
             </div>
           </div>

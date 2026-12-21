@@ -1,6 +1,7 @@
 import type { HandoverSummary } from "../types";
 import { STATUS_META, UNASSIGNED_CONTRACTOR } from "../hooks/useCaseList";
 import { StitchSelect } from "./StitchSelect";
+import { EntityRow } from "./entity/EntityRow";
 
 interface CaseListFiltersProps {
   keyword: string;
@@ -54,7 +55,7 @@ export function CaseListFilters(p: CaseListFiltersProps) {
               value={p.keyword}
               onChange={(e) => p.setKeyword(e.target.value)}
               placeholder="搜尋案號、區域、描述或承攬商..."
-              className="h-10 pl-9 pr-8 rounded-lg border border-border bg-surface text-sm text-ink w-full placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="h-10 pl-9 pr-8 rounded-lg border border-border bg-surface text-base md:text-sm text-ink w-full placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
             {p.keyword && (
               <button type="button" onClick={() => p.setKeyword("")} aria-label="清除搜尋" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-ink-muted hover:text-ink">
@@ -122,17 +123,16 @@ export function CaseListFilters(p: CaseListFiltersProps) {
                   { active: p.unclassifiedOnly, toggle: () => p.setUnclassifiedOnly((v) => !v), icon: "category", iconClass: "text-ink-muted", label: "僅未分類" },
                   { active: p.hideExternallyClosed, toggle: () => p.setHideExternallyClosed((v) => !v), icon: "visibility_off", iconClass: "text-ink-muted", label: "隱藏外部結案" },
                 ].map((chip) => (
-                  <button
+                  <EntityRow
                     key={chip.label}
-                    type="button"
+                    variant="chip"
+                    ariaLabel={chip.label}
+                    active={chip.active}
                     onClick={chip.toggle}
-                    className={`h-8 px-3 rounded-full border text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                      chip.active ? "bg-primary-light border-primary text-primary font-semibold" : "border-border bg-surface text-ink-muted hover:bg-surface-muted"
-                    }`}
-                  >
-                    <span className={`material-symbols-outlined text-[16px] ${chip.iconClass}`}>{chip.icon}</span>
-                    <span>{chip.label}</span>
-                  </button>
+                    leadingSlot={<span className={`material-symbols-outlined text-[16px] ${chip.iconClass}`}>{chip.icon}</span>}
+                    titleSlot={<span>{chip.label}</span>}
+                    className="h-8 px-3 rounded-full text-xs font-medium"
+                  />
                 ))}
               </div>
               <button type="button" onClick={p.clearFilters} className="h-8 px-3 rounded-lg border border-primary bg-surface text-primary hover:bg-primary-light/50 text-xs font-semibold flex items-center justify-center gap-1 transition-colors shrink-0">

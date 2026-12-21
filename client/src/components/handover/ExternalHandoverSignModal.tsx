@@ -112,7 +112,7 @@ export function ExternalHandoverSignModal({
         open={Boolean(handoverId)}
         onClose={onClose}
         ariaLabel="點交簽核"
-        panelClassName="w-full max-w-2xl max-h-[88vh] flex flex-col bg-white rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4"
+        panelClassName="w-full max-w-2xl max-h-[88vh] flex flex-col bg-white rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
       >
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -199,7 +199,8 @@ export function ExternalHandoverSignModal({
                           options={REWORK_REASONS.map((v) => ({ value: v, label: v }))}
                         />
                       )}
-                      <input
+                      <textarea
+                        rows={2}
                         value={d.note}
                         onChange={(e) =>
                           setDrafts((prev) => ({
@@ -208,7 +209,7 @@ export function ExternalHandoverSignModal({
                           }))
                         }
                         placeholder="點交備註（選填）"
-                        className="w-full h-9 border border-border rounded-lg px-2.5 text-sm focus:border-primary focus:outline-none"
+                        className="w-full resize-y border border-border rounded-lg px-2.5 py-1.5 text-base focus:border-primary focus:outline-none"
                       />
                     </div>
                   ) : (

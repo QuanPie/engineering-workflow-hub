@@ -81,14 +81,17 @@ export default function App() {
     );
   }
 
-  if (loc.pathname === "/portal" || loc.pathname === "/third-party") {
+  if (loc.pathname === "/third-party") {
+    return <Navigate to="/portal" replace />;
+  }
+
+  if (loc.pathname === "/portal") {
     if (!role) return <Navigate to="/login" replace />;
     return (
       <div className="min-h-screen bg-canvas text-ink">
         <Suspense fallback={PageFallback}>
           <Routes>
             <Route path="/portal" element={<ThirdPartyPortal />} />
-            <Route path="/third-party" element={<ThirdPartyPortal />} />
           </Routes>
         </Suspense>
       </div>

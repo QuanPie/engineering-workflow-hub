@@ -69,7 +69,7 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
       onClose={onClose}
       variant="drawer-right"
       backdropClassName="bg-black/40 backdrop-blur-sm"
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md h-full shadow-2xl flex flex-col"
+      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md h-full shadow-lg flex flex-col"
     >
         <div className="px-5 py-4 border-b border-[#C3C6D1]/60">
           <h2 className="text-lg font-bold text-[#121C2A]">流程與角色權限說明</h2>

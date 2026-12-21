@@ -27,7 +27,7 @@ export function CasePhotoActionModal({
     <Dialog
       open={Boolean(target)}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
     >
       {target && (
         <>
@@ -95,7 +95,7 @@ export function CasePhotoActionModal({
             value={reason}
             onChange={(e) => onReasonChange(e.target.value)}
             placeholder={mode === "void" ? "例如：照片模糊、拍錯位置" : "例如：貼錯案件"}
-            className="w-full h-10 border border-border rounded-lg px-3 text-sm bg-surface text-ink"
+            className="w-full h-10 border border-border rounded-lg px-3 text-base md:text-sm bg-surface text-ink"
           />
         </div>
 

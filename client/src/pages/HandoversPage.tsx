@@ -11,6 +11,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { RefreshButton } from "../components/RefreshButton";
 import { HandoverCreateModal } from "../components/handover/HandoverCreateModal";
 import { HandoverEditModal } from "../components/handover/HandoverEditModal";
+import { EntityCard } from "../components/entity/EntityCard";
 import type { HandoverSigner, HandoverSummary, LocationItem } from "../types";
 
 type StatusFilter = "all" | "planned" | "completed";
@@ -159,7 +160,7 @@ export default function HandoversPage() {
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="搜尋批次名稱、區域、簽署人…"
-            className="w-full h-9 pl-9 pr-3 rounded-lg border border-border bg-canvas text-xs text-ink focus:border-primary focus:outline-none"
+            className="w-full h-9 pl-9 pr-3 rounded-lg border border-border bg-canvas text-base md:text-xs text-ink focus:border-primary focus:outline-none"
           />
         </div>
       </div>
@@ -184,55 +185,57 @@ export default function HandoversPage() {
             const isCompleted = h.status === "completed";
             const planned = h.planned_date ? String(h.planned_date).slice(0, 10) : "未設定";
             return (
-              <div
+              <EntityCard
                 key={h.id}
-                className="rounded-xl border border-border bg-surface p-4 sm:p-5 shadow-sm"
-              >
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-base text-ink">{h.name}</span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                          isCompleted ? "bg-success-bg text-success" : "bg-primary-light text-primary"
-                        }`}
-                      >
-                        {isCompleted ? "已完成" : "預定中"}
-                      </span>
-                      {h.locations && h.locations.length > 0 ? (
-                        h.locations.map((loc) => (
-                          <span
-                            key={loc.id}
-                            className="px-2 py-0.5 rounded-full bg-surface-muted border border-border text-[11px] text-ink-muted"
-                          >
-                            {loc.name}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-surface-muted text-[11px] text-ink-muted">
-                          未指定區域
+                layout="inline"
+                className="p-4 sm:p-5 shadow-sm"
+                titleSlot={
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-base text-ink">{h.name}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                        isCompleted ? "bg-success-bg text-success" : "bg-primary-light text-primary"
+                      }`}
+                    >
+                      {isCompleted ? "已完成" : "預定中"}
+                    </span>
+                    {h.locations && h.locations.length > 0 ? (
+                      h.locations.map((loc) => (
+                        <span
+                          key={loc.id}
+                          className="px-2 py-0.5 rounded-full bg-surface-muted border border-border text-[11px] text-ink-muted"
+                        >
+                          {loc.name}
                         </span>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted font-mono-num">
-                      <span>預定日：{planned}</span>
-                      {h.handover_date && (
-                        <span className="text-success">
-                          實際點交：{String(h.handover_date).slice(0, 10)}
-                        </span>
-                      )}
-                      <span>{h.total_cases} 件案件</span>
-                      <span>
-                        準備度 {h.readiness_pct}%（{h.ready_cases}/{h.total_cases}）
+                      ))
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full bg-surface-muted text-[11px] text-ink-muted">
+                        未指定區域
                       </span>
-                      <span>
-                        通過 {h.passed_cases} ／ 未過 {h.failed_cases}
-                      </span>
-                      {h.assignees?.length > 0 && (
-                        <span>簽署人：{h.assignees.join("、")}</span>
-                      )}
-                    </div>
+                    )}
                   </div>
+                }
+                metaSlot={
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted font-mono-num">
+                    <span>預定日：{planned}</span>
+                    {h.handover_date && (
+                      <span className="text-success">
+                        實際點交：{String(h.handover_date).slice(0, 10)}
+                      </span>
+                    )}
+                    <span>{h.total_cases} 件案件</span>
+                    <span>
+                      準備度 {h.readiness_pct}%（{h.ready_cases}/{h.total_cases}）
+                    </span>
+                    <span>
+                      通過 {h.passed_cases} ／ 未過 {h.failed_cases}
+                    </span>
+                    {h.assignees?.length > 0 && (
+                      <span>簽署人：{h.assignees.join("、")}</span>
+                    )}
+                  </div>
+                }
+                actionSlot={
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Link
                       to={`/cases?handoverId=${encodeURIComponent(h.id)}`}
@@ -261,8 +264,8 @@ export default function HandoversPage() {
                       </>
                     )}
                   </div>
-                </div>
-              </div>
+                }
+              />
             );
           })}
         </div>

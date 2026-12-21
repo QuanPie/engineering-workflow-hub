@@ -62,7 +62,7 @@ export function CaseDispatchModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl"
+      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <h3 className="text-lg font-bold text-ink">
@@ -168,7 +168,7 @@ export function CaseDispatchModal({
               value={assignNote}
               onChange={(e) => onAssignNoteChange(e.target.value)}
               placeholder="例：確認列入本週追蹤改善"
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
+              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
         </div>

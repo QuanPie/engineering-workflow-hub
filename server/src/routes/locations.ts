@@ -112,6 +112,28 @@ router.patch("/locations/:id", requireRoles("pm", "admin"), (req, res) => {
   res.json({ data: updated });
 });
 
+// DELETE /api/locations/:id — 刪除正式區域（僅 PM／管理員；若仍有關聯案件則拒絕）
+router.delete("/locations/:id", requireRoles("pm", "admin"), (req, res) => {
+  const { id } = req.params;
+  const existing = db.prepare("SELECT * FROM locations WHERE id = ?").get(id) as Record<string, string | number | null> | undefined;
+  if (!existing) {
+    return res.status(404).json({ error: "not_found", message: "找不到該區域" });
+  }
+  const refCount = db
+    .prepare("SELECT COUNT(*) as cnt FROM case_locations WHERE location_id = ? AND removed_at IS NULL")
+    .get(id) as { cnt: number };
+  if (refCount.cnt > 0) {
+    return res.status(409).json({
+      error: "location_in_use",
+      message: `此區域目前仍有 ${refCount.cnt} 筆案件綁定，請先改綁後再刪除`,
+    });
+  }
+  db.prepare("DELETE FROM locations WHERE id = ?").run(id);
+  const actor: string = req.actorInfo?.actor ?? "system";
+  audit(actor, "location", id, "location_delete", `${existing.drawing_code ?? ""} ${existing.name ?? ""}`.trim(), null, null);
+  res.json({ data: { id } });
+});
+
 // POST /api/cases/:id/locations — 將區域掛到 Case（可設主要區域）
 router.post("/cases/:id/locations", requireActor, (req, res) => {
   const { id } = req.params;

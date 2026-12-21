@@ -36,7 +36,7 @@ export function PhotoAnnotatorToolbar({
           value={textInput}
           onChange={(e) => setTextInput(e.target.value)}
           placeholder="輸入標註文字後點擊照片放置（放置後可雙擊文字修改）"
-          className="w-full h-10 rounded-lg bg-slate-800 border border-slate-600 px-3 text-sm text-white placeholder-slate-400"
+          className="w-full h-10 rounded-lg bg-slate-800 border border-slate-600 px-3 text-base md:text-sm text-white placeholder-slate-400"
         />
       )}
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { listHandovers } from "../../api";
 import type { HandoverSummary } from "../../types";
 import { ExternalHandoverSignModal } from "./ExternalHandoverSignModal";
+import { EntityCard } from "../entity/EntityCard";
 
 export function ExternalHandoverPanel() {
   const [batches, setBatches] = useState<HandoverSummary[]>([]);
@@ -42,21 +43,26 @@ export function ExternalHandoverPanel() {
       ) : (
         <div className="space-y-2.5">
           {batches.map((h) => (
-            <div key={h.id} className="border border-border rounded-lg p-3.5 flex flex-wrap items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="text-sm font-semibold text-ink truncate">{h.name}</div>
-                <div className="text-xs text-ink-muted mt-0.5">
+            <EntityCard
+              key={h.id}
+              layout="inline"
+              className="p-3.5"
+              titleSlot={<div className="text-sm font-semibold text-ink truncate">{h.name}</div>}
+              metaSlot={
+                <div className="text-xs text-ink-muted">
                   預定日：{h.planned_date ?? "未定"} · 可簽核 {h.ready_cases}/{h.total_cases} 件
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveId(h.id)}
-                className="min-h-[40px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold"
-              >
-                登記簽核
-              </button>
-            </div>
+              }
+              actionSlot={
+                <button
+                  type="button"
+                  onClick={() => setActiveId(h.id)}
+                  className="min-h-[40px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold"
+                >
+                  登記簽核
+                </button>
+              }
+            />
           ))}
         </div>
       )}

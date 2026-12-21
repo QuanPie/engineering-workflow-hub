@@ -43,7 +43,7 @@ export function MyTaskModals({
         onClose={() => setBlockerTarget(null)}
         variant="drawer-right"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="h-full w-full max-w-md bg-white/90 backdrop-blur-md shadow-2xl p-5 overflow-y-auto space-y-4"
+        panelClassName="h-full w-full max-w-md bg-white/90 backdrop-blur-md shadow-lg p-5 overflow-y-auto space-y-4"
       >
         {blockerTarget && (
           <>
@@ -88,12 +88,12 @@ export function MyTaskModals({
 
             <div>
               <label className="block text-xs font-medium text-[#424750] mb-1">預計可開始日（必填）</label>
-              <input type="date" value={blockerForm.expected_resume_date} onChange={(e) => setBlockerForm({ ...blockerForm, expected_resume_date: e.target.value })} className="w-full min-h-[44px] border border-[#C3C6D1] rounded-lg px-3 text-sm" />
+              <input type="date" value={blockerForm.expected_resume_date} onChange={(e) => setBlockerForm({ ...blockerForm, expected_resume_date: e.target.value })} className="w-full min-h-[44px] border border-[#C3C6D1] rounded-lg px-3 text-base md:text-sm" />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-[#424750] mb-1">備註</label>
-              <input placeholder="例如：等鋁窗進料" value={blockerForm.note} onChange={(e) => setBlockerForm({ ...blockerForm, note: e.target.value })} className="w-full min-h-[44px] border border-[#C3C6D1] rounded-lg px-3 text-sm" />
+              <input placeholder="例如：等鋁窗進料" value={blockerForm.note} onChange={(e) => setBlockerForm({ ...blockerForm, note: e.target.value })} className="w-full min-h-[44px] border border-[#C3C6D1] rounded-lg px-3 text-base md:text-sm" />
             </div>
 
             <div className="text-xs text-[#424750] bg-[#EFF4FF] rounded-lg p-3">卡關不是狀態，Case 仍為處理中。非承攬商造成的卡關，會在延遲統計中扣除。</div>
@@ -111,7 +111,7 @@ export function MyTaskModals({
         onClose={() => setUploadTarget(null)}
         variant="responsive-bottom"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-white/90 backdrop-blur-md w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-2xl"
+        panelClassName="bg-white/90 backdrop-blur-md w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-lg"
       >
         {uploadTarget && (
           <>
@@ -128,11 +128,11 @@ export function MyTaskModals({
             </div>
             <div>
               <label className="block text-xs font-medium text-[#424750] mb-1">選擇圖片</label>
-              <input type="file" accept="image/*" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} className="w-full text-sm" />
+              <input type="file" accept="image/*" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} className="w-full text-base md:text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-[#424750] mb-1">說明（選填）</label>
-              <input placeholder="例如：填縫完工近照" value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)} className="w-full min-h-[44px] border border-[#C3C6D1] rounded-lg px-3 text-sm" />
+              <input placeholder="例如：填縫完工近照" value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)} className="w-full min-h-[44px] border border-[#C3C6D1] rounded-lg px-3 text-base md:text-sm" />
             </div>
             <div className="flex gap-2 justify-end pt-1">
               <button type="button" className="min-h-[44px] px-4 py-2 border border-[#C3C6D1] rounded-lg text-sm font-medium text-[#424750]" onClick={() => setUploadTarget(null)}>取消</button>

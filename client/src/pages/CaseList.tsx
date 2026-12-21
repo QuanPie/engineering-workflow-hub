@@ -103,6 +103,9 @@ export default function CaseList() {
         onOpenAddToHandover={() => { s.setTargetHandoverId(""); s.setShowAddToHandover(true); }}
         onOpenRemoveFromHandover={() => s.setShowRemoveFromHandover(true)}
         onClearSelection={() => s.setSelectedIds(new Set())}
+        sortKey={s.sortKey}
+        sortDir={s.sortDir}
+        onToggleSort={s.toggleSort}
       />
 
       <CaseListModals

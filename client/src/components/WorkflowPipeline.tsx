@@ -49,7 +49,7 @@ export function WorkflowPipeline({
               key={stage.key}
               type="button"
               onClick={() => onSelect(isActive ? null : stage.key)}
-              className={`relative text-left rounded-lg p-3 border transition-all min-h-[84px] flex flex-col justify-between ${
+              className={`relative text-left rounded-lg p-3 border transition-colors min-h-[84px] flex flex-col justify-between ${
                 isActive
                   ? "bg-[#EFF4FF] border-[#1E4F8A] ring-2 ring-[#1E4F8A]/25"
                   : "bg-[#F8F9FF] border-[#C3C6D1] hover:border-[#1E4F8A]/60 hover:bg-white"
@@ -131,7 +131,7 @@ export function WorkflowPipelineStepper({
                   {idx < stages.length - 1 && (
                     <div className="absolute top-1/2 -translate-y-1/2 left-1/2 w-full h-0.5 bg-[#D5D8E0]" />
                   )}
-                  <span className="relative z-10 w-6 h-6 rounded-full font-mono-num text-xs font-bold flex items-center justify-center bg-surface text-ink border border-[#D5D8E0] transition-all duration-150 group-hover:scale-110 group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-sm">
+                  <span className="relative z-10 w-6 h-6 rounded-full font-mono-num text-xs font-bold flex items-center justify-center bg-surface text-ink border border-[#D5D8E0] transition-transform duration-150 group-hover:scale-110 group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-sm">
                     {idx + 1}
                   </span>
                 </div>

@@ -116,6 +116,13 @@ export function Dialog({
 
   const content = open ? children : lastChildrenRef.current;
 
+  // Default viewport cap for panels; callers may opt out with their own
+  // max-h-* / h-dvh / overflow-* utilities (e.g. full-screen annotator).
+  const panelHasHeight = /\b(?:max-h-|h-dvh|h-screen|h-\[[^\]]*d?vh\])/.test(panelClassName ?? "");
+  const panelHasOverflow = /\boverflow-(?:y-auto|auto|hidden|scroll|y-scroll)\b/.test(panelClassName ?? "");
+  const heightClass = panelClassName && !panelHasHeight ? "max-h-[85dvh]" : "";
+  const overflowClass = panelClassName && !panelHasOverflow ? "overflow-y-auto" : "";
+
   const dialogNode = (
     <div
       className={`fixed inset-0 ${zIndexClass} ${getContainerLayout(variant)} ${backdropClassName} transition-opacity ease-out motion-reduce:transition-none ${
@@ -127,7 +134,7 @@ export function Dialog({
     >
       <dialog
         open
-        className={`${panelClassName ? `relative m-0 border-0 text-inherit ${panelClassName}` : "contents"} ${
+        className={`${panelClassName ? `relative m-0 border-0 text-inherit ${heightClass} ${overflowClass} ${panelClassName}` : "contents"} ${
           panelClassName
             ? `transition-[opacity,transform] ease-out motion-reduce:transition-none ${getPanelTransition(variant, active)}`
             : ""

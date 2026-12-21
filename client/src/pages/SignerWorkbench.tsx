@@ -15,6 +15,7 @@ import type {
   HandoverSummary,
 } from "../types";
 import { StitchSelect } from "../components/StitchSelect";
+import { EntityRow } from "../components/entity/EntityRow";
 import { taipeiToday } from "../utils/date";
 const REWORK_REASONS = ["施工品質未達標", "清潔未完成", "二次破壞", "缺件/設備問題", "其他"] as const;
 
@@ -184,7 +185,7 @@ export default function SignerWorkbench() {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="h-10 border border-border rounded-lg px-3 text-sm bg-surface"
+                className="h-10 border border-border rounded-lg px-3 text-base md:text-sm bg-surface"
               />
             </div>
           </div>
@@ -196,18 +197,16 @@ export default function SignerWorkbench() {
           ) : (
             <div className="flex flex-wrap gap-2">
               {batches.map((b) => (
-                <button
+                <EntityRow
                   key={b.id}
-                  type="button"
+                  variant="chip"
+                  ariaLabel={`${b.name}，${b.total_cases ?? 0} 案`}
+                  active={selectedId === b.id}
+                  activeTone="solid"
                   onClick={() => setSelectedId(b.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                    selectedId === b.id
-                      ? "bg-primary text-white border-primary"
-                      : "bg-canvas text-ink border-border hover:bg-surface-muted"
-                  }`}
-                >
-                  {b.name}（{b.total_cases ?? 0} 案）
-                </button>
+                  titleSlot={<>{b.name}（{b.total_cases ?? 0} 案）</>}
+                  className="px-3 py-2 rounded-xl text-xs font-semibold"
+                />
               ))}
             </div>
           )}
@@ -292,11 +291,12 @@ export default function SignerWorkbench() {
                               options={REWORK_REASONS.map((v) => ({ value: v, label: v }))}
                             />
                           )}
-                          <input
+                          <textarea
+                            rows={2}
                             value={d.note}
                             onChange={(e) => setDrafts((p) => ({ ...p, [c.case_id]: { ...d, note: e.target.value } }))}
                             placeholder="點交備註（選填）"
-                            className="w-full h-9 border border-border rounded-lg px-3 text-sm bg-canvas"
+                            className="w-full resize-y border border-border rounded-lg px-3 py-1.5 text-base bg-canvas"
                           />
                         </>
                       )}

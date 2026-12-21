@@ -71,7 +71,7 @@ export function PhotoUploadModal({
         open={open}
         onClose={onClose}
         closeOnEscape={!annotating}
-        panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+        panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
       >
           <h3 className="text-lg font-bold text-ink">上傳照片 — {caseNo}</h3>
           <div className="space-y-3 text-sm">
@@ -100,7 +100,7 @@ export function PhotoUploadModal({
                   setAnnotation(undefined);
                   setPreviewUrl(f ? URL.createObjectURL(f) : null);
                 }}
-                className="w-full text-xs text-ink-muted"
+                className="w-full text-base md:text-xs text-ink-muted"
               />
             </div>
             {previewUrl && (
@@ -135,7 +135,7 @@ export function PhotoUploadModal({
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="例如：填縫完工近照"
-                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
+                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
               />
             </div>
           </div>

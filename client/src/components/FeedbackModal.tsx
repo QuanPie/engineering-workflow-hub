@@ -104,7 +104,7 @@ export function FeedbackModal({
       open={open}
       onClose={onClose}
       ariaLabel="意見回饋與系統問題回報"
-      panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col"
+      panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4 max-h-[90vh] flex flex-col"
     >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -196,7 +196,7 @@ export function FeedbackModal({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="簡述問題或建議（例如：手機版篩選選單文字未置中）"
-                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm focus:outline-none focus:border-primary"
+                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -210,7 +210,7 @@ export function FeedbackModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="請描述發生步驟、預期行為或改善建議..."
-                  className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-sm focus:outline-none focus:border-primary"
+                  className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary"
                 />
               </div>
 

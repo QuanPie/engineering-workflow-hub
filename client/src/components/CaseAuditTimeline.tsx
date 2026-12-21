@@ -196,11 +196,15 @@ export function CaseAuditTimeline({
           hasActiveBlocker ? "border-orange-300 bg-orange-50/50" : "border-border/60 bg-surface-muted/70"
         }`}
       >
-        <div
+        <button
+          type="button"
+          disabled={!hasActiveBlocker}
+          aria-expanded={hasActiveBlocker ? blockerDetailOpen : undefined}
+          aria-label={hasActiveBlocker ? "切換卡關詳情" : "目前階段"}
           onClick={() => {
             if (hasActiveBlocker) setBlockerDetailOpen((v) => !v);
           }}
-          className={`flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 ${
+          className={`w-full text-left flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 ${
             hasActiveBlocker ? "cursor-pointer hover:bg-orange-50" : ""
           }`}
         >
@@ -218,7 +222,7 @@ export function CaseAuditTimeline({
               </span>
             </span>
           )}
-        </div>
+        </button>
 
         {hasActiveBlocker && blockerDetailOpen && (
           <div className="px-3 pb-3 pt-2 space-y-2 border-t border-orange-200/80 text-xs">

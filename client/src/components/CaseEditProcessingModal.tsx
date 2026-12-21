@@ -47,7 +47,7 @@ export function CaseEditProcessingModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4 max-h-[90vh] overflow-y-auto"
     >
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold text-ink">編輯處理資訊 — {caseNo}</h3>
@@ -117,7 +117,7 @@ export function CaseEditProcessingModal({
               value={editContractorContactId}
               onChange={(e) => onEditContractorContactIdChange(e.target.value)}
               placeholder="承攬負責人姓名或電話"
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
           <div>
@@ -126,7 +126,7 @@ export function CaseEditProcessingModal({
               type="date"
               value={editDueDate}
               onChange={(e) => onEditDueDateChange(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink font-mono-num transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
         </div>

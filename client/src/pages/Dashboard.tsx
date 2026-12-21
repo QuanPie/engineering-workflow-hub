@@ -726,7 +726,7 @@ export default function Dashboard() {
                     <Link
                       key={h.id}
                       to={`/cases?handoverId=${h.id}`}
-                      className="flex items-center justify-between text-xs border-b border-border/60 py-2 px-2 -mx-2 rounded-lg hover:scale-[1.02] hover:bg-surface-muted/60 hover:text-primary transition-all"
+                      className="flex items-center justify-between text-xs border-b border-border/60 py-2 px-2 -mx-2 rounded-lg hover:scale-[1.02] hover:bg-surface-muted/60 hover:text-primary transition-[transform,background-color,color]"
                     >
                       <span className="font-medium text-ink">{h.name}</span>
                       <span className="font-mono-num text-ink-muted">

@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { attachCaseLocation, createLocation, listCases, listLocations, updateLocation } from "../api";
+import { attachCaseLocation, createLocation, deleteLocation, listCases, listLocations, updateLocation } from "../api";
 import type { Case, LocationItem } from "../types";
+import { AlertToast } from "../components/AlertToast";
 import { Dialog } from "../components/Dialog";
 import { StitchSelect } from "../components/StitchSelect";
+import { EntityIdBadge } from "../components/entity/EntityIdBadge";
+import { EntityRow } from "../components/entity/EntityRow";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 
 export default function LocationSync() {
   const [locations, setLocations] = useState<LocationItem[]>([]);
   const [unmappedCases, setUnmappedCases] = useState<Case[]>([]);
   const [loading, setLoading] = useState(true);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ title: string; message: string; tone: "success" | "error" } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // PM 新增正式區域表單
@@ -20,10 +23,19 @@ export default function LocationSync() {
   const [newType, setNewType] = useState<"space" | "area">("space");
   const [creating, setCreating] = useState(false);
 
-  // 別稱行內編輯
-  const [editingAliasesId, setEditingAliasesId] = useState<string | null>(null);
-  const [editingAliasesVal, setEditingAliasesVal] = useState("");
-  const [savingAliasesId, setSavingAliasesId] = useState<string | null>(null);
+  // 編輯正式區域 Modal
+  const [editLoc, setEditLoc] = useState<LocationItem | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editAliases, setEditAliases] = useState("");
+  const [editType, setEditType] = useState<"space" | "area">("space");
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  // 刪除正式區域確認 Modal
+  const [deleteTarget, setDeleteTarget] = useState<LocationItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  // 綁定確認目標（兩段式防呆）
+  const [pendingBindLoc, setPendingBindLoc] = useState<LocationItem | null>(null);
 
   // 搜尋主檔
   const [search, setSearch] = useState("");
@@ -31,6 +43,8 @@ export default function LocationSync() {
   // 待確認案件綁定 Modal（避免每列渲染 202 個 <option> 造成 DOM 卡頓）
   const [bindModalCase, setBindModalCase] = useState<Case | null>(null);
   const [bindModalQuery, setBindModalQuery] = useState("");
+  const deferredBindModalQuery = useDeferredValue(bindModalQuery);
+  const deferredSearch = useDeferredValue(search);
   const [bindingCaseId, setBindingCaseId] = useState<string | null>(null);
 
 
@@ -55,15 +69,16 @@ export default function LocationSync() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creating) return;
     const code = newCode.trim().toUpperCase();
     const name = newName.trim();
     if (!code || !name) {
       setError("請填寫區域編號與區域名稱");
       return;
     }
+    if (!window.confirm(`確定要新增正式區域「${code} ${name}」嗎？`)) return;
     setCreating(true);
     setError(null);
-    setMsg(null);
     try {
       await createLocation({
         project_id: "t_demo",
@@ -72,66 +87,120 @@ export default function LocationSync() {
         aliases: newAliases.trim(),
         location_type: newType,
       });
-      setMsg(`已新增正式區域：${code} ${name}`);
+      setToast({ title: "新增區域成功", message: `已新增正式區域：${code} ${name}`, tone: "success" });
       setNewCode("");
       setNewName("");
       setNewAliases("");
       await loadAll();
     } catch (err) {
-      setError((err as Error)?.message ?? String(err));
+      const m = (err as Error)?.message ?? String(err);
+      setError(m);
+      setToast({ title: "新增區域失敗", message: m, tone: "error" });
     } finally {
       setCreating(false);
     }
   };
 
   const handleBindCase = async (caseItem: Case, locId: string) => {
+    if (bindingCaseId) return;
     setBindingCaseId(caseItem.id);
     setError(null);
-    setMsg(null);
     try {
       await attachCaseLocation(caseItem.id, { location_id: locId, is_primary: true });
       const loc = locations.find((l) => l.id === locId);
-      setMsg(`已將 #${caseItem.case_no} 綁定至 ${loc?.drawing_code ?? ""} ${loc?.name ?? ""}`.trim());
+      setToast({
+        title: "補綁位置成功",
+        message: `已將 #${caseItem.case_no} 綁定至 ${loc?.drawing_code ?? ""} ${loc?.name ?? ""}`.trim(),
+        tone: "success",
+      });
+      setPendingBindLoc(null);
       setBindModalCase(null);
       setBindModalQuery("");
       await loadAll();
     } catch (err) {
-      setError((err as Error)?.message ?? String(err));
+      const m = (err as Error)?.message ?? String(err);
+      setError(m);
+      setToast({ title: "補綁位置失敗", message: m, tone: "error" });
     } finally {
       setBindingCaseId(null);
     }
   };
 
-  const handleSaveAliases = async (loc: LocationItem) => {
-    setSavingAliasesId(loc.id);
+  const openEditLocation = (loc: LocationItem) => {
+    setEditLoc(loc);
+    setEditName(loc.name ?? "");
+    setEditAliases(loc.aliases ?? "");
+    setEditType((loc.location_type === "area" ? "area" : "space"));
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editLoc || savingEdit) return;
+    const trimmedName = editName.trim();
+    if (!trimmedName) {
+      setError("區域名稱不可為空");
+      return;
+    }
+    setSavingEdit(true);
     setError(null);
-    setMsg(null);
     try {
-      const cleaned = editingAliasesVal.trim();
-      const res = await updateLocation(loc.id, { aliases: cleaned });
+      const cleanedAliases = editAliases.trim();
+      const res = await updateLocation(editLoc.id, {
+        name: trimmedName,
+        aliases: cleanedAliases,
+        location_type: editType,
+      });
       setLocations((prev) =>
-        prev.map((item) => (item.id === loc.id ? { ...item, aliases: res.data.aliases ?? cleaned } : item))
+        prev.map((item) => (item.id === editLoc.id ? { ...item, ...res.data } : item))
       );
-      setMsg(`已更新 ${loc.drawing_code ?? loc.name} 的別稱`);
-      setEditingAliasesId(null);
+      setToast({
+        title: "更新區域成功",
+        message: `已更新 ${editLoc.drawing_code ?? trimmedName}（${trimmedName}）`,
+        tone: "success",
+      });
+      setEditLoc(null);
     } catch (err) {
-      setError((err as Error)?.message ?? String(err));
+      const m = (err as Error)?.message ?? String(err);
+      setError(m);
+      setToast({ title: "更新區域失敗", message: m, tone: "error" });
     } finally {
-      setSavingAliasesId(null);
+      setSavingEdit(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await deleteLocation(deleteTarget.id);
+      setLocations((prev) => prev.filter((item) => item.id !== deleteTarget.id));
+      setToast({
+        title: "刪除區域成功",
+        message: `已刪除正式區域：${deleteTarget.drawing_code ?? ""} ${deleteTarget.name}`.trim(),
+        tone: "success",
+      });
+      setDeleteTarget(null);
+    } catch (err) {
+      const m = (err as Error)?.message ?? String(err);
+      setError(m);
+      setToast({ title: "刪除區域失敗", message: m, tone: "error" });
+    } finally {
+      setDeleting(false);
     }
   };
 
   const modalLocations = useMemo(() => {
-    if (!bindModalQuery.trim()) return locations.slice(0, 40);
+    if (!deferredBindModalQuery.trim()) return locations.slice(0, 40);
     return locations
-      .filter((l) => matchesFuzzyQuery(bindModalQuery, [l.drawing_code, l.name, l.aliases]))
+      .filter((l) => matchesFuzzyQuery(deferredBindModalQuery, [l.drawing_code, l.name, l.aliases]))
       .slice(0, 40);
-  }, [locations, bindModalQuery]);
+  }, [locations, deferredBindModalQuery]);
 
   const filteredLocations = useMemo(() => {
-    if (!search.trim()) return locations;
-    return locations.filter((l) => matchesFuzzyQuery(search, [l.drawing_code, l.name, l.aliases]));
-  }, [locations, search]);
+    if (!deferredSearch.trim()) return locations;
+    return locations.filter((l) => matchesFuzzyQuery(deferredSearch, [l.drawing_code, l.name, l.aliases]));
+  }, [locations, deferredSearch]);
 
   return (
     <div className="space-y-6 pb-16">
@@ -166,11 +235,14 @@ export default function LocationSync() {
         </div>
       </div>
 
-      {msg && (
-        <div className="bg-success-bg border border-success/30 text-success rounded-lg px-4 py-2.5 text-sm">
-          {msg}
-        </div>
-      )}
+      <AlertToast
+        open={Boolean(toast)}
+        title={toast?.title ?? ""}
+        message={toast?.message ?? ""}
+        tone={toast?.tone ?? "success"}
+        position="top-right"
+        onClose={() => setToast(null)}
+      />
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-2.5 text-sm">
           {error}
@@ -194,7 +266,7 @@ export default function LocationSync() {
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
               placeholder="例：P031、AA101"
-              className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-sm font-mono uppercase focus:border-primary focus:outline-none"
+              className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm font-mono uppercase focus:border-primary focus:outline-none"
             />
           </div>
           <div className="md:col-span-2">
@@ -204,7 +276,7 @@ export default function LocationSync() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="例：雨水處理設施機房(二)、北側出入口"
-              className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
+              className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
             />
           </div>
           <div className="md:col-span-2">
@@ -214,7 +286,7 @@ export default function LocationSync() {
               value={newAliases}
               onChange={(e) => setNewAliases(e.target.value)}
               placeholder="例：南側泵浦房, 抽水機房, 泵室2"
-              className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
+              className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
             />
           </div>
           <div className="flex flex-wrap items-end gap-2">
@@ -273,8 +345,8 @@ export default function LocationSync() {
                 {unmappedCases.map((c) => (
                   <tr key={c.id} className="hover:bg-surface-muted/40">
                     <td className="py-2.5 px-4 font-mono whitespace-nowrap">
-                      <Link to={`/cases/${c.id}`} className="text-primary font-semibold hover:underline">
-                        {c.case_no}
+                      <Link to={`/cases/${c.id}`} className="hover:underline">
+                        <EntityIdBadge>{c.case_no}</EntityIdBadge>
                       </Link>
                     </td>
                     <td className="py-2.5 px-4 text-amber-800 text-xs font-medium">
@@ -315,7 +387,7 @@ export default function LocationSync() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="搜尋編號、區域名稱或別稱..."
-            className="w-64 min-h-[36px] rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
+            className="w-64 min-h-[36px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
           />
         </div>
         <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
@@ -324,79 +396,47 @@ export default function LocationSync() {
               <tr>
                 <th className="py-3 px-4">區域編號</th>
                 <th className="py-3 px-4">區域名稱</th>
-                <th className="py-3 px-4 min-w-[260px]">別稱（模糊搜尋用）</th>
+                <th className="py-3 px-4 min-w-[220px]">別稱（模糊搜尋用）</th>
                 <th className="py-3 px-4">類型</th>
+                <th className="py-3 px-4 text-right whitespace-nowrap">操作</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-sm">
-              {filteredLocations.map((r) => {
-                const isEditing = editingAliasesId === r.id;
-                return (
-                  <tr key={r.id} className="hover:bg-surface-muted/40">
-                    <td className="py-2.5 px-4 font-mono-num font-semibold text-primary whitespace-nowrap">
-                      {r.drawing_code || "—"}
-                    </td>
-                    <td className="py-2.5 px-4 text-ink font-medium">{r.name}</td>
-                    <td className="py-2 px-4 text-xs">
-                      {isEditing ? (
-                        <div className="flex items-center gap-1.5">
-                          <input
-                            type="text"
-                            autoFocus
-                            value={editingAliasesVal}
-                            onChange={(e) => setEditingAliasesVal(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                handleSaveAliases(r);
-                              } else if (e.key === "Escape") {
-                                setEditingAliasesId(null);
-                              }
-                            }}
-                            placeholder="逗號分隔多個別稱"
-                            className="flex-1 min-h-[30px] rounded border border-primary bg-surface px-2 text-xs focus:outline-none"
-                          />
-                          <button
-                            type="button"
-                            disabled={savingAliasesId === r.id}
-                            onClick={() => handleSaveAliases(r)}
-                            className="px-2 py-1 rounded bg-primary text-white text-[11px] font-semibold disabled:opacity-50"
-                          >
-                            儲存
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingAliasesId(null)}
-                            className="px-2 py-1 rounded border border-border text-[11px] text-ink-muted hover:text-ink"
-                          >
-                            取消
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center justify-between gap-2 group">
-                          <span className={r.aliases ? "text-ink" : "text-ink-muted/60"}>
-                            {r.aliases || "（未設定別稱）"}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingAliasesId(r.id);
-                              setEditingAliasesVal(r.aliases ?? "");
-                            }}
-                            className="px-2 py-0.5 rounded border border-border bg-surface hover:border-primary text-[11px] text-ink-muted hover:text-primary transition-colors shrink-0"
-                          >
-                            編輯別稱
-                          </button>
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-4 text-xs text-ink-muted whitespace-nowrap">{r.location_type}</td>
-                  </tr>
-                );
-              })}
+              {filteredLocations.map((r) => (
+                <tr key={r.id} className="hover:bg-surface-muted/40">
+                  <td className="py-2.5 px-4 font-mono-num font-semibold text-primary whitespace-nowrap">
+                    {r.drawing_code || "—"}
+                  </td>
+                  <td className="py-2.5 px-4 text-ink font-medium">{r.name}</td>
+                  <td className="py-2.5 px-4 text-xs">
+                    <span className={r.aliases ? "text-ink" : "text-ink-muted/60"}>
+                      {r.aliases || "（未設定別稱）"}
+                    </span>
+                  </td>
+                  <td className="py-2.5 px-4 text-xs text-ink-muted whitespace-nowrap">{r.location_type}</td>
+                  <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditLocation(r)}
+                        className="px-2.5 py-1 rounded border border-border bg-surface hover:border-primary text-xs text-ink hover:text-primary transition-colors"
+                      >
+                        編輯
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(r)}
+                        className="px-2.5 py-1 rounded border border-red-200 bg-surface hover:bg-red-50 text-xs text-red-600 transition-colors"
+                      >
+                        刪除
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
               {!loading && filteredLocations.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-6 text-center text-sm text-ink-muted">
+                  <td colSpan={5} className="py-6 text-center text-sm text-ink-muted">
                     找不到符合條件的區域
                   </td>
                 </tr>
@@ -410,7 +450,7 @@ export default function LocationSync() {
         open={Boolean(bindModalCase)}
         onClose={() => setBindModalCase(null)}
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
+        panelClassName="bg-white/90 backdrop-blur-md rounded-2xl shadow-lg w-full max-w-lg overflow-hidden"
       >
         {bindModalCase && (
           <>
@@ -429,27 +469,24 @@ export default function LocationSync() {
                 value={bindModalQuery}
                 onChange={(e) => setBindModalQuery(e.target.value)}
                 placeholder="輸入區域編號或名稱搜尋（例：P018、泵浦）..."
-                className="w-full min-h-[42px] rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
+                className="w-full min-h-[42px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
               />
               <div className="border border-border rounded-lg max-h-64 overflow-y-auto divide-y divide-border">
                 {modalLocations.map((l) => (
-                  <button
+                  <EntityRow
                     key={l.id}
-                    type="button"
+                    ariaLabel={`綁定 ${l.name}（${l.drawing_code || l.id}）`}
                     disabled={bindingCaseId === bindModalCase.id}
-                    onClick={() => handleBindCase(bindModalCase, l.id)}
-                    className="w-full px-3.5 py-2.5 text-left hover:bg-surface-muted flex items-center justify-between gap-2 text-sm transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-medium text-ink truncate">{l.name}</div>
-                      {l.aliases && (
-                        <div className="text-[11px] text-ink-muted truncate">別稱：{l.aliases}</div>
-                      )}
-                    </div>
-                    <span className="shrink-0 font-mono-num text-xs font-semibold px-2 py-0.5 rounded bg-primary-light text-primary">
-                      {l.drawing_code || l.id}
-                    </span>
-                  </button>
+                    onClick={() => setPendingBindLoc(l)}
+                    titleSlot={<span className="font-medium text-ink truncate block">{l.name}</span>}
+                    metaSlot={l.aliases ? <span className="text-xs text-ink-muted truncate block">別稱：{l.aliases}</span> : null}
+                    badgeSlot={
+                      <span className="shrink-0 rounded bg-primary-light px-2 py-0.5 text-xs font-semibold">
+                        <EntityIdBadge>{l.drawing_code || l.id}</EntityIdBadge>
+                      </span>
+                    }
+                    className="px-3.5 py-2.5 text-sm"
+                  />
                 ))}
                 {modalLocations.length === 0 && (
                   <div className="p-4 text-center text-xs text-ink-muted">
@@ -466,6 +503,153 @@ export default function LocationSync() {
                   取消
                 </button>
               </div>
+            </div>
+          </>
+        )}
+      </Dialog>
+
+      {/* 補綁位置確認彈窗（防呆） */}
+      <Dialog
+        open={Boolean(bindModalCase && pendingBindLoc)}
+        onClose={() => !bindingCaseId && setPendingBindLoc(null)}
+        backdropClassName="bg-black/40 backdrop-blur-sm"
+        panelClassName="bg-white rounded-2xl shadow-lg w-full max-w-md overflow-hidden p-5 space-y-4"
+      >
+        {bindModalCase && pendingBindLoc && (
+          <>
+            <h3 className="text-base font-bold text-ink">確認補綁正式區域</h3>
+            <p className="text-sm text-ink-muted">
+              確定要將案件 <span className="font-mono font-semibold text-ink">#{bindModalCase.case_no}</span> 綁定至{" "}
+              <span className="font-semibold text-primary">
+                {pendingBindLoc.drawing_code ? `${pendingBindLoc.drawing_code} ` : ""}
+                {pendingBindLoc.name}
+              </span>
+              ？
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={Boolean(bindingCaseId)}
+                onClick={() => setPendingBindLoc(null)}
+                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink disabled:opacity-50"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(bindingCaseId)}
+                onClick={() => handleBindCase(bindModalCase, pendingBindLoc.id)}
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+              >
+                {bindingCaseId ? "綁定中..." : "確認綁定"}
+              </button>
+            </div>
+          </>
+        )}
+      </Dialog>
+
+      {/* 編輯正式區域 Modal */}
+      <Dialog
+        open={Boolean(editLoc)}
+        onClose={() => !savingEdit && setEditLoc(null)}
+        backdropClassName="bg-black/40 backdrop-blur-sm"
+        panelClassName="bg-white rounded-2xl shadow-lg w-full max-w-md overflow-hidden"
+      >
+        {editLoc && (
+          <form onSubmit={handleSaveEdit} className="p-5 space-y-4">
+            <div>
+              <h3 className="text-base font-bold text-ink">編輯正式區域</h3>
+              <p className="text-xs text-ink-muted mt-0.5 font-mono">編號：{editLoc.drawing_code || editLoc.id}</p>
+            </div>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-ink-muted mb-1">區域名稱 *</label>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-ink-muted mb-1">別稱（逗號分隔）</label>
+                <input
+                  type="text"
+                  value={editAliases}
+                  onChange={(e) => setEditAliases(e.target.value)}
+                  className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-ink-muted mb-1">類型</label>
+                <StitchSelect
+                  ariaLabel="編輯區域類型"
+                  value={editType}
+                  onChange={(v) => setEditType(v as "space" | "area")}
+                  buttonClassName="h-10 px-2.5 text-sm"
+                  options={[
+                    { value: "space", label: "空間 (space)" },
+                    { value: "area", label: "區域 (area)" },
+                  ]}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={savingEdit}
+                onClick={() => setEditLoc(null)}
+                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink disabled:opacity-50"
+              >
+                取消
+              </button>
+              <button
+                type="submit"
+                disabled={savingEdit}
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+              >
+                {savingEdit ? "儲存中..." : "儲存變更"}
+              </button>
+            </div>
+          </form>
+        )}
+      </Dialog>
+
+      {/* 刪除正式區域確認 Modal */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        backdropClassName="bg-black/40 backdrop-blur-sm"
+        panelClassName="bg-white rounded-2xl shadow-lg w-full max-w-md overflow-hidden p-5 space-y-4"
+      >
+        {deleteTarget && (
+          <>
+            <h3 className="text-base font-bold text-ink">確認刪除正式區域</h3>
+            <p className="text-sm text-ink-muted">
+              確定要刪除{" "}
+              <span className="font-semibold text-red-600">
+                {deleteTarget.drawing_code ? `${deleteTarget.drawing_code} ` : ""}
+                {deleteTarget.name}
+              </span>
+              ？若仍有案件綁定此區域，系統將拒絕刪除。
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink disabled:opacity-50"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold disabled:opacity-50"
+              >
+                {deleting ? "刪除中..." : "確認刪除"}
+              </button>
             </div>
           </>
         )}

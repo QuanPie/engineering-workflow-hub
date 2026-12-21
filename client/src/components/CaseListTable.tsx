@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Case, HandoverSummary } from "../types";
-import { STATUS_META } from "../hooks/useCaseList";
+import { STATUS_META, type CaseSortKey, type SortDir } from "../hooks/useCaseList";
 import { getWaitingVerificationDays, isCaseOverdue } from "../constants/caseStatuses";
 
 interface CaseListTableProps {
@@ -19,12 +19,41 @@ interface CaseListTableProps {
   onOpenAddToHandover: () => void;
   onOpenRemoveFromHandover: () => void;
   onClearSelection: () => void;
+  sortKey: CaseSortKey | null;
+  sortDir: SortDir;
+  onToggleSort: (key: CaseSortKey) => void;
 }
 
 export function CaseListTable({
   paged, today, selectedIds, contractorNameMap = {}, toggleSelectAll, toggleRow, page, totalPages, setPage,
   handoverId, handovers, addingToHandover, onOpenAddToHandover, onOpenRemoveFromHandover, onClearSelection,
+  sortKey, sortDir, onToggleSort,
 }: CaseListTableProps) {
+  const renderSortHeader = (key: CaseSortKey, label: string, extraClass = "") => {
+    const active = sortKey === key;
+    const ariaSort = active ? (sortDir === "asc" ? "ascending" : "descending") : "none";
+    const icon = active ? (sortDir === "asc" ? "keyboard_arrow_up" : "keyboard_arrow_down") : "unfold_more";
+    return (
+      <th aria-sort={ariaSort} className={`py-3 px-3 whitespace-nowrap ${extraClass}`}>
+        <button
+          type="button"
+          onClick={() => onToggleSort(key)}
+          className={`inline-flex items-center gap-0.5 font-semibold transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded ${
+            active ? "text-primary" : "text-ink-muted"
+          }`}
+        >
+          <span>{label}</span>
+          <span
+            className={`material-symbols-outlined text-[13px] leading-none ${active ? "text-primary" : "text-slate-300"}`}
+            aria-hidden="true"
+          >
+            {icon}
+          </span>
+        </button>
+      </th>
+    );
+  };
+
   return (
     <>
       <section className="bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
@@ -35,17 +64,17 @@ export function CaseListTable({
                 <th className="py-3 pl-4 pr-2 w-10">
                   <input type="checkbox" checked={paged.length > 0 && paged.every((c) => selectedIds.has(c.id))} onChange={toggleSelectAll} className="w-4 h-4 rounded border-border text-primary focus:ring-primary cursor-pointer" />
                 </th>
-                <th className="py-3 px-3 whitespace-nowrap">案號</th>
-                <th className="py-3 px-3 whitespace-nowrap">主要區域</th>
-                <th className="py-3 px-3 min-w-[220px]">描述</th>
-                <th className="py-3 px-3 whitespace-nowrap">狀態</th>
-                <th className="py-3 px-3 whitespace-nowrap">工種</th>
-                <th className="py-3 px-3 whitespace-nowrap">承攬商</th>
-                <th className="py-3 px-3 whitespace-nowrap">優先級</th>
-                <th className="py-3 px-3 whitespace-nowrap">負責工程師</th>
-                <th className="py-3 px-3 whitespace-nowrap">預計改善日</th>
-                <th className="py-3 px-3 whitespace-nowrap">點交批次</th>
-                <th className="py-3 pl-3 pr-4 whitespace-nowrap min-w-[80px]">可見範圍</th>
+                {renderSortHeader("case_no", "案號")}
+                {renderSortHeader("primary_location_name", "主要區域")}
+                {renderSortHeader("description", "描述", "min-w-[220px]")}
+                {renderSortHeader("status", "狀態")}
+                {renderSortHeader("trade_id", "工種")}
+                {renderSortHeader("contractor", "承攬商")}
+                {renderSortHeader("priority", "優先級")}
+                {renderSortHeader("responsible_engineer_id", "負責工程師")}
+                {renderSortHeader("due_date", "預計改善日")}
+                {renderSortHeader("handover_names", "點交批次")}
+                {renderSortHeader("visibility", "可見範圍", "pr-4 min-w-[80px]")}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

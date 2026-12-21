@@ -246,7 +246,7 @@ export default function ContractorManagement() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="例如：大成機電工程股份有限公司"
-              className="w-full h-9 px-3 rounded-lg border border-[#C3C6D1] text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
+              className="w-full h-9 px-3 rounded-lg border border-[#C3C6D1] text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
             />
           </div>
           <div className="w-40">
@@ -258,7 +258,7 @@ export default function ContractorManagement() {
               value={newContactName}
               onChange={(e) => setNewContactName(e.target.value)}
               placeholder="例如：陳經理"
-              className="w-full h-9 px-3 rounded-lg border border-[#C3C6D1] text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
+              className="w-full h-9 px-3 rounded-lg border border-[#C3C6D1] text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
             />
           </div>
           <div className="w-44">
@@ -270,7 +270,7 @@ export default function ContractorManagement() {
               value={newContactPhone}
               onChange={(e) => setNewContactPhone(e.target.value)}
               placeholder="手機或市話"
-              className="w-full h-9 px-3 rounded-lg border border-[#C3C6D1] text-sm font-mono-num text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
+              className="w-full h-9 px-3 rounded-lg border border-[#C3C6D1] text-base md:text-sm font-mono-num text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
             />
           </div>
           <div className="w-52">
@@ -300,7 +300,7 @@ export default function ContractorManagement() {
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="搜尋名稱、負責人或工種..."
-            className="h-8 px-3 rounded-lg border border-[#C3C6D1] bg-white text-xs text-[#121C2A] w-56 focus:outline-none focus:border-[#1E4F8A]"
+            className="h-8 px-3 rounded-lg border border-[#C3C6D1] bg-white text-base md:text-xs text-[#121C2A] w-56 focus:outline-none focus:border-[#1E4F8A]"
           />
         </div>
 
@@ -333,7 +333,7 @@ export default function ContractorManagement() {
                             type="text"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="w-full min-w-[140px] h-8 px-2.5 rounded border border-[#1E4F8A] text-xs font-normal"
+                            className="w-full min-w-[140px] h-8 px-2.5 rounded border border-[#1E4F8A] text-base md:text-xs font-normal"
                           />
                         ) : (
                           item.name
@@ -345,7 +345,7 @@ export default function ContractorManagement() {
                             type="text"
                             value={editContactName}
                             onChange={(e) => setEditContactName(e.target.value)}
-                            className="w-full min-w-[96px] h-8 px-2.5 rounded border border-[#1E4F8A] text-xs text-[#121C2A]"
+                            className="w-full min-w-[96px] h-8 px-2.5 rounded border border-[#1E4F8A] text-base md:text-xs text-[#121C2A]"
                           />
                         ) : (
                           item.contact_name || "—"
@@ -357,7 +357,7 @@ export default function ContractorManagement() {
                             type="text"
                             value={editContactPhone}
                             onChange={(e) => setEditContactPhone(e.target.value)}
-                            className="w-full min-w-[116px] h-8 px-2.5 rounded border border-[#1E4F8A] text-xs font-mono-num text-[#121C2A]"
+                            className="w-full min-w-[116px] h-8 px-2.5 rounded border border-[#1E4F8A] text-base md:text-xs font-mono-num text-[#121C2A]"
                           />
                         ) : (
                           item.contact_phone || "—"

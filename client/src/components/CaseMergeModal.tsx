@@ -42,7 +42,7 @@ export function CaseMergeModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-xl bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl max-h-[90vh] flex flex-col"
+      panelClassName="w-full max-w-xl bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg max-h-[90vh] flex flex-col"
     >
       <form onSubmit={onSubmit} className="space-y-4 flex flex-col min-h-0">
         <div>
@@ -65,7 +65,7 @@ export function CaseMergeModal({
           value={mergeQuery}
           onChange={(e) => onMergeQueryChange(e.target.value)}
           placeholder="搜尋候選案號、區域名稱或描述..."
-          className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
+          className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
         />
 
         <div className="border border-border rounded-lg overflow-y-auto max-h-60 divide-y divide-border">
@@ -125,7 +125,7 @@ export function CaseMergeModal({
             value={mergeTargetId}
             onChange={(e) => onMergeTargetIdChange(e.target.value)}
             placeholder="點選上方建議案件自動帶入，或手動輸入 ID"
-            className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-xs font-mono"
+            className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-xs font-mono"
           />
         </div>
         <div className="flex justify-end gap-2 pt-1">

@@ -31,7 +31,7 @@ export function CaseProgressUpdates({
             value={updateBody}
             onChange={(e) => onUpdateBodyChange(e.target.value)}
             placeholder="輸入現場最新一句話進度..."
-            className="h-10 flex-1 border border-border rounded-lg px-3 text-sm bg-surface text-ink"
+            className="h-10 flex-1 border border-border rounded-lg px-3 text-base md:text-sm bg-surface text-ink"
           />
           <button
             type="submit"

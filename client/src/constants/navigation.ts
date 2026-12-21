@@ -15,7 +15,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/handovers", icon: "inventory_2", labelKey: "nav.handovers", roles: ["pm", "admin"], match: (p) => p.startsWith("/handovers") },
   { to: "/map", icon: "map", labelKey: "nav.map", roles: ["admin"], match: (p) => p.startsWith("/map") },
   { to: "/engineer", icon: "engineering", labelKey: "nav.engineer", roles: ["engineer"], externalOk: true, match: (p) => p.startsWith("/engineer") },
-  { to: "/tasks", icon: "task_alt", labelKey: "nav.tasks", roles: ["engineer"], match: (p) => p.startsWith("/tasks") },
+  { to: "/tasks", icon: "task_alt", labelKey: "nav.tasks", roles: ["pm", "admin", "engineer"], match: (p) => p.startsWith("/tasks") },
   { to: "/report", icon: "add_circle", labelKey: "nav.report", roles: ["pm", "admin", "engineer"], externalOk: true, match: (p) => p.startsWith("/report") },
   { to: "/admin", icon: "settings", labelKey: "nav.admin", roles: ["admin", "pm"], match: (p) => p.startsWith("/admin") },
 ];

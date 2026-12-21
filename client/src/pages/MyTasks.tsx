@@ -180,7 +180,7 @@ export default function MyTasks() {
 
       {searchOpen && (
         <div className="mb-3">
-          <input type="text" autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="搜尋案號、位置、缺失描述或承攬商..." className="w-full min-h-[44px] rounded-xl border border-[#C3C6D1] bg-[#FFFFFF] px-3.5 text-sm text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none shadow-sm" />
+          <input type="text" autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="搜尋案號、位置、缺失描述或承攬商..." className="w-full min-h-[44px] rounded-xl border border-[#C3C6D1] bg-[#FFFFFF] px-3.5 text-base md:text-sm text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none shadow-sm" />
         </div>
       )}
 
@@ -195,7 +195,7 @@ export default function MyTasks() {
       <section aria-label="任務狀態篩選" className="bg-surface border border-border rounded-[10px] p-3.5 shadow-sm space-y-3 mb-3">
         <div className="relative">
           <span className="material-symbols-outlined text-[18px] text-ink-muted absolute left-3 top-1/2 -translate-y-1/2">search</span>
-          <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="搜尋案號、位置、缺失描述..." className="w-full h-10 pl-9 pr-8 rounded-lg border border-border bg-surface text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+          <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="搜尋案號、位置、缺失描述..." className="w-full h-10 pl-9 pr-8 rounded-lg border border-border bg-surface text-base md:text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
           {searchQuery && (
             <button type="button" onClick={() => setSearchQuery("")} aria-label="清除搜尋" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink">
               <span className="material-symbols-outlined text-[18px]">close</span>
@@ -210,7 +210,7 @@ export default function MyTasks() {
             return (
               <button key={tTab.key} type="button" onClick={() => setTab(tTab.key)} className={`h-8 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 border transition-colors ${active ? "bg-primary text-white border-primary shadow-sm" : "bg-surface text-ink-muted border-border hover:bg-surface-muted hover:text-ink"}`}>
                 <span>{t(`tasks.tab.${tTab.key}`)}</span>
-                {count !== undefined && <span className="font-mono-num text-[11px] opacity-90">{count}</span>}
+                {count !== undefined && <span className="font-mono-num text-xs opacity-90">{count}</span>}
               </button>
             );
           })}

@@ -287,6 +287,9 @@ export const createLocation = (body: { name: string; project_id?: string; drawin
 export const updateLocation = (id: string, body: { name?: string; aliases?: string; location_type?: string }) =>
   api<{ data: LocationItem }>(`/api/locations/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
+export const deleteLocation = (id: string) =>
+  api<{ data: { id: string } }>(`/api/locations/${id}`, { method: "DELETE" });
+
 export const attachCaseLocation = (caseId: string, body: { location_id: string; is_primary?: boolean }) =>
   api<{ data: Record<string, unknown> }>(`/api/cases/${caseId}/locations`, { method: "POST", body: JSON.stringify(body) });
 

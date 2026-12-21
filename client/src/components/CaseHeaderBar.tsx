@@ -199,7 +199,7 @@ export function CaseHeaderBar({
               rows={3}
               required
               placeholder="請說明更正原因（必填）"
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
           </div>
           <div className="flex justify-end gap-2">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { listCases, listContractors, listHandovers } from "../api";
 import type { Case, HandoverSummary } from "../types";
@@ -18,6 +18,30 @@ export const STATUS_META: Record<string, { label: string; icon: string; badge: s
   voided: { label: "已作廢", icon: "cancel", badge: "bg-surface-muted text-ink-muted line-through" },
 };
 
+export type CaseSortKey =
+  | "case_no"
+  | "primary_location_name"
+  | "description"
+  | "status"
+  | "trade_id"
+  | "contractor"
+  | "priority"
+  | "responsible_engineer_id"
+  | "due_date"
+  | "handover_names"
+  | "visibility";
+
+export type SortDir = "asc" | "desc";
+
+const PRIORITY_RANK: Record<string, number> = {
+  low: 1,
+  "低": 1,
+  general: 2,
+  "一般": 2,
+  urgent: 3,
+  "急": 3,
+};
+
 export const PAGE_SIZE = 25;
 export const UNASSIGNED_CONTRACTOR = "__unassigned__";
 
@@ -27,11 +51,12 @@ export function useCaseList() {
   const [status, setStatus] = useState(searchParams.get("status") ?? "");
   const [tab, setTab] = useState(searchParams.get("tab") ?? "");
   const [keyword, setKeyword] = useState(searchParams.get("q") ?? "");
-  const [trade, setTrade] = useState("");
-  const [symptom, setSymptom] = useState("");
+  const deferredKeyword = useDeferredValue(keyword);
+  const [trade, setTrade] = useState(searchParams.get("trade") ?? "");
+  const [symptom, setSymptom] = useState(searchParams.get("symptom") ?? "");
   const [contractor, setContractor] = useState(searchParams.get("contractor") ?? "");
-  const [priority, setPriority] = useState("");
-  const [engineer, setEngineer] = useState("");
+  const [priority, setPriority] = useState(searchParams.get("priority") ?? "");
+  const [engineer, setEngineer] = useState(searchParams.get("engineer") ?? "");
   const [emergencyOnly, setEmergencyOnly] = useState(searchParams.get("emergency") === "1");
   const [overdueOnly, setOverdueOnly] = useState(searchParams.get("tab") === "overdue");
   const [blockedOnly, setBlockedOnly] = useState(searchParams.get("blocked") === "1");
@@ -51,6 +76,18 @@ export function useCaseList() {
   const [targetHandoverId, setTargetHandoverId] = useState("");
   const [addingToHandover, setAddingToHandover] = useState(false);
   const [contractorNameMap, setContractorNameMap] = useState<Record<string, string>>({});
+  const [sortKey, setSortKey] = useState<CaseSortKey | null>(null);
+  const [sortDir, setSortDir] = useState<SortDir>("asc");
+
+  const toggleSort = (key: CaseSortKey) => {
+    if (sortKey === key) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+    setPage(1);
+  };
 
   useEffect(() => {
     setStatus(searchParams.get("status") ?? "");
@@ -58,11 +95,47 @@ export function useCaseList() {
     if (ho !== null) setHandoverId(ho);
     setTab(searchParams.get("tab") ?? "");
     setKeyword(searchParams.get("q") ?? "");
+    setTrade(searchParams.get("trade") ?? "");
+    setSymptom(searchParams.get("symptom") ?? "");
     setContractor(searchParams.get("contractor") ?? "");
+    setPriority(searchParams.get("priority") ?? "");
+    setEngineer(searchParams.get("engineer") ?? "");
     setEmergencyOnly(searchParams.get("emergency") === "1");
     setOverdueOnly(searchParams.get("tab") === "overdue");
     setBlockedOnly(searchParams.get("blocked") === "1");
   }, [searchParams]);
+
+  // Reflect local filter state back into the URL (replaceState, no per-keystroke
+  // history spam). Back/forward changes are handled by the effect above.
+  const lastUrlRef = useRef(searchParams.toString());
+  useEffect(() => {
+    const current = searchParams.toString();
+    if (current !== lastUrlRef.current) {
+      lastUrlRef.current = current;
+      return;
+    }
+    const next = new URLSearchParams(searchParams);
+    const write = (key: string, value: string) => {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    };
+    write("q", keyword);
+    write("status", status);
+    write("trade", trade);
+    write("symptom", symptom);
+    write("contractor", contractor);
+    write("priority", priority);
+    write("engineer", engineer);
+    write("emergency", emergencyOnly ? "1" : "");
+    write("blocked", blockedOnly ? "1" : "");
+    write("handoverId", handoverId);
+    write("tab", overdueOnly ? "overdue" : tab === "overdue" ? "" : tab);
+    const serialized = next.toString();
+    if (serialized !== current) {
+      lastUrlRef.current = serialized;
+      setSearchParams(next, { replace: true });
+    }
+  }, [keyword, status, trade, symptom, contractor, priority, engineer, emergencyOnly, blockedOnly, handoverId, overdueOnly, tab, searchParams, setSearchParams]);
 
   useEffect(() => {
     if (!toast) return;
@@ -164,9 +237,9 @@ export function useCaseList() {
     let rows = cases;
     if (handoverId === "__any__") rows = rows.filter((c) => (c.handover_ids ?? []).length > 0);
     else if (handoverId) rows = rows.filter((c) => (c.handover_ids ?? []).includes(handoverId));
-    if (keyword.trim()) {
+    if (deferredKeyword.trim()) {
       rows = rows.filter((c) =>
-        matchesFuzzyQuery(keyword, [
+        matchesFuzzyQuery(deferredKeyword, [
           c.case_no, c.description, c.primary_location_name, c.primary_location_code,
           c.primary_location_aliases, c.location_detail, c.contractor_party_id,
         ]),
@@ -199,17 +272,50 @@ export function useCaseList() {
       rows = rows.filter((c) => c.status !== "externally_closed");
     }
     return rows;
-  }, [cases, keyword, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, handoverId, hideExternallyClosed, status, today]);
+  }, [cases, deferredKeyword, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, handoverId, hideExternallyClosed, status, today]);
 
   useEffect(() => {
     setPage(1);
   }, [keyword, status, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, handoverId, hideExternallyClosed]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const sorted = useMemo(() => {
+    if (!sortKey) return filtered;
+    const dir = sortDir === "asc" ? 1 : -1;
+    const getVal = (c: Case): string | number => {
+      switch (sortKey) {
+        case "case_no": return c.case_no ?? "";
+        case "primary_location_name": return c.primary_location_name ?? "";
+        case "description": return c.description ?? "";
+        case "status": return STATUS_META[c.status]?.label ?? c.status ?? "";
+        case "trade_id": return c.trade_id ?? "";
+        case "contractor": {
+          const id = c.contractor_party_id?.trim();
+          return id ? (contractorNameMap[id] ?? id) : "";
+        }
+        case "priority": return PRIORITY_RANK[c.priority ?? ""] ?? 0;
+        case "responsible_engineer_id": return c.responsible_engineer_id ?? "";
+        case "due_date": return c.due_date ? String(c.due_date).slice(0, 10) : "";
+        case "handover_names": return (c.handover_names ?? []).join("、");
+        case "visibility": return c.visibility ?? "";
+      }
+    };
+    return [...filtered].sort((a, b) => {
+      const av = getVal(a);
+      const bv = getVal(b);
+      if (typeof av === "number" && typeof bv === "number") return (av - bv) * dir;
+      const sa = String(av);
+      const sb = String(bv);
+      if (!sa && sb) return 1;
+      if (sa && !sb) return -1;
+      return sa.localeCompare(sb, "zh-Hant") * dir;
+    });
+  }, [filtered, sortKey, sortDir, contractorNameMap]);
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const paged = useMemo(() => {
     const start = (page - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, page]);
+    return sorted.slice(start, start + PAGE_SIZE);
+  }, [sorted, page]);
 
   const clearFilters = () => {
     setStatus(""); setTab(""); setKeyword(""); setTrade(""); setSymptom("");
@@ -246,6 +352,6 @@ export function useCaseList() {
     showAddToHandover, setShowAddToHandover, showRemoveFromHandover, setShowRemoveFromHandover,
     targetHandoverId, setTargetHandoverId, addingToHandover, setAddingToHandover,
     today, unclassifiedCount, engineerOptions, contractorOptions, hasUnassignedContractor, contractorNameMap,
-    activeFilterCount, filtered, totalPages, paged, clearFilters, toggleSelectAll, toggleRow, reload,
+    activeFilterCount, filtered, totalPages, paged, sortKey, sortDir, toggleSort, clearFilters, toggleSelectAll, toggleRow, reload,
   };
 }

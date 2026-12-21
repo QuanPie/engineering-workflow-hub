@@ -153,7 +153,7 @@ export default function Login() {
                   value={account}
                   onChange={(e) => setAccount(e.target.value)}
                   placeholder={t("auth.accountPlaceholder")}
-                  className="w-full h-[48px] pl-11 pr-4 bg-surface border border-border rounded-lg text-sm text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full h-[48px] pl-11 pr-4 bg-surface border border-border rounded-lg text-base md:text-sm text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
@@ -169,7 +169,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t("auth.passwordPlaceholder")}
-                  className="w-full h-[48px] pl-11 pr-11 bg-surface border border-border rounded-lg text-sm text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full h-[48px] pl-11 pr-11 bg-surface border border-border rounded-lg text-base md:text-sm text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
                 <button
                   type="button"

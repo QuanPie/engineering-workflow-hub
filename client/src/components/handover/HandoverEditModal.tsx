@@ -176,7 +176,7 @@ export function HandoverEditModal({
         open={handover !== null}
         onClose={onClose}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4"
+        panelClassName="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base sm:text-lg font-bold text-ink">編輯點交批次</h3>
@@ -197,7 +197,7 @@ export function HandoverEditModal({
               type="text"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
 
@@ -208,7 +208,7 @@ export function HandoverEditModal({
               value={editDate}
               onChange={(e) => setEditDate(e.target.value)}
               onClick={(e) => e.currentTarget.showPicker?.()}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
 
@@ -216,7 +216,7 @@ export function HandoverEditModal({
             <div className="flex items-center justify-between mb-1">
               <label className="block text-xs font-semibold text-ink">點交區域（選填）</label>
               {lockedSelectedIds.size > 0 && (
-                <span className="text-[11px] text-ink-muted">已有案件之區域不可取消</span>
+                <span className="text-xs text-ink-muted">已有案件之區域不可取消</span>
               )}
             </div>
             <HandoverLocationDropdown
@@ -227,7 +227,7 @@ export function HandoverEditModal({
               otherBatchMap={otherBatchMap}
             />
             {transferTargets.length > 0 && (
-              <div className="mt-1.5 rounded-lg border border-warning/40 bg-warning-bg/70 px-2.5 py-2 text-[11px] text-warning space-y-0.5">
+              <div className="mt-1.5 rounded-lg border border-warning/40 bg-warning-bg/70 px-2.5 py-2 text-xs text-warning space-y-0.5">
                 <div className="font-semibold">儲存後將從原預定批次改排至本批次：</div>
                 {transferTargets.map((t) => (
                   <div key={t.id}>
@@ -264,7 +264,7 @@ export function HandoverEditModal({
                 </label>
               ))}
               {!candidateLoading && candidates.length === 0 && (
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   新增區域目前沒有「內部結案」且尚未納入其他批次的候選案件。
                 </p>
               )}
@@ -274,7 +274,7 @@ export function HandoverEditModal({
           <div ref={dropdownRef} className="relative">
             <div className="flex items-center justify-between mb-1">
               <label className="block text-xs font-semibold text-ink">點交簽署人（可複選）</label>
-              <span className="text-[11px] text-ink-muted">
+              <span className="text-xs text-ink-muted">
                 {editSigners.length === 0 ? "未指定" : `已選 ${editSigners.length} 位`}
               </span>
             </div>

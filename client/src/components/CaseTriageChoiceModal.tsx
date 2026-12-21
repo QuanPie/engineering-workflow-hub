@@ -23,7 +23,7 @@ export function CaseTriageChoiceModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-sm bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4"
+      panelClassName="w-full max-w-sm bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
     >
         <h3 className="text-lg font-bold text-ink">選擇簽核判定 — {caseNo}</h3>
         <div className="flex flex-col gap-2.5">

@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { attachCaseLocation, createCase, getRole, listLocations, uploadEvidence } from "../api";
 import type { LocationItem } from "../types";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { PhotoAnnotator, type PhotoAnnotationData } from "../components/PhotoAnnotator";
 import { StitchSelect } from "../components/StitchSelect";
+import { EntityIdBadge } from "../components/entity/EntityIdBadge";
+import { EntityRow } from "../components/entity/EntityRow";
 import { useI18n } from "../i18n";
+import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 
 const SYMPTOMS = ["漏水", "功能異常", "破損", "收尾整理不良", "未施作／遺漏", "其他"];
@@ -65,6 +68,8 @@ export default function QuickReport() {
   const [selectedLocationId, setSelectedLocationId] = useState("");
   const [locationMode, setLocationMode] = useState<"select" | "unknown">("select");
   const [locationQuery, setLocationQuery] = useState("");
+  const deferredLocationQuery = useDeferredValue(locationQuery);
+  const locationSearchPending = deferredLocationQuery !== locationQuery;
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedPrefix, setSelectedPrefix] = useState<string>("ALL");
@@ -83,6 +88,16 @@ export default function QuickReport() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [triedSubmit, setTriedSubmit] = useState(false);
+
+  const isDirty =
+    photos.length > 0 ||
+    Boolean(selectedLocationId || locationQuery.trim() || locationDetailNote.trim() || unknownLocationDesc.trim()) ||
+    Boolean(description.trim()) ||
+    reporterParty !== "乙方" ||
+    symptom !== "漏水" ||
+    Boolean(trade) ||
+    priority !== "一般";
+  useDirtyExitGuard(isDirty);
 
   const fetchLocations = () => {
     setLocationsLoading(true);
@@ -166,9 +181,9 @@ export default function QuickReport() {
       if (selectedPrefix !== "ALL" && getLocationPrefix(loc) !== selectedPrefix) {
         return false;
       }
-      return matchesFuzzyQuery(locationQuery, [loc.drawing_code, loc.name, loc.aliases]);
+      return matchesFuzzyQuery(deferredLocationQuery, [loc.drawing_code, loc.name, loc.aliases]);
     });
-  }, [existingLocations, selectedPrefix, locationQuery]);
+  }, [existingLocations, selectedPrefix, deferredLocationQuery]);
 
   const visibleOptions = useMemo(() => filteredLocations.slice(0, 50), [filteredLocations]);
 
@@ -279,7 +294,7 @@ export default function QuickReport() {
   };
 
   return (
-    <div className="pb-28 max-w-xl mx-auto space-y-5">
+    <div className="pb-28 max-w-xl lg:max-w-6xl mx-auto space-y-5">
       {/* Top Bar */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -337,9 +352,11 @@ export default function QuickReport() {
                   src={p.previewUrl}
                   alt={`現場照片 ${idx + 1}`}
                   className="w-full h-24 object-cover"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="p-1.5 flex items-center justify-between gap-1 bg-white">
-                  <span className="text-[11px] font-medium text-[#424750]">
+                  <span className="text-xs font-medium text-[#424750]">
                     {p.annotationData?.annotations.length ? "已標註" : "改善前"}
                   </span>
                   <button
@@ -420,7 +437,7 @@ export default function QuickReport() {
                   value={locationDetailNote}
                   onChange={(e) => setLocationDetailNote(e.target.value)}
                   placeholder="例如：北側牆面、入口右側天花板"
-                  className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-sm text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
+                  className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-base md:text-sm text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
                 />
               </div>
             </div>
@@ -432,17 +449,15 @@ export default function QuickReport() {
                   <div className="text-xs font-medium text-[#424750]">最近使用</div>
                   <div className="flex flex-wrap gap-1.5">
                     {recentLocations.map((loc) => (
-                      <button
+                      <EntityRow
                         key={loc.id}
-                        type="button"
+                        variant="chip"
+                        ariaLabel={`${loc.drawing_code || loc.id} ${loc.name}`}
                         onClick={() => handleSelectLocation(loc)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#C3C6D1] bg-[#F8FAFC] hover:border-[#1E4F8A] hover:bg-[#EFF4FF] text-xs transition"
-                      >
-                        <span className="font-mono font-bold text-[#1E4F8A]">
-                          {loc.drawing_code || loc.id}
-                        </span>
-                        <span className="text-[#121C2A] font-medium">{loc.name}</span>
-                      </button>
+                        leadingSlot={<EntityIdBadge>{loc.drawing_code || loc.id}</EntityIdBadge>}
+                        titleSlot={<span className="text-ink font-medium">{loc.name}</span>}
+                        className="px-2.5 py-1.5 rounded-lg text-xs"
+                      />
                     ))}
                   </div>
                 </div>
@@ -489,6 +504,9 @@ export default function QuickReport() {
                   placeholder="點此選擇，或輸入名稱／編號搜尋（例：發電機房、泵浦、P018）"
                   className="w-full min-h-[48px] rounded-lg border border-[#C3C6D1] bg-white px-3 pr-14 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:ring-2 focus:ring-[#1E4F8A]/15 focus:outline-none"
                 />
+                {locationSearchPending && (
+                  <span role="status" className="sr-only">搜尋中…</span>
+                )}
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                   {locationQuery && (
                     <button
@@ -498,7 +516,7 @@ export default function QuickReport() {
                         setIsDropdownOpen(true);
                       }}
                       aria-label="清除搜尋"
-                      className="text-slate-400 hover:text-slate-700 px-1 text-sm"
+                      className="text-ink-muted hover:text-ink px-1 text-sm"
                     >
                       ✕
                     </button>
@@ -558,7 +576,7 @@ export default function QuickReport() {
                                 {loc.name}
                               </div>
                               {loc.aliases && (
-                                <div className="text-[11px] text-slate-500 truncate">
+                                <div className="text-xs text-slate-500 truncate">
                                   別稱：{loc.aliases}
                                 </div>
                               )}
@@ -613,12 +631,12 @@ export default function QuickReport() {
             <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
               若圖面上有此區域但系統尚未建檔，或現場不確定編號，請直接輸入位置描述（可附上圖面編號）。案件將標記「位置待確認」，由工程主管於後台補建正式區域並綁定。
             </div>
-            <input
-              type="text"
+            <textarea
+              rows={3}
               value={unknownLocationDesc}
               onChange={(e) => setUnknownLocationDesc(e.target.value)}
               placeholder="請描述現場位置（例：AA101 北側出入口、道班房外走廊轉角）"
-              className="w-full min-h-[48px] rounded-lg border border-[#C3C6D1] px-3 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
+              className="w-full resize-y rounded-lg border border-[#C3C6D1] px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
             />
           </div>
         )}
@@ -630,12 +648,12 @@ export default function QuickReport() {
           <label className="block text-sm font-semibold text-[#121C2A]">
             缺失描述 <span className="text-[#BA1A1A]">*</span>
           </label>
-          <input
-            type="text"
+          <textarea
+            rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="一句話說明問題"
-            className="w-full min-h-[48px] rounded-lg border border-[#C3C6D1] px-3 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
+            placeholder="一句話說明問題（可描述多句細節）"
+            className="w-full resize-y rounded-lg border border-[#C3C6D1] px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
           />
         </div>
 
@@ -720,7 +738,7 @@ export default function QuickReport() {
 
       {/* 5. 送出按鈕區（置於表單底部，不被手機導覽列遮擋） */}
       <div className="pt-2 pb-24 md:pb-8">
-        <div className="max-w-xl mx-auto space-y-2">
+        <div className="max-w-xl lg:max-w-6xl mx-auto space-y-2">
           {triedSubmit && missing.length > 0 && (
             <p className="text-xs font-medium text-[#BA1A1A] text-center">
               還缺：{missing.join(" / ")}

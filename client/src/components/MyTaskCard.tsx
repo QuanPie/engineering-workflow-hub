@@ -2,6 +2,8 @@ import { Link, useNavigate } from "react-router-dom";
 import type { Case } from "../types";
 import { useI18n } from "../i18n";
 import { getWaitingVerificationDays, isCaseOverdue, isOverdueEligibleStatus } from "../constants/caseStatuses";
+import { EntityCard } from "./entity/EntityCard";
+import { EntityIdBadge } from "./entity/EntityIdBadge";
 
 const STATUS_META: Record<string, { label: string; icon: string; badgeClass: string }> = {
   new: { label: "新建立", icon: "fiber_new", badgeClass: "bg-[#D5E3FF] text-[#124782]" },
@@ -37,12 +39,16 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
   const statusMeta = STATUS_META[c.status] ?? { label: c.status, icon: "info", badgeClass: "bg-[#E6EEFF] text-[#424750]" };
 
   return (
-    <article className={`bg-[#FFFFFF] border border-[#C3C6D1] ${blocked ? "border-l-4 border-l-[#FE5E2F]" : ""} rounded-xl shadow-sm p-4 flex flex-col gap-2.5 transition-all duration-150 hover:border-[#1E4F8A]/50`}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0 flex-wrap">
-          <Link to={`/cases/${c.id}`} className="font-mono-num text-sm font-medium text-[#424750] hover:text-[#1E4F8A] hover:underline">
-            #{c.case_no}
-          </Link>
+    <EntityCard
+      tone={blocked ? "blocked" : "default"}
+      className="shadow-sm hover:border-[#1E4F8A]/50"
+      idSlot={
+        <Link to={`/cases/${c.id}`} className="text-sm font-medium hover:text-primary hover:underline">
+          <EntityIdBadge>#{c.case_no}</EntityIdBadge>
+        </Link>
+      }
+      badgeSlot={
+        <>
           {isReturned && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-semibold">
               <span className="material-symbols-outlined text-[14px]">undo</span>
@@ -67,59 +73,64 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
               <span>{t("tasks.blocked")}</span>
             </span>
           )}
-        </div>
+        </>
+      }
+      statusSlot={
         <span className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusMeta.badgeClass}`}>
           <span className="material-symbols-outlined text-[15px]">{statusMeta.icon}</span>
           <span>{t(`status.${c.status}`) !== `status.${c.status}` ? t(`status.${c.status}`) : statusMeta.label}</span>
         </span>
-      </div>
-
-      <Link to={`/cases/${c.id}`} className="flex flex-col gap-1 group">
-        <h2 className="text-[16px] leading-[24px] font-semibold text-[#121C2A] group-hover:text-[#1E4F8A] transition-colors">
-          {t("tasks.location")}：{locationText}
-        </h2>
-        <p className="text-[15px] leading-[22px] text-[#424750] line-clamp-2">{c.description}</p>
-        {(c.improvement_method || c.remark) && (
-          <p className="text-xs text-[#737781] line-clamp-1">{c.improvement_method ?? c.remark}</p>
-        )}
-      </Link>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C3C6D1]/50 text-xs">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-mono-num text-[#737781]">{dueStr ?? t("tasks.noDueDate")}</span>
-          {waitingVerifyDays !== null ? (
-            <span className="font-medium text-[#1E4F8A]">等待驗證 {waitingVerifyDays} 天</span>
-          ) : dueStr && isOverdueEligibleStatus(c.status) ? (
-            <span className={isOverdue ? "font-semibold text-[#BA1A1A]" : "font-medium text-[#424750]"}>
-              {isOverdue ? `${t("tasks.overduePrefix")} ${overdueDays} ${t("tasks.daysUnit")}` : isToday ? t("tasks.today") : `${t("tasks.remainPrefix")} ${remainDays} ${t("tasks.daysUnit")}`}
+      }
+      titleSlot={
+        <Link to={`/cases/${c.id}`} className="flex flex-col gap-1 group">
+          <h2 className="text-[16px] leading-[24px] font-semibold text-[#121C2A] group-hover:text-[#1E4F8A] transition-colors">
+            {t("tasks.location")}：{locationText}
+          </h2>
+          <p className="text-[15px] leading-[22px] text-[#424750] line-clamp-2">{c.description}</p>
+          {(c.improvement_method || c.remark) && (
+            <p className="text-xs text-[#737781] line-clamp-1">{c.improvement_method ?? c.remark}</p>
+          )}
+        </Link>
+      }
+      metaSlot={
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50 text-xs">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-mono-num text-[#737781]">{dueStr ?? t("tasks.noDueDate")}</span>
+            {waitingVerifyDays !== null ? (
+              <span className="font-medium text-[#1E4F8A]">等待驗證 {waitingVerifyDays} 天</span>
+            ) : dueStr && isOverdueEligibleStatus(c.status) ? (
+              <span className={isOverdue ? "font-semibold text-[#BA1A1A]" : "font-medium text-[#424750]"}>
+                {isOverdue ? `${t("tasks.overduePrefix")} ${overdueDays} ${t("tasks.daysUnit")}` : isToday ? t("tasks.today") : `${t("tasks.remainPrefix")} ${remainDays} ${t("tasks.daysUnit")}`}
+              </span>
+            ) : null}
+            {c.contractor_party_id && <span className="text-[#424750]">· {c.contractor_party_id}</span>}
+          </div>
+          {missingAfter && (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#693C00] shrink-0">
+              <span className="material-symbols-outlined text-[15px]">no_photography</span>
+              <span>{t("tasks.missingAfterPhoto")}</span>
             </span>
-          ) : null}
-          {c.contractor_party_id && <span className="text-[#424750]">· {c.contractor_party_id}</span>}
+          )}
         </div>
-        {missingAfter && (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#693C00] shrink-0">
-            <span className="material-symbols-outlined text-[15px]">no_photography</span>
-            <span>{t("tasks.missingAfterPhoto")}</span>
-          </span>
-        )}
-      </div>
-
-      {c.status === "processing" && (
-        <div className="pt-1 flex flex-wrap gap-2">
-          <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#FE5E2F]/40 bg-[#FFDBD1]/50 text-[#872000] text-xs font-semibold hover:bg-[#FFDBD1] transition-colors">
-            <span className="material-symbols-outlined text-[16px]">block</span>
-            <span>{t("tasks.action.blocker")}</span>
-          </button>
-          <button type="button" onClick={() => onOpenUpload(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#1E4F8A]/30 bg-[#EFF4FF] text-[#1E4F8A] text-xs font-semibold hover:bg-[#D5E3FF] transition-colors">
-            <span className="material-symbols-outlined text-[16px]">add_a_photo</span>
-            <span>{t("tasks.action.upload")}</span>
-          </button>
-          <button type="button" onClick={() => navigate(`/cases/${c.id}/submit`)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1E4F8A] hover:bg-[#00386D] text-white text-xs font-semibold transition-colors">
-            <span className="material-symbols-outlined text-[16px]">check_circle</span>
-            <span>{t("tasks.action.submit")}</span>
-          </button>
-        </div>
-      )}
-    </article>
+      }
+      actionSlot={
+        c.status === "processing" ? (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#FE5E2F]/40 bg-[#FFDBD1]/50 text-[#872000] text-xs font-semibold hover:bg-[#FFDBD1] transition-colors">
+              <span className="material-symbols-outlined text-[16px]">block</span>
+              <span>{t("tasks.action.blocker")}</span>
+            </button>
+            <button type="button" onClick={() => onOpenUpload(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#1E4F8A]/30 bg-[#EFF4FF] text-[#1E4F8A] text-xs font-semibold hover:bg-[#D5E3FF] transition-colors">
+              <span className="material-symbols-outlined text-[16px]">add_a_photo</span>
+              <span>{t("tasks.action.upload")}</span>
+            </button>
+            <button type="button" onClick={() => navigate(`/cases/${c.id}/submit`)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1E4F8A] hover:bg-[#00386D] text-white text-xs font-semibold transition-colors">
+              <span className="material-symbols-outlined text-[16px]">check_circle</span>
+              <span>{t("tasks.action.submit")}</span>
+            </button>
+          </div>
+        ) : null
+      }
+    />
   );
 }

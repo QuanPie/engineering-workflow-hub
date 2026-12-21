@@ -35,7 +35,7 @@ export function CaseBlockerModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl"
+      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <h3 className="text-lg font-bold text-ink">登記卡關 — {caseNo}</h3>

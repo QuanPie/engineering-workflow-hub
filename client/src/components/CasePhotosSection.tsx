@@ -1,5 +1,6 @@
 import type { EvidenceItem } from "../types";
 import { EvidenceImage } from "./EvidenceImage";
+import { EntityCard } from "./entity/EntityCard";
 
 interface CasePhotosSectionProps {
   activeEvidences: EvidenceItem[];
@@ -56,41 +57,48 @@ export function CasePhotosSection({
                   <div className="text-xs text-ink-muted py-3">尚無照片</div>
                 ) : (
                   items.map((ev: EvidenceItem) => (
-                    <div key={ev.id} className="space-y-1.5">
-                      <EvidenceImage
-                        evidenceId={ev.id}
-                        alt={ev.caption ?? ph}
-                        onClick={() => onSelectLightbox(ev)}
-                        className="w-full h-32 object-cover rounded-lg cursor-zoom-in hover:opacity-95 transition-opacity"
-                      />
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-ink-muted truncate">{ev.caption || "無說明"}</span>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          {canUploadPhoto ? (
-                            <button
-                              type="button"
-                              title="設為代表照片"
-                              onClick={() => onToggleRepresentative(ev)}
-                              className={ev.is_representative ? "text-warning font-bold" : "text-ink-muted"}
-                            >
-                              {ev.is_representative ? "★" : "☆"}
-                            </button>
-                          ) : ev.is_representative ? (
-                            <span className="text-warning font-bold" title="代表照片">★</span>
-                          ) : null}
-                          {canUploadPhoto && (
-                            <button
-                              type="button"
-                              title="移除或作廢照片"
-                              onClick={() => onRequestPhotoAction(ev)}
-                              className="text-ink-muted hover:text-danger p-0.5 rounded transition-colors"
-                            >
-                              <span className="material-symbols-outlined text-[16px]">delete</span>
-                            </button>
-                          )}
+                    <EntityCard
+                      key={ev.id}
+                      gap="tight"
+                      padding="none"
+                      mediaSlot={
+                        <EvidenceImage
+                          evidenceId={ev.id}
+                          alt={ev.caption ?? ph}
+                          onClick={() => onSelectLightbox(ev)}
+                          className="w-full h-32 object-cover rounded-lg cursor-zoom-in hover:opacity-95 transition-opacity"
+                        />
+                      }
+                      metaSlot={
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="text-ink-muted truncate">{ev.caption || "無說明"}</span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {canUploadPhoto ? (
+                              <button
+                                type="button"
+                                title="設為代表照片"
+                                onClick={() => onToggleRepresentative(ev)}
+                                className={ev.is_representative ? "text-warning font-bold" : "text-ink-muted"}
+                              >
+                                {ev.is_representative ? "★" : "☆"}
+                              </button>
+                            ) : ev.is_representative ? (
+                              <span className="text-warning font-bold" title="代表照片">★</span>
+                            ) : null}
+                            {canUploadPhoto && (
+                              <button
+                                type="button"
+                                title="移除或作廢照片"
+                                onClick={() => onRequestPhotoAction(ev)}
+                                className="text-ink-muted hover:text-danger p-0.5 rounded transition-colors"
+                              >
+                                <span className="material-symbols-outlined text-[16px]">delete</span>
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </div>
+                      }
+                    />
                   ))
                 )}
               </div>

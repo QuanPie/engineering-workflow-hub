@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas, Ellipse, FabricImage, FabricObject, IText, Line, Point, Rect, type TMat2D } from "fabric";
 import { applyStyleToObject, createArrowGroup, type PhotoAnnotationData, type ToolMode } from "../utils/photoAnnotatorFabric";
 import { PhotoAnnotatorToolbar } from "./PhotoAnnotatorToolbar";
+import { Dialog } from "./Dialog";
 
 export type { PhotoAnnotationData };
 
@@ -279,7 +280,16 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-[#121C2A] text-white">
+    <Dialog
+      open={open}
+      zIndexClass="z-[70]"
+      backdropClassName="bg-[#121C2A]"
+      containerClassName="p-0"
+      panelClassName="w-full max-w-none h-dvh max-h-dvh rounded-none bg-[#121C2A] text-white flex flex-col overflow-hidden"
+      ariaLabel="標註照片"
+      closeOnBackdropClick={false}
+      closeOnEscape={false}
+    >
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-700 gap-2">
         <button type="button" onClick={onCancel} className="h-10 px-3 text-sm text-slate-300 hover:text-white">取消</button>
         <div className="text-center min-w-0">
@@ -297,7 +307,7 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
       </div>
 
       <div ref={containerRef} className="relative flex-1 flex items-center justify-center overflow-hidden p-2 bg-[#0B121D]">
-        <div className="relative rounded-lg overflow-hidden shadow-2xl border border-slate-700">
+        <div className="relative rounded-lg overflow-hidden shadow-lg border border-slate-700">
           <canvas ref={canvasElRef} />
           {includeMeta && (
             <div className="absolute bottom-2 right-2 rounded bg-black/70 px-2 py-1 text-xs text-white font-mono-num pointer-events-none">
@@ -317,6 +327,6 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
         onDeleteSelected={handleDeleteSelected}
         onUndo={handleUndo}
       />
-    </div>
+    </Dialog>
   );
 }

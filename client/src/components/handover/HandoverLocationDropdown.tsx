@@ -76,7 +76,7 @@ export function HandoverLocationDropdown({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜尋區域名稱或編號…"
-              className="w-full h-8 px-2.5 rounded-lg border border-border bg-canvas text-xs focus:border-primary focus:outline-none"
+              className="w-full h-8 px-2.5 rounded-lg border border-border bg-canvas text-base md:text-xs focus:border-primary focus:outline-none"
             />
             <div className="flex items-center justify-between px-0.5 text-[11px]">
               <label className="inline-flex items-center gap-1.5 cursor-pointer text-ink font-medium select-none">

@@ -58,7 +58,7 @@ export function CaseEditProblemModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4 max-h-[90vh] overflow-y-auto"
     >
         <h3 className="text-lg font-bold text-ink">編輯問題與處置說明 — {caseNo}</h3>
         <div className="space-y-3 text-sm">
@@ -68,7 +68,7 @@ export function CaseEditProblemModal({
               rows={2}
               value={editDesc}
               onChange={(e) => onEditDescChange(e.target.value)}
-              className="w-full border border-border rounded-lg p-2.5 bg-surface text-ink text-sm"
+              className="w-full border border-border rounded-lg p-2.5 bg-surface text-ink text-base md:text-sm"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -78,7 +78,7 @@ export function CaseEditProblemModal({
                 type="text"
                 value={editMethod}
                 onChange={(e) => onEditMethodChange(e.target.value)}
-                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
+                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
               />
             </div>
             <div>
@@ -87,7 +87,7 @@ export function CaseEditProblemModal({
                 type="text"
                 value={editRemark}
                 onChange={(e) => onEditRemarkChange(e.target.value)}
-                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-sm"
+                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
               />
             </div>
           </div>

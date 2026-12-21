@@ -188,7 +188,7 @@ export default function AdminFeedback() {
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="搜尋單號、標題、說明或回報人..."
-              className="h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink w-full sm:col-span-2 lg:w-64 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+              className="h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink w-full sm:col-span-2 lg:w-64 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
             <StitchSelect
               ariaLabel="狀態篩選"
@@ -308,7 +308,7 @@ export default function AdminFeedback() {
                         value={noteDraft}
                         onChange={(e) => setNoteDraft(e.target.value)}
                         placeholder="輸入處理說明或回覆給回報人（至少 2 個字）..."
-                        className="w-full rounded-lg border border-border bg-surface p-2.5 text-xs text-ink focus:outline-none focus:border-primary"
+                        className="w-full rounded-lg border border-border bg-surface p-2.5 text-base md:text-xs text-ink focus:outline-none focus:border-primary"
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] text-ink-muted font-mono-num">

@@ -40,7 +40,7 @@ export function ConfirmDialog({
       open={open}
       onClose={handleCancel}
       backdropClassName="bg-black/40 backdrop-blur-sm"
-      panelClassName="w-full max-w-md rounded-2xl bg-white/90 backdrop-blur-md p-6 shadow-2xl space-y-4"
+      panelClassName="w-full max-w-md rounded-2xl bg-white/90 backdrop-blur-md p-6 shadow-lg space-y-4"
       ariaLabelledBy="confirm-dialog-title"
     >
         <div className="space-y-1.5">

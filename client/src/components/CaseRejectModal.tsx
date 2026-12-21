@@ -24,7 +24,7 @@ export function CaseRejectModal({
     <Dialog
       open={Boolean(rejectMode)}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-2xl"
+      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
     >
       {rejectMode && (
       <form onSubmit={onSubmit} className="space-y-4">
@@ -50,7 +50,7 @@ export function CaseRejectModal({
                 ? "例：誤報、非本工程契約範圍、重複誤建"
                 : "例：現場照片模糊無法辨識位置，請重拍"
             }
-            className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-sm focus:border-primary focus:outline-none"
+            className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:border-primary focus:outline-none"
           />
         </div>
         <div className="flex justify-end gap-2 pt-1">

@@ -144,7 +144,7 @@ export default function ThirdPartyPortal() {
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="搜尋案號或缺失描述..."
-              className="h-9 px-3 rounded-lg border border-[#C3C6D1] bg-white text-xs text-[#121C2A] w-48 focus:outline-none focus:border-[#1E4F8A]"
+              className="h-9 px-3 rounded-lg border border-[#C3C6D1] bg-white text-base md:text-xs text-[#121C2A] w-48 focus:outline-none focus:border-[#1E4F8A]"
             />
             <StitchSelect
               ariaLabel="狀態篩選"
@@ -233,7 +233,7 @@ export default function ThirdPartyPortal() {
         onClose={() => setSelectedCase(null)}
         closeOnEscape={!previewPhoto}
         backdropClassName="bg-black/45 backdrop-blur-sm"
-        panelClassName="w-full max-w-2xl max-h-[85vh] bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        panelClassName="w-full max-w-2xl max-h-[85vh] bg-white/90 backdrop-blur-md rounded-2xl shadow-lg flex flex-col overflow-hidden"
       >
         {selectedCase && (
           <>
@@ -408,14 +408,14 @@ export default function ThirdPartyPortal() {
             <EvidenceImage
               evidenceId={previewPhoto.id}
               alt={previewPhoto.caption ?? "現場照片預覽"}
-              className="max-h-[80vh] w-auto max-w-full rounded-xl shadow-2xl object-contain bg-black"
+              className="max-h-[80vh] w-auto max-w-full rounded-xl shadow-lg object-contain bg-black"
             />
             <div className="flex items-center justify-between w-full max-w-md px-2 text-white text-xs">
               <span className="truncate">{previewPhoto.caption ?? "現場照片"}</span>
               <button
                 type="button"
                 onClick={() => setPreviewPhoto(null)}
-                className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-400/70 text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 關閉預覽
               </button>
