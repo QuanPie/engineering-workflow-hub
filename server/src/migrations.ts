@@ -89,6 +89,27 @@ export const MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: "006_idempotency_keys",
+    description: "Add idempotency_keys table for POST duplicate-submit protection",
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS idempotency_keys (
+          actor TEXT NOT NULL,
+          method TEXT NOT NULL,
+          path TEXT NOT NULL,
+          key TEXT NOT NULL,
+          request_hash TEXT NOT NULL,
+          status_code INTEGER NOT NULL,
+          response_body TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          expires_at TEXT NOT NULL,
+          PRIMARY KEY (actor, method, path, key)
+        );
+        CREATE INDEX IF NOT EXISTS idx_idempotency_keys_expires ON idempotency_keys(expires_at);
+      `);
+    },
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {
