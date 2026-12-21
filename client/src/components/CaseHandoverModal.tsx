@@ -51,6 +51,7 @@ export function CaseHandoverModal({
     <Dialog
       open={Boolean(handoverMode)}
       onClose={onClose}
+      dirty={Boolean(handoverOnBehalf.trim() || handoverNote.trim()) && !busy}
       panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
     >
       {handoverMode && (

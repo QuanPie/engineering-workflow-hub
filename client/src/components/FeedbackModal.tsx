@@ -103,8 +103,9 @@ export function FeedbackModal({
     <Dialog
       open={open}
       onClose={onClose}
+      dirty={tab === "submit" && Boolean(title.trim() || description.trim() || screenshot) && !submitting}
       ariaLabel="意見回饋與系統問題回報"
-      panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4 max-h-[90vh] flex flex-col"
+      panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4 max-h-[85dvh] flex flex-col"
     >
         <div className="flex items-start justify-between gap-3">
           <div>

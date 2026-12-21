@@ -35,6 +35,7 @@ export function CaseBlockerModal({
     <Dialog
       open={open}
       onClose={onClose}
+      dirty={Boolean(blockerDate || blockerNote.trim()) && !busy}
       panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
     >
       <form onSubmit={onSubmit} className="space-y-4">

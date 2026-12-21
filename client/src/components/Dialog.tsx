@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 
 export type DialogVariant = "center" | "drawer-right" | "sheet-bottom" | "responsive-bottom";
@@ -18,6 +19,8 @@ export interface DialogProps {
   ariaLabelledBy?: string;
   closeOnBackdropClick?: boolean;
   closeOnEscape?: boolean;
+  dirty?: boolean;
+  dirtyConfirmMessage?: string;
   durationMs?: number;
   exitDurationMs?: number;
 }
@@ -97,19 +100,42 @@ export function Dialog({
   ariaLabelledBy,
   closeOnBackdropClick = true,
   closeOnEscape = true,
+  dirty = false,
+  dirtyConfirmMessage = "確定要放棄目前的輸入並關閉視窗嗎？",
   durationMs = DEFAULT_ENTER_DURATION_MS,
   exitDurationMs = DEFAULT_EXIT_DURATION_MS,
 }: DialogProps) {
   const { rendered, active } = useDialogTransition(open, exitDurationMs);
   const transitionMs = open ? durationMs : exitDurationMs;
   const lastChildrenRef = useRef<ReactNode>(null);
+  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+
+  useDirtyExitGuard(open && Boolean(dirty));
+
+  useEffect(() => {
+    if (!open || !dirty) {
+      setConfirmDiscardOpen(false);
+    }
+  }, [open, dirty]);
+
+  const requestClose = () => {
+    if (dirty) {
+      setConfirmDiscardOpen(true);
+      return;
+    }
+    onClose?.();
+  };
 
   if (open && children !== null && children !== undefined && children !== false) {
     lastChildrenRef.current = children;
   }
 
-  useEscapeKey(open && closeOnEscape && Boolean(onClose), () => {
-    onClose?.();
+  useEscapeKey(open && closeOnEscape && Boolean(onClose) && !confirmDiscardOpen, () => {
+    requestClose();
+  });
+
+  useEscapeKey(open && confirmDiscardOpen, () => {
+    setConfirmDiscardOpen(false);
   });
 
   if (!rendered) return null;
@@ -130,7 +156,7 @@ export function Dialog({
       } ${containerClassName}`}
       style={{ transitionDuration: `${transitionMs}ms` }}
       aria-hidden={!open}
-      onClick={closeOnBackdropClick && onClose ? onClose : undefined}
+      onClick={closeOnBackdropClick && onClose ? requestClose : undefined}
     >
       <dialog
         open
@@ -148,6 +174,41 @@ export function Dialog({
       >
         {content}
       </dialog>
+      {confirmDiscardOpen && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-label="尚有未送出的變更"
+          onClick={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4"
+        >
+          <div className="w-full max-w-sm max-h-[85dvh] overflow-y-auto rounded-2xl bg-surface border border-border p-5 shadow-lg space-y-4">
+            <div className="space-y-1">
+              <h4 className="text-base font-bold text-ink">尚有未送出的變更</h4>
+              <p className="text-sm text-ink-muted leading-relaxed">{dirtyConfirmMessage}</p>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDiscardOpen(false)}
+                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm font-medium text-ink"
+              >
+                繼續編輯
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmDiscardOpen(false);
+                  onClose?.();
+                }}
+                className="px-4 py-2 rounded-lg bg-danger hover:opacity-90 text-white text-sm font-semibold"
+              >
+                放棄並關閉
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 

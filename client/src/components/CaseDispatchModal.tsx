@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useEffect, useRef, type FormEvent } from "react";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -58,10 +58,49 @@ export function CaseDispatchModal({
   onClose,
   onSubmit,
 }: CaseDispatchModalProps) {
+  const initialRef = useRef<{
+    assignEng: string;
+    assignContractor: string;
+    assignTrade: string;
+    assignSymptom: string;
+    assignDue: string;
+    assignPriority: string;
+    assignNote: string;
+  } | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      initialRef.current = {
+        assignEng,
+        assignContractor,
+        assignTrade,
+        assignSymptom,
+        assignDue,
+        assignPriority,
+        assignNote,
+      };
+    } else if (!open) {
+      initialRef.current = null;
+    }
+    wasOpenRef.current = open;
+  }, [open, assignEng, assignContractor, assignTrade, assignSymptom, assignDue, assignPriority, assignNote]);
+
+  const dirty =
+    Boolean(initialRef.current) &&
+    (assignEng !== initialRef.current!.assignEng ||
+      assignContractor !== initialRef.current!.assignContractor ||
+      assignTrade !== initialRef.current!.assignTrade ||
+      assignSymptom !== initialRef.current!.assignSymptom ||
+      assignDue !== initialRef.current!.assignDue ||
+      assignPriority !== initialRef.current!.assignPriority ||
+      assignNote !== initialRef.current!.assignNote);
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
+      dirty={dirty && !busy}
       panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
     >
       <form onSubmit={onSubmit} className="space-y-4">

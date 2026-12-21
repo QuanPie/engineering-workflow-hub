@@ -1,54 +1,24 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { attachCaseLocation, createCase, getRole, listLocations, uploadEvidence } from "../api";
 import type { LocationItem } from "../types";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { PhotoAnnotator, type PhotoAnnotationData } from "../components/PhotoAnnotator";
+import { QuickReportLocationSection } from "../components/QuickReportLocationSection";
 import { StitchSelect } from "../components/StitchSelect";
-import { EntityIdBadge } from "../components/entity/EntityIdBadge";
-import { EntityRow } from "../components/entity/EntityRow";
 import { useI18n } from "../i18n";
 import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
-import { matchesFuzzyQuery } from "../utils/fuzzySearch";
+import { useElapsedTimer } from "../hooks/useElapsedTimer";
+import {
+  compressImageForDraft,
+  isLikelyNetworkError,
+  saveOfflineDraft,
+  type OfflinePhotoPhase,
+} from "../lib/offlineDrafts";
+import { saveRecentLocationId } from "../utils/locationHelpers";
 
 const SYMPTOMS = ["漏水", "功能異常", "破損", "收尾整理不良", "未施作／遺漏", "其他"];
 const TRADES = ["水", "配電", "電通訊", "空調", "消防", "土水", "裝修", "清潔", "設備", "其他"];
 const URGENCY_OPTIONS = ["一般", "緊急", "立即停工"];
-const RECENT_LOC_STORAGE_KEY = "recent_location_ids";
-
-const PREFIX_LABELS: Record<string, string> = {
-  A: "A 區（地面層）",
-  C: "C 區（穿堂／設備）",
-  M: "M 區（夾層）",
-  P: "P 區（月台層）",
-  OTHER: "其他",
-};
-
-function getLocationPrefix(loc: LocationItem): string {
-  const code = loc.drawing_code?.trim() ?? "";
-  const m = code.match(/^([A-Za-z]+)/);
-  return m ? m[1].toUpperCase() : "OTHER";
-}
-
-function loadRecentLocationIds(): string[] {
-  try {
-    const raw = localStorage.getItem(RECENT_LOC_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveRecentLocationId(id: string): string[] {
-  const next = [id, ...loadRecentLocationIds().filter((x) => x !== id)].slice(0, 5);
-  try {
-    localStorage.setItem(RECENT_LOC_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // ignore storage errors
-  }
-  return next;
-}
 
 interface PhotoItem {
   file: File;
@@ -68,15 +38,8 @@ export default function QuickReport() {
   const [selectedLocationId, setSelectedLocationId] = useState("");
   const [locationMode, setLocationMode] = useState<"select" | "unknown">("select");
   const [locationQuery, setLocationQuery] = useState("");
-  const deferredLocationQuery = useDeferredValue(locationQuery);
-  const locationSearchPending = deferredLocationQuery !== locationQuery;
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [selectedPrefix, setSelectedPrefix] = useState<string>("ALL");
   const [locationDetailNote, setLocationDetailNote] = useState("");
   const [unknownLocationDesc, setUnknownLocationDesc] = useState("");
-  const [recentIds, setRecentIds] = useState<string[]>(() => loadRecentLocationIds());
-  const comboboxRef = useRef<HTMLDivElement | null>(null);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [description, setDescription] = useState("");
@@ -87,6 +50,21 @@ export default function QuickReport() {
   const [showMore, setShowMore] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== "undefined" ? navigator.onLine : true,
+  );
+  const submitElapsed = useElapsedTimer(busy);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
   const [triedSubmit, setTriedSubmit] = useState(false);
 
   const isDirty =
@@ -130,95 +108,10 @@ export default function QuickReport() {
     fetchLocations();
   }, [searchParams]);
 
-  useEffect(() => {
-    const onDocMouseDown = (e: MouseEvent) => {
-      if (comboboxRef.current && !comboboxRef.current.contains(e.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onDocMouseDown);
-    return () => document.removeEventListener("mousedown", onDocMouseDown);
-  }, []);
-
   const selectedLocation = useMemo(
     () => existingLocations.find((l) => l.id === selectedLocationId),
     [existingLocations, selectedLocationId]
   );
-
-  const recentLocations = useMemo(
-    () =>
-      recentIds
-        .map((id) => existingLocations.find((l) => l.id === id))
-        .filter((l): l is LocationItem => Boolean(l)),
-    [recentIds, existingLocations]
-  );
-
-  const prefixGroups = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const loc of existingLocations) {
-      const p = getLocationPrefix(loc);
-      if (p === "OTHER") continue;
-      counts.set(p, (counts.get(p) ?? 0) + 1);
-    }
-    const order = ["A", "C", "M", "P"];
-    const keys = Array.from(counts.keys()).sort((a, b) => {
-      const ia = order.indexOf(a);
-      const ib = order.indexOf(b);
-      if (ia !== -1 && ib !== -1) return ia - ib;
-      if (ia !== -1) return -1;
-      if (ib !== -1) return 1;
-      return a.localeCompare(b);
-    });
-    return keys.map((key) => ({
-      key,
-      label: PREFIX_LABELS[key] ?? `${key} 區`,
-      count: counts.get(key) ?? 0,
-    }));
-  }, [existingLocations]);
-
-  const filteredLocations = useMemo(() => {
-    return existingLocations.filter((loc) => {
-      if (selectedPrefix !== "ALL" && getLocationPrefix(loc) !== selectedPrefix) {
-        return false;
-      }
-      return matchesFuzzyQuery(deferredLocationQuery, [loc.drawing_code, loc.name, loc.aliases]);
-    });
-  }, [existingLocations, selectedPrefix, deferredLocationQuery]);
-
-  const visibleOptions = useMemo(() => filteredLocations.slice(0, 50), [filteredLocations]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [locationQuery, selectedPrefix]);
-
-  const handleSelectLocation = (loc: LocationItem) => {
-    setSelectedLocationId(loc.id);
-    setLocationMode("select");
-    setLocationQuery("");
-    setIsDropdownOpen(false);
-    setRecentIds(saveRecentLocationId(loc.id));
-  };
-
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!isDropdownOpen && (e.key === "ArrowDown" || e.key === "Enter")) {
-      setIsDropdownOpen(true);
-      return;
-    }
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActiveIndex((prev) => Math.min(prev + 1, Math.max(visibleOptions.length - 1, 0)));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveIndex((prev) => Math.max(prev - 1, 0));
-    } else if (e.key === "Enter") {
-      if (isDropdownOpen && visibleOptions[activeIndex]) {
-        e.preventDefault();
-        handleSelectLocation(visibleOptions[activeIndex]);
-      }
-    } else if (e.key === "Escape") {
-      setIsDropdownOpen(false);
-    }
-  };
 
   const onPickFiles = (files: FileList | null) => {
     if (!files) return;
@@ -243,9 +136,73 @@ export default function QuickReport() {
   if (!hasLocation) missing.push(locationMode === "select" ? "位置（區域名稱／編號）" : "位置描述");
   if (!description.trim()) missing.push("缺失描述");
 
+  const saveAsOfflineDraft = async (reason?: string) => {
+    setTriedSubmit(true);
+    if (missing.length > 0) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const locationDetail =
+        locationMode === "unknown"
+          ? `${unknownLocationDesc.trim()}（位置待確認）`
+          : locationDetailNote.trim() || null;
+      const draftPhotos = await Promise.all(
+        photos.map(async (p, idx) => {
+          const compressed = await compressImageForDraft(p.file);
+          return {
+            id: `p_${Date.now()}_${idx}`,
+            name: compressed.name,
+            type: compressed.type,
+            phase: p.phase as OfflinePhotoPhase,
+            blob: compressed.blob,
+            uploaded: false,
+          };
+        }),
+      );
+      await saveOfflineDraft({
+        id: `qr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        kind: "quick_report",
+        createdAt: new Date().toISOString(),
+        status: "pending",
+        payload: {
+          description: description.trim(),
+          trade_id: trade || null,
+          symptom_id: symptom || null,
+          priority,
+          reporter_party_id: reporterParty,
+          location_id: locationMode === "select" ? selectedLocationId : undefined,
+          location_code:
+            locationMode === "select"
+              ? selectedLocation?.drawing_code || undefined
+              : undefined,
+          location_detail: locationDetail,
+          locationLabel:
+            locationMode === "select"
+              ? selectedLocation?.name ?? selectedLocation?.drawing_code ?? undefined
+              : unknownLocationDesc.trim() || undefined,
+        },
+        photos: draftPhotos,
+      });
+      setPhotos([]);
+      setDescription("");
+      setLocationDetailNote("");
+      setUnknownLocationDesc("");
+      setTriedSubmit(false);
+      setMsg(reason ?? "已暫存至本機離線草稿，待恢復網路後可於上方橫幅一鍵上傳。");
+    } catch (err) {
+      setMsg(`暫存草稿失敗：${(err as Error)?.message ?? err}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submit = async () => {
     setTriedSubmit(true);
     if (missing.length > 0) {
+      return;
+    }
+    if (!isOnline) {
+      await saveAsOfflineDraft("目前無網路連線，已自動暫存至本機草稿，待有訊號時可一鍵續傳。");
       return;
     }
     setBusy(true);
@@ -273,7 +230,7 @@ export default function QuickReport() {
       const caseId = r.data.id;
 
       if (locationMode === "select" && selectedLocationId) {
-        setRecentIds(saveRecentLocationId(selectedLocationId));
+        saveRecentLocationId(selectedLocationId);
         await attachCaseLocation(caseId, { location_id: selectedLocationId, is_primary: true });
       }
 
@@ -287,6 +244,10 @@ export default function QuickReport() {
 
       navigate(isGuest ? "/portal" : `/cases/${caseId}`);
     } catch (e) {
+      if (isLikelyNetworkError(e)) {
+        await saveAsOfflineDraft("網路連線中斷，已自動暫存至本機草稿，待有訊號時可一鍵續傳。");
+        return;
+      }
       setMsg(`建立失敗：${(e as Error)?.message ?? e}`);
     } finally {
       setBusy(false);
@@ -294,7 +255,7 @@ export default function QuickReport() {
   };
 
   return (
-    <div className="pb-28 max-w-xl lg:max-w-6xl mx-auto space-y-5">
+    <div className="pb-28 max-w-xl lg:max-w-3xl mx-auto space-y-5">
       {/* Top Bar */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -309,7 +270,14 @@ export default function QuickReport() {
       </div>
 
       {msg && (
-        <div className="bg-[#FFDAD6] border border-red-300 text-[#BA1A1A] rounded-lg px-4 py-3 text-sm font-medium">
+        <div
+          role="status"
+          className={`rounded-lg px-4 py-3 text-sm font-medium border ${
+            msg.includes("暫存至本機")
+              ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+              : "bg-[#FFDAD6] border-red-300 text-[#BA1A1A]"
+          }`}
+        >
           {msg}
         </div>
       )}
@@ -374,273 +342,23 @@ export default function QuickReport() {
       </section>
 
       {/* 2. 位置（名稱／編號雙向搜尋 + 樓層分區篩選 + 不知道編號可先填描述） */}
-      <section className="bg-white rounded-xl border border-[#C3C6D1] p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <label className="block text-sm font-semibold text-[#121C2A]">
-            位置 <span className="text-[#BA1A1A]">*</span>
-          </label>
-          <div className="inline-flex rounded-lg border border-[#C3C6D1] p-0.5 bg-slate-50 text-xs">
-            <button
-              type="button"
-              onClick={() => setLocationMode("select")}
-              className={`px-2.5 py-1 rounded-md font-medium transition ${
-                locationMode === "select"
-                  ? "bg-[#1E4F8A] text-white shadow-sm"
-                  : "text-[#424750] hover:text-[#121C2A]"
-              }`}
-            >
-              搜尋區域
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocationMode("unknown")}
-              className={`px-2.5 py-1 rounded-md font-medium transition ${
-                locationMode === "unknown"
-                  ? "bg-[#1E4F8A] text-white shadow-sm"
-                  : "text-[#424750] hover:text-[#121C2A]"
-              }`}
-            >
-              不知道編號
-            </button>
-          </div>
-        </div>
-
-        {locationMode === "select" ? (
-          selectedLocation ? (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-lg bg-[#EFF4FF] border border-[#1E4F8A]/30">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#1E4F8A] text-white">
-                      {selectedLocation.drawing_code || selectedLocation.id}
-                    </span>
-                    <span className="text-base font-semibold text-[#121C2A] truncate">
-                      {selectedLocation.name}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedLocationId("")}
-                  className="shrink-0 text-xs font-semibold text-[#1E4F8A] hover:underline px-2 py-1"
-                >
-                  更換
-                </button>
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-xs font-medium text-[#424750]">
-                  細部位置補充（選填）
-                </label>
-                <input
-                  type="text"
-                  value={locationDetailNote}
-                  onChange={(e) => setLocationDetailNote(e.target.value)}
-                  placeholder="例如：北側牆面、入口右側天花板"
-                  className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-base md:text-sm text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {/* 最近使用 */}
-              {recentLocations.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="text-xs font-medium text-[#424750]">最近使用</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {recentLocations.map((loc) => (
-                      <EntityRow
-                        key={loc.id}
-                        variant="chip"
-                        ariaLabel={`${loc.drawing_code || loc.id} ${loc.name}`}
-                        onClick={() => handleSelectLocation(loc)}
-                        leadingSlot={<EntityIdBadge>{loc.drawing_code || loc.id}</EntityIdBadge>}
-                        titleSlot={<span className="text-ink font-medium">{loc.name}</span>}
-                        className="px-2.5 py-1.5 rounded-lg text-xs"
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 樓層 / 區段快速篩選（下拉選單，排除 UNKNOW/UNKNOWN 避免與「不知道編號」重疊） */}
-              {prefixGroups.length > 1 && (
-                <div className="flex items-center gap-2">
-                  <StitchSelect
-                    ariaLabel="區域樓層篩選"
-                    value={selectedPrefix}
-                    onChange={(v) => {
-                      setSelectedPrefix(v);
-                      setIsDropdownOpen(true);
-                    }}
-                    options={[
-                      { value: "ALL", label: `全部區域 (${existingLocations.length})` },
-                      ...prefixGroups
-                        .filter((g) => !/^unknow(n)?$/i.test(g.key))
-                        .map((g) => ({
-                          value: g.key,
-                          label: `${g.label} (${g.count})`,
-                        })),
-                    ]}
-                  />
-                </div>
-              )}
-
-              {/* 名稱 + 編號自動建議下拉選單（Autocomplete Combobox） */}
-              <div ref={comboboxRef} className="relative">
-                <input
-                  type="text"
-                  role="combobox"
-                  aria-expanded={isDropdownOpen}
-                  aria-autocomplete="list"
-                  value={locationQuery}
-                  onFocus={() => setIsDropdownOpen(true)}
-                  onClick={() => setIsDropdownOpen(true)}
-                  onKeyDown={handleSearchKeyDown}
-                  onChange={(e) => {
-                    setLocationQuery(e.target.value);
-                    setIsDropdownOpen(true);
-                  }}
-                  placeholder="點此選擇，或輸入名稱／編號搜尋（例：發電機房、泵浦、P018）"
-                  className="w-full min-h-[48px] rounded-lg border border-[#C3C6D1] bg-white px-3 pr-14 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:ring-2 focus:ring-[#1E4F8A]/15 focus:outline-none"
-                />
-                {locationSearchPending && (
-                  <span role="status" className="sr-only">搜尋中…</span>
-                )}
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                  {locationQuery && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLocationQuery("");
-                        setIsDropdownOpen(true);
-                      }}
-                      aria-label="清除搜尋"
-                      className="text-ink-muted hover:text-ink px-1 text-sm"
-                    >
-                      ✕
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setIsDropdownOpen((prev) => !prev)}
-                    aria-label="展開區域選單"
-                    className="text-slate-500 hover:text-[#1E4F8A] px-1 text-sm"
-                  >
-                    {isDropdownOpen ? "▲" : "▼"}
-                  </button>
-                </div>
-
-                {/* 自動彈出的建議選項列表 */}
-                {isDropdownOpen && (
-                  <div
-                    role="listbox"
-                    className="absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-[#1E4F8A]/30 rounded-xl shadow-lg max-h-64 overflow-y-auto divide-y divide-slate-100"
-                  >
-                    {locationsLoading ? (
-                      <div className="p-4 text-center text-sm text-slate-500">
-                        載入區域清單中...
-                      </div>
-                    ) : locationsError ? (
-                      <div className="p-4 text-center space-y-2">
-                        <div className="text-xs text-[#BA1A1A]">{locationsError}</div>
-                        <button
-                          type="button"
-                          onClick={fetchLocations}
-                          className="text-xs font-semibold text-[#1E4F8A] hover:underline"
-                        >
-                          重新載入
-                        </button>
-                      </div>
-                    ) : visibleOptions.length > 0 ? (
-                      <>
-                        {visibleOptions.map((loc, idx) => (
-                          <button
-                            key={loc.id}
-                            type="button"
-                            role="option"
-                            aria-selected={idx === activeIndex}
-                            onMouseEnter={() => setActiveIndex(idx)}
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              handleSelectLocation(loc);
-                            }}
-                            className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 transition ${
-                              idx === activeIndex
-                                ? "bg-[#EFF4FF]"
-                                : "hover:bg-slate-50"
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <div className="text-sm font-medium text-[#121C2A] truncate">
-                                {loc.name}
-                              </div>
-                              {loc.aliases && (
-                                <div className="text-xs text-slate-500 truncate">
-                                  別稱：{loc.aliases}
-                                </div>
-                              )}
-                            </div>
-                            <span className="shrink-0 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-[#1E4F8A]">
-                              {loc.drawing_code || loc.id}
-                            </span>
-                          </button>
-                        ))}
-                        {filteredLocations.length > 50 && (
-                          <div className="px-3 py-2 text-xs text-center text-slate-500 bg-slate-50">
-                            顯示前 50 筆（共 {filteredLocations.length} 筆），請繼續輸入關鍵字縮小範圍
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <div className="p-4 text-center space-y-2">
-                        <div className="text-sm text-slate-500">
-                          {locationQuery
-                            ? `找不到符合「${locationQuery}」的區域`
-                            : "目前沒有可選區域"}
-                        </div>
-                        <button
-                          type="button"
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            setUnknownLocationDesc(locationQuery.trim());
-                            setLocationMode("unknown");
-                            setIsDropdownOpen(false);
-                          }}
-                          className="text-xs font-semibold text-[#1E4F8A] hover:underline"
-                        >
-                          改用文字描述位置（標記為位置待確認）→
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setLocationMode("unknown")}
-                className="w-full text-left text-xs text-[#1E4F8A] hover:underline pt-0.5"
-              >
-                找不到或不確定區域編號？點此先填位置描述，後續由工程主管補編號 →
-              </button>
-            </div>
-          )
-        ) : (
-          <div className="space-y-2.5">
-            <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              若圖面上有此區域但系統尚未建檔，或現場不確定編號，請直接輸入位置描述（可附上圖面編號）。案件將標記「位置待確認」，由工程主管於後台補建正式區域並綁定。
-            </div>
-            <textarea
-              rows={3}
-              value={unknownLocationDesc}
-              onChange={(e) => setUnknownLocationDesc(e.target.value)}
-              placeholder="請描述現場位置（例：AA101 北側出入口、道班房外走廊轉角）"
-              className="w-full resize-y rounded-lg border border-[#C3C6D1] px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
-            />
-          </div>
-        )}
-      </section>
+      <QuickReportLocationSection
+        existingLocations={existingLocations}
+        locationsLoading={locationsLoading}
+        locationsError={locationsError}
+        onRetryLoadLocations={fetchLocations}
+        selectedLocation={selectedLocation}
+        selectedLocationId={selectedLocationId}
+        onSelectLocationId={setSelectedLocationId}
+        locationMode={locationMode}
+        onLocationModeChange={setLocationMode}
+        locationQuery={locationQuery}
+        onLocationQueryChange={setLocationQuery}
+        locationDetailNote={locationDetailNote}
+        onLocationDetailNoteChange={setLocationDetailNote}
+        unknownLocationDesc={unknownLocationDesc}
+        onUnknownLocationDescChange={setUnknownLocationDesc}
+      />
 
       {/* 3. 核心必填：缺失描述 & 提出方 */}
       <section className="bg-white rounded-xl border border-[#C3C6D1] p-4 space-y-4">
@@ -738,24 +456,40 @@ export default function QuickReport() {
 
       {/* 5. 送出按鈕區（置於表單底部，不被手機導覽列遮擋） */}
       <div className="pt-2 pb-24 md:pb-8">
-        <div className="max-w-xl lg:max-w-6xl mx-auto space-y-2">
+        <div className="max-w-xl lg:max-w-3xl mx-auto space-y-2">
           {triedSubmit && missing.length > 0 && (
             <p className="text-xs font-medium text-[#BA1A1A] text-center">
               還缺：{missing.join(" / ")}
             </p>
           )}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={submit}
-            className={`w-full min-h-[48px] rounded-xl font-semibold text-base text-white transition ${
-              missing.length > 0 || busy
-                ? "bg-slate-400 cursor-not-allowed"
-                : "bg-[#1E4F8A] hover:bg-[#163C6B]"
-            }`}
-          >
-            {busy ? t("report.submitting") : t("report.submit")}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void saveAsOfflineDraft()}
+              className="sm:w-44 min-h-[48px] px-4 rounded-xl border border-border bg-surface hover:bg-surface-muted font-semibold text-sm text-ink transition disabled:opacity-50"
+            >
+              暫存本機草稿
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={submit}
+              className={`flex-1 min-h-[48px] rounded-xl font-semibold text-base text-white transition ${
+                missing.length > 0 || busy
+                  ? "bg-slate-400 cursor-not-allowed"
+                  : "bg-[#1E4F8A] hover:bg-[#163C6B]"
+              }`}
+            >
+              {busy
+                ? submitElapsed > 0
+                  ? `${t("report.submitting")}（已耗時 ${submitElapsed} 秒）`
+                  : t("report.submitting")
+                : !isOnline
+                  ? "無網路：暫存本機草稿"
+                  : t("report.submit")}
+            </button>
+          </div>
         </div>
       </div>
 

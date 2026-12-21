@@ -6,6 +6,7 @@ import { Sidebar } from "./components/AppSidebar";
 import { Dialog } from "./components/Dialog";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { FeedbackModal } from "./components/FeedbackModal";
+import { OfflineDraftBanner } from "./components/OfflineDraftBanner";
 import { RoleFlowDrawer } from "./components/RoleFlowDrawer";
 import { homeForRole, ROLE_KEY } from "./constants/navigation";
 import { useI18n } from "./i18n";
@@ -113,6 +114,7 @@ export default function App() {
                 </button>
               </div>
             </div>
+            <OfflineDraftBanner />
             <Suspense fallback={PageFallback}>
               <QuickReport />
             </Suspense>
@@ -141,6 +143,7 @@ export default function App() {
       <MobileHeader actor={actor} role={role} />
       <main className="flex-1 min-w-0 overflow-y-auto">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+          <OfflineDraftBanner />
           <Suspense fallback={PageFallback}>
             <Routes>
               <Route path="/" element={<RequireRole role={role} allowed={["pm", "admin"]}><Dashboard /></RequireRole>} />

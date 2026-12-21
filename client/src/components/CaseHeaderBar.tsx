@@ -160,7 +160,7 @@ export function CaseHeaderBar({
         }}
       />
 
-      <Dialog open={correctOpen} onClose={() => setCorrectOpen(false)}>
+      <Dialog open={correctOpen} onClose={() => setCorrectOpen(false)} dirty={Boolean(correctReason.trim()) && !busy}>
         <h3 className="text-base font-bold text-ink mb-3">更正已完成點交</h3>
         <form
           onSubmit={async (e) => {

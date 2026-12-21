@@ -7,6 +7,7 @@ import {
   type ContractorItem,
 } from "../api";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
 
 const WORK_TYPE_OPTIONS = [
   "水",
@@ -114,6 +115,11 @@ export default function ContractorManagement() {
   const [editContactPhone, setEditContactPhone] = useState("");
   const [editWorkTypes, setEditWorkTypes] = useState<string[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<ContractorItem | null>(null);
+
+  useDirtyExitGuard(
+    Boolean(newName.trim() || newContactName.trim() || newContactPhone.trim() || newWorkTypes.length > 0 || editingId) &&
+      !saving,
+  );
 
   const load = async () => {
     setLoading(true);

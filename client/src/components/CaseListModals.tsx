@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { addHandoverCases, listCases, listHandovers, removeHandoverCase } from "../api";
+import { useElapsedTimer } from "../hooks/useElapsedTimer";
 import type { Case, HandoverSummary } from "../types";
 import { HandoverResultModal } from "./handover/HandoverResultModal";
 import { Dialog } from "./Dialog";
@@ -37,6 +38,7 @@ interface MissingLocItem {
 export function CaseListModals(p: CaseListModalsProps) {
   const [confirmAddOpen, setConfirmAddOpen] = useState(false);
   const [selectedLocIdsToAdd, setSelectedLocIdsToAdd] = useState<string[]>([]);
+  const batchElapsed = useElapsedTimer(p.addingToHandover);
 
   useEffect(() => {
     if (!p.showAddToHandover) {
@@ -245,7 +247,7 @@ export function CaseListModals(p: CaseListModalsProps) {
             onClick={() => void executeAdd()}
             className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
           >
-            {p.addingToHandover ? "加入中..." : "確認加入"}
+            {p.addingToHandover ? (batchElapsed > 0 ? `加入中（${batchElapsed} 秒）...` : "加入中...") : "確認加入"}
           </button>
         </div>
       </Dialog>
@@ -279,7 +281,7 @@ export function CaseListModals(p: CaseListModalsProps) {
             }}
             className="px-4 py-2 rounded-lg bg-danger hover:opacity-90 text-white text-sm font-semibold disabled:opacity-50"
           >
-            {p.addingToHandover ? "移出中..." : "確認移出"}
+            {p.addingToHandover ? (batchElapsed > 0 ? `移出中（${batchElapsed} 秒）...` : "移出中...") : "確認移出"}
           </button>
         </div>
       </Dialog>

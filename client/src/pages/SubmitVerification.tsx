@@ -7,6 +7,8 @@ import type { CaseDetail } from "../types";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { PhotoUploadModal } from "../components/PhotoUploadModal";
 import { EntityCard } from "../components/entity/EntityCard";
+import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
+import { useElapsedTimer } from "../hooks/useElapsedTimer";
 
 const PHASES: { key: "before" | "during" | "after"; label: string }[] = [
   { key: "before", label: "改善前" },
@@ -32,6 +34,15 @@ export default function SubmitVerification() {
   const [uploadPhase, setUploadPhase] = useState<"before" | "during" | "after">("after");
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [busy, setBusy] = useState(false);
+  const submitElapsed = useElapsedTimer(busy);
+
+  useDirtyExitGuard(
+    Boolean(
+      c &&
+        (noBeforeReason.trim() !== (c.no_before_photo_reason ?? "").trim() ||
+          contractorReportedAt !== (c.contractor_reported_at ?? "")),
+    ) && !busy,
+  );
 
   const load = () => {
     if (!id) return;
@@ -459,7 +470,7 @@ export default function SubmitVerification() {
                 : "bg-[#1E4F8A] hover:bg-[#163C6B]"
             }`}
           >
-            {busy ? "提交中..." : "提交驗證"}
+            {busy ? (submitElapsed > 0 ? `提交中（已耗時 ${submitElapsed} 秒）...` : "提交中...") : "提交驗證"}
           </button>
         </div>
       </div>

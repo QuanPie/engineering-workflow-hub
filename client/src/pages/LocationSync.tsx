@@ -240,13 +240,15 @@ export default function LocationSync() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Link
-            to="/map"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm font-medium text-ink transition-colors"
+          <button
+            type="button"
+            disabled
+            title="平面圖總覽功能製作中"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface-muted text-sm font-medium text-ink-muted opacity-60 cursor-not-allowed"
           >
             <span className="material-symbols-outlined text-[18px]">map</span>
-            <span>查看平面圖總覽</span>
-          </Link>
+            <span>平面圖總覽（製作中）</span>
+          </button>
           <button
             type="button"
             onClick={loadAll}
@@ -575,6 +577,12 @@ export default function LocationSync() {
       <Dialog
         open={Boolean(editLoc)}
         onClose={() => !savingEdit && setEditLoc(null)}
+        dirty={Boolean(
+          editLoc &&
+            (editName !== (editLoc.name ?? "") ||
+              editAliases !== (editLoc.aliases ?? "") ||
+              editType !== (editLoc.location_type === "area" ? "area" : "space")),
+        ) && !savingEdit}
         backdropClassName="bg-black/40 backdrop-blur-sm"
         panelClassName="bg-white rounded-2xl shadow-lg w-full max-w-md overflow-hidden"
       >

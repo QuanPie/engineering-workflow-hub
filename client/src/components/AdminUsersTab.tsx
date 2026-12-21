@@ -4,6 +4,7 @@ import { PROFILE_OPTIONS, ROLE_TO_API, type RoleType, type UiProfile, type UserR
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
+import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
 
 interface AdminUsersTabProps {
   users: UserRecord[];
@@ -28,6 +29,8 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
   const [editUserOrg, setEditUserOrg] = useState("");
   const [editUserProfile, setEditUserProfile] = useState<UiProfile>("default");
   const [editUserPassword, setEditUserPassword] = useState("");
+
+  useDirtyExitGuard(Boolean(newName.trim() || newAccount.trim() || newPassword.trim()));
 
 
   const filteredUsers = roleFilter === "全部" ? users : users.filter((u) => u.role === roleFilter);
@@ -183,6 +186,14 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
       <Dialog
         open={Boolean(editUserTarget)}
         onClose={() => setEditUserTarget(null)}
+        dirty={Boolean(
+          editUserTarget &&
+            (editUserName !== editUserTarget.name ||
+              editUserOrg !== editUserTarget.org ||
+              editUserRole !== editUserTarget.role ||
+              editUserProfile !== editUserTarget.uiProfile ||
+              editUserPassword.trim()),
+        )}
         backdropClassName="bg-black/40 backdrop-blur-sm"
         panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
       >

@@ -139,8 +139,15 @@ export const getDashboardStats = async () => {
   return r.data;
 };
 
-export const createCase = (body: Record<string, unknown>) =>
-  api<{ data: Case }>("/api/cases", { method: "POST", body: JSON.stringify(body) });
+export const createCase = (
+  body: Record<string, unknown>,
+  opts?: { idempotencyKey?: string },
+) =>
+  api<{ data: Case }>("/api/cases", {
+    method: "POST",
+    headers: opts?.idempotencyKey ? { "Idempotency-Key": opts.idempotencyKey } : undefined,
+    body: JSON.stringify(body),
+  });
 
 export const assignCase = (id: string, body: Record<string, unknown>) =>
   api<{ data: Case }>(`/api/cases/${id}/assign`, { method: "POST", body: JSON.stringify(body) });

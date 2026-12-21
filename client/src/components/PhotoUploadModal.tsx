@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { uploadEvidence } from "../api";
+import { useElapsedTimer } from "../hooks/useElapsedTimer";
+import {
+  compressImageForDraft,
+  isLikelyNetworkError,
+  saveOfflineDraft,
+} from "../lib/offlineDrafts";
 import { Dialog } from "./Dialog";
 import { PhotoAnnotator, type PhotoAnnotationData } from "./PhotoAnnotator";
 import { StitchSelect } from "./StitchSelect";
@@ -34,7 +40,22 @@ export function PhotoUploadModal({
   const [annotating, setAnnotating] = useState(false);
   const [caption, setCaption] = useState("");
   const [busy, setBusy] = useState(false);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== "undefined" ? navigator.onLine : true,
+  );
+  const uploadElapsed = useElapsedTimer(busy);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -42,8 +63,42 @@ export function PhotoUploadModal({
     }
   }, [open, defaultPhase]);
 
+  const savePhotoDraft = async () => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const compressed = await compressImageForDraft(file);
+      await saveOfflineDraft({
+        id: `pu_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        kind: "photo_upload",
+        createdAt: new Date().toISOString(),
+        status: "pending",
+        caseId,
+        caseNo,
+        phase,
+        caption: caption.trim() || undefined,
+        fileName: compressed.name,
+        fileType: compressed.type,
+        blob: compressed.blob,
+      });
+      setFile(null);
+      setPreviewUrl(null);
+      setAnnotation(undefined);
+      setCaption("");
+      onClose();
+    } catch (e) {
+      onError?.(String((e as Error)?.message ?? e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleUpload = async () => {
     if (!file) return;
+    if (!isOnline) {
+      await savePhotoDraft();
+      return;
+    }
     setBusy(true);
     try {
       await uploadEvidence({
@@ -59,6 +114,10 @@ export function PhotoUploadModal({
       onUploaded(phase);
       onClose();
     } catch (e) {
+      if (isLikelyNetworkError(e)) {
+        await savePhotoDraft();
+        return;
+      }
       onError?.(String((e as Error)?.message ?? e));
     } finally {
       setBusy(false);
@@ -71,6 +130,7 @@ export function PhotoUploadModal({
         open={open}
         onClose={onClose}
         closeOnEscape={!annotating}
+        dirty={Boolean(file || caption.trim()) && !busy}
         panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
       >
           <h3 className="text-lg font-bold text-ink">上傳照片 — {caseNo}</h3>
@@ -139,6 +199,16 @@ export function PhotoUploadModal({
               />
             </div>
           </div>
+          {!isOnline && (
+            <p role="status" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              目前無網路連線，點擊上傳將自動暫存至本機離線草稿箱。
+            </p>
+          )}
+          {busy && uploadElapsed > 0 && (
+            <p role="status" className="text-xs text-primary font-medium">
+              {`網路較慢，上傳照片中（已等待 ${uploadElapsed} 秒），請勿關閉視窗...`}
+            </p>
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
@@ -147,13 +217,29 @@ export function PhotoUploadModal({
             >
               取消
             </button>
+            {isOnline && (
+              <button
+                type="button"
+                disabled={!file || busy}
+                onClick={() => void savePhotoDraft()}
+                className="px-3 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
+              >
+                暫存草稿
+              </button>
+            )}
             <button
               type="button"
               disabled={!file || busy}
               onClick={handleUpload}
               className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40"
             >
-              {busy ? "上傳中..." : "上傳照片"}
+              {busy
+                ? uploadElapsed > 0
+                  ? `上傳中（${uploadElapsed} 秒）...`
+                  : "上傳中..."
+                : !isOnline
+                  ? "暫存本機草稿"
+                  : "上傳照片"}
             </button>
           </div>
       </Dialog>

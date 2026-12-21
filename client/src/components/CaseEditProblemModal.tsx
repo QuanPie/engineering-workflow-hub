@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -54,11 +55,53 @@ export function CaseEditProblemModal({
   onClose,
   onSave,
 }: CaseEditProblemModalProps) {
+  const initialRef = useRef<{
+    editDesc: string;
+    editMethod: string;
+    editRemark: string;
+    editTrade: string;
+    editSymptom: string;
+    editCause: string;
+    editReporterParty: string;
+    editPriority: string;
+  } | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      initialRef.current = {
+        editDesc,
+        editMethod,
+        editRemark,
+        editTrade,
+        editSymptom,
+        editCause,
+        editReporterParty,
+        editPriority,
+      };
+    } else if (!open) {
+      initialRef.current = null;
+    }
+    wasOpenRef.current = open;
+  }, [open, editDesc, editMethod, editRemark, editTrade, editSymptom, editCause, editReporterParty, editPriority]);
+
+  const dirty =
+    Boolean(initialRef.current) &&
+    (editDesc !== initialRef.current!.editDesc ||
+      editMethod !== initialRef.current!.editMethod ||
+      editRemark !== initialRef.current!.editRemark ||
+      editTrade !== initialRef.current!.editTrade ||
+      editSymptom !== initialRef.current!.editSymptom ||
+      editCause !== initialRef.current!.editCause ||
+      editReporterParty !== initialRef.current!.editReporterParty ||
+      editPriority !== initialRef.current!.editPriority);
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4 max-h-[90vh] overflow-y-auto"
+      dirty={dirty && !busy}
+      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4 max-h-[85dvh] overflow-y-auto"
     >
         <h3 className="text-lg font-bold text-ink">編輯問題與處置說明 — {caseNo}</h3>
         <div className="space-y-3 text-sm">

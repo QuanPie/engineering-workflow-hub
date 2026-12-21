@@ -1,11 +1,14 @@
 import React, { useState } from "react";
 import { INITIAL_AREAS, type AreaRecord } from "../constants/adminSettings";
+import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
 
 export function AdminAreasTab() {
   const [areas, setAreas] = useState<AreaRecord[]>(INITIAL_AREAS);
   const [newAreaCode, setNewAreaCode] = useState("");
   const [newAreaName, setNewAreaName] = useState("");
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+
+  useDirtyExitGuard(Boolean(newAreaCode.trim() || newAreaName.trim()));
 
   const addArea = (e: React.FormEvent) => {
     e.preventDefault();

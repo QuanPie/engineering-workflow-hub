@@ -42,7 +42,8 @@ export function CaseMergeModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-xl bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg max-h-[90vh] flex flex-col"
+      dirty={Boolean(mergeTargetId.trim() || mergeQuery.trim()) && !busy}
+      panelClassName="w-full max-w-xl bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg max-h-[85dvh] flex flex-col"
     >
       <form onSubmit={onSubmit} className="space-y-4 flex flex-col min-h-0">
         <div>
