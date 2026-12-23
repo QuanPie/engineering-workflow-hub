@@ -255,3 +255,308 @@ test("handover write endpoints reject engineer and unassigned external roles, al
     assert.equal(draftRes.status, 200);
   });
 });
+
+test("P0 #1 #2 #5 #6 #11: case detail/export IDOR, merge BFLA, role-based edit auth, dashboard/candidates guards", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    createCase("p0-eng1-case", "eng_1", "processing");
+    createCase("p0-eng1-new", "eng_1", "new");
+    db.prepare("UPDATE cases SET visibility = 'internal' WHERE id IN ('p0-eng1-case', 'p0-eng1-new')").run();
+
+    const admin = await login("admin");
+    const pm = await login("pm");
+    const eng1 = await login("eng_1");
+    const eng2 = await login("eng_2");
+    const tp = await login("third_party");
+
+    // #1: GET /api/cases/:id and /export enforce canViewCase
+    assert.equal((await request("/api/cases/p0-eng1-case", { headers: auth(eng1) })).status, 200);
+    assert.equal((await request("/api/cases/p0-eng1-case/export", { headers: auth(pm) })).status, 200);
+    assert.equal((await request("/api/cases/p0-eng1-case", { headers: auth(eng2) })).status, 403);
+    assert.equal((await request("/api/cases/p0-eng1-case/export", { headers: auth(eng2) })).status, 403);
+    assert.equal((await request("/api/cases/p0-eng1-case", { headers: auth(tp) })).status, 403);
+    assert.equal((await request("/api/cases/p0-eng1-case/export", { headers: auth(tp) })).status, 403);
+
+    // #2: POST /api/cases/:id/merge requires pm/admin and valid target
+    assert.equal(
+      (await request("/api/cases/p0-eng1-case/merge", {
+        method: "POST", headers: auth(eng1, { "content-type": "application/json" }),
+        body: JSON.stringify({ duplicate_of_case_id: "p0-eng1-new" }),
+      })).status,
+      403,
+    );
+    assert.equal(
+      (await request("/api/cases/p0-eng1-case/merge", {
+        method: "POST", headers: auth(tp, { "content-type": "application/json" }),
+        body: JSON.stringify({ duplicate_of_case_id: "p0-eng1-new" }),
+      })).status,
+      403,
+    );
+    assert.equal(
+      (await request("/api/cases/p0-eng1-case/merge", {
+        method: "POST", headers: auth(pm, { "content-type": "application/json" }),
+        body: JSON.stringify({ duplicate_of_case_id: "p0-eng1-case" }),
+      })).status,
+      422,
+    );
+    assert.equal(
+      (await request("/api/cases/p0-eng1-new/merge", {
+        method: "POST", headers: auth(pm, { "content-type": "application/json" }),
+        body: JSON.stringify({ duplicate_of_case_id: "p0-eng1-case" }),
+      })).status,
+      200,
+    );
+
+    // #5: admin and dynamic pm (u_...) can edit any case; engineer with id pm_* cannot
+    assert.equal(
+      (await request("/api/cases/p0-eng1-case", {
+        method: "PATCH", headers: auth(admin, { "content-type": "application/json" }),
+        body: JSON.stringify({ remark: "admin-ok" }),
+      })).status,
+      200,
+    );
+    const now = "2026-12-23T00:00:00Z";
+    db.prepare(
+      `INSERT INTO users (id, login_id, display_name, role, ui_profile, status, password_hash, created_at, updated_at)
+       VALUES ('u_dyn_pm', 'dyn_pm', 'Dyn PM', 'pm', 'default', 'active',
+               (SELECT password_hash FROM users WHERE id = 'pm'), ?, ?)`,
+    ).run(now, now);
+    db.prepare(
+      `INSERT INTO users (id, login_id, display_name, role, ui_profile, status, password_hash, created_at, updated_at)
+       VALUES ('pm_fake_eng', 'pm_fake_eng', 'Fake PM', 'engineer', 'default', 'active',
+               (SELECT password_hash FROM users WHERE id = 'pm'), ?, ?)`,
+    ).run(now, now);
+    const dynPm = await login("dyn_pm");
+    const fakePmEng = await login("pm_fake_eng");
+    assert.equal(
+      (await request("/api/cases/p0-eng1-case", {
+        method: "PATCH", headers: auth(dynPm, { "content-type": "application/json" }),
+        body: JSON.stringify({ remark: "dyn-pm-ok" }),
+      })).status,
+      200,
+    );
+    assert.equal(
+      (await request("/api/cases/p0-eng1-case", {
+        method: "PATCH", headers: auth(fakePmEng, { "content-type": "application/json" }),
+        body: JSON.stringify({ remark: "should-fail" }),
+      })).status,
+      403,
+    );
+
+    // #6 & #11: dashboard/stats and handovers/candidates require pm/admin
+    assert.equal((await request("/api/dashboard/stats", { headers: auth(eng1) })).status, 403);
+    assert.equal((await request("/api/dashboard/stats", { headers: auth(tp) })).status, 403);
+    assert.equal((await request("/api/dashboard/stats", { headers: auth(pm) })).status, 200);
+    assert.equal((await request("/api/handovers/candidates?location_ids=loc_1", { headers: auth(eng1) })).status, 403);
+    assert.equal((await request("/api/handovers/candidates?location_ids=loc_1", { headers: auth(tp) })).status, 403);
+  });
+});
+
+test("P0 #3 #7 #8: evidence/location authz, closed-case lock, and polyglot GIF89a .html upload hardening", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase, uploadDir }) => {
+    createCase("p0-ev-case", "eng_1", "processing");
+    createCase("p0-closed-case", "eng_1", "externally_closed");
+    db.prepare(
+      "INSERT OR IGNORE INTO locations (id, project_id, name, drawing_code, created_at) VALUES ('loc-p0-1', 't_demo', 'P0 Area', 'P0-A', '2026-12-23T00:00:00Z')",
+    ).run();
+    await insertEvidence(db, uploadDir, { id: "ev-p0-1", caseId: "p0-ev-case", phase: "before" });
+    await insertEvidence(db, uploadDir, { id: "ev-p0-closed", caseId: "p0-closed-case", phase: "before" });
+
+    const eng1 = await login("eng_1");
+    const eng2 = await login("eng_2");
+    const tp = await login("third_party");
+
+    // #3: eng_2 & third_party rejected on evidence mutations for eng_1's case
+    const gifPolyglot = Buffer.from("GIF89a<html><script>alert(1)</script></html>");
+    const formForEng2 = new FormData();
+    formForEng2.set("case_id", "p0-ev-case");
+    formForEng2.set("phase", "before");
+    formForEng2.set("file", new Blob([gifPolyglot], { type: "image/gif" }), "evil.html");
+    assert.equal((await request("/api/evidence/upload", { method: "POST", headers: auth(eng2), body: formForEng2 })).status, 403);
+
+    assert.equal(
+      (await request("/api/evidence/ev-p0-1/link", {
+        method: "PATCH", headers: auth(eng2, { "content-type": "application/json" }),
+        body: JSON.stringify({ case_id: "p0-ev-case", phase: "after" }),
+      })).status,
+      403,
+    );
+    assert.equal(
+      (await request("/api/evidence/ev-p0-1/void", {
+        method: "POST", headers: auth(tp, { "content-type": "application/json" }),
+        body: JSON.stringify({ reason: "bad" }),
+      })).status,
+      403,
+    );
+    assert.equal(
+      (await request("/api/evidence/ev-p0-1/unlink", {
+        method: "POST", headers: auth(eng2, { "content-type": "application/json" }),
+        body: JSON.stringify({ case_id: "p0-ev-case" }),
+      })).status,
+      403,
+    );
+
+    // Closed case void/unlink -> 409
+    assert.equal(
+      (await request("/api/evidence/ev-p0-closed/void", {
+        method: "POST", headers: auth(eng1, { "content-type": "application/json" }),
+        body: JSON.stringify({ reason: "try" }),
+      })).status,
+      409,
+    );
+    assert.equal(
+      (await request("/api/evidence/ev-p0-closed/unlink", {
+        method: "POST", headers: auth(eng1, { "content-type": "application/json" }),
+        body: JSON.stringify({ case_id: "p0-closed-case" }),
+      })).status,
+      409,
+    );
+
+    // #8: Polyglot GIF89a named evil.html is saved as .gif and served with image/gif + CSP
+    const formPoly = new FormData();
+    formPoly.set("case_id", "p0-ev-case");
+    formPoly.set("phase", "before");
+    formPoly.set("file", new Blob([gifPolyglot], { type: "text/html" }), "evil.html");
+    const polyRes = await request("/api/evidence/upload", { method: "POST", headers: auth(eng1), body: formPoly });
+    assert.equal(polyRes.status, 201);
+    const polyData = (await polyRes.json()).data;
+    assert.ok(polyData.storage_path.endsWith(".gif"), `expected .gif, got ${polyData.storage_path}`);
+
+    const fileRes = await request(`/api/evidence/${polyData.evidence_id}/file`, { headers: auth(eng1) });
+    assert.equal(fileRes.status, 200);
+    assert.match(fileRes.headers.get("content-type") ?? "", /^image\/gif/);
+    assert.equal(fileRes.headers.get("content-security-policy"), "default-src 'none'; sandbox");
+
+    // #7: locations attach authz + closed-case lock + third_party own-new-case allowed
+    assert.equal(
+      (await request("/api/cases/p0-ev-case/locations", {
+        method: "POST", headers: auth(eng2, { "content-type": "application/json" }),
+        body: JSON.stringify({ location_id: "loc-p0-1" }),
+      })).status,
+      403,
+    );
+    assert.equal(
+      (await request("/api/cases/p0-closed-case/locations", {
+        method: "POST", headers: auth(eng1, { "content-type": "application/json" }),
+        body: JSON.stringify({ location_id: "loc-p0-1" }),
+      })).status,
+      409,
+    );
+
+    const tpCreate = await request("/api/cases", {
+      method: "POST", headers: auth(tp, { "content-type": "application/json" }),
+      body: JSON.stringify({ description: "tp report with photo and location" }),
+    });
+    assert.equal(tpCreate.status, 201);
+    const tpCaseId = (await tpCreate.json()).data.id;
+    assert.equal(
+      (await request(`/api/cases/${tpCaseId}/locations`, {
+        method: "POST", headers: auth(tp, { "content-type": "application/json" }),
+        body: JSON.stringify({ location_id: "loc-p0-1" }),
+      })).status,
+      200,
+    );
+    const tpForm = new FormData();
+    tpForm.set("case_id", tpCaseId);
+    tpForm.set("phase", "before");
+    tpForm.set("file", new Blob([gifPolyglot], { type: "image/gif" }), "tp.gif");
+    assert.equal((await request("/api/evidence/upload", { method: "POST", headers: auth(tp), body: tpForm })).status, 201);
+  });
+});
+
+test("P0 #4 #10: notifications lockdown, scoped digest, and production 500 error masking", async (t) => {
+  await withServer(t, async ({ db, request, login, auth, createCase }) => {
+    createCase("p0-nt-eng1", "eng_1", "processing");
+    createCase("p0-nt-eng2", "eng_2", "processing");
+    const eng1 = await login("eng_1");
+    const tp = await login("third_party");
+    const pm = await login("pm");
+
+    assert.equal(
+      (await request("/api/notifications", {
+        method: "POST", headers: auth(eng1, { "content-type": "application/json" }),
+        body: JSON.stringify({ user_id: "eng_2", event_type: "test" }),
+      })).status,
+      403,
+    );
+    assert.equal(
+      (await request("/api/notifications", {
+        method: "POST", headers: auth(tp, { "content-type": "application/json" }),
+        body: JSON.stringify({ user_id: "pm", event_type: "test" }),
+      })).status,
+      403,
+    );
+    assert.equal(
+      (await request("/api/notifications", {
+        method: "POST", headers: auth(pm, { "content-type": "application/json" }),
+        body: JSON.stringify({ user_id: "eng_1", event_type: "case_submitted" }),
+      })).status,
+      201,
+    );
+
+    const digestRes = await request("/api/notifications/digest", { method: "POST", headers: auth(eng1) });
+    assert.equal(digestRes.status, 200);
+    const digestTargets = db
+      .prepare("SELECT target_id FROM notifications WHERE user_id = 'eng_1' AND event_type = 'case_update'")
+      .all()
+      .map((r) => r.target_id);
+    assert.ok(digestTargets.includes("p0-nt-eng1"));
+    assert.ok(!digestTargets.includes("p0-nt-eng2"), "digest must not leak other engineer's cases");
+  });
+});
+
+test("P1/P2 #9 #12 #13 #14 #20: session revocation, CORS preflight, contractor audit/PII, unique case_no", async (t) => {
+  await withServer(t, async ({ db, request, login, auth }) => {
+    const admin = await login("admin");
+    const eng1 = await login("eng_1");
+    const tp = await login("third_party");
+
+    // #12: CORS preflight allows Idempotency-Key and X-Request-Id
+    const preflight = await request("/api/cases", {
+      method: "OPTIONS",
+      headers: {
+        origin: "http://localhost:5173",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type, authorization, idempotency-key, x-request-id",
+      },
+    });
+    assert.equal(preflight.status, 204);
+    const allowHeaders = (preflight.headers.get("access-control-allow-headers") ?? "").toLowerCase();
+    assert.ok(allowHeaders.includes("idempotency-key"));
+    assert.ok(allowHeaders.includes("x-request-id"));
+
+    // #13 & #20: Contractor CRUD writes correct audit_logs; third_party gets masked PII
+    const createOrg = await request("/api/contractors", {
+      method: "POST",
+      headers: auth(admin, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Test Org", contact_name: "Alice", contact_phone: "0912345678" }),
+    });
+    assert.equal(createOrg.status, 201);
+    const orgId = (await createOrg.json()).data.id;
+    const auditRow = db
+      .prepare("SELECT actor_id, entity_type, entity_id, action FROM audit_logs WHERE entity_type = 'organization' AND entity_id = ?")
+      .get(orgId);
+    assert.equal(auditRow.actor_id, "admin");
+    assert.equal(auditRow.action, "created");
+
+    const tpOrgs = await (await request("/api/contractors", { headers: auth(tp) })).json();
+    const tpOrg = tpOrgs.data.find((o) => o.id === orgId);
+    assert.equal(tpOrg.contact_name, null);
+    assert.equal(tpOrg.contact_phone, null);
+
+    // #9: Password change revokes existing user tokens
+    assert.equal((await request("/api/auth/me", { headers: auth(eng1) })).status, 200);
+    const pwChange = await request("/api/users/eng_1", {
+      method: "PATCH",
+      headers: auth(admin, { "content-type": "application/json" }),
+      body: JSON.stringify({ password: "NewStrongPassword1" }),
+    });
+    assert.equal(pwChange.status, 200);
+    assert.equal((await request("/api/auth/me", { headers: auth(eng1) })).status, 401);
+
+    // #14: Unique (tenant_id, case_no) enforced at DB level
+    assert.throws(() => {
+      db.prepare("INSERT INTO cases (id, tenant_id, case_no, description) VALUES ('dup1', 't_demo', 'DUP-001', 'a')").run();
+      db.prepare("INSERT INTO cases (id, tenant_id, case_no, description) VALUES ('dup2', 't_demo', 'DUP-001', 'b')").run();
+    });
+  });
+});

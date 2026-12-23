@@ -17,6 +17,7 @@ import { router as usersRouter } from "./routes/users.js";
 import { router as feedbacksRouter } from "./routes/feedbacks.js";
 import { ensureSeedUsers } from "./services/userService.js";
 import { idempotencyGuard } from "./lib/idempotency.js";
+import { AppError } from "./lib/appError.js";
 
 export function createApp(): Express {
   const app = express();
@@ -29,6 +30,25 @@ export function createApp(): Express {
     const reqId = typeof headerId === "string" && headerId.trim() ? headerId.trim() : `req_${randomUUID().slice(0, 8)}`;
     res.locals.requestId = reqId;
     res.setHeader("x-request-id", reqId);
+    if (process.env.NODE_ENV !== "test") {
+      const startNs = process.hrtime.bigint();
+      res.on("finish", () => {
+        const latencyMs = Number(process.hrtime.bigint() - startNs) / 1e6;
+        console.log(
+          JSON.stringify({
+            ts: new Date().toISOString(),
+            level: "info",
+            event: "http_request",
+            requestId: reqId,
+            method: req.method,
+            path: req.path,
+            status: res.statusCode,
+            latencyMs: Math.round(latencyMs * 100) / 100,
+            actor: req.actor ?? null,
+          }),
+        );
+      });
+    }
     next();
   });
   app.use("/api", rateLimit(Number(process.env.API_RATE_LIMIT ?? 300), 60_000));
@@ -62,10 +82,24 @@ export function createApp(): Express {
   });
 
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    const e = err as Error;
     const requestId = res.locals.requestId as string | undefined;
+    if (err instanceof AppError) {
+      res.status(err.status).json({
+        error: err.code,
+        ...(err.message ? { message: err.message } : {}),
+        ...(err.details !== undefined ? { details: err.details } : {}),
+        request_id: requestId,
+      });
+      return;
+    }
+    const e = err as Error;
     console.error(`[api error] request_id=${requestId ?? "unknown"}`, e);
-    res.status(500).json({ error: "internal_error", message: e?.message ?? "unknown", request_id: requestId });
+    const isProd = process.env.NODE_ENV === "production";
+    res.status(500).json({
+      error: "internal_error",
+      message: isProd ? "Internal server error" : (e?.message ?? "unknown"),
+      request_id: requestId,
+    });
   });
 
   return app;
@@ -77,7 +111,17 @@ if (process.env.NODE_ENV !== "production") {
 const port = Number(process.env.PORT ?? 3001);
 const app = createApp();
 if (process.env.SKIP_SERVER_LISTEN !== "1" && process.env.NODE_ENV !== "test") {
-  app.listen(port, () => {
+  const server = app.listen(port, () => {
     console.log(`[api] listening on http://localhost:${port}`);
   });
+  const shutdown = (signal: string) => {
+    console.log(`[api] received ${signal}, shutting down gracefully`);
+    server.close(() => {
+      db.close();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.once("SIGTERM", () => shutdown("SIGTERM"));
+  process.once("SIGINT", () => shutdown("SIGINT"));
 }

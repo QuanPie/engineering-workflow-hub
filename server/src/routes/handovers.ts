@@ -22,7 +22,7 @@ export const router = Router();
 
 const actorOf = (req: Request): string => actorFromRequest(req)?.actor ?? "";
 
-router.get("/candidates", requireActor, (req, res) => {
+router.get("/candidates", requireActor, requireRoles("pm", "admin"), (req, res) => {
   try {
     const raw = String(req.query.location_ids ?? "");
     const locationIds = raw.split(",").map((s) => s.trim()).filter(Boolean);
@@ -61,7 +61,29 @@ router.get("/", requireActor, (req, res) => {
   const allRows = db
     .prepare("SELECT * FROM handovers WHERE status != 'cancelled' ORDER BY created_at DESC")
     .all() as Array<Record<string, unknown> & { id: string }>;
-  const rows = (viewer?.external || viewer?.role === "third_party") ? allRows.filter((h) => isAssignedToHandover(viewer.actor, h.id)) : allRows;
+
+  const assigneesByHandover = new Map<string, string[]>();
+  const allAssignees = db
+    .prepare("SELECT handover_id, engineer_id FROM handover_assignees ORDER BY engineer_id")
+    .all() as Array<{ handover_id: string; engineer_id: string }>;
+  for (const row of allAssignees) {
+    const list = assigneesByHandover.get(row.handover_id) ?? [];
+    list.push(row.engineer_id);
+    assigneesByHandover.set(row.handover_id, list);
+  }
+
+  const rows =
+    viewer?.external || viewer?.role === "third_party"
+      ? allRows.filter((h) => {
+          const list = assigneesByHandover.get(h.id) ?? [];
+          return list.some(
+            (eid) =>
+              eid === viewer.actor ||
+              eid === `pc_${viewer.actor}` ||
+              (viewer.display_name && eid === viewer.display_name),
+          );
+        })
+      : allRows;
 
   const casesByHandover = new Map<string, Array<Record<string, unknown>>>();
   const allHc = db
@@ -76,16 +98,6 @@ router.get("/", requireActor, (req, res) => {
     const list = casesByHandover.get(row.handover_id) ?? [];
     list.push(row);
     casesByHandover.set(row.handover_id, list);
-  }
-
-  const assigneesByHandover = new Map<string, string[]>();
-  const allAssignees = db
-    .prepare("SELECT handover_id, engineer_id FROM handover_assignees ORDER BY engineer_id")
-    .all() as Array<{ handover_id: string; engineer_id: string }>;
-  for (const row of allAssignees) {
-    const list = assigneesByHandover.get(row.handover_id) ?? [];
-    list.push(row.engineer_id);
-    assigneesByHandover.set(row.handover_id, list);
   }
 
   const locationsByHandover = new Map<string, Array<{ id: string; name: string; drawing_code: string | null }>>();

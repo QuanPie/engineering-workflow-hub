@@ -4,6 +4,8 @@ import { db } from "../db.js";
 import { actorFromRequest } from "../auth.js";
 
 const SKIP_PATHS = new Set(["/auth/login", "/auth/logout"]);
+const PRUNE_INTERVAL_MS = 5 * 60_000;
+let lastPrunedAt = 0;
 
 function toUtcIso(ms: number): string {
   return new Date(ms).toISOString();
@@ -29,8 +31,12 @@ export function idempotencyGuard() {
       .digest("hex");
 
     const routePath = req.path;
-    const nowIso = toUtcIso(Date.now());
-    db.prepare("DELETE FROM idempotency_keys WHERE expires_at <= ?").run(nowIso);
+    const nowMs = Date.now();
+    const nowIso = toUtcIso(nowMs);
+    if (nowMs - lastPrunedAt >= PRUNE_INTERVAL_MS) {
+      lastPrunedAt = nowMs;
+      db.prepare("DELETE FROM idempotency_keys WHERE expires_at <= ?").run(nowIso);
+    }
 
     const existing = db
       .prepare(

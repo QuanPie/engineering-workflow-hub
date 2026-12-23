@@ -1,7 +1,9 @@
 import { Router } from "express";
-import { db } from "../db.js";
+import { db, withTx } from "../db.js";
 import { requireActor, requireRoles } from "../auth.js";
 import { audit, ts } from "../lib/activity.js";
+import { isClosedCaseStatus } from "../lib/caseStatuses.js";
+import { canAttachInitialReportAsset, type CaseAccessSubject } from "../lib/caseAccess.js";
 
 export const router = Router();
 
@@ -140,19 +142,36 @@ router.post("/cases/:id/locations", requireActor, (req, res) => {
   const p = req.body ?? {};
   const locId = p.location_id;
   if (!locId) return res.status(422).json({ error: "validation_failed", message: "location_id required" });
-  const isPrimary = p.is_primary === false ? 0 : 1;
 
-  if (isPrimary === 1) {
-    db.prepare("UPDATE case_locations SET is_primary = 0 WHERE case_id = ?").run(id);
+  const c = db
+    .prepare("SELECT id, status, responsible_engineer_id, entered_by, visibility FROM cases WHERE id = ?")
+    .get(id) as CaseAccessSubject | undefined;
+  if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
+  if (!canAttachInitialReportAsset(req.actorInfo, c)) {
+    return res.status(403).json({ error: "forbidden", message: "無權限修改此案件區域" });
   }
-  db.prepare(
-    `INSERT INTO case_locations (case_id, location_id, is_primary, removed_at, removed_by)
-     VALUES (?,?,?,NULL,NULL)
-     ON CONFLICT(case_id, location_id)
-     DO UPDATE SET is_primary = excluded.is_primary, removed_at = NULL, removed_by = NULL`,
-  ).run(id, locId, isPrimary);
+  if (isClosedCaseStatus(c.status)) {
+    return res.status(409).json({ error: "case_locked", message: "案件已結案、合併或作廢，不可修改區域" });
+  }
+  const locExists = db.prepare("SELECT id FROM locations WHERE id = ?").get(locId) as { id: string } | undefined;
+  if (!locExists) {
+    return res.status(422).json({ error: "validation_failed", message: "無效的 location_id" });
+  }
+
+  const isPrimary = p.is_primary === false ? 0 : 1;
   const actor: string = req.actorInfo?.actor ?? "system";
-  audit(actor, "case_location", id, "location_attach", null, locId, null);
+  withTx(() => {
+    if (isPrimary === 1) {
+      db.prepare("UPDATE case_locations SET is_primary = 0 WHERE case_id = ?").run(id);
+    }
+    db.prepare(
+      `INSERT INTO case_locations (case_id, location_id, is_primary, removed_at, removed_by)
+       VALUES (?,?,?,NULL,NULL)
+       ON CONFLICT(case_id, location_id)
+       DO UPDATE SET is_primary = excluded.is_primary, removed_at = NULL, removed_by = NULL`,
+    ).run(id, locId, isPrimary);
+    audit(actor, "case_location", id, "location_attach", null, locId, null);
+  });
   res.json({ data: { case_id: id, location_id: locId, is_primary: isPrimary } });
 });
 

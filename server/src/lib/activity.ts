@@ -128,17 +128,27 @@ export function isStaleNeedingReview(c: { status: string }, lastActivity: string
   return false;
 }
 
-export function getPrimaryLocationMap(): Map<string, string> {
+function buildCaseIdFilter(caseIds?: string[], col = "case_id"): { clause: string; args: string[] } | null {
+  if (!caseIds) return { clause: "", args: [] };
+  const unique = [...new Set(caseIds.filter(Boolean))];
+  if (unique.length === 0) return null;
+  const placeholders = unique.map(() => "?").join(",");
+  return { clause: ` AND ${col} IN (${placeholders})`, args: unique };
+}
+
+export function getPrimaryLocationMap(caseIds?: string[]): Map<string, string> {
   const map = new Map<string, string>();
+  const filter = buildCaseIdFilter(caseIds, "cl.case_id");
+  if (!filter) return map;
   const rows = db
     .prepare(
       `SELECT cl.case_id, l.name
        FROM case_locations cl
        JOIN locations l ON l.id = cl.location_id
-       WHERE cl.removed_at IS NULL
+       WHERE cl.removed_at IS NULL${filter.clause}
        ORDER BY cl.is_primary DESC`,
     )
-    .all() as Array<{ case_id: string; name: string }>;
+    .all(...filter.args) as Array<{ case_id: string; name: string }>;
   for (const r of rows) {
     if (!map.has(r.case_id)) map.set(r.case_id, r.name);
   }
@@ -152,17 +162,19 @@ export interface PrimaryLocationMeta {
   aliases: string;
 }
 
-export function getPrimaryLocationMetaMap(): Map<string, PrimaryLocationMeta> {
+export function getPrimaryLocationMetaMap(caseIds?: string[]): Map<string, PrimaryLocationMeta> {
   const map = new Map<string, PrimaryLocationMeta>();
+  const filter = buildCaseIdFilter(caseIds, "cl.case_id");
+  if (!filter) return map;
   const rows = db
     .prepare(
       `SELECT cl.case_id, l.id, l.name, l.drawing_code, COALESCE(l.aliases, '') AS aliases
        FROM case_locations cl
        JOIN locations l ON l.id = cl.location_id
-       WHERE cl.removed_at IS NULL
+       WHERE cl.removed_at IS NULL${filter.clause}
        ORDER BY cl.is_primary DESC`,
     )
-    .all() as Array<{ case_id: string; id: string; name: string; drawing_code: string | null; aliases: string | null }>;
+    .all(...filter.args) as Array<{ case_id: string; id: string; name: string; drawing_code: string | null; aliases: string | null }>;
   for (const r of rows) {
     if (!map.has(r.case_id)) {
       map.set(r.case_id, {
@@ -176,26 +188,30 @@ export function getPrimaryLocationMetaMap(): Map<string, PrimaryLocationMeta> {
   return map;
 }
 
-export function getActiveBlockerCountMap(): Map<string, number> {
+export function getActiveBlockerCountMap(caseIds?: string[]): Map<string, number> {
   const map = new Map<string, number>();
+  const filter = buildCaseIdFilter(caseIds, "case_id");
+  if (!filter) return map;
   const rows = db
-    .prepare("SELECT case_id, COUNT(*) AS cnt FROM case_blockers WHERE ended_at IS NULL GROUP BY case_id")
-    .all() as Array<{ case_id: string; cnt: number }>;
+    .prepare(`SELECT case_id, COUNT(*) AS cnt FROM case_blockers WHERE ended_at IS NULL${filter.clause} GROUP BY case_id`)
+    .all(...filter.args) as Array<{ case_id: string; cnt: number }>;
   for (const r of rows) map.set(r.case_id, Number(r.cnt));
   return map;
 }
 
-export function getEvidenceCountsMap(): Map<string, { before: number; during: number; after: number; other: number }> {
+export function getEvidenceCountsMap(caseIds?: string[]): Map<string, { before: number; during: number; after: number; other: number }> {
   const map = new Map<string, { before: number; during: number; after: number; other: number }>();
+  const filter = buildCaseIdFilter(caseIds, "el.target_id");
+  if (!filter) return map;
   const rows = db
     .prepare(
       `SELECT el.target_id AS case_id, el.phase, COUNT(*) AS cnt
        FROM evidence_links el
        JOIN evidences e ON e.id = el.evidence_id
-       WHERE el.target_type = 'case' AND el.removed_at IS NULL AND e.voided = 0
+       WHERE el.target_type = 'case' AND el.removed_at IS NULL AND e.voided = 0${filter.clause}
        GROUP BY el.target_id, el.phase`,
     )
-    .all() as Array<{ case_id: string; phase: string | null; cnt: number }>;
+    .all(...filter.args) as Array<{ case_id: string; phase: string | null; cnt: number }>;
   for (const r of rows) {
     const cur = map.get(r.case_id) ?? { before: 0, during: 0, after: 0, other: 0 };
     if (r.phase === "before" || r.phase === "during" || r.phase === "after" || r.phase === "other") {

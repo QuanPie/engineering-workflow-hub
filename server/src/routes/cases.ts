@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { db } from "../db.js";
-import { actorFromRequest, requireActor, requireRoles } from "../auth.js";
+import { actorFromRequest, requireActor, requireRoles, type ActorInfo } from "../auth.js";
 import { HandoverError, recordHandoverResults } from "../services/handoverService.js";
 import {
   CaseServiceError,
@@ -55,6 +55,12 @@ function getActor(req: Request): string {
   return actorFromRequest(req)?.actor ?? "";
 }
 
+function getActorInfo(req: Request): ActorInfo {
+  const info = req.actorInfo ?? actorFromRequest(req);
+  if (!info) throw new CaseServiceError(401, "unauthorized", "需登入後使用此操作");
+  return info;
+}
+
 // ---------- list ----------
 router.use((req, res, next) => {
   const info = actorFromRequest(req);
@@ -101,7 +107,7 @@ router.get("/:id", requireActor, (req, res) => {
 // ---------- export ----------
 router.get("/:id/export", requireActor, (req, res) => {
   try {
-    const data = exportCase(req.params.id);
+    const data = exportCase(req.params.id, req.actorInfo ?? actorFromRequest(req));
     json(res, 200, { data });
   } catch (err) {
     handleError(res, err);
@@ -111,7 +117,7 @@ router.get("/:id/export", requireActor, (req, res) => {
 // ---------- update fields ----------
 router.patch("/:id", (req, res) => {
   try {
-    const updated = patchCase(req.params.id, req.body ?? {}, getActor(req));
+    const updated = patchCase(req.params.id, req.body ?? {}, getActorInfo(req));
     json(res, 200, { data: updated });
   } catch (err) {
     handleError(res, err);
@@ -141,7 +147,7 @@ router.post("/:id/reject", requireRoles("pm", "admin"), (req, res) => {
 // ---------- submit ----------
 router.post("/:id/submit", (req, res) => {
   try {
-    const updated = submitCase(req.params.id, req.body ?? {}, getActor(req));
+    const updated = submitCase(req.params.id, req.body ?? {}, getActorInfo(req));
     json(res, 200, { data: updated });
   } catch (err) {
     handleError(res, err);
@@ -193,7 +199,7 @@ router.post("/:id/handover", requireRoles("pm", "admin", "third_party"), (req, r
 });
 
 // ---------- merge duplicate ----------
-router.post("/:id/merge", (req, res) => {
+router.post("/:id/merge", requireRoles("pm", "admin"), (req, res) => {
   try {
     const updated = mergeCase(req.params.id, req.body ?? {}, getActor(req));
     json(res, 200, { data: updated });
@@ -205,7 +211,7 @@ router.post("/:id/merge", (req, res) => {
 // ---------- progress update ----------
 router.post("/:id/updates", (req, res) => {
   try {
-    const data = addCaseUpdate(req.params.id, req.body ?? {}, getActor(req));
+    const data = addCaseUpdate(req.params.id, req.body ?? {}, getActorInfo(req));
     json(res, 201, { data });
   } catch (err) {
     handleError(res, err);
@@ -215,7 +221,7 @@ router.post("/:id/updates", (req, res) => {
 // ---------- blockers ----------
 router.post("/:id/blockers", (req, res) => {
   try {
-    const data = addCaseBlocker(req.params.id, req.body ?? {}, getActor(req));
+    const data = addCaseBlocker(req.params.id, req.body ?? {}, getActorInfo(req));
     json(res, 201, { data });
   } catch (err) {
     handleError(res, err);
@@ -225,7 +231,7 @@ router.post("/:id/blockers", (req, res) => {
 // ---------- end blocker ----------
 router.post("/:id/blockers/:bid/end", (req, res) => {
   try {
-    const data = endCaseBlocker(req.params.id, req.params.bid, getActor(req));
+    const data = endCaseBlocker(req.params.id, req.params.bid, getActorInfo(req));
     json(res, 200, { data });
   } catch (err) {
     handleError(res, err);
@@ -235,7 +241,7 @@ router.post("/:id/blockers/:bid/end", (req, res) => {
 // ---------- evidence link ----------
 router.post("/:id/evidence-links", (req, res) => {
   try {
-    const data = linkCaseEvidence(req.params.id, req.body ?? {}, getActor(req));
+    const data = linkCaseEvidence(req.params.id, req.body ?? {}, getActorInfo(req));
     json(res, 201, { data });
   } catch (err) {
     handleError(res, err);

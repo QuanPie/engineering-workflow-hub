@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 
+const TEST_SEED_PASSWORD = process.env.SEED_PASSWORD ?? "test-seed-pass";
+
 export async function withServer(_t, run, { loginRateLimit = 20 } = {}) {
   const tempDir = await mkdtemp(join(tmpdir(), "w3-guardrails-"));
   const databasePath = join(tempDir, "test.db");
@@ -18,6 +20,7 @@ export async function withServer(_t, run, { loginRateLimit = 20 } = {}) {
       ...process.env,
       NODE_ENV: "test",
       SKIP_SERVER_LISTEN: "1",
+      SEED_PASSWORD: TEST_SEED_PASSWORD,
       DATABASE_PATH: databasePath,
       UPLOAD_DIR: uploadDir,
       API_RATE_LIMIT: "300",
@@ -50,7 +53,7 @@ export async function withServer(_t, run, { loginRateLimit = 20 } = {}) {
           "content-type": "application/json",
           "x-forwarded-for": `198.51.100.${loginIp++}`,
         },
-        body: JSON.stringify({ actor_id: actorId, password: "123456" }),
+        body: JSON.stringify({ actor_id: actorId, password: TEST_SEED_PASSWORD }),
       });
       if (response.status !== 200) {
         const body = await response.text();

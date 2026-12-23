@@ -3,14 +3,19 @@ import { audit, taipeiToday, ts } from "../lib/activity.js";
 import { isClosedCaseStatus } from "../lib/caseStatuses.js";
 import { updateCaseStatus } from "./caseStatus.js";
 
-export class HandoverError extends Error {
+import { AppError } from "../lib/appError.js";
+
+export class HandoverError extends AppError {
   constructor(
-    public status: number,
-    public code: string,
+    status: number,
+    code: string,
     message: string,
-    public detail?: unknown,
+    detail?: unknown,
   ) {
-    super(message);
+    super(status, code, message, detail);
+  }
+  get detail(): unknown {
+    return this.details;
   }
 }
 

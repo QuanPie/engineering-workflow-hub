@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
-import { db } from "../db.js";
+import { db, withTx } from "../db.js";
 import { requireActor, requireRoles } from "../auth.js";
 import { audit, ts } from "../lib/activity.js";
 
@@ -26,13 +26,13 @@ function parseWorkTypes(raw: unknown): string[] {
   return [];
 }
 
-function serializeRow(row: Record<string, unknown> | undefined) {
+function serializeRow(row: Record<string, unknown> | undefined, maskPii = false) {
   if (!row) return row;
   return {
     id: row.id,
     name: row.name,
-    contact_name: row.contact_name ?? null,
-    contact_phone: row.contact_phone ?? null,
+    contact_name: maskPii ? null : (row.contact_name ?? null),
+    contact_phone: maskPii ? null : (row.contact_phone ?? null),
     work_types: parseWorkTypes(row.work_types),
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -42,7 +42,8 @@ function serializeRow(row: Record<string, unknown> | undefined) {
 /**
  * 列出所有承包商（organizations）
  */
-router.get("/", requireActor, (_req, res) => {
+router.get("/", requireActor, (req, res) => {
+  const maskPii = req.actorInfo?.role === "third_party";
   const rows = db
     .prepare(
       `SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at
@@ -50,7 +51,7 @@ router.get("/", requireActor, (_req, res) => {
        ORDER BY created_at DESC, name ASC`
     )
     .all();
-  res.json({ data: rows.map(serializeRow) });
+  res.json({ data: rows.map((r) => serializeRow(r, maskPii)) });
 });
 
 /**
@@ -67,16 +68,19 @@ router.post("/", requireActor, requireRoles("admin", "pm"), (req, res) => {
 
   const id = `org_${randomUUID().slice(0, 8)}`;
   const now = ts();
+  const actor = req.actorInfo?.actor ?? "system";
 
-  db.prepare(
-    `INSERT INTO organizations (id, name, contact_name, contact_phone, work_types, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).run(id, name, contactName, contactPhone, JSON.stringify(workTypes), now, now);
+  const created = withTx(() => {
+    db.prepare(
+      `INSERT INTO organizations (id, name, contact_name, contact_phone, work_types, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    ).run(id, name, contactName, contactPhone, JSON.stringify(workTypes), now, now);
 
-  audit("organization", id, "created", "name", null, name, req.actorInfo?.actor ?? "system");
-  const created = db
-    .prepare(`SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at FROM organizations WHERE id = ?`)
-    .get(id);
+    audit(actor, "organization", id, "created", null, name, null);
+    return db
+      .prepare(`SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at FROM organizations WHERE id = ?`)
+      .get(id);
+  });
   return res.status(201).json({ data: serializeRow(created) });
 });
 
@@ -120,14 +124,17 @@ router.patch("/:id", requireActor, requireRoles("admin", "pm"), (req, res) => {
   }
 
   const now = ts();
-  db.prepare(
-    `UPDATE organizations SET name = ?, contact_name = ?, contact_phone = ?, work_types = ?, updated_at = ? WHERE id = ?`
-  ).run(name, contactName, contactPhone, JSON.stringify(workTypes), now, id);
+  const actor = req.actorInfo?.actor ?? "system";
+  const updated = withTx(() => {
+    db.prepare(
+      `UPDATE organizations SET name = ?, contact_name = ?, contact_phone = ?, work_types = ?, updated_at = ? WHERE id = ?`
+    ).run(name, contactName, contactPhone, JSON.stringify(workTypes), now, id);
 
-  audit("organization", id, "updated", "name", existing.name, name, req.actorInfo?.actor ?? "system");
-  const updated = db
-    .prepare(`SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at FROM organizations WHERE id = ?`)
-    .get(id);
+    audit(actor, "organization", id, "updated", existing.name, name, null);
+    return db
+      .prepare(`SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at FROM organizations WHERE id = ?`)
+      .get(id);
+  });
   return res.json({ data: serializeRow(updated) });
 });
 
@@ -144,7 +151,10 @@ router.delete("/:id", requireActor, requireRoles("admin", "pm"), (req, res) => {
     return res.status(404).json({ error: "not_found" });
   }
 
-  db.prepare(`DELETE FROM organizations WHERE id = ?`).run(id);
-  audit("organization", id, "deleted", "name", existing.name, null, req.actorInfo?.actor ?? "system");
+  const actor = req.actorInfo?.actor ?? "system";
+  withTx(() => {
+    db.prepare(`DELETE FROM organizations WHERE id = ?`).run(id);
+    audit(actor, "organization", id, "deleted", existing.name, null, null);
+  });
   return res.json({ ok: true });
 });

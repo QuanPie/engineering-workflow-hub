@@ -15,6 +15,10 @@ export const db = new DatabaseSync(DATABASE_PATH);
 db.exec("PRAGMA journal_mode = WAL;");
 db.exec("PRAGMA busy_timeout = 5000;");
 db.exec("PRAGMA foreign_keys = ON;");
+db.exec("PRAGMA synchronous = NORMAL;");
+db.exec("PRAGMA temp_store = MEMORY;");
+db.exec("PRAGMA cache_size = -16000;");
+db.exec("PRAGMA mmap_size = 67108864;");
 
 const schemaPath = existsSync(join(__dirname, "schema.sql"))
   ? join(__dirname, "schema.sql")

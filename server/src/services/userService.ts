@@ -1,7 +1,11 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { db } from "../db.js";
+import { randomBytes, scrypt, scryptSync, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+import { db, withTx } from "../db.js";
 import { ts } from "../lib/activity.js";
-import type { Role } from "../auth.js";
+import { AppError } from "../lib/appError.js";
+import { revokeUserTokens, type Role } from "../auth.js";
+
+const scryptAsync = promisify(scrypt);
 
 export type UiProfile = "default" | "restricted" | "engineer";
 
@@ -16,13 +20,9 @@ export interface UserRow {
   password_hash: string | null;
 }
 
-export class UserError extends Error {
-  constructor(
-    public status: number,
-    public code: string,
-    message: string,
-  ) {
-    super(message);
+export class UserError extends AppError {
+  constructor(status: number, code: string, message: string) {
+    super(status, code, message);
   }
 }
 
@@ -30,12 +30,31 @@ const ROLES: Role[] = ["admin", "pm", "engineer", "third_party"];
 if (process.env.NODE_ENV === "production" && !process.env.SEED_PASSWORD) {
   throw new Error("SEED_PASSWORD must be explicitly set when NODE_ENV=production");
 }
-const SEED_PASSWORD = process.env.SEED_PASSWORD || "123456";
+let generatedDevSeedPassword: string | null = null;
+function resolveSeedPassword(): string {
+  if (process.env.SEED_PASSWORD) return process.env.SEED_PASSWORD;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SEED_PASSWORD must be explicitly set when NODE_ENV=production");
+  }
+  if (!generatedDevSeedPassword) {
+    generatedDevSeedPassword = randomBytes(12).toString("hex");
+  }
+  return generatedDevSeedPassword;
+}
 const MIN_PASSWORD_LENGTH = 6;
 
 export function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
   return `${salt}:${scryptSync(password, salt, 32).toString("hex")}`;
+}
+
+export async function verifyPasswordAsync(password: string, stored: string | null): Promise<boolean> {
+  if (!stored) return false;
+  const [salt, hash] = stored.split(":");
+  if (!salt || !hash) return false;
+  const expected = Buffer.from(hash, "hex");
+  const actual = (await scryptAsync(password, salt, expected.length)) as Buffer;
+  return timingSafeEqual(expected, actual);
 }
 
 export function verifyPassword(password: string, stored: string | null): boolean {
@@ -92,7 +111,7 @@ export function ensureSeedUsers() {
      VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
   );
   const now = ts();
-  const defaultHash = hashPassword(SEED_PASSWORD);
+  const defaultHash = hashPassword(resolveSeedPassword());
   for (const u of SEED_USERS) {
     if (exists.get(u.id)) continue;
     insert.run(u.id, u.id, u.name, u.org, u.role, u.ui_profile, defaultHash, now, now);
@@ -166,21 +185,23 @@ export function createUser(input: Record<string, unknown>) {
   const now = ts();
   const orgVal = String(input.org ?? "").trim() || null;
   const profile = normalizeProfile(role, input.ui_profile);
-  db.prepare(
-    `INSERT INTO users (id, login_id, display_name, org, role, ui_profile, status, password_hash, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
-  ).run(
-    id,
-    loginId,
-    name,
-    orgVal,
-    role,
-    profile,
-    hashPassword(password),
-    now,
-    now,
-  );
-  syncSignerContact(id, name, orgVal, role, profile, "active");
+  withTx(() => {
+    db.prepare(
+      `INSERT INTO users (id, login_id, display_name, org, role, ui_profile, status, password_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
+    ).run(
+      id,
+      loginId,
+      name,
+      orgVal,
+      role,
+      profile,
+      hashPassword(password),
+      now,
+      now,
+    );
+    syncSignerContact(id, name, orgVal, role, profile, "active");
+  });
   return id;
 }
 
@@ -196,17 +217,22 @@ export function updateUser(id: string, input: Record<string, unknown>, actor: st
   const hash = input.password ? hashPassword(assertPassword(input.password)) : user.password_hash;
   const nextName = input.display_name === undefined ? (user.display_name ?? user.login_id) : String(input.display_name).trim();
   const nextOrg = input.org === undefined ? user.org : String(input.org).trim() || null;
-  db.prepare(
-    `UPDATE users SET display_name = ?, org = ?, role = ?, ui_profile = ?, status = ?, password_hash = ?, updated_at = ? WHERE id = ?`,
-  ).run(
-    nextName,
-    nextOrg,
-    role,
-    profile,
-    status,
-    hash,
-    ts(),
-    id,
-  );
-  syncSignerContact(id, nextName, nextOrg, role, profile, status);
+  withTx(() => {
+    db.prepare(
+      `UPDATE users SET display_name = ?, org = ?, role = ?, ui_profile = ?, status = ?, password_hash = ?, updated_at = ? WHERE id = ?`,
+    ).run(
+      nextName,
+      nextOrg,
+      role,
+      profile,
+      status,
+      hash,
+      ts(),
+      id,
+    );
+    syncSignerContact(id, nextName, nextOrg, role, profile, status);
+  });
+  if (Boolean(input.password) || role !== user.role || status !== user.status) {
+    revokeUserTokens(id);
+  }
 }

@@ -473,3 +473,20 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
 );
 
 CREATE INDEX IF NOT EXISTS idx_idempotency_keys_expires ON idempotency_keys(expires_at);
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_expires ON user_sessions(expires_at);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cases_tenant_case_no ON cases(tenant_id, case_no);
+CREATE INDEX IF NOT EXISTS idx_cases_visibility ON cases(visibility);
+CREATE INDEX IF NOT EXISTS idx_cases_entered_by ON cases(entered_by);
+CREATE INDEX IF NOT EXISTS idx_case_decisions_case_decided ON case_decisions(case_id, decided_at);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_sent ON notifications(user_id, sent_at);
+CREATE INDEX IF NOT EXISTS idx_handover_assignees_engineer ON handover_assignees(engineer_id);

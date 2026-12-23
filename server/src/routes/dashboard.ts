@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "../db.js";
-import { requireActor } from "../auth.js";
+import { requireActor, requireRoles } from "../auth.js";
 import {
   STALE_PROCESSING_DAYS,
   STALE_SUBMITTED_DAYS,
@@ -19,29 +19,22 @@ export const router = Router();
 
 // GET /api/dashboard/stats
 // Spec PM 首頁: 待我處理 / 緊急與急件 / 逾期 / 總覽(工程師負載、全場狀態分布、區域點交準備度)
-router.get("/stats", requireActor, (_req, res) => {
+router.get("/stats", requireActor, requireRoles("pm", "admin"), (_req, res) => {
   const today = taipeiToday();
-  const activity = getLastActivityMap();
-  const locationMap = getPrimaryLocationMap();
   const blockerCountMap = getActiveBlockerCountMap();
 
 interface DashboardCaseRow {
   id: string;
   case_no: string;
-  title: string;
   description: string | null;
   status: string;
-  category: string;
   priority: string | null;
   is_emergency: number;
-  location_id: string | null;
-  assigned_to: string | null;
   responsible_engineer_id: string | null;
   contractor_party_id: string | null;
   reporter_party_id?: string | null;
   visibility: string | null;
   created_at: string;
-  updated_at: string;
   due_date: string | null;
   internally_closed_at: string | null;
   externally_closed_at: string | null;
@@ -49,11 +42,9 @@ interface DashboardCaseRow {
 
 interface DashboardHandoverRow {
   id: string;
-  title: string;
+  name: string;
   status: string;
   planned_date: string | null;
-  location_id: string | null;
-  [key: string]: string | number | null;
 }
 
 interface DashboardHandoverCaseRow {
@@ -66,7 +57,14 @@ interface DashboardHandoverCaseRow {
   due_date?: string | null;
 }
 
-  const allCases = db.prepare("SELECT * FROM cases ORDER BY updated_at DESC").all() as unknown as DashboardCaseRow[];
+  const allCases = db
+    .prepare(
+      `SELECT id, case_no, description, status, priority, is_emergency, responsible_engineer_id,
+              contractor_party_id, reporter_party_id, visibility, created_at, due_date,
+              internally_closed_at, externally_closed_at
+       FROM cases ORDER BY updated_at DESC`,
+    )
+    .all() as unknown as DashboardCaseRow[];
   const selfPartyIds = new Set(
     (db.prepare("SELECT id FROM project_parties WHERE is_self = 1").all() as Array<{ id: string }>).map((r) => r.id),
   );
@@ -98,6 +96,10 @@ interface DashboardHandoverCaseRow {
 
   const pendingTriage = openRows.filter((c) => c.status === "pending_triage");
   const awaitingInternal = openRows.filter((c) => c.status === "submitted");
+  const staleCandidateIds = openRows
+    .filter((c) => c.status === "processing" || c.status === "submitted")
+    .map((c) => c.id);
+  const activity = getLastActivityMap(staleCandidateIds);
   const needsBlockerReview = openRows.filter((c) => isStaleNeedingReview(c, activity.get(c.id)));
 
   // 待我處理 = 待確認 ∪ Submitted 待內部驗證 ∪ 卡關需檢視（去重）
@@ -111,8 +113,8 @@ interface DashboardHandoverCaseRow {
 
   // 預定點交待登記結果 (handovers status = 'planned' and planned_date <= today)
   const plannedHandovers = db
-    .prepare("SELECT * FROM handovers WHERE status = 'planned' ORDER BY planned_date ASC")
-    .all() as DashboardHandoverRow[];
+    .prepare("SELECT id, name, status, planned_date FROM handovers WHERE status = 'planned' ORDER BY planned_date ASC")
+    .all() as unknown as DashboardHandoverRow[];
   const pendingHandoverList = plannedHandovers.filter(
     (h) => h.planned_date && String(h.planned_date).slice(0, 10) <= today,
   );
@@ -233,6 +235,18 @@ interface DashboardHandoverCaseRow {
       status_counts: statusCounts,
     };
   });
+
+  const summarizedIds = Array.from(
+    new Set([
+      ...pendingTriage.slice(0, 50).map((c) => c.id),
+      ...pendingMe.slice(0, 50).map((c) => c.id),
+      ...awaitingInternal.slice(0, 50).map((c) => c.id),
+      ...needsBlockerReview.slice(0, 50).map((c) => c.id),
+      ...emergencies.slice(0, 50).map((c) => c.id),
+      ...overdueAll.slice(0, 50).map((c) => c.id),
+    ]),
+  );
+  const locationMap = getPrimaryLocationMap(summarizedIds);
 
   const summarizeCase = (c: DashboardCaseRow) => ({
     id: c.id,

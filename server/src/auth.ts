@@ -1,4 +1,6 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
+import type { Request, Response, NextFunction } from "express";
+import { db } from "./db.js";
 import { effectiveRole, findUserById, isExternalEngineer } from "./services/userService.js";
 
 export type Role = "admin" | "pm" | "engineer" | "third_party";
@@ -10,25 +12,90 @@ export interface ActorInfo {
   display_name: string | null;
 }
 
-const tokens = new Map<string, string>(); // token -> actorId
+const SESSION_TTL_MS = Math.max(60_000, Number(process.env.SESSION_TTL_HOURS ?? 24) * 3600 * 1000);
+const MAX_CACHE_ENTRIES = 2000;
+const PRUNE_INTERVAL_MS = 5 * 60_000;
+
+interface CachedSession {
+  actorId: string;
+  expiresAtMs: number;
+}
+
+const sessionCache = new Map<string, CachedSession>(); // tokenHash -> CachedSession
+let lastPrunedAt = 0;
+
+function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function maybePruneExpiredSessions(nowMs: number): void {
+  if (nowMs - lastPrunedAt < PRUNE_INTERVAL_MS) return;
+  lastPrunedAt = nowMs;
+  const nowIso = new Date(nowMs).toISOString();
+  db.prepare("DELETE FROM user_sessions WHERE expires_at <= ?").run(nowIso);
+  for (const [k, v] of sessionCache) {
+    if (v.expiresAtMs <= nowMs) sessionCache.delete(k);
+  }
+}
+
+function setCacheEntry(tokenHash: string, entry: CachedSession): void {
+  if (sessionCache.size >= MAX_CACHE_ENTRIES) {
+    const firstKey = sessionCache.keys().next().value;
+    if (firstKey !== undefined) sessionCache.delete(firstKey);
+  }
+  sessionCache.set(tokenHash, entry);
+}
 
 export function issueToken(actorId: string): string {
   const token = `tok_${randomBytes(24).toString("hex")}`;
-  tokens.set(token, actorId);
+  const tokenHash = hashToken(token);
+  const nowMs = Date.now();
+  const expiresAtMs = nowMs + SESSION_TTL_MS;
+  const expiresAtIso = new Date(expiresAtMs).toISOString();
+  maybePruneExpiredSessions(nowMs);
+  db.prepare(
+    `INSERT INTO user_sessions (token_hash, user_id, expires_at, created_at)
+     VALUES (?, ?, ?, ?)`,
+  ).run(tokenHash, actorId, expiresAtIso, new Date(nowMs).toISOString());
+  setCacheEntry(tokenHash, { actorId, expiresAtMs });
   return token;
 }
 
 export function resolveActor(token?: string): string | null {
   if (!token) return null;
-  const actorId = tokens.get(token);
-  return actorId ?? null;
+  const tokenHash = hashToken(token);
+  const nowMs = Date.now();
+  const cached = sessionCache.get(tokenHash);
+  if (cached) {
+    if (cached.expiresAtMs > nowMs) return cached.actorId;
+    sessionCache.delete(tokenHash);
+  }
+  const row = db
+    .prepare("SELECT user_id, expires_at FROM user_sessions WHERE token_hash = ?")
+    .get(tokenHash) as { user_id: string; expires_at: string } | undefined;
+  if (!row) return null;
+  const expiresAtMs = Date.parse(row.expires_at);
+  if (!Number.isFinite(expiresAtMs) || expiresAtMs <= nowMs) {
+    db.prepare("DELETE FROM user_sessions WHERE token_hash = ?").run(tokenHash);
+    return null;
+  }
+  setCacheEntry(tokenHash, { actorId: row.user_id, expiresAtMs });
+  return row.user_id;
 }
 
 export function revokeToken(token?: string): void {
-  if (token) tokens.delete(token);
+  if (!token) return;
+  const tokenHash = hashToken(token);
+  sessionCache.delete(tokenHash);
+  db.prepare("DELETE FROM user_sessions WHERE token_hash = ?").run(tokenHash);
 }
 
-import type { Request, Response, NextFunction } from "express";
+export function revokeUserTokens(userId: string): void {
+  for (const [k, v] of sessionCache) {
+    if (v.actorId === userId) sessionCache.delete(k);
+  }
+  db.prepare("DELETE FROM user_sessions WHERE user_id = ?").run(userId);
+}
 
 declare global {
   namespace Express {
@@ -46,17 +113,21 @@ export function tokenFromRequest(req: Request): string | undefined {
 }
 
 export function actorFromRequest(req: Request): ActorInfo | null {
+  if (req.actorInfo) return req.actorInfo;
   const token = tokenFromRequest(req);
   const actorId = resolveActor(token);
   if (!actorId) return null;
   const user = findUserById(actorId);
   if (!user || user.status !== "active") return null;
-  return {
+  const info: ActorInfo = {
     actor: user.id,
     role: effectiveRole(user),
     external: isExternalEngineer(user),
     display_name: user.display_name,
   };
+  req.actor = info.actor;
+  req.actorInfo = info;
+  return info;
 }
 
 export function requireActor(req: Request, res: Response, next: NextFunction) {
