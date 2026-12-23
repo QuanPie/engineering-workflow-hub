@@ -1,0 +1,401 @@
+[
+  {
+    "id": 1,
+    "rule_id": "SEC-001",
+    "category": "security",
+    "severity": "Blocker",
+    "impact": 3,
+    "likelihood": 3,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/services/caseService.ts:599-606",
+    "evidence": "getCaseDetail only checks `!viewer && c.visibility !== 'shared'` and `viewer?.external`; exportCase(id) at caseService.ts:673 and routes/cases.ts:102-109 takes no viewer at all.",
+    "description": "BOLA/IDOR on GET /api/cases/:id and GET /api/cases/:id/export allows any internal engineer or third_party user to read and export any case (including internal cases assigned to other engineers) with full timeline, photos, and audit logs.",
+    "fix": "Centralize a `canViewCase(viewer, caseRow)` helper matching `listCases` scoping (admin/pm all; external via canExternalAccessCase; engineer only responsible_engineer_id; third_party only visibility==='shared' || entered_by===actor) and enforce it in both `getCaseDetail` and `exportCase`.",
+    "verification": [
+      "Add tests in server/tests/security.test.js verifying eng_2 and third_party receive 403/404 on GET /api/cases/:id and GET /api/cases/:id/export for eng_1's internal case",
+      "Run `npm test` and confirm all tests pass"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "rule_id": "SEC-005",
+    "category": "security",
+    "severity": "Blocker",
+    "impact": 3,
+    "likelihood": 3,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/routes/cases.ts:196-203",
+    "evidence": "router.post('/:id/merge', (req, res) => { const updated = mergeCase(req.params.id, req.body ?? {}, getActor(req)); ... });",
+    "description": "Missing role guard (BFLA) on POST /api/cases/:id/merge allows any authenticated internal engineer or non-external third_party user to merge/lock arbitrary cases and remove them from planned handovers.",
+    "fix": "Mount `requireRoles('pm', 'admin')` on `POST /:id/merge` in server/src/routes/cases.ts and verify `duplicate_of_case_id` exists and differs from `id` in `mergeCase`.",
+    "verification": [
+      "Add test verifying engineer and third_party receive 403 on POST /api/cases/:id/merge",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "rule_id": "SEC-001",
+    "category": "security",
+    "severity": "Blocker",
+    "impact": 3,
+    "likelihood": 3,
+    "effort": "M",
+    "confidence": "confirmed",
+    "location": "server/src/routes/evidence.ts:83-264",
+    "evidence": "POST /upload (L83), PATCH /:id/link (L184), POST /:id/void (L220), and POST /:id/unlink (L242) only use `requireActor` with no role or case-ownership check; void and unlink also omit `isClosedCaseStatus` checks.",
+    "description": "IDOR and BFLA across all evidence mutation endpoints allow any authenticated user (including third_party or unrelated engineers) to upload, relink, unlink, or void evidence on any case, including closed/locked cases.",
+    "fix": "Enforce case-edit permission (using `req.actorInfo` role + ownership, blocking external/third_party except where explicitly permitted) and `isClosedCaseStatus` lock checks on upload, link, void, and unlink; wrap link/void/unlink DB writes + audit() in `withTx()`.",
+    "verification": [
+      "Add tests verifying eng_2 and third_party get 403 on upload/link/void/unlink for eng_1's case, and void/unlink return 409 on closed cases",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "rule_id": "SEC-005",
+    "category": "security",
+    "severity": "Blocker",
+    "impact": 3,
+    "likelihood": 3,
+    "effort": "M",
+    "confidence": "confirmed",
+    "location": "server/src/routes/notifications.ts:48-70",
+    "evidence": "router.post('/', requireActor, async (req, res) => { ... const addr = uc[0]?.address ?? p.recipient_email ?? null; ... const html = `<p>事件類型：<b>${p.event_type}</b></p>...`; const r = await sendEmail(addr, subject, html); }); and POST /digest (L116-133) queries all open cases without role scoping.",
+    "description": "Any authenticated user can create notifications for arbitrary `user_id`, relay unescaped HTML emails to arbitrary `recipient_email` addresses (HTML injection / SMTP relay abuse), or trigger `/digest` to leak all internal open case IDs. Also an `async` Express 4 handler without try/catch.",
+    "fix": "Restrict `POST /api/notifications` to `requireRoles('admin', 'pm')`, remove arbitrary `recipient_email` override, HTML-escape template variables, wrap async handler in try/catch (passing errors to `next(err)`), and scope `POST /digest` to cases the actor is authorized to view.",
+    "verification": [
+      "Add tests verifying non-admin/pm gets 403 on POST /api/notifications and /digest only includes cases visible to the caller",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "rule_id": "SEC-005",
+    "category": "security",
+    "severity": "High",
+    "impact": 3,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/services/caseService.ts:319-328",
+    "evidence": "function isPmActor(actor?: string): boolean { const a = (actor ?? 'pm').trim().toLowerCase(); return a === 'pm' || a === 'u_1' || a.startsWith('pm'); }",
+    "description": "Role authorization in caseService infers PM privilege from actor ID string prefixes instead of `ActorInfo.role`, and defaults undefined actor to `'pm'` (fail-open). Admin accounts (`admin`) and newly created PM/admin users (`u_...`) receive 403 on PATCH/updates/blockers/submit/evidence-links, while any ID starting with `pm` bypasses ownership checks.",
+    "fix": "Pass `ActorInfo` (`req.actorInfo!`) into `patchCase`, `submitCase`, `addCaseUpdate`, `addCaseBlocker`, `endCaseBlocker`, and `linkCaseEvidence`, and check `actorInfo.role === 'admin' || actorInfo.role === 'pm'` instead of `isPmActor`.",
+    "verification": [
+      "Add tests verifying `admin` and a newly created `pm` user (`u_...`) can PATCH a case and add updates, while an engineer with id `pm_fake` cannot edit another engineer's case",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "rule_id": "SEC-005",
+    "category": "security",
+    "severity": "High",
+    "impact": 3,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/routes/dashboard.ts:22",
+    "evidence": "router.get('/stats', requireActor, (_req, res) => { ... const allCases = db.prepare('SELECT * FROM cases ORDER BY updated_at DESC').all();",
+    "description": "GET /api/dashboard/stats uses only `requireActor` and returns full-system internal case summaries, overdue lists, engineer workloads, and handover readiness to `engineer` and `third_party` roles who are restricted from viewing those cases in `/api/cases`.",
+    "fix": "Restrict `/api/dashboard/stats` with `requireRoles('admin', 'pm')` or apply role-based case scoping matching `listCases`.",
+    "verification": [
+      "Add test verifying `third_party` (and `engineer` if PM-only) cannot read internal cases via GET /api/dashboard/stats",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "rule_id": "SEC-001",
+    "category": "security",
+    "severity": "High",
+    "impact": 3,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/routes/locations.ts:138-157",
+    "evidence": "router.post('/cases/:id/locations', requireActor, (req, res) => { ... db.prepare('UPDATE case_locations SET is_primary = 0 WHERE case_id = ?').run(id); ... });",
+    "description": "POST /api/cases/:id/locations checks only `requireActor` (explicitly bypassed for third_party in routes/cases.ts:61-62) without checking case existence, closed/locked status, or edit permission, and executes multi-statement updates without `withTx()`.",
+    "fix": "Verify case exists, is not closed/locked, and actor is allowed to edit (or is the creator during initial report), verify `location_id` exists, and wrap updates + `audit()` in `withTx()`.",
+    "verification": [
+      "Add test verifying unrelated engineer / third_party gets 403 and closed case returns 409 on POST /api/cases/:id/locations",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "rule_id": "FILE-001",
+    "category": "security",
+    "severity": "High",
+    "impact": 3,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/routes/evidence.ts:36",
+    "evidence": "filename uses untrusted `file.originalname.split('.').pop()` (L75); GET /:id/file sets `res.type(filename)` (L36) with no Content-Security-Policy header in security.ts.",
+    "description": "Polyglot file upload / stored XSS risk: uploading a file named `x.html` starting with `GIF89a` passes `detectImageMime`, is saved with `.html` extension, and is served with `Content-Type: text/html`.",
+    "fix": "Rename or save uploaded files using the magic-byte `detected.ext` (allowlist `jpg|png|gif|webp`), set `Content-Type` from detected MIME allowlist on download, and add `Content-Security-Policy: default-src 'none'; sandbox` on `/api/evidence/:id/file`.",
+    "verification": [
+      "Add test uploading a GIF89a payload named `test.html` and assert stored filename ends in `.gif` and response `Content-Type` is `image/gif`",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "rule_id": "SEC-002",
+    "category": "security",
+    "severity": "High",
+    "impact": 3,
+    "likelihood": 2,
+    "effort": "M",
+    "confidence": "confirmed",
+    "location": "server/src/auth.ts:13-29",
+    "evidence": "const tokens = new Map<string, string>(); // token -> actorId — no expiresAt, no max size, no persistence, no revokeAllForActor on password change.",
+    "description": "In-memory session token store has no TTL/expiration, no size bound (unbounded memory growth on logins without logout), loses all sessions on restart, and does not revoke existing sessions when a user's password is changed.",
+    "fix": "Persist hashed session tokens in SQLite (`user_sessions` table with `expires_at` e.g. 12h/24h, or add bounded TTL map for MVP + `revokeUserTokens(userId)` called on password/role change in `userService.updateUser`).",
+    "verification": [
+      "Add tests verifying expired tokens return 401 and password change invalidates prior tokens",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "rule_id": "VAL-005",
+    "category": "security",
+    "severity": "High",
+    "impact": 2,
+    "likelihood": 3,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/index.ts:64-69",
+    "evidence": "res.status(500).json({ error: 'internal_error', message: e?.message ?? 'unknown', request_id: requestId });",
+    "description": "Global Express error handler returns raw `err.message` in HTTP 500 responses, leaking internal SQLite schema errors, constraint names, and filesystem paths to clients in production.",
+    "fix": "Return a generic message (`Internal server error`) when `NODE_ENV === 'production'` while keeping full error details in server-side logs keyed by `request_id`.",
+    "verification": [
+      "Confirm 500 response in production mode omits raw error message and includes `request_id`",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "rule_id": "SEC-005",
+    "category": "security",
+    "severity": "High",
+    "impact": 2,
+    "likelihood": 3,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/routes/handovers.ts:25-34",
+    "evidence": "router.get('/candidates', requireActor, (req, res) => { ... res.json({ data: getHandoverCandidates(locationIds) }); });",
+    "description": "GET /api/handovers/candidates uses only `requireActor`, allowing `third_party` and `engineer` users to enumerate all `internally_closed` cases and their descriptions across any location.",
+    "fix": "Guard `GET /api/handovers/candidates` with `requireRoles('pm', 'admin')`.",
+    "verification": [
+      "Add test verifying `engineer` and `third_party` receive 403 on GET /api/handovers/candidates",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "rule_id": "SEC-008",
+    "category": "security",
+    "severity": "Medium",
+    "impact": 2,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/security.ts:28-39",
+    "evidence": "Access-Control-Allow-Headers: 'Content-Type, Authorization, X-Token' (missing Idempotency-Key sent by client/src/api.ts:148); localhost regex allowed unconditionally even in production.",
+    "description": "CORS header allowlist omits `Idempotency-Key` and `X-Request-Id` (breaking cross-origin idempotent POST preflights), unconditionally allows any localhost/127.0.0.1 origin in production, and omits CSP/HSTS headers.",
+    "fix": "Add `Idempotency-Key, X-Request-Id` to `Access-Control-Allow-Headers`, gate the localhost regex behind `process.env.NODE_ENV !== 'production'`, and add HSTS in production.",
+    "verification": [
+      "Add OPTIONS preflight test with `Access-Control-Request-Headers: idempotency-key` and verify it is allowed; verify localhost origin is rejected in production mode",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "rule_id": "OBS-001",
+    "category": "audit-integrity",
+    "severity": "Medium",
+    "impact": 2,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/routes/contractors.ts:76",
+    "evidence": "audit('organization', id, 'created', 'name', null, name, req.actorInfo?.actor ?? 'system'); (also lines 127 and 148) vs signature audit(actorId, entityType, entityId, action, oldValue, newValue, reason).",
+    "description": "Scrambled argument order in all three `audit()` calls in routes/contractors.ts writes `'organization'` into `actor_id`, the org ID into `entity_type`, `'created'` into `entity_id`, and `'name'` into `action`, corrupting audit_logs. Mutations + audit are also not wrapped in `withTx()`.",
+    "fix": "Fix argument order to `audit(req.actorInfo?.actor ?? 'system', 'organization', id, 'created'|'updated'|'deleted', oldName, newName, null)` and wrap DB writes + `audit()` in `withTx()`.",
+    "verification": [
+      "Add test asserting `audit_logs.actor_id` equals the authenticated actor and `entity_type === 'organization'` after contractor CRUD",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "rule_id": "DB-001",
+    "category": "database",
+    "severity": "Medium",
+    "impact": 2,
+    "likelihood": 2,
+    "effort": "M",
+    "confidence": "confirmed",
+    "location": "server/src/schema.sql:126-440",
+    "evidence": "Only `feedbacks` (L456) defines a FOREIGN KEY despite `PRAGMA foreign_keys = ON` in db.ts:17; no UNIQUE(tenant_id, case_no) on cases; no index on notifications(user_id, sent_at) or handover_assignees(engineer_id).",
+    "description": "Missing relational integrity constraints (`FOREIGN KEY`s on 27/28 tables, `UNIQUE(tenant_id, case_no)` causing race-condition duplicates in `generateCaseNo` at caseService.ts:396-406) and missing indexes on frequently queried columns.",
+    "fix": "Add unique index on `cases(tenant_id, case_no)` via migration (and move `generateCaseNo` inside `withTx` with retry on conflict), add indexes on `notifications(user_id, sent_at)` and `handover_assignees(engineer_id)`, and plan incremental FK enforcement for core child tables.",
+    "verification": [
+      "Run migration on a copy of app.db and verify `PRAGMA index_list(cases)` and `npm test`",
+      "Run `npm run db:backup:verify`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "rule_id": "REL-003",
+    "category": "reliability",
+    "severity": "Medium",
+    "impact": 2,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/index.ts:79-83",
+    "evidence": "app.listen(port, () => { console.log(`[api] listening on http://localhost:${port}`); }); — no SIGTERM/SIGINT handler and no structured request logging middleware.",
+    "description": "Missing graceful shutdown (`SIGTERM`/`SIGINT` to stop accepting requests, drain in-flight HTTP calls, and close SQLite WAL connection cleanly) and missing structured JSON request logging (`OBS-001`).",
+    "fix": "Capture `const server = app.listen(...)`, register `SIGTERM`/`SIGINT` handlers calling `server.close(() => { db.close(); process.exit(0); })` with a 10s force-exit timer, and add a lightweight structured JSON request-completion logger (method, path, status, latencyMs, requestId, actor).",
+    "verification": [
+      "Start server, send SIGTERM, verify clean exit code 0 and WAL checkpoint",
+      "Verify JSON request log output excludes Authorization/X-Token headers"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "rule_id": "ARCH-002",
+    "category": "architecture",
+    "severity": "Medium",
+    "impact": 2,
+    "likelihood": 2,
+    "effort": "M",
+    "confidence": "confirmed",
+    "location": "server/src/services/caseService.ts:1-1095",
+    "evidence": "caseService.ts is 1,095 lines (exceeds AGENTS.md §2 limit of <= 700 lines) and mixes list/export/timeline queries with all workflow state transitions.",
+    "description": "Monolithic `caseService.ts` (1,095 lines) violates the project's 700-line service boundary, and routes duplicate `actorFromRequest(req)` / `handleError` boilerplate instead of sharing a central `AppError` handler.",
+    "fix": "Split `caseService.ts` into `caseQueryService.ts` (list, detail, timeline, export) and `caseWorkflowService.ts` (create, patch, assign, reject, submit, close, return, merge, updates, blockers), and unify `CaseServiceError`/`HandoverError`/`UserError` into one `AppError` handled by Express error middleware.",
+    "verification": [
+      "Verify every service file is <= 700 lines",
+      "Run `npm run typecheck && npm run build:server && npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "rule_id": "REL-001",
+    "category": "reliability",
+    "severity": "Medium",
+    "impact": 2,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/services/notifier.ts:15-20",
+    "evidence": "nodemailer.createTransport({ host: SMTP_HOST, port: SMTP_PORT, secure: SMTP_SECURE, auth: ... }) — no connectionTimeout, greetingTimeout, or socketTimeout; awaited inline in routes/notifications.ts:63.",
+    "description": "Outbound SMTP transport lacks explicit timeouts (defaulting up to 2-10 minutes) and is awaited synchronously in `POST /api/notifications`, risking stalled HTTP requests during SMTP outages.",
+    "fix": "Set `connectionTimeout: 5000`, `greetingTimeout: 5000`, `socketTimeout: 10000` on the Nodemailer transport, and decouple email sending from the HTTP response path (or enforce strict bounded timeout + failure status).",
+    "verification": [
+      "Inspect notifier.ts transport config for explicit non-zero timeouts",
+      "Run `npm run typecheck && npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "rule_id": "DB-002",
+    "category": "database",
+    "severity": "Medium",
+    "impact": 2,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/services/userService.ts:158-212",
+    "evidence": "createUser (L169-183) and updateUser (L199-211) write to `users` and then call `syncSignerContact` (writing tenants/projects/persons/project_contacts) without `withTx()`; also uses `scryptSync` (L38, L46) blocking the event loop.",
+    "description": "Multi-table user mutations (`users` + `persons` + `project_contacts` + `audit_logs` in `routes/users.ts`) are not wrapped in `withTx()`, risking partial writes; synchronous `scryptSync` blocks the Node.js event loop under concurrent logins.",
+    "fix": "Wrap `createUser` and `updateUser` (including `syncSignerContact` and `audit`) in `withTx()`. Consider switching `scryptSync` to async `scrypt` when scaling beyond small-team concurrency.",
+    "verification": [
+      "Verify `withTx` wraps user + signer contact writes in userService.ts",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "rule_id": "DB-005",
+    "category": "performance",
+    "severity": "Medium",
+    "impact": 2,
+    "likelihood": 2,
+    "effort": "M",
+    "confidence": "confirmed",
+    "location": "server/src/routes/dashboard.ts:69",
+    "evidence": "const allCases = db.prepare('SELECT * FROM cases ORDER BY updated_at DESC').all(); plus full-table getLastActivityMap(), getPrimaryLocationMap(), getActiveBlockerCountMap() (also called unscoped in caseService.ts:495-497).",
+    "description": "Unbounded `SELECT * FROM cases` and full-table helper maps load the entire database into memory on every `/api/dashboard/stats` and `/api/cases` call, which will degrade latency and memory as case history grows.",
+    "fix": "Select only required columns in `dashboard.ts`, scope `getPrimaryLocationMetaMap`/`getActiveBlockerCountMap`/`getEvidenceCountsMap` in `caseService.ts` to the paginated `rows.map(c => c.id)` just like `getLastActivityMap(caseIds)`, and aggregate dashboard counts in SQL.",
+    "verification": [
+      "Verify `listCases` helper maps accept and filter by `caseIds`",
+      "Run `npm test` (including `cases-pagination.test.js` and `case-statuses.test.js`)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "rule_id": "PRIV-004",
+    "category": "privacy",
+    "severity": "Medium",
+    "impact": 2,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/routes/contractors.ts:45-54",
+    "evidence": "router.get('/', requireActor, (_req, res) => { const rows = db.prepare('SELECT id, name, contact_name, contact_phone, work_types, created_at, updated_at FROM organizations ...').all(); res.json({ data: rows.map(serializeRow) }); });",
+    "description": "Sensitive Data Blast-Radius Trace (PRIV-004): GET /api/contractors returns contractor PII (contact_name, contact_phone) to all authenticated roles including third_party external users.",
+    "fix": "Restrict GET /api/contractors to internal roles (`requireRoles('admin', 'pm', 'engineer')`) or project out `contact_name` and `contact_phone` for `third_party` viewers.",
+    "verification": [
+      "Add test verifying third_party cannot retrieve contractor contact_phone via GET /api/contractors",
+      "Run `npm test`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "rule_id": "SEC-012",
+    "category": "security",
+    "severity": "Low",
+    "impact": 1,
+    "likelihood": 2,
+    "effort": "S",
+    "confidence": "confirmed",
+    "location": "server/src/services/userService.ts:33",
+    "evidence": "const SEED_PASSWORD = process.env.SEED_PASSWORD || '123456'; (also flagged as S-04 FAIL by `npm run accept:static`).",
+    "description": "Hardcoded default seed password literal `'123456'` for non-production environments causes `npm run accept:static` (S-04) to fail.",
+    "fix": "Remove hardcoded `'123456'` literal by reading from env/test setup or generating an ephemeral random dev password when `SEED_PASSWORD` is unset.",
+    "verification": [
+      "Run `npm run accept:static` and confirm S-04 passes (FAIL=0)",
+      "Run `npm test` (including seed-guard.test.js)"
+    ],
+    "passes": true
+  }
+]

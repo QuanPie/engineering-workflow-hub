@@ -1,0 +1,454 @@
+{
+  "files": {
+    "server/src/auth.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "e189f42c5bf35de87aba9f35390fda808132bf06b6aded743ac24c4b6512b42f"
+    },
+    "server/src/config.ts": {
+      "audited_at": "2026-12-23T08:05:11Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "150326ef8c0bfa3a9a456fba64a8439b47bca712e94a957bef71eeb7a2956ab9"
+    },
+    "server/src/db.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "4eba755a24b15f09f0e2cf2641feced392edb856db74afb62c9a3715ee2a2fb6"
+    },
+    "server/src/index.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "2ccfa7154eb56d54462657cbd8e9bb9b11472ac742edb00a03d5eec04355e924"
+    },
+    "server/src/lib/activity.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "89d22a7134ac921aedac6435057590ad620f8b33f1656d267e023d1c1a249495"
+    },
+    "server/src/lib/appError.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "78dfc62fb0522bab3fbc112cc044ec9fe5865646c53edf2dd08e612d7d325941"
+    },
+    "server/src/lib/caseAccess.ts": {
+      "audited_at": "2026-12-23T08:11:45Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "2f3b7066abd912cc33e9764066360d0745c3cfca624db7f89d256b46bacfd348"
+    },
+    "server/src/lib/caseStatuses.ts": {
+      "audited_at": "2026-12-23T08:05:11Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "9bb3b31abb73c8705afa46955ddc4daeccad6b0f2d56c3863bd2ca8efa2fae55"
+    },
+    "server/src/lib/idempotency.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "2474d944f85600f7810396b097d617af03963681405a6eee0707918fea7bcd04"
+    },
+    "server/src/migrations.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "9c09624db3362915fbc0c577006bc7b9d477bf951724f31b40856d503d770e62"
+    },
+    "server/src/routes/auth.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "8f67d3869c07e50d0f14b8695a6c883b1ee6dbef04c75099f0c096a2f1c714a9"
+    },
+    "server/src/routes/cases.ts": {
+      "audited_at": "2026-12-23T08:11:45Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "71349c753eb5a28d11cee886d9e7152bdf04ebde3c8fda3c8195651654c65c04"
+    },
+    "server/src/routes/contractors.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "f9f3eb5c04e0cd5f9b0d3cfe10fa20616e48fce31f2b134a81d4bd95cc55a8d3"
+    },
+    "server/src/routes/dashboard.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "996ed278a02247eba41a876428b40aa3f8808a9683094ee27e583795b4392e88"
+    },
+    "server/src/routes/evidence.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "616a0b01567b5a796bce26bbf1095a37e9770605e35fafbfa47e37281fdfd4c7"
+    },
+    "server/src/routes/feedbacks.ts": {
+      "audited_at": "2026-12-23T08:05:11Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "88016dd5308204694ff09d202130d7061bab6f9b690eedb1d52e15725ec8c5d7"
+    },
+    "server/src/routes/handovers.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "d5f23a6a42457a1d9d2f1e8d9b05ffb308e4b9ffe2e872b7fb204411fbe269a7"
+    },
+    "server/src/routes/locations.ts": {
+      "audited_at": "2026-12-23T08:11:45Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "7f0d6f9a93b8a0fe9ec6a1a33196fef30e3dec0b8a37b7c0d8a95acf30c91050"
+    },
+    "server/src/routes/notifications.ts": {
+      "audited_at": "2026-12-23T08:11:45Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "f96c30169c5174e63a7238dbfc6d6ab6dba0dd8439e101b2ad663bb6cc1bf512"
+    },
+    "server/src/routes/users.ts": {
+      "audited_at": "2026-12-23T08:05:11Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "c8bbc0bb83062f06efbd893099b7d387081ef4e37b87f266c6ec6ab256acbd72"
+    },
+    "server/src/schema.sql": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "37cec62a3eae7ece7cf67a800d1b0263fda56d3811772e48ecd99fb341cee047"
+    },
+    "server/src/scripts/backup-db.ts": {
+      "audited_at": "2026-12-23T08:05:11Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "bcb6c2e35b5f86c9974bb08644ef20360fb6cf5c252a43a7e5f30c7c6676ab6d"
+    },
+    "server/src/scripts/cleanup-seed-data.ts": {
+      "audited_at": "2026-12-23T08:05:11Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "04b33806fa28e5b841196a5e6375c99b1829974638db319ecc7a52486f6c3493"
+    },
+    "server/src/scripts/import-gsheet.ts": {
+      "audited_at": "2026-12-23T08:05:11Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "ea7f224eff6e1c1eab460b36c26a64112147f72bc1472619fd2d85cd6a9996f0"
+    },
+    "server/src/security.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "731ad6827f39904751844a7592c8aeb6883ddddd5d805b292c096030dee7da11"
+    },
+    "server/src/services/caseQueryService.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "d5a0ff76efa88195165bc1a4ebb5480cac23f5cc55843e263c4682ff5bba932c"
+    },
+    "server/src/services/caseService.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "e4ce6b5d6b7613664abe2283d61fe2492707c88c91bdcfd46bdeafbdec9449de"
+    },
+    "server/src/services/caseStatus.ts": {
+      "audited_at": "2026-12-23T08:05:11Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "81ba1c9330b67a0963d59188722fa10ed34afc1878fa8d335d372665e7b71819"
+    },
+    "server/src/services/caseWorkflowService.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "8c42d7240478f5f0e638df12a6fe2ef304a6aa1407b102375b0e080331c02553"
+    },
+    "server/src/services/handoverService.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "46d21225aed488170bfc400dd915e324c46544852494f4203f3b88af994c9517"
+    },
+    "server/src/services/notifier.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "9cec2f8d733105e30fa1aa74bfc5a9ffa0a2bf6da6d6bb1e8944849d6fa4367e"
+    },
+    "server/src/services/userService.ts": {
+      "audited_at": "2026-12-23T08:23:30Z",
+      "domains": [
+        "api",
+        "architecture",
+        "db",
+        "files",
+        "observability",
+        "privacy",
+        "reliability",
+        "security"
+      ],
+      "sha256": "9f525b41bc62404e918fa96f46e77c123cc8bc8b4deebf2a148540b3a220bc34"
+    }
+  },
+  "updated_at": "2026-12-23T08:23:30Z",
+  "version": 1
+}
