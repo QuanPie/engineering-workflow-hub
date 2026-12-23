@@ -144,7 +144,7 @@ export default function ThirdPartyPortal() {
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="搜尋案號或缺失描述..."
-              className="h-9 px-3 rounded-lg border border-[#C3C6D1] bg-white text-base md:text-xs text-[#121C2A] w-48 focus:outline-none focus:border-[#1E4F8A]"
+              className="h-9 px-3 rounded-lg border border-slate-400 bg-white text-base md:text-xs text-[#121C2A] w-48 focus:outline-none focus:border-[#1E4F8A]"
             />
             <StitchSelect
               ariaLabel="狀態篩選"

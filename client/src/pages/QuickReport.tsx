@@ -336,7 +336,7 @@ export default function QuickReport() {
                   <button
                     type="button"
                     onClick={() => setEditingIdx(idx)}
-                    className="text-xs font-semibold text-[#1E4F8A] px-1.5 py-0.5 rounded bg-[#EFF4FF]"
+                    className="text-xs font-semibold text-[#1E4F8A] px-1.5 py-0.5 rounded border border-[#1E4F8A]/40 bg-[#EFF4FF] hover:bg-[#D5E3FF]"
                   >
                     標註
                   </button>
@@ -377,7 +377,7 @@ export default function QuickReport() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="一句話說明問題（可描述多句細節）"
-            className="w-full resize-y rounded-lg border border-[#C3C6D1] px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none field-sizing-content min-h-[4.5rem]"
+            className="w-full resize-y rounded-lg border border-slate-400 px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none field-sizing-content min-h-[4.5rem]"
           />
         </div>
 

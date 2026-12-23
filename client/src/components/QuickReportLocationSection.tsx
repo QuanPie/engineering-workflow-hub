@@ -202,7 +202,7 @@ export function QuickReportLocationSection({
                 value={locationDetailNote}
                 onChange={(e) => onLocationDetailNoteChange(e.target.value)}
                 placeholder="例如：北側牆面、入口右側天花板"
-                className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-base md:text-sm text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-slate-400 px-3 text-base md:text-sm text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
               />
             </div>
           </div>
@@ -261,7 +261,7 @@ export function QuickReportLocationSection({
                   setIsDropdownOpen(true);
                 }}
                 placeholder="點此選擇，或輸入名稱／編號搜尋（例：發電機房、泵浦、P018）"
-                className="w-full min-h-[48px] rounded-lg border border-[#C3C6D1] bg-white px-3 pr-14 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:ring-2 focus:ring-[#1E4F8A]/15 focus:outline-none"
+                className="w-full min-h-[48px] rounded-lg border border-slate-400 bg-white px-3 pr-14 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:ring-2 focus:ring-[#1E4F8A]/15 focus:outline-none"
               />
               {locationSearchPending && (
                 <span role="status" className="sr-only">搜尋中…</span>
@@ -390,7 +390,7 @@ export function QuickReportLocationSection({
             value={unknownLocationDesc}
             onChange={(e) => onUnknownLocationDescChange(e.target.value)}
             placeholder="請描述現場位置（例：AA101 北側出入口、道班房外走廊轉角）"
-            className="w-full resize-y rounded-lg border border-[#C3C6D1] px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
+            className="w-full resize-y rounded-lg border border-slate-400 px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
           />
         </div>
       )}

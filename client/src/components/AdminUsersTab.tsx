@@ -62,11 +62,11 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
       <form onSubmit={addUser} className="bg-white rounded-xl border border-[#C3C6D1] p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
         <div>
           <label className="block text-xs font-semibold text-[#121C2A] mb-1">姓名 *</label>
-          <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="例如：李工程" className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-base md:text-sm" />
+          <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="例如：李工程" className="w-full min-h-[44px] rounded-lg border border-slate-400 px-3 text-base md:text-sm" />
         </div>
         <div>
           <label className="block text-xs font-semibold text-[#121C2A] mb-1">登入帳號 *</label>
-          <input type="text" value={newAccount} onChange={(e) => setNewAccount(e.target.value)} placeholder="name@site.local" className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-base md:text-sm" />
+          <input type="text" value={newAccount} onChange={(e) => setNewAccount(e.target.value)} placeholder="name@site.local" className="w-full min-h-[44px] rounded-lg border border-slate-400 px-3 text-base md:text-sm" />
         </div>
         <div>
           <label className="block text-xs font-semibold text-[#121C2A] mb-1">角色</label>
@@ -80,11 +80,11 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
         </div>
         <div>
           <label className="block text-xs font-semibold text-[#121C2A] mb-1">所屬單位</label>
-          <input type="text" value={newOrg} onChange={(e) => setNewOrg(e.target.value)} className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-base md:text-sm" />
+          <input type="text" value={newOrg} onChange={(e) => setNewOrg(e.target.value)} className="w-full min-h-[44px] rounded-lg border border-slate-400 px-3 text-base md:text-sm" />
         </div>
         <div>
           <label className="block text-xs font-semibold text-[#121C2A] mb-1">初始密碼 *（至少 6 碼）</label>
-          <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full min-h-[44px] rounded-lg border border-[#C3C6D1] px-3 text-base md:text-sm" />
+          <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full min-h-[44px] rounded-lg border border-slate-400 px-3 text-base md:text-sm" />
         </div>
         {newRole === "第三方" && (
           <div>
@@ -213,11 +213,11 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
             <div className="space-y-3 text-sm">
               <div>
                 <label className="block text-xs font-semibold text-[#121C2A] mb-1">姓名 *</label>
-                <input type="text" required value={editUserName} onChange={(e) => setEditUserName(e.target.value)} className="w-full h-10 rounded-lg border border-[#C3C6D1] bg-white px-3 text-base md:text-sm" />
+                <input type="text" required value={editUserName} onChange={(e) => setEditUserName(e.target.value)} className="w-full h-10 rounded-lg border border-slate-400 bg-white px-3 text-base md:text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#121C2A] mb-1">登入帳號 *</label>
-                <input type="text" required readOnly value={editUserAccount} onChange={(e) => setEditUserAccount(e.target.value)} className="w-full h-10 rounded-lg border border-[#C3C6D1] bg-white px-3 text-base md:text-sm font-mono-num" />
+                <input type="text" required readOnly value={editUserAccount} onChange={(e) => setEditUserAccount(e.target.value)} className="w-full h-10 rounded-lg border border-slate-400 bg-white px-3 text-base md:text-sm font-mono-num" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -226,7 +226,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#121C2A] mb-1">所屬單位</label>
-                  <input type="text" value={editUserOrg} onChange={(e) => setEditUserOrg(e.target.value)} className="w-full h-10 rounded-lg border border-[#C3C6D1] bg-white px-3 text-base md:text-sm" />
+                  <input type="text" value={editUserOrg} onChange={(e) => setEditUserOrg(e.target.value)} className="w-full h-10 rounded-lg border border-slate-400 bg-white px-3 text-base md:text-sm" />
                 </div>
               </div>
               {editUserRole === "第三方" && (
@@ -237,7 +237,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
               )}
               <div>
                 <label className="block text-xs font-semibold text-[#121C2A] mb-1">重設密碼（選填，留空則不變更）</label>
-                <input type="password" value={editUserPassword} onChange={(e) => setEditUserPassword(e.target.value)} placeholder="輸入新密碼以重設..." className="w-full h-10 rounded-lg border border-[#C3C6D1] bg-white px-3 text-base md:text-sm" />
+                <input type="password" value={editUserPassword} onChange={(e) => setEditUserPassword(e.target.value)} placeholder="輸入新密碼以重設..." className="w-full h-10 rounded-lg border border-slate-400 bg-white px-3 text-base md:text-sm" />
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">

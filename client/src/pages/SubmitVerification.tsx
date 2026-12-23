@@ -267,7 +267,7 @@ export default function SubmitVerification() {
                     value={noBeforeReason}
                     onChange={(e) => setNoBeforeReason(e.target.value)}
                     placeholder="例如：緊急事件，當時無法拍攝"
-                    className="w-full h-11 px-3 bg-white border border-[#C3C6D1] rounded-lg text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
+                    className="w-full h-11 px-3 bg-white border border-slate-400 rounded-lg text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
                   />
                 </div>
               )}
@@ -443,7 +443,7 @@ export default function SubmitVerification() {
           type="datetime-local"
           value={contractorReportedAt}
           onChange={(e) => setContractorReportedAt(e.target.value)}
-          className="w-full h-12 px-3 bg-white border border-[#C3C6D1] rounded-lg text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
+          className="w-full h-12 px-3 bg-white border border-slate-400 rounded-lg text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
         />
       </section>
 
@@ -466,7 +466,7 @@ export default function SubmitVerification() {
             onClick={doSubmit}
             className={`w-full h-12 rounded-xl font-semibold text-base text-white transition-colors ${
               busy || !complete || !canEdit
-                ? "bg-slate-400 cursor-not-allowed"
+                ? "bg-slate-600 cursor-not-allowed"
                 : "bg-[#1E4F8A] hover:bg-[#163C6B]"
             }`}
           >
