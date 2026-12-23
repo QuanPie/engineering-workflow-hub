@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   deleteHandover,
   listHandoverSigners,
@@ -17,14 +17,39 @@ import type { HandoverSigner, HandoverSummary, LocationItem } from "../types";
 type StatusFilter = "all" | "planned" | "completed";
 
 export default function HandoversPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [handovers, setHandovers] = useState<HandoverSummary[]>([]);
   const [locations, setLocations] = useState<LocationItem[]>([]);
   const [signerOptions, setSignerOptions] = useState<HandoverSigner[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [keyword, setKeyword] = useState("");
+  const rawStatus = searchParams.get("status");
+  const statusFilter: StatusFilter =
+    rawStatus === "planned" || rawStatus === "completed" ? rawStatus : "all";
+  const keyword = searchParams.get("q") ?? "";
+  const deferredKeyword = useDeferredValue(keyword);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const setStatusFilter = (next: StatusFilter) => {
+    setSearchParams((prev) => {
+      const p = new URLSearchParams(prev);
+      if (next === "all") p.delete("status");
+      else p.set("status", next);
+      return p;
+    });
+  };
+
+  const setKeyword = (next: string) => {
+    setSearchParams(
+      (prev) => {
+        const p = new URLSearchParams(prev);
+        if (!next) p.delete("q");
+        else p.set("q", next);
+        return p;
+      },
+      { replace: true },
+    );
+  };
 
   const [editingHandover, setEditingHandover] = useState<HandoverSummary | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -58,7 +83,7 @@ export default function HandoversPage() {
   }, [loadAll]);
 
   const filtered = useMemo(() => {
-    const q = keyword.trim().toLowerCase();
+    const q = deferredKeyword.trim().toLowerCase();
     return handovers.filter((h) => {
       if (statusFilter !== "all" && h.status !== statusFilter) return false;
       if (!q) return true;
@@ -66,7 +91,7 @@ export default function HandoversPage() {
       const assigneeText = (h.assignees ?? []).join(" ");
       return `${h.name} ${locText} ${assigneeText}`.toLowerCase().includes(q);
     });
-  }, [handovers, statusFilter, keyword]);
+  }, [handovers, statusFilter, deferredKeyword]);
 
   const plannedCount = useMemo(
     () => handovers.filter((h) => h.status === "planned").length,
@@ -169,6 +194,17 @@ export default function HandoversPage() {
         <div className="bg-surface border border-border rounded-xl p-8 text-center text-sm text-ink-muted">
           載入中...
         </div>
+      ) : error && handovers.length === 0 ? (
+        <div className="bg-surface border border-danger/30 rounded-xl p-8 text-center space-y-3">
+          <div className="text-sm font-medium text-danger">載入點交批次失敗：{error}</div>
+          <button
+            type="button"
+            onClick={() => void loadAll()}
+            className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink"
+          >
+            重新載入
+          </button>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="bg-surface border border-border rounded-xl p-10 text-center space-y-2">
           <span className="material-symbols-outlined text-[36px] text-ink-muted">inventory_2</span>
@@ -193,7 +229,7 @@ export default function HandoversPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-base text-ink">{h.name}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                      className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                         isCompleted ? "bg-success-bg text-success" : "bg-primary-light text-primary"
                       }`}
                     >
@@ -203,13 +239,13 @@ export default function HandoversPage() {
                       h.locations.map((loc) => (
                         <span
                           key={loc.id}
-                          className="px-2 py-0.5 rounded-full bg-surface-muted border border-border text-[11px] text-ink-muted"
+                          className="px-2 py-0.5 rounded-full bg-surface-muted border border-border text-xs text-ink-muted"
                         >
                           {loc.name}
                         </span>
                       ))
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-surface-muted text-[11px] text-ink-muted">
+                      <span className="px-2 py-0.5 rounded-full bg-surface-muted text-xs text-ink-muted">
                         未指定區域
                       </span>
                     )}

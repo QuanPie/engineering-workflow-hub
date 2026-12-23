@@ -66,15 +66,19 @@ export default function QuickReport() {
     };
   }, []);
   const [triedSubmit, setTriedSubmit] = useState(false);
+  const [initialHydratedLocationId, setInitialHydratedLocationId] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   const isDirty =
-    photos.length > 0 ||
-    Boolean(selectedLocationId || locationQuery.trim() || locationDetailNote.trim() || unknownLocationDesc.trim()) ||
-    Boolean(description.trim()) ||
-    reporterParty !== "乙方" ||
-    symptom !== "漏水" ||
-    Boolean(trade) ||
-    priority !== "一般";
+    !submitted &&
+    (photos.length > 0 ||
+      selectedLocationId !== initialHydratedLocationId ||
+      Boolean(locationQuery.trim() || locationDetailNote.trim() || unknownLocationDesc.trim()) ||
+      Boolean(description.trim()) ||
+      reporterParty !== "乙方" ||
+      symptom !== "漏水" ||
+      Boolean(trade) ||
+      priority !== "一般");
   useDirtyExitGuard(isDirty);
 
   const fetchLocations = () => {
@@ -92,6 +96,7 @@ export default function QuickReport() {
           );
           if (match) {
             setSelectedLocationId(match.id);
+            setInitialHydratedLocationId(match.id);
             setLocationMode("select");
           }
         }
@@ -242,7 +247,8 @@ export default function QuickReport() {
         });
       }
 
-      navigate(isGuest ? "/portal" : `/cases/${caseId}`);
+      setSubmitted(true);
+      navigate(isGuest ? "/portal" : `/cases/${caseId}`, { replace: true });
     } catch (e) {
       if (isLikelyNetworkError(e)) {
         await saveAsOfflineDraft("網路連線中斷，已自動暫存至本機草稿，待有訊號時可一鍵續傳。");
@@ -260,7 +266,7 @@ export default function QuickReport() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link
-            to={isGuest ? "/portal" : getRole() === "pm" || getRole() === "admin" ? "/" : "/tasks"}
+            to={isGuest || getRole() === "third_party" ? "/portal" : getRole() === "pm" || getRole() === "admin" ? "/" : "/tasks"}
             className="min-h-[48px] px-2 inline-flex items-center text-[#1E4F8A] font-medium"
           >
             ← {t("report.back")}
@@ -303,7 +309,7 @@ export default function QuickReport() {
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="w-full min-h-[52px] rounded-xl bg-[#1E4F8A] hover:bg-[#163C6B] text-white font-semibold text-base flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition"
+          className="w-full min-h-[52px] rounded-xl border border-[#1E4F8A]/40 bg-[#EFF4FF] hover:bg-[#D5E3FF] text-[#1E4F8A] font-semibold text-base flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition"
         >
           <span>📷</span>
           <span>{t("report.pickPhoto")}</span>
@@ -371,7 +377,7 @@ export default function QuickReport() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="一句話說明問題（可描述多句細節）"
-            className="w-full resize-y rounded-lg border border-[#C3C6D1] px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
+            className="w-full resize-y rounded-lg border border-[#C3C6D1] px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none field-sizing-content min-h-[4.5rem]"
           />
         </div>
 
@@ -477,7 +483,7 @@ export default function QuickReport() {
               onClick={submit}
               className={`flex-1 min-h-[48px] rounded-xl font-semibold text-base text-white transition ${
                 missing.length > 0 || busy
-                  ? "bg-slate-400 cursor-not-allowed"
+                  ? "bg-slate-600 cursor-not-allowed"
                   : "bg-[#1E4F8A] hover:bg-[#163C6B]"
               }`}
             >

@@ -52,9 +52,9 @@ export function CaseHandoverModal({
       open={Boolean(handoverMode)}
       onClose={onClose}
       dirty={Boolean(handoverOnBehalf.trim() || handoverNote.trim()) && !busy}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface rounded-2xl p-6 shadow-lg"
     >
-      {handoverMode && (
+      {({ requestClose }) => handoverMode && (
       <form
         onSubmit={onSubmit}
         className="space-y-4"
@@ -92,7 +92,7 @@ export function CaseHandoverModal({
               required
               value={handoverDate}
               onChange={(e) => onHandoverDateChange(e.target.value)}
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
+              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
           <div>
@@ -100,7 +100,7 @@ export function CaseHandoverModal({
             <input
               value={handoverOnBehalf}
               onChange={(e) => onHandoverOnBehalfChange(e.target.value)}
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
+              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
           {handoverMode === "fail" && (
@@ -121,14 +121,14 @@ export function CaseHandoverModal({
               value={handoverNote}
               onChange={(e) => onHandoverNoteChange(e.target.value)}
               placeholder="例：現場複查確認無滲水"
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
+              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消

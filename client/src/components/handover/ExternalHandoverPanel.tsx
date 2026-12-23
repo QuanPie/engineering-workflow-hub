@@ -46,6 +46,7 @@ export function ExternalHandoverPanel() {
             <EntityCard
               key={h.id}
               layout="inline"
+              padding="none"
               className="p-3.5"
               titleSlot={<div className="text-sm font-semibold text-ink truncate">{h.name}</div>}
               metaSlot={
@@ -57,7 +58,7 @@ export function ExternalHandoverPanel() {
                 <button
                   type="button"
                   onClick={() => setActiveId(h.id)}
-                  className="min-h-[40px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold"
+                  className="min-h-[40px] px-4 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary text-primary hover:text-white text-xs font-semibold transition-colors"
                 >
                   登記簽核
                 </button>

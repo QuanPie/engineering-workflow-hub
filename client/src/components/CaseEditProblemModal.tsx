@@ -101,9 +101,12 @@ export function CaseEditProblemModal({
       open={open}
       onClose={onClose}
       dirty={dirty && !busy}
-      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4 max-h-[85dvh] overflow-y-auto"
+      ariaLabelledBy="case-edit-problem-title"
+      panelClassName="w-full max-w-lg bg-surface rounded-2xl p-6 shadow-lg space-y-4 max-h-[85dvh] overflow-y-auto"
     >
-        <h3 className="text-lg font-bold text-ink">編輯問題與處置說明 — {caseNo}</h3>
+      {({ requestClose }) => (
+        <>
+        <h3 id="case-edit-problem-title" className="text-lg font-bold text-ink">編輯問題與處置說明 — {caseNo}</h3>
         <div className="space-y-3 text-sm">
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">缺失描述 *</label>
@@ -204,7 +207,7 @@ export function CaseEditProblemModal({
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
@@ -218,6 +221,8 @@ export function CaseEditProblemModal({
             儲存變更
           </button>
         </div>
+        </>
+      )}
     </Dialog>
   );
 }

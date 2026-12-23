@@ -39,6 +39,7 @@ export default function LocationSync() {
   const [editAliases, setEditAliases] = useState("");
   const [editType, setEditType] = useState<"space" | "area">("space");
   const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
 
   // 刪除正式區域確認 Modal
   const [deleteTarget, setDeleteTarget] = useState<LocationItem | null>(null);
@@ -154,6 +155,7 @@ export default function LocationSync() {
     setEditName(loc.name ?? "");
     setEditAliases(loc.aliases ?? "");
     setEditType((loc.location_type === "area" ? "area" : "space"));
+    setEditError(null);
   };
 
   const handleSaveEdit = async (e: React.FormEvent) => {
@@ -161,10 +163,11 @@ export default function LocationSync() {
     if (!editLoc || savingEdit) return;
     const trimmedName = editName.trim();
     if (!trimmedName) {
-      setError("區域名稱不可為空");
+      setEditError("區域名稱不可為空");
       return;
     }
     setSavingEdit(true);
+    setEditError(null);
     setError(null);
     try {
       const cleanedAliases = editAliases.trim();
@@ -184,7 +187,7 @@ export default function LocationSync() {
       setEditLoc(null);
     } catch (err) {
       const m = (err as Error)?.message ?? String(err);
-      setError(m);
+      setEditError(m);
       setToast({ title: "更新區域失敗", message: m, tone: "error" });
     } finally {
       setSavingEdit(false);
@@ -252,7 +255,7 @@ export default function LocationSync() {
           <button
             type="button"
             onClick={loadAll}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">refresh</span>
             <span>重新整理</span>
@@ -330,7 +333,7 @@ export default function LocationSync() {
             </div>
             <button
               type="submit"
-              disabled={creating}
+              disabled={creating || !newCode.trim() || !newName.trim()}
               className="min-h-[40px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               {creating ? "建立中..." : "＋ 新增區域"}
@@ -351,7 +354,7 @@ export default function LocationSync() {
             </p>
           </div>
         </div>
-        {loading ? (
+        {loading && unmappedCases.length === 0 ? (
           <div className="p-6 text-center text-sm text-ink-muted">載入中...</div>
         ) : unmappedCases.length === 0 ? (
           <div className="p-6 text-center text-sm text-ink-muted">目前所有案件皆已綁定正式區域</div>
@@ -388,7 +391,7 @@ export default function LocationSync() {
                           setBindModalCase(c);
                           setBindModalQuery("");
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-40 whitespace-nowrap"
+                        className="px-3 py-1.5 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary text-primary hover:text-white text-xs font-semibold disabled:opacity-40 whitespace-nowrap transition-colors"
                       >
                         {bindingCaseId === c.id ? "綁定中..." : "選擇區域綁定"}
                       </button>
@@ -434,7 +437,7 @@ export default function LocationSync() {
                   </td>
                   <td className="py-2.5 px-4 text-ink font-medium">{r.name}</td>
                   <td className="py-2.5 px-4 text-xs">
-                    <span className={r.aliases ? "text-ink" : "text-ink-muted/60"}>
+                    <span className={r.aliases ? "text-ink" : "text-ink-muted italic"}>
                       {r.aliases || "（未設定別稱）"}
                     </span>
                   </td>
@@ -474,20 +477,21 @@ export default function LocationSync() {
       <Dialog
         open={Boolean(bindModalCase)}
         onClose={() => setBindModalCase(null)}
+        ariaLabelledBy="bind-location-title"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-white/90 backdrop-blur-md rounded-2xl shadow-lg w-full max-w-lg overflow-hidden"
+        panelClassName="bg-surface rounded-2xl shadow-lg w-full max-w-lg max-h-[85dvh] flex flex-col overflow-hidden"
       >
         {bindModalCase && (
           <>
-            <div className="px-5 py-3.5 border-b border-border/60">
-              <h3 className="text-base font-bold text-ink">
+            <div className="shrink-0 px-5 py-3.5 border-b border-border/60">
+              <h3 id="bind-location-title" className="text-base font-bold text-ink">
                 綁定正式區域 — #{bindModalCase.case_no}
               </h3>
               <p className="text-xs text-amber-800 mt-0.5">
                 現場描述：{bindModalCase.location_detail || "（未填位置）"}
               </p>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
               <input
                 type="text"
                 autoFocus
@@ -519,64 +523,43 @@ export default function LocationSync() {
                   </div>
                 )}
               </div>
-              <div className="flex justify-end pt-1">
-                <button
-                  type="button"
-                  onClick={() => setBindModalCase(null)}
-                  className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink"
-                >
-                  取消
-                </button>
-              </div>
+            </div>
+            <div className="shrink-0 px-4 py-3 border-t border-border/60 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setBindModalCase(null)}
+                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink"
+              >
+                取消
+              </button>
             </div>
           </>
         )}
       </Dialog>
 
       {/* 補綁位置確認彈窗（防呆） */}
-      <Dialog
+      <ConfirmDialog
         open={Boolean(bindModalCase && pendingBindLoc)}
-        onClose={() => !bindingCaseId && setPendingBindLoc(null)}
-        backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-white rounded-2xl shadow-lg w-full max-w-md overflow-hidden p-5 space-y-4"
-      >
-        {bindModalCase && pendingBindLoc && (
-          <>
-            <h3 className="text-base font-bold text-ink">確認補綁正式區域</h3>
-            <p className="text-sm text-ink-muted">
-              確定要將案件 <span className="font-mono font-semibold text-ink">#{bindModalCase.case_no}</span> 綁定至{" "}
-              <span className="font-semibold text-primary">
-                {pendingBindLoc.drawing_code ? `${pendingBindLoc.drawing_code} ` : ""}
-                {pendingBindLoc.name}
-              </span>
-              ？
-            </p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={Boolean(bindingCaseId)}
-                onClick={() => setPendingBindLoc(null)}
-                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink disabled:opacity-50"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                disabled={Boolean(bindingCaseId)}
-                onClick={() => handleBindCase(bindModalCase, pendingBindLoc.id)}
-                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
-              >
-                {bindingCaseId ? "綁定中..." : "確認綁定"}
-              </button>
-            </div>
-          </>
-        )}
-      </Dialog>
+        title="確認補綁正式區域"
+        description={
+          bindModalCase && pendingBindLoc
+            ? `確定要將案件 #${bindModalCase.case_no} 綁定至 ${pendingBindLoc.drawing_code ? `${pendingBindLoc.drawing_code} ` : ""}${pendingBindLoc.name}？`
+            : ""
+        }
+        confirmLabel={bindingCaseId ? "綁定中..." : "確認綁定"}
+        onCancel={() => !bindingCaseId && setPendingBindLoc(null)}
+        onConfirm={() => {
+          if (bindModalCase && pendingBindLoc) {
+            void handleBindCase(bindModalCase, pendingBindLoc.id);
+          }
+        }}
+      />
 
       {/* 編輯正式區域 Modal */}
       <Dialog
         open={Boolean(editLoc)}
         onClose={() => !savingEdit && setEditLoc(null)}
+        ariaLabelledBy="edit-location-title"
         dirty={Boolean(
           editLoc &&
             (editName !== (editLoc.name ?? "") ||
@@ -584,14 +567,19 @@ export default function LocationSync() {
               editType !== (editLoc.location_type === "area" ? "area" : "space")),
         ) && !savingEdit}
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-white rounded-2xl shadow-lg w-full max-w-md overflow-hidden"
+        panelClassName="bg-white rounded-2xl shadow-lg w-full max-w-md"
       >
-        {editLoc && (
+        {({ requestClose }) => editLoc && (
           <form onSubmit={handleSaveEdit} className="p-5 space-y-4">
             <div>
-              <h3 className="text-base font-bold text-ink">編輯正式區域</h3>
+              <h3 id="edit-location-title" className="text-base font-bold text-ink">編輯正式區域</h3>
               <p className="text-xs text-ink-muted mt-0.5 font-mono">編號：{editLoc.drawing_code || editLoc.id}</p>
             </div>
+            {editError && (
+              <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-3 py-2 text-xs font-medium">
+                {editError}
+              </div>
+            )}
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-medium text-ink-muted mb-1">區域名稱 *</label>
@@ -629,7 +617,7 @@ export default function LocationSync() {
               <button
                 type="button"
                 disabled={savingEdit}
-                onClick={() => setEditLoc(null)}
+                onClick={requestClose}
                 className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink disabled:opacity-50"
               >
                 取消
@@ -647,44 +635,21 @@ export default function LocationSync() {
       </Dialog>
 
       {/* 刪除正式區域確認 Modal */}
-      <Dialog
+      <ConfirmDialog
         open={Boolean(deleteTarget)}
-        onClose={() => !deleting && setDeleteTarget(null)}
-        backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-white rounded-2xl shadow-lg w-full max-w-md overflow-hidden p-5 space-y-4"
-      >
-        {deleteTarget && (
-          <>
-            <h3 className="text-base font-bold text-ink">確認刪除正式區域</h3>
-            <p className="text-sm text-ink-muted">
-              確定要刪除{" "}
-              <span className="font-semibold text-red-600">
-                {deleteTarget.drawing_code ? `${deleteTarget.drawing_code} ` : ""}
-                {deleteTarget.name}
-              </span>
-              ？若仍有案件綁定此區域，系統將拒絕刪除。
-            </p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink disabled:opacity-50"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={handleConfirmDelete}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold disabled:opacity-50"
-              >
-                {deleting ? "刪除中..." : "確認刪除"}
-              </button>
-            </div>
-          </>
-        )}
-      </Dialog>
+        title="確認刪除正式區域"
+        description={
+          deleteTarget
+            ? `確定要刪除「${deleteTarget.drawing_code ? `${deleteTarget.drawing_code} ` : ""}${deleteTarget.name}」？若仍有案件綁定此區域，系統將拒絕刪除。`
+            : ""
+        }
+        confirmLabel={deleting ? "刪除中..." : "確認刪除"}
+        danger
+        onCancel={() => !deleting && setDeleteTarget(null)}
+        onConfirm={() => {
+          void handleConfirmDelete();
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(pendingCreate)}

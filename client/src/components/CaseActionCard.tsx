@@ -147,8 +147,8 @@ export function CaseActionCard({
                 }}
                 className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
                   activeBlockers.length > 0
-                    ? "border-amber-600 bg-white text-amber-600 hover:bg-amber-50"
-                    : "border-warning/60 bg-white text-warning hover:bg-warning-bg/50"
+                    ? "border-amber-700 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                    : "border-warning bg-warning-bg/40 text-warning hover:bg-warning-bg/70"
                 }`}
               >
                 <span className="material-symbols-outlined !text-[15px]">
@@ -212,7 +212,7 @@ export function CaseActionCard({
                 type="button"
                 onClick={onOpenReturn}
                 disabled={busy}
-                className="h-10 px-4 rounded-lg bg-danger hover:opacity-90 text-white text-xs font-semibold"
+                className="h-10 px-4 rounded-lg border border-danger/60 bg-surface hover:bg-danger-bg/40 text-danger text-xs font-semibold"
               >
                 退回重工（Rework）
               </button>

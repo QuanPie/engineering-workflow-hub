@@ -92,7 +92,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
             <StitchSelect ariaLabel="第三方介面" value={newProfile} onChange={(v) => setNewProfile(v as UiProfile)} buttonClassName="h-11 px-3 text-sm" options={PROFILE_OPTIONS} />
           </div>
         )}
-        <button type="submit" className="min-h-[44px] rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-sm font-semibold px-4">＋ 新增帳號</button>
+        <button type="submit" disabled={!newName.trim() || !newAccount.trim() || newPassword.length < 6} className="min-h-[44px] rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-sm font-semibold px-4 disabled:opacity-40">＋ 新增帳號</button>
       </form>
       {userError && <div className="rounded-lg border border-red-300 bg-red-50 text-[#BA1A1A] text-sm px-3 py-2">{userError}</div>}
 
@@ -132,15 +132,15 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                   <td className="px-4 py-3 font-mono-num text-[#424750]">{u.account}</td>
                   <td className="px-4 py-3">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EFF4FF] text-[#1E4F8A] border border-blue-200">{u.role}</span>
-                    {u.role === "第三方" && <span className="ml-1.5 text-[11px] text-[#424750]">{u.uiProfile === "engineer" ? "工程師介面" : "受限入口"}</span>}
+                    {u.role === "第三方" && <span className="ml-1.5 text-xs text-[#424750]">{u.uiProfile === "engineer" ? "工程師介面" : "受限入口"}</span>}
                   </td>
                   <td className="px-4 py-3 text-[#424750]">{u.org}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${u.active ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-neutral-100 text-neutral-500 border border-neutral-300"}`}>
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${u.active ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-neutral-100 text-neutral-600 border border-neutral-300"}`}>
                       {u.active ? "✓ 啟用中" : "✕ 已停用"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
@@ -149,14 +149,14 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                           setEditUserRole(u.role); setEditUserOrg(u.org); setEditUserProfile(u.uiProfile);
                           setUserError(null); setEditUserPassword("");
                         }}
-                        className="px-3 py-1.5 rounded-md text-xs font-semibold border border-[#C3C6D1] bg-white hover:bg-slate-50 text-[#121C2A]"
+                        className="px-3 py-1.5 rounded-md text-xs font-semibold border border-[#C3C6D1] bg-white hover:bg-slate-50 text-[#121C2A] whitespace-nowrap"
                       >
                         編輯
                       </button>
                       <button
                         type="button"
                         onClick={() => setToggleTarget(u)}
-                        className={`px-3 py-1.5 rounded-md text-xs font-semibold border ${u.active ? "border-red-300 text-[#BA1A1A] hover:bg-red-50" : "border-emerald-300 text-emerald-800 hover:bg-emerald-50"}`}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold border whitespace-nowrap ${u.active ? "border-red-300 text-[#BA1A1A] hover:bg-red-50" : "border-emerald-300 text-emerald-800 hover:bg-emerald-50"}`}
                       >
                         {u.active ? "停用帳號" : "重新啟用"}
                       </button>
@@ -195,9 +195,9 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
               editUserPassword.trim()),
         )}
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
+        panelClassName="w-full max-w-md bg-surface rounded-2xl p-6 shadow-lg"
       >
-        {editUserTarget && (
+        {({ requestClose }) => editUserTarget && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -241,7 +241,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setEditUserTarget(null)} className="px-4 py-2 rounded-lg border border-[#C3C6D1] text-sm text-[#121C2A] hover:bg-slate-50">取消</button>
+              <button type="button" onClick={requestClose} className="px-4 py-2 rounded-lg border border-[#C3C6D1] text-sm text-[#121C2A] hover:bg-slate-50">取消</button>
               <button type="submit" className="px-4 py-2 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-sm font-semibold">儲存變更</button>
             </div>
           </form>

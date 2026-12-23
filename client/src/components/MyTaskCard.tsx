@@ -88,14 +88,14 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
           </h2>
           <p className="text-[15px] leading-[22px] text-[#424750] line-clamp-2">{c.description}</p>
           {(c.improvement_method || c.remark) && (
-            <p className="text-xs text-[#737781] line-clamp-1">{c.improvement_method ?? c.remark}</p>
+            <p className="text-xs text-[#424750] line-clamp-1">{c.improvement_method ?? c.remark}</p>
           )}
         </Link>
       }
       metaSlot={
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono-num text-[#737781]">{dueStr ?? t("tasks.noDueDate")}</span>
+            <span className="font-mono-num text-[#424750]">{dueStr ?? t("tasks.noDueDate")}</span>
             {waitingVerifyDays !== null ? (
               <span className="font-medium text-[#1E4F8A]">等待驗證 {waitingVerifyDays} 天</span>
             ) : dueStr && isOverdueEligibleStatus(c.status) ? (

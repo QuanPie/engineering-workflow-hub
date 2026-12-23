@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -43,17 +44,50 @@ export function CaseEditProcessingModal({
   onClose,
   onSave,
 }: CaseEditProcessingModalProps) {
+  const initialRef = useRef<{
+    editEngineerId: string;
+    editContractorPartyId: string;
+    editContractorContactId: string;
+    editDueDate: string;
+  } | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      initialRef.current = {
+        editEngineerId,
+        editContractorPartyId,
+        editContractorContactId,
+        editDueDate,
+      };
+    } else if (!open) {
+      initialRef.current = null;
+    }
+    wasOpenRef.current = open;
+  }, [open, editEngineerId, editContractorPartyId, editContractorContactId, editDueDate]);
+
+  const dirty =
+    Boolean(initialRef.current) &&
+    (editEngineerId !== initialRef.current!.editEngineerId ||
+      editContractorPartyId !== initialRef.current!.editContractorPartyId ||
+      editContractorContactId !== initialRef.current!.editContractorContactId ||
+      editDueDate !== initialRef.current!.editDueDate);
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4 max-h-[90vh] overflow-y-auto"
+      dirty={dirty && !busy}
+      ariaLabelledBy="case-edit-processing-title"
+      panelClassName="w-full max-w-lg bg-surface rounded-2xl p-6 shadow-lg space-y-4 max-h-[85dvh] overflow-y-auto"
     >
+      {({ requestClose }) => (
+        <>
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-ink">編輯處理資訊 — {caseNo}</h3>
+          <h3 id="case-edit-processing-title" className="text-lg font-bold text-ink">編輯處理資訊 — {caseNo}</h3>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
           >
             <span className="material-symbols-outlined">close</span>
@@ -133,7 +167,7 @@ export function CaseEditProcessingModal({
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
@@ -147,6 +181,8 @@ export function CaseEditProcessingModal({
             儲存變更
           </button>
         </div>
+        </>
+      )}
     </Dialog>
   );
 }

@@ -33,10 +33,13 @@ export function CaseInternalCloseModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
+      dirty={Boolean(closeReason.trim()) && !busy}
+      ariaLabelledBy="case-internal-close-title"
+      panelClassName="w-full max-w-md bg-surface rounded-2xl p-6 shadow-lg"
     >
+      {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4">
-        <h3 className="text-lg font-bold text-ink">確認內部結案 — {caseNo}</h3>
+        <h3 id="case-internal-close-title" className="text-lg font-bold text-ink">確認內部結案 — {caseNo}</h3>
         <p className="text-xs text-ink-muted">
           依規格 v0.4，內部結案必填「原因分類（cause_id）」。
           {reporterPartyId === "我方" || !reporterPartyId
@@ -62,14 +65,14 @@ export function CaseInternalCloseModal({
               value={closeReason}
               onChange={(e) => onCloseReasonChange(e.target.value)}
               placeholder="例：現場複驗合格"
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
+              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
@@ -83,6 +86,7 @@ export function CaseInternalCloseModal({
           </button>
         </div>
       </form>
+      )}
     </Dialog>
   );
 }

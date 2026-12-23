@@ -5,10 +5,14 @@ import { useEscapeKey } from "../hooks/useEscapeKey";
 
 export type DialogVariant = "center" | "drawer-right" | "sheet-bottom" | "responsive-bottom";
 
+export interface DialogRenderContext {
+  requestClose: () => void;
+}
+
 export interface DialogProps {
   open: boolean;
   onClose?: () => void;
-  children: ReactNode;
+  children: ReactNode | ((ctx: DialogRenderContext) => ReactNode);
   variant?: DialogVariant;
   zIndexClass?: string;
   backdropClassName?: string;
@@ -126,8 +130,16 @@ export function Dialog({
     onClose?.();
   };
 
-  if (open && children !== null && children !== undefined && children !== false) {
-    lastChildrenRef.current = children;
+  const resolvedChildren =
+    typeof children === "function" ? children({ requestClose }) : children;
+
+  if (
+    open &&
+    resolvedChildren !== null &&
+    resolvedChildren !== undefined &&
+    resolvedChildren !== false
+  ) {
+    lastChildrenRef.current = resolvedChildren;
   }
 
   useEscapeKey(open && closeOnEscape && Boolean(onClose) && !confirmDiscardOpen, () => {
@@ -140,7 +152,7 @@ export function Dialog({
 
   if (!rendered) return null;
 
-  const content = open ? children : lastChildrenRef.current;
+  const content = open ? resolvedChildren : lastChildrenRef.current;
 
   // Default viewport cap for panels; callers may opt out with their own
   // max-h-* / h-dvh / overflow-* utilities (e.g. full-screen annotator).

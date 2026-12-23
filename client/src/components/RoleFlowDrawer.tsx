@@ -1,4 +1,3 @@
-import React from "react";
 import { Dialog } from "./Dialog";
 
 interface RoleFlowDrawerProps {
@@ -68,12 +67,23 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
       open={open}
       onClose={onClose}
       variant="drawer-right"
+      ariaLabelledBy="role-flow-drawer-title"
       backdropClassName="bg-black/40 backdrop-blur-sm"
-      panelClassName="w-full max-w-md bg-white/95 backdrop-blur-md h-full shadow-lg flex flex-col overflow-hidden"
+      panelClassName="w-full max-w-md bg-surface h-full shadow-lg flex flex-col overflow-hidden"
     >
-        <div className="px-5 py-4 border-b border-[#C3C6D1]/60">
-          <h2 className="text-lg font-bold text-[#121C2A]">流程與角色權限說明</h2>
-          <p className="text-xs text-[#424750]">對齊工程進度與工作流管理規範</p>
+        <div className="px-5 py-4 border-b border-[#C3C6D1]/60 flex items-start justify-between gap-3">
+          <div>
+            <h2 id="role-flow-drawer-title" className="text-lg font-bold text-[#121C2A]">流程與角色權限說明</h2>
+            <p className="text-xs text-[#424750]">對齊工程進度與工作流管理規範</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="關閉"
+            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted shrink-0"
+          >
+            <span className="material-symbols-outlined text-[20px]">close</span>
+          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
@@ -114,7 +124,7 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
           <button
             type="button"
             onClick={onClose}
-            className="h-10 px-4 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-sm font-semibold text-[#121C2A]"
+            className="h-10 px-4 rounded-lg border border-slate-400 bg-surface-muted hover:bg-slate-200/70 text-sm font-semibold text-[#121C2A]"
           >
             關閉
           </button>

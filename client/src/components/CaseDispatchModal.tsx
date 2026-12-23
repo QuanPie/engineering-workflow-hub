@@ -101,15 +101,18 @@ export function CaseDispatchModal({
       open={open}
       onClose={onClose}
       dirty={dirty && !busy}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface rounded-2xl shadow-lg max-h-[85dvh] flex flex-col overflow-hidden"
     >
-      <form onSubmit={onSubmit} className="space-y-4">
-        <h3 className="text-lg font-bold text-ink">
-          {status === "processing"
-            ? `變更派工設定 — ${caseNo}`
-            : `工程主管確認簽核進入追蹤 — ${caseNo}`}
-        </h3>
-        <div className="space-y-3 text-sm">
+      {({ requestClose }) => (
+      <form onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">
+        <div className="shrink-0 px-6 pt-6 pb-3">
+          <h3 className="text-lg font-bold text-ink">
+            {status === "processing"
+              ? `變更派工設定 — ${caseNo}`
+              : `工程主管確認簽核進入追蹤 — ${caseNo}`}
+          </h3>
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-4 space-y-3 text-sm">
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">
               負責工程師 <span className="text-danger">*</span>
@@ -145,7 +148,7 @@ export function CaseDispatchModal({
               ]}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-ink mb-1">工種分類</label>
               <StitchSelect
@@ -171,7 +174,7 @@ export function CaseDispatchModal({
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-ink mb-1">
                 預計改善日 <span className="text-danger">*</span>
@@ -181,7 +184,7 @@ export function CaseDispatchModal({
                 required={status !== "processing"}
                 value={assignDue}
                 onChange={(e) => onAssignDueChange(e.target.value)}
-                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink"
+                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
               />
             </div>
             <div>
@@ -211,10 +214,10 @@ export function CaseDispatchModal({
             />
           </div>
         </div>
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="shrink-0 px-6 py-4 border-t border-border/60 flex justify-end gap-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
@@ -222,12 +225,13 @@ export function CaseDispatchModal({
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold"
+            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
           >
-            確認派工
+            {busy ? "派工中..." : "確認派工"}
           </button>
         </div>
       </form>
+      )}
     </Dialog>
   );
 }

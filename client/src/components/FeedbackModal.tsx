@@ -103,19 +103,21 @@ export function FeedbackModal({
     <Dialog
       open={open}
       onClose={onClose}
-      dirty={tab === "submit" && Boolean(title.trim() || description.trim() || screenshot) && !submitting}
+      dirty={Boolean(title.trim() || description.trim() || screenshot) && !submitting}
       ariaLabel="意見回饋與系統問題回報"
-      panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4 max-h-[85dvh] flex flex-col"
+      panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
     >
+      {({ requestClose }) => (
+        <>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-ink">意見回饋與系統問題回報</h2>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="關閉"
-            className="text-ink-muted hover:text-ink shrink-0"
+            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted shrink-0"
           >
             <span className="material-symbols-outlined">close</span>
           </button>
@@ -161,7 +163,7 @@ export function FeedbackModal({
 
         <div className="overflow-y-auto flex-1 pr-0.5">
           {tab === "submit" ? (
-            <form onSubmit={handleSubmit} className="space-y-3.5 text-sm">
+            <form id="feedback-submit-form" onSubmit={handleSubmit} className="space-y-3.5 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-ink mb-1">
@@ -211,7 +213,7 @@ export function FeedbackModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="請描述發生步驟、預期行為或改善建議..."
-                  className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary"
+                  className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary field-sizing-content min-h-[5.5rem]"
                 />
               </div>
 
@@ -231,23 +233,6 @@ export function FeedbackModal({
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-                >
-                  關閉
-                </button>
-                <button
-                  type="submit"
-                  disabled={!title.trim() || !description.trim() || submitting}
-                  className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5"
-                >
-                  <span className="material-symbols-outlined text-[16px]">send</span>
-                  <span>{submitting ? "送出中..." : "送出回報"}</span>
-                </button>
-              </div>
             </form>
           ) : loadingHistory ? (
             <div className="py-10 text-center text-xs text-ink-muted">載入紀錄中...</div>
@@ -266,7 +251,7 @@ export function FeedbackModal({
                       <span className="text-ink-muted">· {item.affected_page}</span>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                      className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                         item.status === "completed" || item.status === "resolved"
                           ? "bg-success-bg text-success"
                           : "bg-warning-bg text-warning"
@@ -282,7 +267,7 @@ export function FeedbackModal({
                       管理員回覆：{item.admin_note}
                     </div>
                   )}
-                  <div className="text-[11px] font-mono-num text-ink-muted">
+                  <div className="text-xs font-mono-num text-ink-muted">
                     {formatTime(item.created_at)}
                     {item.screenshot_name ? ` · 附件：${item.screenshot_name}` : ""}
                   </div>
@@ -291,6 +276,28 @@ export function FeedbackModal({
             </ul>
           )}
         </div>
+        <div className="shrink-0 pt-2 border-t border-border/60 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={requestClose}
+            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+          >
+            關閉
+          </button>
+          {tab === "submit" && (
+            <button
+              type="submit"
+              form="feedback-submit-form"
+              disabled={!title.trim() || !description.trim() || submitting}
+              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-[16px]">send</span>
+              <span>{submitting ? "送出中..." : "送出回報"}</span>
+            </button>
+          )}
+        </div>
+        </>
+      )}
     </Dialog>
   );
 }

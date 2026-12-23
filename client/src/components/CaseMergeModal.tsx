@@ -43,11 +43,13 @@ export function CaseMergeModal({
       open={open}
       onClose={onClose}
       dirty={Boolean(mergeTargetId.trim() || mergeQuery.trim()) && !busy}
-      panelClassName="w-full max-w-xl bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg max-h-[85dvh] flex flex-col"
+      ariaLabelledBy="case-merge-title"
+      panelClassName="w-full max-w-xl bg-surface rounded-2xl p-6 shadow-lg max-h-[85dvh] flex flex-col"
     >
+      {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4 flex flex-col min-h-0">
         <div>
-          <h3 className="text-lg font-bold text-ink">合併重複案件 — {caseNo}</h3>
+          <h3 id="case-merge-title" className="text-lg font-bold text-ink">合併重複案件 — {caseNo}</h3>
           <p className="text-xs text-ink-muted mt-0.5">
             系統已依「相同區域」與「缺失描述相似度」自動排序建議主案；點選即可帶入。
           </p>
@@ -91,16 +93,16 @@ export function CaseMergeModal({
                       <span className="font-mono-num text-xs font-bold text-primary">
                         #{item.case_no}
                       </span>
-                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-surface border border-border text-ink-muted">
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-surface border border-border text-ink-muted">
                         {statusLabel[item.status] ?? item.status}
                       </span>
                       {sameLocation && (
-                        <span className="text-[11px] px-1.5 py-0.5 rounded bg-success-bg text-success font-semibold">
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-success-bg text-success font-semibold">
                           同區域
                         </span>
                       )}
                       {descPct >= 20 && (
-                        <span className="text-[11px] px-1.5 py-0.5 rounded bg-warning-bg text-warning font-semibold">
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-warning-bg text-warning font-semibold">
                           描述相似 {descPct}%
                         </span>
                       )}
@@ -132,7 +134,7 @@ export function CaseMergeModal({
         <div className="flex justify-end gap-2 pt-1">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
@@ -146,6 +148,7 @@ export function CaseMergeModal({
           </button>
         </div>
       </form>
+      )}
     </Dialog>
   );
 }

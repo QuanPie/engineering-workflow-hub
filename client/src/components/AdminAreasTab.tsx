@@ -22,10 +22,10 @@ export function AdminAreasTab() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div className="lg:col-span-5 bg-white rounded-xl border border-[#C3C6D1] p-4 space-y-4">
         <h2 className="text-base font-bold text-[#121C2A]">區域編號與名稱主檔</h2>
-        <form onSubmit={addArea} className="grid grid-cols-3 gap-2">
+        <form onSubmit={addArea} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input type="text" value={newAreaCode} onChange={(e) => setNewAreaCode(e.target.value)} placeholder="編號 (A-03)" className="min-h-[44px] rounded-lg border border-[#C3C6D1] px-2.5 text-base md:text-sm font-mono-num" />
           <input type="text" value={newAreaName} onChange={(e) => setNewAreaName(e.target.value)} placeholder="區域名稱" className="min-h-[44px] rounded-lg border border-[#C3C6D1] px-2.5 text-base md:text-sm" />
-          <button type="submit" className="min-h-[44px] rounded-lg bg-[#1E4F8A] text-white text-sm font-semibold">＋ 新增</button>
+          <button type="submit" disabled={!newAreaCode.trim() || !newAreaName.trim()} className="min-h-[44px] rounded-lg bg-[#1E4F8A] text-white text-sm font-semibold disabled:opacity-40">＋ 新增</button>
         </form>
 
         <div className="divide-y divide-slate-100 border-t border-slate-100">

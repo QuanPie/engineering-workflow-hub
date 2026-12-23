@@ -1,7 +1,7 @@
 # UX 實作準則（工程進度與工作流管理平台）
 
-> 建立日期：2026-12-21  
-> 來源：`ux-interaction-guardrails v8.6` 審查（報告見 `docs/uiux/2026-12-21-ux-health-audit.md`）  
+> 建立日期：2026-12-21（同步：`ux-interaction-guardrails v9.8.0`）
+> 來源：`ux-interaction-guardrails v9.8.0` 審查（報告見 `docs/uiux/2026-12-21-ux-health-audit.md`）  
 > 适用范围：`client/src`。新增或修改畫面時依此檢查，取得共識後再調整。
 
 ## 1. 一致性（R1）
@@ -22,6 +22,7 @@
 ## 3. 輸入與離開守護（R3）
 
 - 表單有未送出變更時掛 `hooks/useDirtyExitGuard.ts`，攔截 `beforeunload` 與 `popstate`。
+- `<Dialog dirty>` 透過 render-prop 提供 `{ requestClose }`，彈窗內的取消／關閉按鈕應呼叫 `requestClose` 以觸發與 backdrop／Escape 一致的放棄確認。
 - 不得用 `confirm` 取代正式錯誤提示；守護只防止誤離。
 
 ## 4. 狀態與可及性（R4 / R6）

@@ -125,7 +125,7 @@ export function OfflineDraftBanner() {
           }`}
         >
           <div className="flex items-center gap-2 font-medium min-w-0">
-            <span className="material-symbols-outlined text-[18px] shrink-0">
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px] shrink-0">
               {!isOnline ? "cloud_off" : "cloud_upload"}
             </span>
             <span className="truncate">
@@ -139,7 +139,7 @@ export function OfflineDraftBanner() {
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="px-3 py-1.5 rounded-lg border border-current/30 bg-white hover:bg-surface-muted text-xs font-semibold transition-colors"
+                className={`px-3 py-1.5 rounded-lg border ${!isOnline ? "border-amber-700/60" : "border-primary/50"} bg-surface shadow-xs hover:bg-surface-muted text-xs font-semibold transition-colors`}
               >
                 查看草稿 ({drafts.length})
               </button>
@@ -162,9 +162,9 @@ export function OfflineDraftBanner() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         ariaLabel="本機離線草稿箱"
-        panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 shadow-lg space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
       >
-        <div className="flex items-center justify-between border-b border-border pb-3">
+        <div className="shrink-0 flex items-center justify-between border-b border-border pb-3">
           <div>
             <h3 className="text-base font-bold text-ink">本機離線草稿箱</h3>
             <p className="text-xs text-ink-muted mt-0.5">
@@ -175,7 +175,7 @@ export function OfflineDraftBanner() {
             type="button"
             onClick={() => setModalOpen(false)}
             aria-label="關閉"
-            className="text-ink-muted hover:text-ink"
+            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted"
           >
             <span className="material-symbols-outlined">close</span>
           </button>
@@ -184,7 +184,7 @@ export function OfflineDraftBanner() {
         {drafts.length === 0 ? (
           <div className="py-8 text-center text-sm text-ink-muted">目前沒有待上傳的離線草稿</div>
         ) : (
-          <div className="space-y-2.5 max-h-[55dvh] overflow-y-auto pr-1">
+          <div className="space-y-2.5 flex-1 min-h-0 overflow-y-auto pr-1">
             {drafts.map((d) => {
               const isBusy = syncingAll || syncingId === d.id;
               const progress = progressMap[d.id];
@@ -193,10 +193,10 @@ export function OfflineDraftBanner() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="px-2 py-0.5 rounded bg-primary-light text-primary text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded bg-primary-light text-primary text-xs font-semibold">
                           {d.kind === "quick_report" ? "快速回報" : "補傳照片"}
                         </span>
-                        <span className="text-[11px] font-mono-num text-ink-muted">
+                        <span className="text-xs font-mono-num text-ink-muted">
                           {d.createdAt.slice(0, 16).replace("T", " ")}
                         </span>
                       </div>
@@ -240,7 +240,7 @@ export function OfflineDraftBanner() {
           </div>
         )}
 
-        <div className="flex justify-end gap-2 pt-1 border-t border-border">
+        <div className="shrink-0 flex justify-end gap-2 pt-1 border-t border-border">
           <button
             type="button"
             onClick={() => setModalOpen(false)}

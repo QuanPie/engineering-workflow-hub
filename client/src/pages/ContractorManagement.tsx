@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useDeferredValue, useEffect, useState } from "react";
 import {
   createContractor,
   deleteContractor,
@@ -7,96 +7,8 @@ import {
   type ContractorItem,
 } from "../api";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { WorkTypeMultiSelect } from "../components/WorkTypeMultiSelect";
 import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
-
-const WORK_TYPE_OPTIONS = [
-  "水",
-  "配電",
-  "電通訊",
-  "空調",
-  "消防",
-  "土水",
-  "裝修",
-  "清潔",
-  "設備",
-  "其他",
-];
-
-function toggleSelection(list: string[], item: string): string[] {
-  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
-}
-
-function WorkTypeMultiSelect({
-  value,
-  onChange,
-  placeholder = "請選擇工種（可複選）",
-  buttonClassName = "h-9 px-3 text-sm",
-}: {
-  value: string[];
-  onChange: (next: string[]) => void;
-  placeholder?: string;
-  buttonClassName?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, []);
-
-  const label =
-    value.length === 0
-      ? placeholder
-      : value.length <= 2
-        ? value.join("、")
-        : `已選 ${value.length} 項（${value.slice(0, 2).join("、")}…）`;
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className={`w-full rounded-lg border border-[#C3C6D1] bg-white hover:border-[#1E4F8A]/60 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${buttonClassName}`}
-      >
-        <span className={`truncate ${value.length === 0 ? "text-[#424750]" : "text-[#121C2A] font-medium"}`}>
-          {label}
-        </span>
-        <span className="material-symbols-outlined !text-[18px] text-[#424750] shrink-0">
-          {open ? "expand_less" : "expand_more"}
-        </span>
-      </button>
-
-      {open && (
-        <div className="absolute left-0 mt-1 w-56 rounded-xl border border-[#C3C6D1] bg-white shadow-lg py-1.5 z-50 max-h-60 overflow-y-auto">
-          {WORK_TYPE_OPTIONS.map((wt) => {
-            const checked = value.includes(wt);
-            return (
-              <label
-                key={wt}
-                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-[#121C2A] hover:bg-[#F8F9FF] cursor-pointer"
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => onChange(toggleSelection(value, wt))}
-                  className="h-4 w-4 rounded border-[#C3C6D1] accent-[#1E4F8A]"
-                />
-                <span className={checked ? "font-semibold text-[#1E4F8A]" : ""}>{wt}</span>
-              </label>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function ContractorManagement() {
   const [items, setItems] = useState<ContractorItem[]>([]);
@@ -115,14 +27,25 @@ export default function ContractorManagement() {
   const [editContactPhone, setEditContactPhone] = useState("");
   const [editWorkTypes, setEditWorkTypes] = useState<string[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<ContractorItem | null>(null);
+  const deferredKeyword = useDeferredValue(keyword);
+
+  const editingItem = editingId ? items.find((i) => i.id === editingId) : null;
+  const isEditDirty = Boolean(
+    editingItem &&
+      (editName !== editingItem.name ||
+        editContactName !== (editingItem.contact_name ?? "") ||
+        editContactPhone !== (editingItem.contact_phone ?? "") ||
+        JSON.stringify(editWorkTypes) !== JSON.stringify(editingItem.work_types ?? [])),
+  );
 
   useDirtyExitGuard(
-    Boolean(newName.trim() || newContactName.trim() || newContactPhone.trim() || newWorkTypes.length > 0 || editingId) &&
+    Boolean(newName.trim() || newContactName.trim() || newContactPhone.trim() || newWorkTypes.length > 0 || isEditDirty) &&
       !saving,
   );
 
   const load = async () => {
     setLoading(true);
+    setError("");
     try {
       const res = await listContractors();
       setItems(res.data ?? []);
@@ -213,7 +136,7 @@ export default function ContractorManagement() {
   };
 
   const filtered = items.filter((item) => {
-    const q = keyword.trim().toLowerCase();
+    const q = deferredKeyword.trim().toLowerCase();
     if (!q) return true;
     return (
       item.name.toLowerCase().includes(q) ||
@@ -310,7 +233,7 @@ export default function ContractorManagement() {
           />
         </div>
 
-        {loading ? (
+        {loading && items.length === 0 ? (
           <div className="p-6 text-center text-xs text-[#424750]">載入中...</div>
         ) : filtered.length === 0 ? (
           <div className="p-6 text-center text-xs text-[#424750]">
