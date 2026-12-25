@@ -1,0 +1,176 @@
+import { useState } from "react";
+import {
+  downloadBlob,
+  exportCasePdfBlob,
+  getRole,
+  isExternalUser,
+  type CasePdfExportOptions,
+} from "../api";
+import { useI18n } from "../i18n";
+import { Dialog } from "./Dialog";
+
+interface CasePdfExportModalProps {
+  open: boolean;
+  caseId: string;
+  caseNo: string;
+  defaultMode: "progress" | "closure";
+  onClose: () => void;
+  onSuccess: (msg: string) => void;
+  onError: (msg: string) => void;
+}
+
+export function CasePdfExportModal({
+  open,
+  caseId,
+  caseNo,
+  defaultMode,
+  onClose,
+  onSuccess,
+  onError,
+}: CasePdfExportModalProps) {
+  const { t } = useI18n();
+  const role = getRole();
+  const canSeeInternal =
+    role === "admin" || role === "pm" || (role === "engineer" && !isExternalUser());
+
+  const [mode, setMode] = useState<"progress" | "closure">(defaultMode);
+  const [sections, setSections] = useState<NonNullable<CasePdfExportOptions["sections"]>>({
+    basicInfo: true,
+    floorplanPin: true,
+    watermarkedPhotos: true,
+    publicProgress: true,
+    publicComments: false,
+    auditLogs: false,
+  });
+  const [exporting, setExporting] = useState(false);
+
+  const toggle = (key: keyof NonNullable<CasePdfExportOptions["sections"]>) => {
+    setSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const blob = await exportCasePdfBlob(caseId, {
+        mode,
+        sections: {
+          ...sections,
+          auditLogs: canSeeInternal ? sections.auditLogs : false,
+        },
+      });
+      const safeNo = caseNo.replace(/[^A-Za-z0-9._-]/g, "_") || caseId;
+      downloadBlob(blob, `case-${safeNo}-${mode}.pdf`);
+      onSuccess(t("pdf.exportSuccess"));
+      onClose();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : t("pdf.exportFailed"));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const sectionItems: Array<{
+    key: keyof NonNullable<CasePdfExportOptions["sections"]>;
+    labelKey: string;
+    hidden?: boolean;
+  }> = [
+    { key: "basicInfo", labelKey: "pdf.section.basicInfo" },
+    { key: "floorplanPin", labelKey: "pdf.section.floorplanPin" },
+    { key: "watermarkedPhotos", labelKey: "pdf.section.watermarkedPhotos" },
+    { key: "publicProgress", labelKey: "pdf.section.publicProgress" },
+    { key: "publicComments", labelKey: "pdf.section.publicComments" },
+    { key: "auditLogs", labelKey: "pdf.section.auditLogs", hidden: !canSeeInternal },
+  ];
+
+  return (
+    <Dialog
+      open={open}
+      onClose={() => {
+        if (!exporting) onClose();
+      }}
+      ariaLabel={t("pdf.modalTitle")}
+      panelClassName="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-xl space-y-4"
+    >
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <div className="flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary">picture_as_pdf</span>
+          <h3 className="text-base font-bold text-ink">{t("pdf.modalTitle")}</h3>
+        </div>
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={onClose}
+          aria-label="關閉"
+          className="text-ink-muted hover:text-ink disabled:opacity-40"
+        >
+          <span className="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        <div className="text-xs font-semibold text-ink">{t("pdf.modeLabel")}</div>
+        <div className="grid grid-cols-2 gap-2">
+          {(["progress", "closure"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMode(m)}
+              className={`h-9 px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                mode === m
+                  ? "bg-primary text-white border-primary"
+                  : "bg-surface text-ink-muted border-border hover:bg-surface-muted"
+              }`}
+            >
+              {m === "closure" ? t("pdf.mode.closure") : t("pdf.mode.progress")}
+            </button>
+          ))}
+        </div>
+        {mode === "closure" && (
+          <p className="text-[11px] text-ink-muted">{t("pdf.closureSignOffHint")}</p>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <div className="text-xs font-semibold text-ink">{t("pdf.sectionsLabel")}</div>
+        <div className="space-y-1.5">
+          {sectionItems
+            .filter((item) => !item.hidden)
+            .map((item) => (
+              <label
+                key={item.key}
+                className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-border/70 hover:bg-surface-muted/50 cursor-pointer text-xs text-ink"
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(sections[item.key])}
+                  onChange={() => toggle(item.key)}
+                  className="w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                />
+                <span>{t(item.labelKey)}</span>
+              </label>
+            ))}
+        </div>
+      </div>
+
+      <div className="flex justify-end gap-2 pt-2 border-t border-border">
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={onClose}
+          className="h-9 px-3.5 rounded-lg border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted disabled:opacity-40"
+        >
+          {t("comments.cancel")}
+        </button>
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={handleExport}
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
+        >
+          <span className="material-symbols-outlined !text-[16px]">download</span>
+          <span>{exporting ? t("pdf.exporting") : t("pdf.exportBtn")}</span>
+        </button>
+      </div>
+    </Dialog>
+  );
+}

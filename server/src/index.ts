@@ -16,6 +16,7 @@ import { router as handoversRouter } from "./routes/handovers.js";
 import { router as contractorsRouter } from "./routes/contractors.js";
 import { router as usersRouter } from "./routes/users.js";
 import { router as feedbacksRouter } from "./routes/feedbacks.js";
+import { router as reportsRouter } from "./routes/reports.js";
 import { ensureSeedUsers } from "./services/userService.js";
 import { idempotencyGuard } from "./lib/idempotency.js";
 import { AppError } from "./lib/appError.js";
@@ -78,6 +79,7 @@ export function createApp(): Express {
   app.use("/api/contractors", contractorsRouter);
   app.use("/api/users", usersRouter);
   app.use("/api/feedbacks", feedbacksRouter);
+  app.use("/api/reports", reportsRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: "not_found" });

@@ -3,8 +3,10 @@ import { correctHandoverCase, getRole } from "../api";
 import type { CaseDetail } from "../types";
 import { ArrowLink } from "./ArrowLink";
 import { CaseHandoverDropdown } from "./CaseHandoverDropdown";
+import { CasePdfExportModal } from "./CasePdfExportModal";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
+import { useI18n } from "../i18n";
 
 interface CaseHeaderBarProps {
   caseData: CaseDetail;
@@ -39,6 +41,8 @@ export function CaseHeaderBar({
   const [confirmVisibilityOpen, setConfirmVisibilityOpen] = useState(false);
   const [correctOpen, setCorrectOpen] = useState(false);
   const [correctReason, setCorrectReason] = useState("");
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const { t } = useI18n();
   const isAdmin = getRole() === "admin";
   const nextVisibilityLabel = c.visibility === "shared" ? "內部（僅我方）" : "共享（對外可見）";
 
@@ -96,6 +100,16 @@ export function CaseHeaderBar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setPdfOpen(true)}
+          disabled={busy}
+          className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink flex items-center gap-1.5"
+        >
+          <span className="material-symbols-outlined text-[16px] text-primary">picture_as_pdf</span>
+          <span>{t("pdf.exportBtn")}</span>
+        </button>
+
         {isPM && (
           <button
             type="button"
@@ -143,6 +157,20 @@ export function CaseHeaderBar({
           );
         })()}
       </div>
+
+      <CasePdfExportModal
+        open={pdfOpen}
+        caseId={c.id}
+        caseNo={c.case_no}
+        defaultMode={
+          c.status === "internally_closed" || c.status === "externally_closed"
+            ? "closure"
+            : "progress"
+        }
+        onClose={() => setPdfOpen(false)}
+        onSuccess={onMessage}
+        onError={(msg) => onError(msg)}
+      />
 
       <ConfirmDialog
         open={confirmVisibilityOpen}

@@ -289,6 +289,69 @@ export const deleteCaseComment = async (id: string, commentId: string) =>
     { method: "DELETE" },
   );
 
+export interface CasePdfExportOptions {
+  mode?: "progress" | "closure";
+  sections?: {
+    basicInfo?: boolean;
+    floorplanPin?: boolean;
+    watermarkedPhotos?: boolean;
+    publicProgress?: boolean;
+    publicComments?: boolean;
+    auditLogs?: boolean;
+  };
+}
+
+export function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export async function exportCasePdfBlob(
+  caseId: string,
+  options: CasePdfExportOptions,
+): Promise<Blob> {
+  const token = localStorage.getItem("eng_token");
+  const res = await fetch(`/api/reports/case/${encodeURIComponent(caseId)}/pdf`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(options),
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+    throw new Error(err.message ?? err.error ?? `HTTP ${res.status}`);
+  }
+  return res.blob();
+}
+
+export async function exportWeeklyPdfBlob(body: {
+  case_ids: string[];
+  title?: string;
+}): Promise<Blob> {
+  const token = localStorage.getItem("eng_token");
+  const res = await fetch("/api/reports/weekly/pdf", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+    throw new Error(err.message ?? err.error ?? `HTTP ${res.status}`);
+  }
+  return res.blob();
+}
+
 export const addBlocker = (id: string, body: Record<string, unknown>) =>
   api<{ data: Record<string, unknown> }>(`/api/cases/${id}/blockers`, { method: "POST", body: JSON.stringify(body) });
 

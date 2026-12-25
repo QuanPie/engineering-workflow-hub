@@ -18,6 +18,8 @@ interface CaseListTableProps {
   addingToHandover: boolean;
   onOpenAddToHandover: () => void;
   onOpenRemoveFromHandover: () => void;
+  onExportWeeklyPdf: () => void;
+  exportingPdf?: boolean;
   onClearSelection: () => void;
   sortKey: CaseSortKey | null;
   sortDir: SortDir;
@@ -26,7 +28,7 @@ interface CaseListTableProps {
 
 export function CaseListTable({
   paged, today, selectedIds, contractorNameMap = {}, toggleSelectAll, toggleRow, page, totalPages, setPage,
-  handoverId, handovers, addingToHandover, onOpenAddToHandover, onOpenRemoveFromHandover, onClearSelection,
+  handoverId, handovers, addingToHandover, onOpenAddToHandover, onOpenRemoveFromHandover, onExportWeeklyPdf, exportingPdf = false, onClearSelection,
   sortKey, sortDir, onToggleSort,
 }: CaseListTableProps) {
   const renderSortHeader = (key: CaseSortKey, label: string, extraClass = "") => {
@@ -161,6 +163,10 @@ export function CaseListTable({
             <span className="text-sm font-semibold text-ink font-mono-num">已選取 {selectedIds.size} 筆</span>
           </div>
           <div className="flex items-center gap-2">
+            <button type="button" disabled={exportingPdf} onClick={onExportWeeklyPdf} className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-50">
+              <span className="material-symbols-outlined text-[15px] text-primary">picture_as_pdf</span>
+              <span>{exportingPdf ? "匯出中..." : "匯出週報 PDF"}</span>
+            </button>
             <button type="button" onClick={onOpenAddToHandover} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors">加入點交批次</button>
             {handoverId && handovers.find((h) => h.id === handoverId)?.status === "planned" && (
               <button type="button" disabled={addingToHandover} onClick={onOpenRemoveFromHandover} className="px-4 py-2 rounded-lg border border-danger/40 text-danger hover:bg-danger-bg text-xs font-semibold transition-colors disabled:opacity-50">移出此批次</button>

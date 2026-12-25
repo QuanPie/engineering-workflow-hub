@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { downloadBlob, exportWeeklyPdfBlob } from "../api";
 import { AlertToast } from "../components/AlertToast";
 import { HandoverBatchBanner } from "../components/handover/HandoverBatchBanner";
 import { CaseListFilters } from "../components/CaseListFilters";
@@ -6,10 +8,30 @@ import { CaseListModals } from "../components/CaseListModals";
 import { CaseListTable } from "../components/CaseListTable";
 import { RefreshButton } from "../components/RefreshButton";
 import { PAGE_SIZE, useCaseList } from "../hooks/useCaseList";
+import { useI18n } from "../i18n";
+import { taipeiToday } from "../utils/date";
 
 export default function CaseList() {
   const navigate = useNavigate();
   const s = useCaseList();
+  const { t } = useI18n();
+  const [exportingPdf, setExportingPdf] = useState(false);
+
+  const handleExportWeekly = async (ids: string[]) => {
+    const targetIds = ids.slice(0, 100);
+    if (targetIds.length === 0) return;
+    setExportingPdf(true);
+    s.setError(null);
+    try {
+      const blob = await exportWeeklyPdfBlob({ case_ids: targetIds });
+      downloadBlob(blob, `weekly-report-${taipeiToday()}.pdf`);
+      s.setToast(t("pdf.weeklyExportSuccess"));
+    } catch (err) {
+      s.setError(err instanceof Error ? err.message : t("pdf.exportFailed"));
+    } finally {
+      setExportingPdf(false);
+    }
+  };
   const startIdx = s.filtered.length === 0 ? 0 : (s.page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(s.page * PAGE_SIZE, s.filtered.length);
   const selectedHandover = s.handoverId ? s.handovers.find((h) => h.id === s.handoverId) : undefined;
@@ -25,6 +47,15 @@ export default function CaseList() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <RefreshButton onRefresh={s.reload} className="min-h-10 whitespace-nowrap" />
+          <button
+            type="button"
+            disabled={exportingPdf || s.filtered.length === 0}
+            onClick={() => handleExportWeekly(s.filtered.map((c) => c.id))}
+            className="inline-flex items-center gap-1.5 min-h-10 px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-40"
+          >
+            <span className="material-symbols-outlined text-[18px] text-primary shrink-0">picture_as_pdf</span>
+            <span>{exportingPdf ? t("pdf.exporting") : t("pdf.weeklyBtn")}</span>
+          </button>
           <Link
             to="/handovers"
             className="group inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-lg border border-primary/30 bg-primary-light/50 hover:bg-primary-light text-primary text-sm font-semibold whitespace-nowrap transition-colors"
@@ -102,6 +133,8 @@ export default function CaseList() {
         addingToHandover={s.addingToHandover}
         onOpenAddToHandover={() => { s.setTargetHandoverId(""); s.setShowAddToHandover(true); }}
         onOpenRemoveFromHandover={() => s.setShowRemoveFromHandover(true)}
+        onExportWeeklyPdf={() => handleExportWeekly(Array.from(s.selectedIds))}
+        exportingPdf={exportingPdf}
         onClearSelection={() => s.setSelectedIds(new Set())}
         sortKey={s.sortKey}
         sortDir={s.sortDir}
