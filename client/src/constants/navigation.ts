@@ -14,7 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/cases", icon: "assignment", labelKey: "nav.cases", roles: ["pm", "admin"], match: (p) => p.startsWith("/cases") },
   { to: "/handovers", icon: "inventory_2", labelKey: "nav.handovers", roles: ["pm", "admin"], match: (p) => p.startsWith("/handovers") },
   { to: "/engineer", icon: "engineering", labelKey: "nav.engineer", roles: ["engineer"], externalOk: true, match: (p) => p.startsWith("/engineer") },
-  { to: "/tasks", icon: "task_alt", labelKey: "nav.tasks", roles: ["pm", "admin", "engineer"], match: (p) => p.startsWith("/tasks") },
+  { to: "/tasks", icon: "task_alt", labelKey: "nav.tasks", roles: ["pm", "admin", "engineer", "contractor"], match: (p) => p.startsWith("/tasks") },
   { to: "/report", icon: "add_circle", labelKey: "nav.report", roles: ["pm", "admin", "engineer"], externalOk: true, match: (p) => p.startsWith("/report") },
   { to: "/admin", icon: "settings", labelKey: "nav.admin", roles: ["admin", "pm"], match: (p) => p.startsWith("/admin") },
 ];
@@ -24,6 +24,7 @@ export const ROLE_KEY: Record<UserRole, string> = {
   pm: "auth.role.pm",
   engineer: "auth.role.engineer",
   third_party: "auth.role.third_party",
+  contractor: "auth.role.contractor",
 };
 
 export function homeForRole(role: UserRole | null): string {
@@ -31,5 +32,6 @@ export function homeForRole(role: UserRole | null): string {
   if (role === "admin") return "/admin";
   if (role === "pm") return "/";
   if (role === "third_party") return "/portal";
+  if (role === "contractor") return "/tasks";
   return "/engineer";
 }

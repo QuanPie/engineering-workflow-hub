@@ -152,6 +152,7 @@ CREATE TABLE IF NOT EXISTS cases (
   responsible_engineer_id TEXT,
   contractor_party_id TEXT,
   contractor_contact_id TEXT,
+  contractor_user_id TEXT,
   responsible_party_id TEXT,
   asset_tag TEXT,
   contractor_reported_at TEXT,

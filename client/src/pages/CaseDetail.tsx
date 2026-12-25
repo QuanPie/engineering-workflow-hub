@@ -175,6 +175,7 @@ export default function CaseDetail() {
               vm.setEditEngineerId(c.responsible_engineer_id ?? "");
               vm.setEditContractorPartyId(c.contractor_party_id ?? "");
               vm.setEditContractorContactId((c.contractor_contact_id ?? "").replace(/[（）()]/g, "").trim());
+              vm.setEditContractorUserId(c.contractor_user_id ?? "");
               vm.setEditDueDate(c.due_date ? String(c.due_date).slice(0, 10) : "");
               vm.setEditingProcessing(true);
             }}

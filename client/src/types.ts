@@ -27,6 +27,7 @@ export interface Case {
   responsible_engineer_id: string | null;
   contractor_party_id: string | null;
   contractor_contact_id: string | null;
+  contractor_user_id?: string | null;
   responsible_party_id: string | null;
   asset_tag: string | null;
   contractor_reported_at: string | null;

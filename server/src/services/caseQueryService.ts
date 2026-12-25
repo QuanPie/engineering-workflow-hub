@@ -13,7 +13,11 @@ import {
   CLOSED_STATUSES_SQL,
   OVERDUE_ELIGIBLE_STATUSES_SQL,
 } from "../lib/caseStatuses.js";
-import { canViewCase } from "../lib/caseAccess.js";
+import {
+  assertCanViewCase,
+  buildCaseVisibilityWhere,
+  canViewInternalNotes,
+} from "./accessPolicy.js";
 
 const STATUS_LABEL_SET: Record<string, string> = {
   new: "新案件",
@@ -60,6 +64,7 @@ export interface CaseRow {
   responsible_engineer_id: string | null;
   contractor_party_id: string | null;
   contractor_contact_id: string | null;
+  contractor_user_id: string | null;
   responsible_party_id: string | null;
   asset_tag: string | null;
   contractor_reported_at: string | null;
@@ -214,9 +219,13 @@ export function buildTimelineFromRows(
   return items;
 }
 
-export function buildTimeline(caseId: string): TimelineItem[] {
+export function buildTimeline(caseId: string, viewer: ActorInfo | null = null): TimelineItem[] {
   const history = db.prepare("SELECT * FROM case_status_history WHERE case_id = ?").all(caseId) as unknown as CaseStatusHistoryRow[];
-  const updates = db.prepare("SELECT * FROM case_updates WHERE case_id = ?").all(caseId) as unknown as CaseUpdateRow[];
+  const updates = canViewInternalNotes(viewer)
+    ? (db.prepare("SELECT * FROM case_updates WHERE case_id = ?").all(caseId) as unknown as CaseUpdateRow[])
+    : (db
+        .prepare("SELECT * FROM case_updates WHERE case_id = ? AND visibility IN ('shared', 'public')")
+        .all(caseId) as unknown as CaseUpdateRow[]);
   const blockers = db.prepare("SELECT * FROM case_blockers WHERE case_id = ?").all(caseId) as unknown as CaseBlockerRow[];
   const decisions = db.prepare("SELECT * FROM case_decisions WHERE case_id = ?").all(caseId) as unknown as CaseDecisionRow[];
   const evidences = db
@@ -236,23 +245,9 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
 
   if (project_id) { where.push("tenant_id = ?"); params.push(project_id); }
   if (visibility) { where.push("visibility = ?"); params.push(visibility); }
-  if (!reqActor) {
-    where.push("visibility = 'shared'");
-  } else if (reqActor.external) {
-    where.push(
-      `(responsible_engineer_id = ? OR id IN (
-        SELECT hc.case_id FROM handover_cases hc
-        JOIN handover_assignees ha ON ha.handover_id = hc.handover_id
-        WHERE hc.removed_at IS NULL AND ha.engineer_id = ?))`,
-    );
-    params.push(reqActor.actor, reqActor.actor);
-  } else if (reqActor.role === "engineer") {
-    where.push("responsible_engineer_id = ?");
-    params.push(reqActor.actor);
-  } else if (reqActor.role === "third_party") {
-    where.push("(visibility = 'shared' OR entered_by = ?)");
-    params.push(reqActor.actor);
-  }
+  const vis = buildCaseVisibilityWhere(reqActor);
+  where.push(vis.sql);
+  params.push(...vis.params);
 
   if (status) { where.push("status = ?"); params.push(status); }
   if (engineer_id) { where.push("responsible_engineer_id = ?"); params.push(engineer_id); }
@@ -378,9 +373,7 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
 
 export function getCaseDetail(id: string, viewer: ActorInfo | null) {
   const c = getCaseOrThrow(id);
-  if (!canViewCase(viewer, c)) {
-    throw new CaseServiceError(403, "forbidden", "無權限檢視此案件");
-  }
+  assertCanViewCase(viewer, c);
 
   const locations = db.prepare(
     `SELECT cl.*, l.drawing_code, l.name AS location_name, l.location_type, l.parent_id, l.nearest_location_id
@@ -389,7 +382,16 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
      ORDER BY cl.is_primary DESC`,
   ).all(id) as unknown as CaseLocationRow[];
 
-  const updates = db.prepare("SELECT * FROM case_updates WHERE case_id = ? ORDER BY created_at DESC LIMIT 50").all(id) as unknown as CaseUpdateRow[];
+  const canSeeInternal = canViewInternalNotes(viewer);
+  const updates = canSeeInternal
+    ? (db
+        .prepare("SELECT * FROM case_updates WHERE case_id = ? ORDER BY created_at DESC LIMIT 50")
+        .all(id) as unknown as CaseUpdateRow[])
+    : (db
+        .prepare(
+          "SELECT * FROM case_updates WHERE case_id = ? AND visibility IN ('shared', 'public') ORDER BY created_at DESC LIMIT 50",
+        )
+        .all(id) as unknown as CaseUpdateRow[]);
   const blockers = db.prepare("SELECT * FROM case_blockers WHERE case_id = ? ORDER BY created_at DESC").all(id) as unknown as CaseBlockerRow[];
   const decisions = db.prepare("SELECT * FROM case_decisions WHERE case_id = ? ORDER BY decided_at DESC LIMIT 20").all(id) as unknown as CaseDecisionRow[];
   const history = db.prepare("SELECT * FROM case_status_history WHERE case_id = ? ORDER BY created_at DESC").all(id) as unknown as CaseStatusHistoryRow[];
@@ -400,12 +402,16 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
      ORDER BY el.sort_order, e.uploaded_at`,
   ).all(id) as unknown as EvidenceRow[];
   const related = db.prepare("SELECT * FROM case_relations WHERE case_id = ? OR related_case_id = ?").all(id, id);
-  const audit_logs = db.prepare(
-    `SELECT * FROM audit_logs
-     WHERE (entity_type = 'case' AND entity_id = ?)
-        OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
-     ORDER BY occurred_at DESC LIMIT 100`,
-  ).all(id, id);
+  const audit_logs = canViewInternalNotes(viewer)
+    ? db
+        .prepare(
+          `SELECT * FROM audit_logs
+           WHERE (entity_type = 'case' AND entity_id = ?)
+              OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
+           ORDER BY occurred_at DESC LIMIT 100`,
+        )
+        .all(id, id)
+    : [];
   const timeline = buildTimelineFromRows(history, updates, blockers, decisions, evidences);
 
   const primaryLoc = locations.find((l) => l.is_primary) ?? locations[0] ?? null;
@@ -449,9 +455,7 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
 
 export function exportCase(id: string, viewer: ActorInfo | null) {
   const c = getCaseOrThrow(id);
-  if (!canViewCase(viewer, c)) {
-    throw new CaseServiceError(403, "forbidden", "無權限匯出此案件");
-  }
+  assertCanViewCase(viewer, c);
   const locations = db.prepare(
     `SELECT cl.*, l.drawing_code, l.name AS location_name, l.location_type, l.parent_id, l.nearest_location_id
      FROM case_locations cl JOIN locations l ON l.id = cl.location_id
@@ -478,12 +482,16 @@ export function exportCase(id: string, viewer: ActorInfo | null) {
       taken_at: e.taken_at,
     }));
 
-  const audit_logs = db.prepare(
-    `SELECT * FROM audit_logs
-     WHERE (entity_type = 'case' AND entity_id = ?)
-        OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
-     ORDER BY occurred_at DESC LIMIT 100`,
-  ).all(id, id);
+  const audit_logs = canViewInternalNotes(viewer)
+    ? db
+        .prepare(
+          `SELECT * FROM audit_logs
+           WHERE (entity_type = 'case' AND entity_id = ?)
+              OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
+           ORDER BY occurred_at DESC LIMIT 100`,
+        )
+        .all(id, id)
+    : [];
 
   const primaryLoc = locations.find((l) => l.is_primary) ?? locations[0] ?? null;
   const handoverRows = db
@@ -517,6 +525,7 @@ export function exportCase(id: string, viewer: ActorInfo | null) {
       responsible_engineer_id: c.responsible_engineer_id,
       contractor_party_id: c.contractor_party_id,
       contractor_contact_id: c.contractor_contact_id,
+      contractor_user_id: c.contractor_user_id,
       responsible_party_id: c.responsible_party_id,
       no_before_photo_reason: c.no_before_photo_reason,
       location: primaryLoc ? { id: primaryLoc.location_id, name: primaryLoc.location_name, drawing_code: primaryLoc.drawing_code, location_type: primaryLoc.location_type } : null,
@@ -525,7 +534,7 @@ export function exportCase(id: string, viewer: ActorInfo | null) {
       source_batch_id: c.source_batch_id,
     },
     photos,
-    timeline: buildTimeline(id),
+    timeline: buildTimeline(id, viewer),
     audit_logs,
     handover_ids: handoverRows.map((r) => r.id),
     handover_names: handoverRows.map((r) => r.name),

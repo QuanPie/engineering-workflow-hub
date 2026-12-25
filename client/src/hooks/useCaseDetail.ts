@@ -11,6 +11,7 @@ import {
   internalCloseCase,
   listCases,
   listContractors,
+  listContractorUsers,
   listHandovers,
   listHandoverSigners,
   mergeCase,
@@ -18,6 +19,7 @@ import {
   rejectCase,
   returnCase,
   uploadEvidence,
+  type AccountUser,
   type ContractorItem,
 } from "../api";
 import type { PhotoAnnotationData } from "../components/PhotoAnnotator";
@@ -84,8 +86,15 @@ export function useCaseDetail(id: string | undefined) {
   const [editingLocation, setEditingLocation] = useState(false);
   const [allLocations, setAllLocations] = useState<LocationItem[]>([]);
   const [contractors, setContractors] = useState<ContractorItem[]>([]);
+  const [contractorUsers, setContractorUsers] = useState<AccountUser[]>([]);
   useEffect(() => {
     listContractors().then((r) => setContractors(r.data ?? [])).catch(() => {});
+  }, []);
+  useEffect(() => {
+    const r = getRole();
+    if (r === "pm" || r === "admin") {
+      listContractorUsers().then((list) => setContractorUsers(list ?? [])).catch(() => {});
+    }
   }, []);
   const [locQuery, setLocQuery] = useState("");
   const [editLocationId, setEditLocationId] = useState("");
@@ -105,6 +114,7 @@ export function useCaseDetail(id: string | undefined) {
   const [editEngineerId, setEditEngineerId] = useState("");
   const [editContractorPartyId, setEditContractorPartyId] = useState("");
   const [editContractorContactId, setEditContractorContactId] = useState("");
+  const [editContractorUserId, setEditContractorUserId] = useState("");
   const [editDueDate, setEditDueDate] = useState("");
 
   const [closeCause, setCloseCause] = useState(CAUSES[0]);
@@ -135,6 +145,7 @@ export function useCaseDetail(id: string | undefined) {
   const [showAssign, setShowAssign] = useState(false);
   const [assignEng, setAssignEng] = useState("eng_1");
   const [assignContractor, setAssignContractor] = useState("");
+  const [assignContractorUser, setAssignContractorUser] = useState("");
   const [assignDue, setAssignDue] = useState("");
   const [assignPriority, setAssignPriority] = useState("general");
   const [assignTrade, setAssignTrade] = useState("");
@@ -162,6 +173,7 @@ export function useCaseDetail(id: string | undefined) {
         setC(data);
         setAssignEng(data.responsible_engineer_id ?? "eng_1");
         setAssignContractor(data.contractor_party_id ?? "");
+        setAssignContractorUser(data.contractor_user_id ?? "");
         setAssignDue(data.due_date ? String(data.due_date).slice(0, 10) : "");
         setAssignPriority(data.priority ?? "general");
         setAssignTrade(data.trade_id ?? "");
@@ -338,6 +350,7 @@ export function useCaseDetail(id: string | undefined) {
       await assignCase(c.id, {
         responsible_engineer_id: assignEng,
         contractor_party_id: assignContractor.trim() || c.contractor_party_id || "承攬商",
+        contractor_user_id: assignContractorUser || null,
         due_date: assignDue || undefined,
         priority: assignPriority,
         trade_id: assignTrade || undefined,
@@ -546,13 +559,25 @@ export function useCaseDetail(id: string | undefined) {
   const isHardTerminal = Boolean(c && isClosedCaseStatus(c.status));
   const waitingVerifyDays = c ? getWaitingVerificationDays(c, todayStr) : null;
   const isTerminal = isHardTerminal || isInternalSelfClose;
-  const isEngineerRole = getRole() === "engineer";
-  const canEngineerEdit = !isEngineerRole || c?.responsible_engineer_id === getActor();
-  const canUploadPhoto = Boolean(c && canEngineerEdit && (c.status === "processing" || c.status === "returned_triage"));
-  const canEditInfo = Boolean(
-    c && canEngineerEdit && ["new", "pending_triage", "returned_triage", "processing", "submitted"].includes(c.status),
+  const actor = getActor();
+  const isEngineerRole = role === "engineer";
+  const isContractorRole = role === "contractor";
+  const canEngineerEdit =
+    !isEngineerRole ||
+    c?.responsible_engineer_id === actor ||
+    c?.entered_by === actor;
+  const canContractorFieldWork =
+    isContractorRole && Boolean(c?.contractor_user_id && c.contractor_user_id === actor);
+  const canUploadPhoto = Boolean(
+    c && (canContractorFieldWork || canEngineerEdit) && (c.status === "processing" || c.status === "returned_triage"),
   );
-  const canEditFieldWork = Boolean(c && canEngineerEdit && c.status === "processing");
+  const canEditInfo = Boolean(
+    c &&
+      !isContractorRole &&
+      canEngineerEdit &&
+      ["new", "pending_triage", "returned_triage", "processing", "submitted"].includes(c.status),
+  );
+  const canEditFieldWork = Boolean(c && (canContractorFieldWork || (!isContractorRole && canEngineerEdit)) && c.status === "processing");
   const beforeCount = activeEvidences.filter((e: EvidenceItem) => e.phase === "before").length;
   const afterCount = activeEvidences.filter((e: EvidenceItem) => e.phase === "after").length;
   const hasBeforeGate = Boolean(beforeCount > 0 || c?.no_before_photo_reason);
@@ -642,6 +667,8 @@ export function useCaseDetail(id: string | undefined) {
     setEditContractorPartyId,
     editContractorContactId,
     setEditContractorContactId,
+    editContractorUserId,
+    setEditContractorUserId,
     editDueDate,
     setEditDueDate,
     closeCause,
@@ -685,6 +712,9 @@ export function useCaseDetail(id: string | undefined) {
     setAssignEng,
     assignContractor,
     setAssignContractor,
+    assignContractorUser,
+    setAssignContractorUser,
+    contractorUsers,
     assignDue,
     setAssignDue,
     assignPriority,

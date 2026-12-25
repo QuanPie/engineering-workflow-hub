@@ -150,10 +150,10 @@ export default function App() {
               <Route path="/map" element={<RequireRole role={role} allowed={["pm", "admin"]}><FloorplanOverview /></RequireRole>} />
               <Route path="/cases" element={<RequireRole role={role} allowed={["pm", "admin"]}><CaseList /></RequireRole>} />
               <Route path="/handovers" element={<RequireRole role={role} allowed={["pm", "admin"]}><HandoversPage /></RequireRole>} />
-              <Route path="/cases/:id" element={<RequireRole role={role} allowed={["pm", "admin", "engineer"]} internalOnly><CaseDetail /></RequireRole>} />
+              <Route path="/cases/:id" element={<RequireRole role={role} allowed={["pm", "admin", "engineer", "contractor"]} internalOnly><CaseDetail /></RequireRole>} />
               <Route path="/cases/:id/pm" element={<RedirectToCaseDetail />} />
-              <Route path="/cases/:id/submit" element={<RequireRole role={role} allowed={["pm", "admin", "engineer"]} internalOnly><SubmitVerification /></RequireRole>} />
-              <Route path="/tasks" element={<RequireRole role={role} allowed={["engineer", "pm", "admin"]} internalOnly><MyTasks /></RequireRole>} />
+              <Route path="/cases/:id/submit" element={<RequireRole role={role} allowed={["pm", "admin", "engineer", "contractor"]} internalOnly><SubmitVerification /></RequireRole>} />
+              <Route path="/tasks" element={<RequireRole role={role} allowed={["engineer", "pm", "admin", "contractor"]} internalOnly><MyTasks /></RequireRole>} />
               <Route path="/engineer" element={<RequireRole role={role} allowed={["engineer", "pm", "admin"]}><EngineerDashboard /></RequireRole>} />
               <Route path="/admin" element={<RequireRole role={role} allowed={["admin"]}><Navigate to="/admin/users" replace /></RequireRole>} />
               <Route path="/admin/users" element={<RequireRole role={role} allowed={["admin"]}><AdminSettings section="users" /></RequireRole>} />

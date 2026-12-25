@@ -26,7 +26,7 @@ export class UserError extends AppError {
   }
 }
 
-const ROLES: Role[] = ["admin", "pm", "engineer", "third_party"];
+const ROLES: Role[] = ["admin", "pm", "engineer", "third_party", "contractor"];
 if (process.env.NODE_ENV === "production" && !process.env.SEED_PASSWORD) {
   throw new Error("SEED_PASSWORD must be explicitly set when NODE_ENV=production");
 }
@@ -81,6 +81,7 @@ const SEED_USERS: Array<{ id: string; name: string; role: Role; org: string; ui_
   { id: "engineer", name: "王大明", role: "engineer", org: "我方工務組", ui_profile: "default" },
   { id: "third_party", name: "第三方單位", role: "third_party", org: "外部協力單位", ui_profile: "restricted" },
   { id: "partner.chang@ext.local", name: "張協力", role: "third_party", org: "外部協力單位", ui_profile: "restricted" },
+  { id: "contractor_1", name: "林承攬", role: "contractor", org: "協力水電工程行", ui_profile: "default" },
 ];
 
 function syncSignerContact(userId: string, name: string, org: string | null, role: Role, profile: UiProfile, status: string) {
@@ -171,6 +172,17 @@ function assertRole(role: unknown): Role {
 export function listUsers() {
   return db
     .prepare(`SELECT id, login_id, display_name, org, role, ui_profile, status FROM users ORDER BY created_at, login_id`)
+    .all();
+}
+
+export function listContractorUsers() {
+  return db
+    .prepare(
+      `SELECT id, login_id, display_name, org, role, ui_profile, status
+       FROM users
+       WHERE role = 'contractor' AND status = 'active'
+       ORDER BY display_name, login_id`,
+    )
     .all();
 }
 

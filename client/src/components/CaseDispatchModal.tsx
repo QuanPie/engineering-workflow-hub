@@ -1,4 +1,6 @@
 import { useEffect, useRef, type FormEvent } from "react";
+import type { AccountUser } from "../api";
+import { useI18n } from "../i18n";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -13,12 +15,15 @@ interface CaseDispatchModalProps {
   status: string;
   busy: boolean;
   contractors: ContractorOption[];
+  contractorUsers: AccountUser[];
   trades: readonly string[];
   symptoms: readonly string[];
   assignEng: string;
   onAssignEngChange: (val: string) => void;
   assignContractor: string;
   onAssignContractorChange: (val: string) => void;
+  assignContractorUser: string;
+  onAssignContractorUserChange: (val: string) => void;
   assignTrade: string;
   onAssignTradeChange: (val: string) => void;
   assignSymptom: string;
@@ -39,12 +44,15 @@ export function CaseDispatchModal({
   status,
   busy,
   contractors,
+  contractorUsers,
   trades,
   symptoms,
   assignEng,
   onAssignEngChange,
   assignContractor,
   onAssignContractorChange,
+  assignContractorUser,
+  onAssignContractorUserChange,
   assignTrade,
   onAssignTradeChange,
   assignSymptom,
@@ -58,9 +66,11 @@ export function CaseDispatchModal({
   onClose,
   onSubmit,
 }: CaseDispatchModalProps) {
+  const { t } = useI18n();
   const initialRef = useRef<{
     assignEng: string;
     assignContractor: string;
+    assignContractorUser: string;
     assignTrade: string;
     assignSymptom: string;
     assignDue: string;
@@ -74,6 +84,7 @@ export function CaseDispatchModal({
       initialRef.current = {
         assignEng,
         assignContractor,
+        assignContractorUser,
         assignTrade,
         assignSymptom,
         assignDue,
@@ -84,12 +95,13 @@ export function CaseDispatchModal({
       initialRef.current = null;
     }
     wasOpenRef.current = open;
-  }, [open, assignEng, assignContractor, assignTrade, assignSymptom, assignDue, assignPriority, assignNote]);
+  }, [open, assignEng, assignContractor, assignContractorUser, assignTrade, assignSymptom, assignDue, assignPriority, assignNote]);
 
   const dirty =
     Boolean(initialRef.current) &&
     (assignEng !== initialRef.current!.assignEng ||
       assignContractor !== initialRef.current!.assignContractor ||
+      assignContractorUser !== initialRef.current!.assignContractorUser ||
       assignTrade !== initialRef.current!.assignTrade ||
       assignSymptom !== initialRef.current!.assignSymptom ||
       assignDue !== initialRef.current!.assignDue ||
@@ -144,6 +156,26 @@ export function CaseDispatchModal({
                 ...(assignContractor &&
                 !contractors.some((o) => o.id === assignContractor || o.name === assignContractor)
                   ? [{ value: assignContractor, label: assignContractor }]
+                  : []),
+              ]}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">
+              {t("case.contractorAccount")}
+            </label>
+            <StitchSelect
+              ariaLabel={t("case.contractorAccount")}
+              value={assignContractorUser}
+              onChange={onAssignContractorUserChange}
+              options={[
+                { value: "", label: t("case.contractorAccountNone") },
+                ...contractorUsers.map((u) => ({
+                  value: u.id,
+                  label: `${u.display_name ?? u.login_id} (${u.login_id})`,
+                })),
+                ...(assignContractorUser && !contractorUsers.some((u) => u.id === assignContractorUser)
+                  ? [{ value: assignContractorUser, label: assignContractorUser }]
                   : []),
               ]}
             />

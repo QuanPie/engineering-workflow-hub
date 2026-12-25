@@ -6,11 +6,16 @@ import { readFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { db, withTx } from "../db.js";
 import { actorFromRequest, requireActor } from "../auth.js";
-import { canExternalAccessCase } from "../services/handoverService.js";
 import { UPLOAD_DIR } from "../config.js";
 import { audit, ts } from "../lib/activity.js";
 import { isClosedCaseStatus } from "../lib/caseStatuses.js";
-import { canAttachInitialReportAsset, canEditCase, isManagerRole, type CaseAccessSubject } from "../lib/caseAccess.js";
+import {
+  assertCanViewCase,
+  canAttachInitialReportAsset,
+  canEditCase,
+  isManagerRole,
+  type CaseAccessSubject,
+} from "../services/accessPolicy.js";
 
 const EXT_TO_MIME: Record<string, string> = {
   jpg: "image/jpeg",
@@ -27,21 +32,26 @@ if (!existsSync(UPLOAD_DIR)) mkdirSync(UPLOAD_DIR, { recursive: true });
 router.get("/:id/file", (req, res) => {
   const viewer = actorFromRequest(req);
   if (!viewer) return res.status(401).json({ error: "unauthorized" });
-  const row = db.prepare(
-    `SELECT e.storage_path, c.id AS case_id, c.visibility, c.responsible_engineer_id
+  const rows = db.prepare(
+    `SELECT e.storage_path, c.id, c.status, c.visibility, c.responsible_engineer_id, c.contractor_user_id, c.entered_by
      FROM evidences e
      JOIN evidence_links el ON el.evidence_id = e.id AND el.target_type = 'case' AND el.removed_at IS NULL
      JOIN cases c ON c.id = el.target_id
-     WHERE e.id = ? AND e.voided = 0
-     LIMIT 1`,
-  ).get(req.params.id) as { storage_path: string; mime_type: string | null; responsible_engineer_id: string | null; case_id: string; visibility: string | null } | undefined;
-  if (!row) return res.status(404).json({ error: "not_found" });
-  const allowed = viewer.role === "admin" || viewer.role === "pm" ||
-    (!viewer.external && viewer.role === "engineer" && row.responsible_engineer_id === viewer.actor) ||
-    (viewer.external && canExternalAccessCase(viewer.actor, row.case_id)) ||
-    (viewer.role === "third_party" && row.visibility === "shared");
-  if (!allowed) return res.status(404).json({ error: "not_found" });
-  const filename = String(row.storage_path).split("/").pop() ?? "";
+     WHERE e.id = ? AND e.voided = 0`,
+  ).all(req.params.id) as unknown as Array<CaseAccessSubject & { storage_path: string }>;
+  if (!rows.length) return res.status(404).json({ error: "not_found" });
+  let authorizedRow: (CaseAccessSubject & { storage_path: string }) | null = null;
+  for (const r of rows) {
+    try {
+      assertCanViewCase(viewer, r);
+      authorizedRow = r;
+      break;
+    } catch {
+      /* continue checking other active links */
+    }
+  }
+  if (!authorizedRow) return res.status(404).json({ error: "not_found" });
+  const filename = String(authorizedRow.storage_path).split("/").pop() ?? "";
   if (!filename || filename.includes("\\") || filename === "." || filename === "..") return res.status(404).end();
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
@@ -117,7 +127,7 @@ router.post("/upload", requireActor, upload.single("file"), async (req, res, nex
     }
 
     const c = db
-      .prepare("SELECT id, status, tenant_id, responsible_engineer_id, entered_by, visibility FROM cases WHERE id = ?")
+      .prepare("SELECT id, status, tenant_id, responsible_engineer_id, contractor_user_id, entered_by, visibility FROM cases WHERE id = ?")
       .get(caseId) as (CaseAccessSubject & { tenant_id: string }) | undefined;
     if (!c) {
       removeFileQuietly(f.path);
@@ -224,7 +234,7 @@ router.patch("/:id/link", requireActor, (req, res) => {
 
   const actorInfo = req.actorInfo ?? actorFromRequest(req)!;
   const c = db
-    .prepare("SELECT id, status, responsible_engineer_id, entered_by, visibility FROM cases WHERE id = ?")
+    .prepare("SELECT id, status, responsible_engineer_id, contractor_user_id, entered_by, visibility FROM cases WHERE id = ?")
     .get(caseId) as CaseAccessSubject | undefined;
   if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
   if (!canEditCase(actorInfo, c)) {
@@ -271,7 +281,7 @@ router.post("/:id/void", requireActor, (req, res) => {
   const actorInfo = req.actorInfo ?? actorFromRequest(req)!;
   const linkedCase = db
     .prepare(
-      `SELECT c.id, c.status, c.responsible_engineer_id, c.entered_by, c.visibility
+      `SELECT c.id, c.status, c.responsible_engineer_id, c.contractor_user_id, c.entered_by, c.visibility
        FROM evidence_links el
        JOIN cases c ON c.id = el.target_id
        WHERE el.evidence_id = ? AND el.target_type = 'case' AND el.removed_at IS NULL
@@ -308,7 +318,7 @@ router.post("/:id/unlink", requireActor, (req, res) => {
 
   const actorInfo = req.actorInfo ?? actorFromRequest(req)!;
   const c = db
-    .prepare("SELECT id, status, responsible_engineer_id, entered_by, visibility FROM cases WHERE id = ?")
+    .prepare("SELECT id, status, responsible_engineer_id, contractor_user_id, entered_by, visibility FROM cases WHERE id = ?")
     .get(caseId) as CaseAccessSubject | undefined;
   if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
   if (!canEditCase(actorInfo, c)) {

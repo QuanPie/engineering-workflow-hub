@@ -75,7 +75,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
             value={newRole}
             onChange={(v) => setNewRole(v as RoleType)}
             buttonClassName="h-11 px-3 text-sm"
-            options={[{ value: "管理員", label: "管理員" }, { value: "工程主管", label: "工程主管" }, { value: "工程師", label: "工程師" }, { value: "第三方", label: "第三方" }]}
+            options={[{ value: "管理員", label: "管理員" }, { value: "工程主管", label: "工程主管" }, { value: "工程師", label: "工程師" }, { value: "第三方", label: "第三方" }, { value: "乙方承攬商", label: "乙方承攬商" }]}
           />
         </div>
         <div>
@@ -99,7 +99,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
       <div className="bg-white rounded-xl border border-[#C3C6D1] overflow-hidden">
         <div className="px-4 py-3 border-b border-[#C3C6D1] flex flex-wrap items-center justify-between gap-2 bg-[#F8F9FF]">
           <div className="flex flex-wrap gap-1.5">
-            {["全部", "管理員", "工程主管", "工程師", "第三方"].map((r) => (
+            {["全部", "管理員", "工程主管", "工程師", "第三方", "乙方承攬商"].map((r) => (
               <button
                 key={r}
                 type="button"
@@ -222,7 +222,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#121C2A] mb-1">角色</label>
-                  <StitchSelect ariaLabel="編輯角色" value={editUserRole} onChange={(v) => setEditUserRole(v as RoleType)} options={[{ value: "管理員", label: "管理員" }, { value: "工程主管", label: "工程主管" }, { value: "工程師", label: "工程師" }, { value: "第三方", label: "第三方" }]} />
+                  <StitchSelect ariaLabel="編輯角色" value={editUserRole} onChange={(v) => setEditUserRole(v as RoleType)} options={[{ value: "管理員", label: "管理員" }, { value: "工程主管", label: "工程主管" }, { value: "工程師", label: "工程師" }, { value: "第三方", label: "第三方" }, { value: "乙方承攬商", label: "乙方承攬商" }]} />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#121C2A] mb-1">所屬單位</label>

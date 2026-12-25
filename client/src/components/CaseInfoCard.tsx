@@ -1,4 +1,5 @@
 import type { ContractorItem } from "../api";
+import { useI18n } from "../i18n";
 import type { CaseDetail } from "../types";
 import { isOverdueEligibleStatus } from "../constants/caseStatuses";
 
@@ -29,6 +30,7 @@ export function CaseInfoCard({
   onEditProblem,
   onEditProcessing,
 }: CaseInfoCardProps) {
+  const { t } = useI18n();
   const primaryLoc = c.locations?.find((l) => l.is_primary) ?? c.locations?.[0] ?? null;
   const primaryLabel =
     c.primary_location_name ||
@@ -119,6 +121,12 @@ export function CaseInfoCard({
                 {contactPhone ? ` / ${contactPhone}` : ""}
               </span>
             </div>
+            {c.contractor_user_id && (
+              <div>
+                <span className="text-xs text-ink-muted block">{t("case.contractorAccount")}</span>
+                <span className="font-semibold font-mono-num text-ink">{c.contractor_user_id}</span>
+              </div>
+            )}
             <div>
               <span className="text-xs text-ink-muted block">預計改善日</span>
               <span className="font-mono-num font-semibold text-ink">

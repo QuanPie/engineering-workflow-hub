@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import type { AccountUser } from "../api";
+import { useI18n } from "../i18n";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -15,12 +17,15 @@ interface CaseEditProcessingModalProps {
   busy: boolean;
   isPM: boolean;
   contractors: ContractorOption[];
+  contractorUsers: AccountUser[];
   editEngineerId: string;
   onEditEngineerIdChange: (val: string) => void;
   editContractorPartyId: string;
   onEditContractorPartyIdChange: (val: string) => void;
   editContractorContactId: string;
   onEditContractorContactIdChange: (val: string) => void;
+  editContractorUserId: string;
+  onEditContractorUserIdChange: (val: string) => void;
   editDueDate: string;
   onEditDueDateChange: (val: string) => void;
   onClose: () => void;
@@ -33,21 +38,26 @@ export function CaseEditProcessingModal({
   busy,
   isPM,
   contractors,
+  contractorUsers,
   editEngineerId,
   onEditEngineerIdChange,
   editContractorPartyId,
   onEditContractorPartyIdChange,
   editContractorContactId,
   onEditContractorContactIdChange,
+  editContractorUserId,
+  onEditContractorUserIdChange,
   editDueDate,
   onEditDueDateChange,
   onClose,
   onSave,
 }: CaseEditProcessingModalProps) {
+  const { t } = useI18n();
   const initialRef = useRef<{
     editEngineerId: string;
     editContractorPartyId: string;
     editContractorContactId: string;
+    editContractorUserId: string;
     editDueDate: string;
   } | null>(null);
   const wasOpenRef = useRef(false);
@@ -58,19 +68,21 @@ export function CaseEditProcessingModal({
         editEngineerId,
         editContractorPartyId,
         editContractorContactId,
+        editContractorUserId,
         editDueDate,
       };
     } else if (!open) {
       initialRef.current = null;
     }
     wasOpenRef.current = open;
-  }, [open, editEngineerId, editContractorPartyId, editContractorContactId, editDueDate]);
+  }, [open, editEngineerId, editContractorPartyId, editContractorContactId, editContractorUserId, editDueDate]);
 
   const dirty =
     Boolean(initialRef.current) &&
     (editEngineerId !== initialRef.current!.editEngineerId ||
       editContractorPartyId !== initialRef.current!.editContractorPartyId ||
       editContractorContactId !== initialRef.current!.editContractorContactId ||
+      editContractorUserId !== initialRef.current!.editContractorUserId ||
       editDueDate !== initialRef.current!.editDueDate);
 
   return (
@@ -154,6 +166,26 @@ export function CaseEditProcessingModal({
               className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
+          {isPM && (
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1">{t("case.contractorAccount")}</label>
+              <StitchSelect
+                ariaLabel={t("case.contractorAccount")}
+                value={editContractorUserId}
+                onChange={onEditContractorUserIdChange}
+                options={[
+                  { value: "", label: t("case.contractorAccountNone") },
+                  ...contractorUsers.map((u) => ({
+                    value: u.id,
+                    label: `${u.display_name ?? u.login_id} (${u.login_id})`,
+                  })),
+                  ...(editContractorUserId && !contractorUsers.some((u) => u.id === editContractorUserId)
+                    ? [{ value: editContractorUserId, label: editContractorUserId }]
+                    : []),
+                ]}
+              />
+            </div>
+          )}
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">預計改善日</label>
             <input

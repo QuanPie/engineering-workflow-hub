@@ -2,7 +2,7 @@ import { db, withTx } from "../db.js";
 import type { ActorInfo } from "../auth.js";
 import { audit, ts } from "../lib/activity.js";
 import { isClosedCaseStatus, isValidInitialCaseStatus } from "../lib/caseStatuses.js";
-import { canEditCase } from "../lib/caseAccess.js";
+import { canEditCase, canViewInternalNotes, isManagerRole } from "./accessPolicy.js";
 import { updateCaseStatus } from "./caseStatus.js";
 import { removeCaseFromPlannedHandovers } from "./handoverService.js";
 import {
@@ -41,6 +41,7 @@ export interface CreateCaseInput {
   responsible_engineer_id?: string | null;
   contractor_party_id?: string | null;
   contractor_contact_id?: string | null;
+  contractor_user_id?: string | null;
   responsible_party_id?: string | null;
   asset_tag?: string | null;
   contractor_reported_at?: string | null;
@@ -70,6 +71,7 @@ export interface PatchCaseInput {
   responsible_engineer_id?: string | null;
   contractor_party_id?: string | null;
   contractor_contact_id?: string | null;
+  contractor_user_id?: string | null;
   asset_tag?: string | null;
   lifecycle_stage?: string | null;
   visibility?: string;
@@ -83,6 +85,7 @@ export interface AssignCaseInput {
   responsible_engineer_id?: string | null;
   contractor_party_id?: string | null;
   contractor_contact_id?: string | null;
+  contractor_user_id?: string | null;
   responsible_party_id?: string | null;
   trade_id?: string | null;
   symptom_id?: string | null;
@@ -90,6 +93,7 @@ export interface AssignCaseInput {
   due_date?: string | null;
   priority?: string;
   is_emergency?: boolean | number;
+  visibility?: string;
   signoff_note?: string | null;
   on_behalf_of?: string | null;
 }
@@ -180,9 +184,26 @@ function generateCaseNo(c: CreateCaseInput): string {
   return `${prefix}${String(maxSeq + 1).padStart(3, "0")}`;
 }
 
+const CONTRACTOR_PATCH_ALLOWED_KEYS = new Set(["contractor_reported_at", "no_before_photo_reason"]);
+
+function validateContractorUserId(val: string | null | undefined): string | null {
+  if (val === null || val === undefined || String(val).trim() === "") return null;
+  const trimmed = String(val).trim();
+  const user = db
+    .prepare("SELECT id, role, status FROM users WHERE id = ?")
+    .get(trimmed) as { id: string; role: string; status: string } | undefined;
+  if (!user || user.status !== "active" || user.role !== "contractor") {
+    throw new CaseServiceError(422, "validation_failed", "無效的承攬商帳號");
+  }
+  return trimmed;
+}
+
 export function createCase(body: CreateCaseInput, creator: ActorInfo | null): CaseRow {
   if (!creator) {
     throw new CaseServiceError(401, "unauthorized", "需登入後建立案件");
+  }
+  if (creator.role === "contractor") {
+    throw new CaseServiceError(403, "forbidden", "承攬商帳號不可建立新案件");
   }
   const c: CreateCaseInput = {
     ...body,
@@ -196,6 +217,7 @@ export function createCase(body: CreateCaseInput, creator: ActorInfo | null): Ca
   if (!isValidInitialCaseStatus(initialStatus)) {
     throw new CaseServiceError(422, "validation_failed", `不合法的初始案件狀態: ${initialStatus}`);
   }
+  const contractorUserId = isManagerRole(creator) ? validateContractorUserId(c.contractor_user_id) : null;
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -204,7 +226,7 @@ export function createCase(body: CreateCaseInput, creator: ActorInfo | null): Ca
         const caseNo = c.case_no ? String(c.case_no).trim() : generateCaseNo(c);
         const now = ts();
         db.prepare(
-          `INSERT INTO cases (id, tenant_id, case_no, case_type, trade_id, symptom_id, cause_id, classification_source, priority, initial_due_date, due_date, is_emergency, emergency_suggested, description, improvement_method, remark, status, source_batch_id, external_ref, location_detail, no_before_photo_reason, reporter_party_id, reporter_person_id, occurred_at, reported_at, responsible_engineer_id, contractor_party_id, contractor_contact_id, responsible_party_id, asset_tag, contractor_reported_at, submitted_at, internally_closed_at, externally_closed_at, lifecycle_stage, visibility, entered_by, on_behalf_of, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          `INSERT INTO cases (id, tenant_id, case_no, case_type, trade_id, symptom_id, cause_id, classification_source, priority, initial_due_date, due_date, is_emergency, emergency_suggested, description, improvement_method, remark, status, source_batch_id, external_ref, location_detail, no_before_photo_reason, reporter_party_id, reporter_person_id, occurred_at, reported_at, responsible_engineer_id, contractor_party_id, contractor_contact_id, contractor_user_id, responsible_party_id, asset_tag, contractor_reported_at, submitted_at, internally_closed_at, externally_closed_at, lifecycle_stage, visibility, entered_by, on_behalf_of, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         ).run(
           id, c.tenant_id ?? "t_demo", caseNo, c.case_type ?? "missing",
           c.trade_id ?? null, c.symptom_id ?? null, c.cause_id ?? null, c.classification_source ?? "manual",
@@ -214,7 +236,7 @@ export function createCase(body: CreateCaseInput, creator: ActorInfo | null): Ca
           c.source_batch_id ?? null, c.external_ref ?? null, c.location_detail ?? null,
           c.no_before_photo_reason ?? null, c.reporter_party_id ?? null, c.reporter_person_id ?? null,
           c.occurred_at ?? null, now, c.responsible_engineer_id ?? null, c.contractor_party_id ?? null,
-          c.contractor_contact_id ?? null, c.responsible_party_id ?? null, c.asset_tag ?? null,
+          c.contractor_contact_id ?? null, contractorUserId, c.responsible_party_id ?? null, c.asset_tag ?? null,
           c.contractor_reported_at ?? null, c.submitted_at ?? null, c.internally_closed_at ?? null,
           c.externally_closed_at ?? null, c.lifecycle_stage ?? null, c.visibility ?? "internal",
           c.entered_by ?? null, c.on_behalf_of ?? null, now, now,
@@ -247,7 +269,19 @@ export function patchCase(id: string, p: PatchCaseInput, actorInfo: ActorInfo): 
   if (!canEditCase(actorInfo, c)) {
     throw new CaseServiceError(403, "forbidden", "工程師僅可編輯負責自己的案件");
   }
+  if (actorInfo.role === "contractor") {
+    for (const [k, v] of Object.entries(p)) {
+      if (v !== undefined && !CONTRACTOR_PATCH_ALLOWED_KEYS.has(k)) {
+        throw new CaseServiceError(403, "forbidden", "承攬商僅可更新完工回報與照片略過說明");
+      }
+    }
+  }
+  if (!isManagerRole(actorInfo) && (p.contractor_user_id !== undefined || p.visibility !== undefined)) {
+    throw new CaseServiceError(403, "forbidden", "僅主管可變更承攬商帳號指派或可見範圍");
+  }
   const actor = actorInfo.actor;
+  const nextContractorUserId =
+    p.contractor_user_id !== undefined ? validateContractorUserId(p.contractor_user_id) : undefined;
 
   const sets: string[] = [];
   const vals: Array<string | number | null> = [];
@@ -259,13 +293,16 @@ export function patchCase(id: string, p: PatchCaseInput, actorInfo: ActorInfo): 
     ["contractor_reported_at", "contractor_reported_at"],
     ["responsible_party_id", "responsible_party_id"], ["responsible_engineer_id", "responsible_engineer_id"],
     ["contractor_party_id", "contractor_party_id"], ["contractor_contact_id", "contractor_contact_id"],
+    ["contractor_user_id", "contractor_user_id"],
     ["asset_tag", "asset_tag"], ["lifecycle_stage", "lifecycle_stage"], ["visibility", "visibility"],
     ["location_detail", "location_detail"], ["on_behalf_of", "on_behalf_of"],
   ];
   for (const [key, col] of cols) {
     if (p[key] !== undefined) {
       sets.push(`${col} = ?`);
-      vals.push(key === "is_emergency" ? (p[key] ? 1 : 0) : (p[key] as string | number | null));
+      if (key === "is_emergency") vals.push(p[key] ? 1 : 0);
+      else if (key === "contractor_user_id") vals.push(nextContractorUserId ?? null);
+      else vals.push(p[key] as string | number | null);
     }
   }
   if (sets.length) {
@@ -281,6 +318,9 @@ export function patchCase(id: string, p: PatchCaseInput, actorInfo: ActorInfo): 
       }
       if (p.contractor_party_id !== undefined && p.contractor_party_id !== c.contractor_party_id) {
         audit(actor, "case", id, "contractor_change", c.contractor_party_id, p.contractor_party_id, p.reason ?? null);
+      }
+      if (nextContractorUserId !== undefined && nextContractorUserId !== c.contractor_user_id) {
+        audit(actor, "case", id, "contractor_user_change", c.contractor_user_id, nextContractorUserId, p.reason ?? null);
       }
       sets.push("updated_at = ?");
       vals.push(ts());
@@ -300,8 +340,11 @@ export function assignCase(id: string, p: AssignCaseInput, actorId: string) {
   const sets: string[] = ["updated_at = ?"];
   const vals: Array<string | number | null> = [now];
   if (p.responsible_engineer_id !== undefined) { sets.push("responsible_engineer_id = ?"); vals.push(p.responsible_engineer_id); }
+  const nextContractorUserId =
+    p.contractor_user_id !== undefined ? validateContractorUserId(p.contractor_user_id) : undefined;
   if (p.contractor_party_id !== undefined) { sets.push("contractor_party_id = ?"); vals.push(p.contractor_party_id); }
   if (p.contractor_contact_id !== undefined) { sets.push("contractor_contact_id = ?"); vals.push(p.contractor_contact_id); }
+  if (nextContractorUserId !== undefined) { sets.push("contractor_user_id = ?"); vals.push(nextContractorUserId); }
   if (p.responsible_party_id !== undefined) { sets.push("responsible_party_id = ?"); vals.push(p.responsible_party_id); }
   if (p.trade_id !== undefined) { sets.push("trade_id = ?"); vals.push(p.trade_id); }
   if (p.symptom_id !== undefined) { sets.push("symptom_id = ?"); vals.push(p.symptom_id); }
@@ -312,13 +355,33 @@ export function assignCase(id: string, p: AssignCaseInput, actorId: string) {
   }
   if (p.priority !== undefined) { sets.push("priority = ?"); vals.push(p.priority); }
   if (p.is_emergency !== undefined) { sets.push("is_emergency = ?"); vals.push(p.is_emergency ? 1 : 0); }
-  vals.push(id);
 
   const signoffNote = p.signoff_note ? String(p.signoff_note).trim() : null;
   const isInitialSignoff = c.status === "new" || c.status === "pending_triage" || c.status === "returned_triage";
+  let nextVisibility: string | undefined;
+  if (p.visibility !== undefined) {
+    nextVisibility = String(p.visibility);
+  } else if (isInitialSignoff && c.visibility === "internal") {
+    const rp = (c.reporter_party_id ?? "").trim();
+    if (rp.length > 0 && rp !== "我方") {
+      const isSelf = db.prepare("SELECT 1 FROM project_parties WHERE id = ? AND is_self = 1").get(rp);
+      if (!isSelf) nextVisibility = "shared";
+    }
+  }
+  if (nextVisibility !== undefined) {
+    sets.push("visibility = ?");
+    vals.push(nextVisibility);
+  }
+  vals.push(id);
 
   return withTx(() => {
     db.prepare(`UPDATE cases SET ${sets.join(", ")} WHERE id = ?`).run(...vals);
+    if (nextContractorUserId !== undefined && nextContractorUserId !== c.contractor_user_id) {
+      audit(actorId, "case", id, "contractor_user_change", c.contractor_user_id, nextContractorUserId, signoffNote);
+    }
+    if (nextVisibility !== undefined && nextVisibility !== c.visibility) {
+      audit(actorId, "case", id, "visibility_change", c.visibility, nextVisibility, signoffNote);
+    }
     if (isInitialSignoff) {
       db.prepare(
         `INSERT INTO case_decisions (id, case_id, decision, source, rework_reason, attributed_party_id, attribution_status, handover_case_id, reason, decided_by, on_behalf_of, decided_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
@@ -508,13 +571,14 @@ export function addCaseUpdate(id: string, p: AddUpdateInput, actorInfo: ActorInf
   const updId = `upd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   const now = ts();
   const body = String(p.body).trim();
+  const effectiveVisibility = !canViewInternalNotes(actorInfo) ? "shared" : (p.visibility ?? c.visibility);
   withTx(() => {
     db.prepare(
       "INSERT INTO case_updates (id, case_id, body, visibility, entered_by, on_behalf_of, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
-    ).run(updId, id, body, p.visibility ?? c.visibility, updActor, p.on_behalf_of ?? null, now, now);
+    ).run(updId, id, body, effectiveVisibility, updActor, p.on_behalf_of ?? null, now, now);
     db.prepare("UPDATE cases SET updated_at = ? WHERE id = ?").run(now, id);
   });
-  return { id: updId, case_id: id, body, created_at: now };
+  return { id: updId, case_id: id, body, visibility: effectiveVisibility, created_at: now };
 }
 
 export function addCaseBlocker(id: string, p: AddBlockerInput, actorInfo: ActorInfo) {

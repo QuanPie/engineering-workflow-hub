@@ -38,7 +38,7 @@ export async function api<T>(path: string, opts?: RequestInit): Promise<T> {
   return data as T;
 }
 
-export type UserRole = "admin" | "pm" | "engineer" | "third_party";
+export type UserRole = "admin" | "pm" | "engineer" | "third_party" | "contractor";
 
 export const saveToken = (t: string) => localStorage.setItem("eng_token", t);
 export const saveActor = (a: string) => localStorage.setItem("eng_actor", a);
@@ -46,7 +46,7 @@ export const getActor = () => localStorage.getItem("eng_actor");
 export const saveRole = (r: string) => localStorage.setItem("eng_role", r);
 export const getRole = (): UserRole | null => {
   const r = localStorage.getItem("eng_role");
-  if (r === "admin" || r === "pm" || r === "engineer" || r === "third_party") return r;
+  if (r === "admin" || r === "pm" || r === "engineer" || r === "third_party" || r === "contractor") return r;
   const actor = localStorage.getItem("eng_actor");
   if (!actor) return null;
   if (actor.startsWith("admin")) return "admin";
@@ -83,6 +83,7 @@ export interface AccountUserInput {
 }
 
 export const listUsers = async () => (await api<{ data: AccountUser[] }>("/api/users")).data;
+export const listContractorUsers = async () => (await api<{ data: AccountUser[] }>("/api/users/contractors")).data;
 export const createUser = (body: AccountUserInput) =>
   api<{ data: { id: string } }>("/api/users", { method: "POST", body: JSON.stringify(body) });
 export const updateUser = (id: string, body: AccountUserInput) =>

@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction } from "express";
 import { db } from "./db.js";
 import { effectiveRole, findUserById, isExternalEngineer } from "./services/userService.js";
 
-export type Role = "admin" | "pm" | "engineer" | "third_party";
+export type Role = "admin" | "pm" | "engineer" | "third_party" | "contractor";
 
 export interface ActorInfo {
   actor: string;

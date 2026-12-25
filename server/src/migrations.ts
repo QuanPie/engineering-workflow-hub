@@ -134,6 +134,14 @@ export const MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: "008_cases_contractor_user_id",
+    description: "Add contractor_user_id column and index to cases for single-account contractor assignment",
+    up: (db) => {
+      addColumnIfMissing(db, "cases", "contractor_user_id", "TEXT");
+      db.exec("CREATE INDEX IF NOT EXISTS idx_cases_contractor_user ON cases(contractor_user_id);");
+    },
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

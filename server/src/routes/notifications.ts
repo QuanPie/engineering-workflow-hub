@@ -138,7 +138,7 @@ router.post("/digest", requireActor, (req, res) => {
   const userId = info.actor;
   const open = db
     .prepare(
-      `SELECT id, status, visibility, responsible_engineer_id, entered_by
+      `SELECT id, status, visibility, responsible_engineer_id, contractor_user_id, entered_by
        FROM cases WHERE status IN (${OPEN_STATUSES_SQL})`,
     )
     .all() as unknown as CaseAccessSubject[];

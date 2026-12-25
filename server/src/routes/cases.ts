@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { db } from "../db.js";
 import { actorFromRequest, requireActor, requireRoles, type ActorInfo } from "../auth.js";
+import { AppError } from "../lib/appError.js";
 import { HandoverError, recordHandoverResults } from "../services/handoverService.js";
 import {
   CaseServiceError,
@@ -46,6 +47,10 @@ function handleError(res: Response, err: unknown): void {
   }
   if (err instanceof HandoverError) {
     json(res, err.status, { error: err.code, message: err.message, details: err.detail });
+    return;
+  }
+  if (err instanceof AppError) {
+    json(res, err.status, { error: err.code, ...(err.message ? { message: err.message } : {}) });
     return;
   }
   throw err;

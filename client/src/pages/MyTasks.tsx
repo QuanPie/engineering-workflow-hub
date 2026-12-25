@@ -22,8 +22,8 @@ export default function MyTasks() {
   const { t } = useI18n();
   const currentRole = getRole();
   const currentActor = localStorage.getItem("eng_actor") || "eng_1";
-  const isEngineerLocked = currentRole === "engineer";
-  const [engId, setEngId] = useState(() => (isEngineerLocked ? currentActor : (localStorage.getItem("eng_id") ?? "ALL")));
+  const isActorScoped = currentRole === "engineer" || currentRole === "contractor";
+  const [engId, setEngId] = useState(() => (isActorScoped ? currentActor : (localStorage.getItem("eng_id") ?? "ALL")));
   const [cases, setCases] = useState<Case[]>([]);
   const [tabCounts, setTabCounts] = useState<Record<string, number>>({});
   const [returnedIds, setReturnedIds] = useState<Set<string>>(new Set());
@@ -54,7 +54,7 @@ export default function MyTasks() {
     setLoading(true);
     setError(null);
     const params: Record<string, string> = { tab };
-    if (engId && engId !== "ALL") params.engineer_id = engId;
+    if (!isActorScoped && engId && engId !== "ALL") params.engineer_id = engId;
     listCases(params)
       .then((r) => { setCases(r.data); setTabCounts((prev) => ({ ...prev, [tab]: r.data.length })); })
       .catch((e) => setError(String((e as Error)?.message ?? e)))
@@ -63,7 +63,7 @@ export default function MyTasks() {
 
   useEffect(() => {
     const base: Record<string, string> = {};
-    if (engId && engId !== "ALL") base.engineer_id = engId;
+    if (!isActorScoped && engId && engId !== "ALL") base.engineer_id = engId;
     Promise.all(
       TABS.map((tItem) =>
         listCases({ ...base, tab: tItem.key })
@@ -152,7 +152,7 @@ export default function MyTasks() {
       <header className="sticky top-0 z-30 bg-[#FFFFFF] border border-[#C3C6D1]/70 rounded-xl shadow-sm flex items-center justify-between px-4 min-h-[56px] mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <h1 className="text-[20px] leading-[28px] font-bold text-[#121C2A] tracking-tight shrink-0">{t("tasks.title")}</h1>
-          {isEngineerLocked ? (
+          {isActorScoped ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#EFF4FF] text-[#1E4F8A] text-sm font-medium min-h-[36px]">
               <span className="material-symbols-outlined text-[16px]">person</span>
               <span className="font-mono-num">{currentActor}</span>

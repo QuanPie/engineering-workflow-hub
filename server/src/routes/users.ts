@@ -1,9 +1,13 @@
 import { Router, type Request, type Response } from "express";
 import { requireActor, requireRoles } from "../auth.js";
 import { audit } from "../lib/activity.js";
-import { UserError, createUser, listUsers, updateUser } from "../services/userService.js";
+import { UserError, createUser, listContractorUsers, listUsers, updateUser } from "../services/userService.js";
 
 export const router = Router();
+
+router.get("/contractors", requireActor, requireRoles("admin", "pm"), (_req, res) => {
+  res.json({ data: listContractorUsers() });
+});
 
 router.use(requireActor, requireRoles("admin"));
 

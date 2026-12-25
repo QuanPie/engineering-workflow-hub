@@ -46,12 +46,15 @@ export function CaseDetailModals({ vm }: CaseDetailModalsProps) {
         status={c.status}
         busy={vm.busy}
         contractors={vm.contractors}
+        contractorUsers={vm.contractorUsers}
         trades={TRADES}
         symptoms={SYMPTOMS}
         assignEng={vm.assignEng}
         onAssignEngChange={vm.setAssignEng}
         assignContractor={vm.assignContractor}
         onAssignContractorChange={vm.setAssignContractor}
+        assignContractorUser={vm.assignContractorUser}
+        onAssignContractorUserChange={vm.setAssignContractorUser}
         assignTrade={vm.assignTrade}
         onAssignTradeChange={vm.setAssignTrade}
         assignSymptom={vm.assignSymptom}
@@ -181,12 +184,15 @@ export function CaseDetailModals({ vm }: CaseDetailModalsProps) {
         busy={vm.busy}
         isPM={vm.isPM}
         contractors={vm.contractors}
+        contractorUsers={vm.contractorUsers}
         editEngineerId={vm.editEngineerId}
         onEditEngineerIdChange={vm.setEditEngineerId}
         editContractorPartyId={vm.editContractorPartyId}
         onEditContractorPartyIdChange={vm.setEditContractorPartyId}
         editContractorContactId={vm.editContractorContactId}
         onEditContractorContactIdChange={vm.setEditContractorContactId}
+        editContractorUserId={vm.editContractorUserId}
+        onEditContractorUserIdChange={vm.setEditContractorUserId}
         editDueDate={vm.editDueDate}
         onEditDueDateChange={vm.setEditDueDate}
         onClose={() => vm.setEditingProcessing(false)}
@@ -195,7 +201,12 @@ export function CaseDetailModals({ vm }: CaseDetailModalsProps) {
           vm.setError(null);
           try {
             await patchCase(c.id, {
-              ...(vm.isPM ? { responsible_engineer_id: vm.editEngineerId.trim() || null } : {}),
+              ...(vm.isPM
+                ? {
+                    responsible_engineer_id: vm.editEngineerId.trim() || null,
+                    contractor_user_id: vm.editContractorUserId || null,
+                  }
+                : {}),
               contractor_party_id: vm.editContractorPartyId.trim() || null,
               contractor_contact_id: vm.editContractorContactId.trim() || null,
               due_date: vm.editDueDate || null,

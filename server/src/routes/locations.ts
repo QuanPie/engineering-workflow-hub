@@ -144,7 +144,7 @@ router.post("/cases/:id/locations", requireActor, (req, res) => {
   if (!locId) return res.status(422).json({ error: "validation_failed", message: "location_id required" });
 
   const c = db
-    .prepare("SELECT id, status, responsible_engineer_id, entered_by, visibility FROM cases WHERE id = ?")
+    .prepare("SELECT id, status, responsible_engineer_id, contractor_user_id, entered_by, visibility FROM cases WHERE id = ?")
     .get(id) as CaseAccessSubject | undefined;
   if (!c) return res.status(404).json({ error: "not_found", message: "case not found" });
   if (!canAttachInitialReportAsset(req.actorInfo, c)) {
