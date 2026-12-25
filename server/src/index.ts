@@ -6,6 +6,7 @@ import { db } from "./db.js";
 import { UPLOAD_DIR } from "./config.js";
 import { corsOrigin, rateLimit, securityHeaders } from "./security.js";
 import { router as casesRouter } from "./routes/cases.js";
+import { router as caseCommentsRouter } from "./routes/caseComments.js";
 import { router as dashboardRouter } from "./routes/dashboard.js";
 import { router as evidenceRouter } from "./routes/evidence.js";
 import { router as notificationsRouter } from "./routes/notifications.js";
@@ -66,6 +67,7 @@ export function createApp(): Express {
     }
   });
 
+  app.use("/api/cases", caseCommentsRouter);
   app.use("/api/cases", casesRouter);
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/evidence", evidenceRouter);

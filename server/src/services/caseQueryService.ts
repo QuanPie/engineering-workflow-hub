@@ -18,6 +18,7 @@ import {
   buildCaseVisibilityWhere,
   canViewInternalNotes,
 } from "./accessPolicy.js";
+import { listCaseComments } from "./caseCommentService.js";
 import { parseBoardMetadataJson } from "./evidenceService.js";
 
 const STATUS_LABEL_SET: Record<string, string> = {
@@ -406,12 +407,13 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
      ORDER BY el.sort_order, e.uploaded_at`,
   ).all(id) as unknown as EvidenceRow[];
   const related = db.prepare("SELECT * FROM case_relations WHERE case_id = ? OR related_case_id = ?").all(id, id);
+  const comments = listCaseComments(id, viewer);
   const audit_logs = canViewInternalNotes(viewer)
     ? db
         .prepare(
           `SELECT * FROM audit_logs
            WHERE (entity_type = 'case' AND entity_id = ?)
-              OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
+              OR (entity_type IN ('case_decision','case_blocker','evidence','case_location','case_comment') AND entity_id = ?)
            ORDER BY occurred_at DESC LIMIT 100`,
         )
         .all(id, id)
@@ -440,6 +442,7 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
     primary_location_name,
     locations,
     updates,
+    comments,
     blockers,
     decisions,
     history,

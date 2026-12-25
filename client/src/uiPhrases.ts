@@ -7,6 +7,12 @@ type Pair = [string, string]; // [en, vi]
 export const UI_PHRASES: Record<string, Pair> = {
   // Global & Navigation
   "工程進度與工作流管理平台": ["Engineering Workflow & Progress Platform", "Nền tảng Quản lý Tiến độ Công trình"],
+  "新增內部註記": ["Add Internal Note", "Thêm ghi chú nội bộ"],
+  "新增公開留言": ["Post Public Comment", "Gửi bình luận công khai"],
+  "編輯內部註記": ["Edit Internal Note", "Sửa ghi chú nội bộ"],
+  "編輯公開留言": ["Edit Public Comment", "Sửa bình luận công khai"],
+  "刪除內部註記": ["Delete Internal Note", "Xóa ghi chú nội bộ"],
+  "刪除公開留言": ["Delete Public Comment", "Xóa bình luận công khai"],
   "工程進度管理平台": ["Engineering Platform", "Quản lý Công trình"],
   "營建工程管理系統": ["Construction Management System", "Hệ thống Quản lý Xây dựng"],
   "工程主管首頁": ["Manager Dashboard", "Trang chủ Quản lý"],

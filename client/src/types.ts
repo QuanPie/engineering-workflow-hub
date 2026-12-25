@@ -127,10 +127,33 @@ export interface CaseUpdateItem {
   body?: string;
   note?: string;
   content?: string;
+  visibility?: string;
   entered_by?: string | null;
   created_by?: string | null;
   actor_name?: string | null;
   created_at: string;
+}
+
+export interface CaseCommentItem {
+  id: string;
+  case_id: string;
+  author_id: string;
+  author_display_name: string;
+  author_role: string | null;
+  visibility: "public" | "internal";
+  body: string;
+  mentioned_user_ids: string[];
+  created_at: string;
+  edited_at: string | null;
+  deleted_at: string | null;
+}
+
+export interface MentionCandidate {
+  id: string;
+  login_id: string;
+  display_name: string;
+  org: string | null;
+  role: string;
 }
 
 export interface CaseBlockerItem {
@@ -165,6 +188,7 @@ export interface CaseDecisionItem {
 export interface CaseDetail extends Case {
   locations: CaseLocationItem[];
   updates: CaseUpdateItem[];
+  comments?: CaseCommentItem[];
   blockers: CaseBlockerItem[];
   decisions: CaseDecisionItem[];
   history: unknown[];

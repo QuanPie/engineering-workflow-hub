@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   addBlocker,
-  addUpdate,
   assignCase,
   endBlocker,
   getActor,
@@ -68,8 +67,6 @@ export function useCaseDetail(id: string | undefined) {
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  const [updateBody, setUpdateBody] = useState("");
 
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [uploadPhase, setUploadPhase] = useState<"before" | "during" | "after" | "other">("before");
@@ -289,23 +286,6 @@ export function useCaseDetail(id: string | undefined) {
       load();
     } catch (e) {
       setError(String((e as Error)?.message ?? e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleAddUpdate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!c || !updateBody.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await addUpdate(c.id, { body: updateBody.trim(), visibility: "internal" });
-      setUpdateBody("");
-      setMsg("已新增進度紀錄");
-      load();
-    } catch (err) {
-      setError(String((err as Error)?.message ?? err));
     } finally {
       setBusy(false);
     }
@@ -609,8 +589,6 @@ export function useCaseDetail(id: string | undefined) {
     hasBeforeGate,
     hasAfterGate,
     readyToSubmit,
-    updateBody,
-    setUpdateBody,
     showUploadModal,
     setShowUploadModal,
     uploadPhase,
@@ -748,7 +726,6 @@ export function useCaseDetail(id: string | undefined) {
     photoActionReason,
     setPhotoActionReason,
     handleToggleVisibility,
-    handleAddUpdate,
     handleUpload,
     handleAssign,
     handleInternalClose,

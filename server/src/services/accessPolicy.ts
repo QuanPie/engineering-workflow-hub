@@ -1,4 +1,5 @@
 import type { ActorInfo } from "../auth.js";
+import { db } from "../db.js";
 import { AppError } from "../lib/appError.js";
 import { DISPATCHED_CASE_STATUSES_SQL, isDispatchedCaseStatus } from "../lib/caseStatuses.js";
 import { canExternalAccessCase } from "./handoverService.js";
@@ -38,9 +39,10 @@ export function buildCaseVisibilityWhere(
     };
   }
   if (actorInfo.role === "engineer") {
+    const outerId = `${p || "cases."}id`;
     return {
-      sql: `(${p}responsible_engineer_id = ? OR ${p}entered_by = ?)`,
-      params: [actorInfo.actor, actorInfo.actor],
+      sql: `(${p}responsible_engineer_id = ? OR ${p}entered_by = ? OR EXISTS (SELECT 1 FROM case_comments cc WHERE cc.case_id = ${outerId} AND cc.deleted_at IS NULL AND json_valid(cc.mentions_json) = 1 AND EXISTS (SELECT 1 FROM json_each(cc.mentions_json) je WHERE je.value = ?)))`,
+      params: [actorInfo.actor, actorInfo.actor, actorInfo.actor],
     };
   }
   if (actorInfo.role === "third_party") {
@@ -63,7 +65,19 @@ export function canViewCase(actorInfo: ActorInfo | null, c: CaseAccessSubject): 
   if (isManagerRole(actorInfo)) return true;
   if (actorInfo.external) return canExternalAccessCase(actorInfo.actor, c.id);
   if (actorInfo.role === "engineer") {
-    return c.responsible_engineer_id === actorInfo.actor || c.entered_by === actorInfo.actor;
+    if (c.responsible_engineer_id === actorInfo.actor || c.entered_by === actorInfo.actor) {
+      return true;
+    }
+    const mentioned = db
+      .prepare(
+        `SELECT 1 FROM case_comments cc
+         WHERE cc.case_id = ? AND cc.deleted_at IS NULL
+           AND json_valid(cc.mentions_json) = 1
+           AND EXISTS (SELECT 1 FROM json_each(cc.mentions_json) je WHERE je.value = ?)
+         LIMIT 1`,
+      )
+      .get(c.id, actorInfo.actor);
+    return Boolean(mentioned);
   }
   if (actorInfo.role === "third_party") {
     return (

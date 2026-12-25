@@ -494,3 +494,17 @@ CREATE INDEX IF NOT EXISTS idx_cases_entered_by ON cases(entered_by);
 CREATE INDEX IF NOT EXISTS idx_case_decisions_case_decided ON case_decisions(case_id, decided_at);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_sent ON notifications(user_id, sent_at);
 CREATE INDEX IF NOT EXISTS idx_handover_assignees_engineer ON handover_assignees(engineer_id);
+
+CREATE TABLE IF NOT EXISTS case_comments (
+  id TEXT PRIMARY KEY,
+  case_id TEXT NOT NULL REFERENCES cases(id),
+  author_id TEXT NOT NULL REFERENCES users(id),
+  visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('public', 'internal')),
+  body TEXT NOT NULL,
+  mentions_json TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  edited_at TEXT,
+  deleted_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_case_comments_case_created ON case_comments(case_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_case_comments_author ON case_comments(author_id);
