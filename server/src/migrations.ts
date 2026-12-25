@@ -142,6 +142,21 @@ export const MIGRATIONS: Migration[] = [
       db.exec("CREATE INDEX IF NOT EXISTS idx_cases_contractor_user ON cases(contractor_user_id);");
     },
   },
+  {
+    version: "009_evidences_whiteboard_columns",
+    description: "Add original_file_path, watermarked_file_path, and board_metadata_json to evidences",
+    up: (db) => {
+      addColumnIfMissing(db, "evidences", "original_file_path", "TEXT");
+      addColumnIfMissing(db, "evidences", "watermarked_file_path", "TEXT");
+      addColumnIfMissing(db, "evidences", "board_metadata_json", "TEXT");
+      db.exec(`
+        UPDATE evidences
+        SET original_file_path = COALESCE(original_file_path, storage_path),
+            watermarked_file_path = COALESCE(watermarked_file_path, storage_path)
+        WHERE original_file_path IS NULL OR watermarked_file_path IS NULL;
+      `);
+    },
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

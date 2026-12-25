@@ -184,6 +184,7 @@ export default function CaseDetail() {
           <CasePhotosSection
             activeEvidences={vm.activeEvidences}
             phaseLabel={PHASE_LABEL}
+            defaultLocation={c.primary_location_name ?? c.location_detail ?? ""}
             canEditInfo={vm.canEditInfo}
             canUploadPhoto={vm.canUploadPhoto}
             onOpenUpload={() => vm.setShowUploadModal(true)}
@@ -199,6 +200,10 @@ export default function CaseDetail() {
               vm.setPhotoActionTarget(ev);
               vm.setPhotoActionMode("unlink");
               vm.setPhotoActionReason("");
+            }}
+            onWhiteboardUpdated={() => {
+              vm.setMsg("已更新電子小白板");
+              vm.load();
             }}
           />
 

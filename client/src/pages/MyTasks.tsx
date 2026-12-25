@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { addBlocker, getRole, listCases, uploadEvidence } from "../api";
+import { addBlocker, getActor, getProjectName, getRole, listCases, uploadEvidence } from "../api";
 import { MyTaskCard } from "../components/MyTaskCard";
 import { MyTaskModals, type BlockerFormState } from "../components/MyTaskModals";
 import { StitchSelect } from "../components/StitchSelect";
@@ -9,6 +9,7 @@ import { useI18n } from "../i18n";
 import type { Case } from "../types";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 import { taipeiToday } from "../utils/date";
+import { compositeWhiteboardPhoto, prepareOriginalPhoto } from "../utils/whiteboardCompositor";
 
 const TABS = [
   { key: "overdue", label: "逾期" },
@@ -111,7 +112,26 @@ export default function MyTasks() {
     setBusy(true);
     setError(null);
     try {
-      await uploadEvidence({ caseId: uploadTarget.id, file: uploadFile, phase: uploadPhase, caption: uploadCaption || undefined });
+      const prepared = await prepareOriginalPhoto(uploadFile);
+      const boardLocation = uploadTarget.primary_location_name ?? uploadTarget.location_detail ?? "";
+      const boardSummary = uploadCaption.trim();
+      const { watermarkedFile } = await compositeWhiteboardPhoto(prepared.originalFile, {
+        projectName: getProjectName(),
+        reporter: getActor() ?? "system",
+        capturedAt: prepared.capturedAt,
+        capturedAtSource: prepared.capturedAtSource,
+        location: boardLocation,
+        summary: boardSummary,
+      });
+      await uploadEvidence({
+        caseId: uploadTarget.id,
+        originalFile: prepared.originalFile,
+        watermarkedFile,
+        phase: uploadPhase,
+        caption: boardSummary || undefined,
+        boardLocation,
+        boardSummary,
+      });
       setToast(`已上傳照片至 #${uploadTarget.case_no}（${uploadPhase}）`);
       setUploadTarget(null);
       setUploadFile(null);

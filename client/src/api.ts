@@ -55,8 +55,10 @@ export const getRole = (): UserRole | null => {
   return "engineer";
 };
 export const isExternalUser = () => localStorage.getItem("eng_external") === "1";
+export const getProjectName = () => localStorage.getItem("eng_project_name") || "預設專案";
 export const clearAuth = () => {
   localStorage.removeItem("eng_external");
+  localStorage.removeItem("eng_project_name");
   localStorage.removeItem("eng_token");
   localStorage.removeItem("eng_actor");
   localStorage.removeItem("eng_role");
@@ -90,7 +92,7 @@ export const updateUser = (id: string, body: AccountUserInput) =>
   api<{ data: { ok: boolean } }>(`/api/users/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const login = async (actor_id: string, password: string) => {
-  const r = await api<{ data: { token: string; actor: string; role: UserRole; external: boolean; display_name: string | null } }>("/api/auth/login", {
+  const r = await api<{ data: { token: string; actor: string; role: UserRole; external: boolean; display_name: string | null; project_name?: string } }>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ actor_id, password }),
   });
@@ -99,6 +101,7 @@ export const login = async (actor_id: string, password: string) => {
   saveRole(r.data.role);
   if (r.data.display_name) localStorage.setItem("eng_display_name", r.data.display_name);
   else localStorage.removeItem("eng_display_name");
+  if (r.data.project_name) localStorage.setItem("eng_project_name", r.data.project_name);
   if (r.data.external) localStorage.setItem("eng_external", "1");
   else localStorage.removeItem("eng_external");
   if (r.data.role === "engineer") {
@@ -108,7 +111,7 @@ export const login = async (actor_id: string, password: string) => {
 };
 
 export const getMe = () =>
-  api<{ data: { actor: string; role: UserRole; external: boolean; display_name: string | null } }>("/api/auth/me");
+  api<{ data: { actor: string; role: UserRole; external: boolean; display_name: string | null; project_name?: string } }>("/api/auth/me");
 
 export const logout = async () => {
   try {
@@ -259,18 +262,50 @@ export const patchCase = (id: string, body: Record<string, unknown>) =>
 
 export async function uploadEvidence(opts: {
   caseId: string;
-  file: File;
+  file?: File;
+  originalFile?: File;
+  watermarkedFile?: File;
   phase: string;
   caption?: string;
+  boardLocation?: string;
+  boardSummary?: string;
   is_representative?: boolean;
 }) {
   const fd = new FormData();
-  fd.append("file", opts.file);
+  if (opts.originalFile) fd.append("original_file", opts.originalFile);
+  if (opts.watermarkedFile) fd.append("watermarked_file", opts.watermarkedFile);
+  if (opts.file) fd.append("file", opts.file);
+  else if (!opts.originalFile && opts.watermarkedFile) fd.append("file", opts.watermarkedFile);
   fd.append("case_id", opts.caseId);
   fd.append("phase", opts.phase);
   if (opts.caption) fd.append("caption", opts.caption);
+  if (opts.boardLocation !== undefined) fd.append("board_location", opts.boardLocation);
+  if (opts.boardSummary !== undefined) fd.append("board_summary", opts.boardSummary);
   if (opts.is_representative) fd.append("is_representative", "1");
   return api<{ data: Record<string, unknown> }>("/api/evidence/upload", { method: "POST", body: fd });
+}
+
+export async function fetchEvidenceOriginalBlob(evidenceId: string): Promise<Blob> {
+  const token = localStorage.getItem("eng_token");
+  const res = await fetch(`/api/evidence/${encodeURIComponent(evidenceId)}/file?variant=original`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) throw new Error("無法讀取原始照片");
+  return res.blob();
+}
+
+export async function updateEvidenceWhiteboard(
+  evidenceId: string,
+  opts: { watermarkedFile: File; location: string; summary: string },
+) {
+  const fd = new FormData();
+  fd.append("watermarked_file", opts.watermarkedFile);
+  fd.append("location", opts.location);
+  fd.append("summary", opts.summary);
+  return api<{ data: Record<string, unknown> }>(
+    `/api/evidence/${encodeURIComponent(evidenceId)}/whiteboard`,
+    { method: "PUT", body: fd },
+  );
 }
 
 export const updateEvidenceLink = (

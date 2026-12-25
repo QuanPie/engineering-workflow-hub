@@ -7,6 +7,8 @@ export interface PhotoAnnotationData {
   includeMetaOverlay: boolean;
   capturedAt?: string;
   locationCode?: string;
+  boardLocation?: string;
+  boardSummary?: string;
 }
 
 export type ToolMode = "select" | "rect" | "circle" | "arrow" | "text";

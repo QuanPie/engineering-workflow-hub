@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { uploadEvidence } from "../api";
+import { getActor, getProjectName, uploadEvidence } from "../api";
 import { useElapsedTimer } from "../hooks/useElapsedTimer";
+import { useI18n } from "../i18n";
 import {
   compressImageForDraft,
   isLikelyNetworkError,
   saveOfflineDraft,
 } from "../lib/offlineDrafts";
+import { formatTaipeiDateTime } from "../utils/exif";
+import { compositeWhiteboardPhoto, prepareOriginalPhoto } from "../utils/whiteboardCompositor";
 import { Dialog } from "./Dialog";
 import { PhotoAnnotator, type PhotoAnnotationData } from "./PhotoAnnotator";
 import { StitchSelect } from "./StitchSelect";
+import { WhiteboardMetadataFields } from "./WhiteboardMetadataFields";
 
 export type PhotoPhase = "before" | "during" | "after";
 
@@ -33,17 +37,23 @@ export function PhotoUploadModal({
   onUploaded,
   onError,
 }: PhotoUploadModalProps) {
+  const { t } = useI18n();
   const [phase, setPhase] = useState<PhotoPhase>(defaultPhase);
   const [file, setFile] = useState<File | null>(null);
+  const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [annotation, setAnnotation] = useState<PhotoAnnotationData | undefined>(undefined);
   const [annotating, setAnnotating] = useState(false);
   const [caption, setCaption] = useState("");
+  const [boardLocation, setBoardLocation] = useState(locationCode ?? "");
+  const [capturedAt, setCapturedAt] = useState(() => formatTaipeiDateTime());
+  const [capturedAtSource, setCapturedAtSource] = useState<"exif" | "upload">("upload");
   const [busy, setBusy] = useState(false);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
   const uploadElapsed = useElapsedTimer(busy);
+  const cameraRef = useRef<HTMLInputElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -60,8 +70,20 @@ export function PhotoUploadModal({
   useEffect(() => {
     if (open) {
       setPhase(defaultPhase);
+      setBoardLocation(locationCode ?? "");
     }
-  }, [open, defaultPhase]);
+  }, [open, defaultPhase, locationCode]);
+
+  const handleSelectFile = async (f: File | null) => {
+    if (!f) return;
+    const prepared = await prepareOriginalPhoto(f);
+    setOriginalFile(prepared.originalFile);
+    setFile(prepared.originalFile);
+    setPreviewUrl(prepared.previewUrl);
+    setCapturedAt(prepared.capturedAt);
+    setCapturedAtSource(prepared.capturedAtSource);
+    setAnnotation(undefined);
+  };
 
   const savePhotoDraft = async () => {
     if (!file) return;
@@ -101,13 +123,30 @@ export function PhotoUploadModal({
     }
     setBusy(true);
     try {
+      const baseOrig = originalFile ?? file;
+      const source = annotation?.annotatedDataUrl ?? baseOrig;
+      const shouldComposite = annotation?.includeMetaOverlay !== false;
+      const { watermarkedFile } = shouldComposite
+        ? await compositeWhiteboardPhoto(source, {
+            projectName: getProjectName(),
+            reporter: getActor() ?? "system",
+            capturedAt,
+            capturedAtSource,
+            location: boardLocation.trim(),
+            summary: caption.trim(),
+          })
+        : { watermarkedFile: file };
       await uploadEvidence({
         caseId,
-        file,
+        originalFile: baseOrig,
+        watermarkedFile,
         phase,
         caption: caption.trim() || undefined,
+        boardLocation: boardLocation.trim(),
+        boardSummary: caption.trim(),
       });
       setFile(null);
+      setOriginalFile(null);
       setPreviewUrl(null);
       setAnnotation(undefined);
       setCaption("");
@@ -150,18 +189,18 @@ export function PhotoUploadModal({
             </div>
             <div>
               <label className="block text-xs font-semibold text-ink mb-1">選擇圖片 *</label>
-              <input
-                ref={inputRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) => {
-                  const f = e.target.files?.[0] ?? null;
-                  setFile(f);
-                  setAnnotation(undefined);
-                  setPreviewUrl(f ? URL.createObjectURL(f) : null);
-                }}
-                className="w-full text-base md:text-xs text-ink-muted"
-              />
+              <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void handleSelectFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+              <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void handleSelectFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => cameraRef.current?.click()} className="min-h-[48px] rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+                  <span className="material-symbols-outlined !text-[18px]">photo_camera</span>
+                  <span>{t("photo.takeCamera")}</span>
+                </button>
+                <button type="button" onClick={() => inputRef.current?.click()} className="min-h-[48px] rounded-xl border border-primary/40 bg-primary-light text-primary text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+                  <span className="material-symbols-outlined !text-[18px]">photo_library</span>
+                  <span>{t("photo.pickGallery")}</span>
+                </button>
+              </div>
             </div>
             {previewUrl && (
               <div className="flex items-center gap-3 p-2.5 rounded-lg bg-surface-muted/70 border border-border">
@@ -188,16 +227,19 @@ export function PhotoUploadModal({
                 </button>
               </div>
             )}
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">照片說明（選填）</label>
-              <input
-                type="text"
-                value={caption}
-                onChange={(e) => setCaption(e.target.value)}
-                placeholder="例如：填縫完工近照"
-                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
+            {file && (
+              <WhiteboardMetadataFields
+                compact
+                projectName={getProjectName()}
+                reporter={getActor() ?? "—"}
+                capturedAt={capturedAt}
+                capturedAtSource={capturedAtSource}
+                location={boardLocation}
+                onLocationChange={setBoardLocation}
+                summary={caption}
+                onSummaryChange={setCaption}
               />
-            </div>
+            )}
           </div>
           {!isOnline && (
             <p role="status" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">

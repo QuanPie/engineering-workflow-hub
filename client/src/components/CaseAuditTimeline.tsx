@@ -80,6 +80,10 @@ function formatAuditActionLabel(
       return `變更負責工程師：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
     case "contractor_change":
       return `變更承攬廠商：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
+    case "contractor_user_change":
+      return `變更承攬商帳號：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
+    case "evidence_whiteboard_edit":
+      return "更新照片電子小白板";
     case "visibility_change":
       return `可見範圍變更：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
     case "location_attach":

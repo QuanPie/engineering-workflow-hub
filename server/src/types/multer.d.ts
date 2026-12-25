@@ -48,6 +48,7 @@ declare module "multer" {
   interface Multer {
     single(fieldName: string): RequestHandler;
     array(fieldName: string, maxCount?: number): RequestHandler;
+    fields(fields: ReadonlyArray<{ name: string; maxCount?: number }>): RequestHandler;
   }
 
   function multer(options?: Options): Multer;

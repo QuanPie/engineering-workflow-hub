@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { attachCaseLocation, createCase, getRole, listLocations, uploadEvidence } from "../api";
+import { useEffect, useMemo, useState } from "react";
+import { attachCaseLocation, createCase, getActor, getProjectName, getRole, listLocations, uploadEvidence } from "../api";
 import type { LocationItem } from "../types";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { PhotoAnnotator, type PhotoAnnotationData } from "../components/PhotoAnnotator";
+import { PhotoAnnotator } from "../components/PhotoAnnotator";
 import { QuickReportLocationSection } from "../components/QuickReportLocationSection";
+import { QuickReportPhotosSection, type QuickReportPhotoItem } from "../components/QuickReportPhotosSection";
 import { StitchSelect } from "../components/StitchSelect";
 import { useI18n } from "../i18n";
 import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
@@ -15,23 +16,16 @@ import {
   type OfflinePhotoPhase,
 } from "../lib/offlineDrafts";
 import { saveRecentLocationId } from "../utils/locationHelpers";
+import { compositeWhiteboardPhoto, prepareOriginalPhoto } from "../utils/whiteboardCompositor";
 
 const SYMPTOMS = ["漏水", "功能異常", "破損", "收尾整理不良", "未施作／遺漏", "其他"];
 const TRADES = ["水", "配電", "電通訊", "空調", "消防", "土水", "裝修", "清潔", "設備", "其他"];
 const URGENCY_OPTIONS = ["一般", "緊急", "立即停工"];
 
-interface PhotoItem {
-  file: File;
-  previewUrl: string;
-  phase: string;
-  annotationData?: PhotoAnnotationData;
-}
-
 export default function QuickReport() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [existingLocations, setExistingLocations] = useState<LocationItem[]>([]);
   const [locationsLoading, setLocationsLoading] = useState(true);
   const [locationsError, setLocationsError] = useState<string | null>(null);
@@ -40,7 +34,8 @@ export default function QuickReport() {
   const [locationQuery, setLocationQuery] = useState("");
   const [locationDetailNote, setLocationDetailNote] = useState("");
   const [unknownLocationDesc, setUnknownLocationDesc] = useState("");
-  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [photos, setPhotos] = useState<QuickReportPhotoItem[]>([]);
+  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [description, setDescription] = useState("");
   const [reporterParty, setReporterParty] = useState("乙方");
@@ -118,17 +113,36 @@ export default function QuickReport() {
     [existingLocations, selectedLocationId]
   );
 
-  const onPickFiles = (files: FileList | null) => {
-    if (!files) return;
-    const next = [...photos];
-    for (const f of Array.from(files)) {
-      next.push({
-        file: f,
-        previewUrl: URL.createObjectURL(f),
-        phase: "before",
-      });
+  const defaultBoardLocation = useMemo(() => {
+    if (locationMode === "select" && selectedLocation) {
+      return [selectedLocation.drawing_code, selectedLocation.name].filter(Boolean).join(" ") +
+        (locationDetailNote.trim() ? ` ${locationDetailNote.trim()}` : "");
     }
-    setPhotos(next);
+    return unknownLocationDesc.trim();
+  }, [locationMode, selectedLocation, locationDetailNote, unknownLocationDesc]);
+
+  const onPickFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const prepared = await Promise.all(
+      Array.from(files).map(async (f) => {
+        const res = await prepareOriginalPhoto(f);
+        return {
+          file: res.originalFile,
+          originalFile: res.originalFile,
+          previewUrl: res.previewUrl,
+          phase: "before",
+          capturedAt: res.capturedAt,
+          capturedAtSource: res.capturedAtSource,
+          boardLocation: "",
+          boardSummary: "",
+        } satisfies QuickReportPhotoItem;
+      }),
+    );
+    setPhotos((prev) => {
+      const next = [...prev, ...prepared];
+      setActivePhotoIdx(next.length - 1);
+      return next;
+    });
   };
 
   const isGuest = !getRole();
@@ -239,11 +253,33 @@ export default function QuickReport() {
         await attachCaseLocation(caseId, { location_id: selectedLocationId, is_primary: true });
       }
 
+      const projectName = getProjectName();
+      const reporter = getActor() ?? "system";
       for (const p of photos) {
+        const boardLocation = (p.boardLocation || p.annotationData?.boardLocation || defaultBoardLocation).trim();
+        const boardSummary = (p.boardSummary || p.annotationData?.boardSummary || description).trim();
+        const shouldComposite = p.annotationData?.includeMetaOverlay !== false;
+        const source = p.annotationData?.annotatedDataUrl ?? p.originalFile;
+        const watermarkedFile = shouldComposite
+          ? (
+              await compositeWhiteboardPhoto(source, {
+                projectName,
+                reporter,
+                capturedAt: p.capturedAt,
+                capturedAtSource: p.capturedAtSource,
+                location: boardLocation,
+                summary: boardSummary,
+              })
+            ).watermarkedFile
+          : p.originalFile;
         await uploadEvidence({
           caseId,
-          file: p.file,
+          originalFile: p.originalFile,
+          watermarkedFile,
           phase: p.phase,
+          caption: boardSummary || undefined,
+          boardLocation,
+          boardSummary,
         });
       }
 
@@ -288,64 +324,27 @@ export default function QuickReport() {
         </div>
       )}
 
-      {/* 1. 照片區（必填，合併拍照與相簿 + 非破壞性標註） */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <label className="block text-sm font-semibold text-[#121C2A]">
-            現場照片 <span className="text-[#BA1A1A]">*</span>
-          </label>
-          <span className="text-xs text-[#424750]">
-            {photos.length > 0 ? `已附 ${photos.length} 張` : "至少需上傳 1 張"}
-          </span>
-        </div>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="hidden"
-          onChange={(e) => onPickFiles(e.target.files)}
-        />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="w-full min-h-[52px] rounded-xl border border-[#1E4F8A]/40 bg-[#EFF4FF] hover:bg-[#D5E3FF] text-[#1E4F8A] font-semibold text-base flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition"
-        >
-          <span>📷</span>
-          <span>{t("report.pickPhoto")}</span>
-        </button>
-
-        {photos.length > 0 && (
-          <div className="grid grid-cols-3 gap-2.5">
-            {photos.map((p, idx) => (
-              <div
-                key={idx}
-                className="relative rounded-lg overflow-hidden border border-[#C3C6D1] bg-white"
-              >
-                <img
-                  src={p.previewUrl}
-                  alt={`現場照片 ${idx + 1}`}
-                  className="w-full h-24 object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="p-1.5 flex items-center justify-between gap-1 bg-white">
-                  <span className="text-xs font-medium text-[#424750]">
-                    {p.annotationData?.annotations.length ? "已標註" : "改善前"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setEditingIdx(idx)}
-                    className="text-xs font-semibold text-[#1E4F8A] px-1.5 py-0.5 rounded border border-[#1E4F8A]/40 bg-[#EFF4FF] hover:bg-[#D5E3FF]"
-                  >
-                    標註
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <QuickReportPhotosSection
+        photos={photos}
+        activePhotoIdx={activePhotoIdx}
+        defaultLocation={defaultBoardLocation}
+        defaultSummary={description}
+        onSelectActivePhoto={setActivePhotoIdx}
+        onPickFiles={(fl) => void onPickFiles(fl)}
+        onEditPhoto={setEditingIdx}
+        onRemovePhoto={(idx) => {
+          setPhotos((prev) => {
+            const target = prev[idx];
+            if (target?.previewUrl.startsWith("blob:")) URL.revokeObjectURL(target.previewUrl);
+            const next = prev.filter((_, i) => i !== idx);
+            setActivePhotoIdx((cur) => Math.min(cur, Math.max(0, next.length - 1)));
+            return next;
+          });
+        }}
+        onUpdatePhotoMeta={(idx, patch) => {
+          setPhotos((prev) => prev.map((item, i) => (i === idx ? { ...item, ...patch } : item)));
+        }}
+      />
 
       {/* 2. 位置（名稱／編號雙向搜尋 + 樓層分區篩選 + 不知道編號可先填描述） */}
       <QuickReportLocationSection
@@ -515,8 +514,15 @@ export default function QuickReport() {
           onSave={(data) => {
             setPhotos((prev) =>
               prev.map((item, i) =>
-                i === editingIdx ? { ...item, annotationData: data } : item
-              )
+                i === editingIdx
+                  ? {
+                      ...item,
+                      annotationData: data,
+                      boardLocation: data.boardLocation ?? item.boardLocation,
+                      boardSummary: data.boardSummary ?? item.boardSummary,
+                    }
+                  : item,
+              ),
             );
             setEditingIdx(null);
           }}

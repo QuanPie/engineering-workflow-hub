@@ -64,15 +64,29 @@ export interface TimelineItem {
   meta?: Record<string, unknown>;
 }
 
+export interface BoardMetadata {
+  projectName: string;
+  location: string;
+  reporter: string;
+  capturedAt: string;
+  capturedAtSource: "exif" | "upload";
+  summary: string;
+}
+
 export interface EvidenceItem {
   id: string;
   project_id: string;
   storage_path: string;
+  original_file_path?: string | null;
+  watermarked_file_path?: string | null;
+  board_metadata_json?: string | null;
+  board_metadata?: BoardMetadata | null;
   file_hash: string | null;
   taken_at: string | null;
   time_source: string;
   uploaded_at: string;
   uploaded_by: string | null;
+  updated_at?: string;
   voided: number;
   void_reason: string | null;
   phase: "before" | "during" | "after" | "other";

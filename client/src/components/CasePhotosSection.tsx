@@ -1,28 +1,37 @@
+import { useState } from "react";
+import { useI18n } from "../i18n";
 import type { EvidenceItem } from "../types";
 import { EvidenceImage } from "./EvidenceImage";
+import { PhotoWhiteboardModal } from "./PhotoWhiteboardModal";
 import { EntityCard } from "./entity/EntityCard";
 
 interface CasePhotosSectionProps {
   activeEvidences: EvidenceItem[];
   phaseLabel: Record<string, string>;
+  defaultLocation?: string;
   canEditInfo: boolean;
   canUploadPhoto: boolean;
   onOpenUpload: () => void;
   onSelectLightbox: (ev: EvidenceItem) => void;
   onToggleRepresentative: (ev: EvidenceItem) => Promise<void> | void;
   onRequestPhotoAction: (ev: EvidenceItem) => void;
+  onWhiteboardUpdated?: () => void;
 }
 
 export function CasePhotosSection({
   activeEvidences,
   phaseLabel,
+  defaultLocation = "",
   canEditInfo,
   canUploadPhoto,
   onOpenUpload,
   onSelectLightbox,
   onToggleRepresentative,
   onRequestPhotoAction,
+  onWhiteboardUpdated,
 }: CasePhotosSectionProps) {
+  const { t } = useI18n();
+  const [whiteboardTarget, setWhiteboardTarget] = useState<EvidenceItem | null>(null);
   return (
     <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-4">
       <div className="flex items-center justify-between gap-2">
@@ -64,6 +73,7 @@ export function CasePhotosSection({
                       mediaSlot={
                         <EvidenceImage
                           evidenceId={ev.id}
+                          cacheKey={ev.file_hash}
                           alt={ev.caption ?? ph}
                           onClick={() => onSelectLightbox(ev)}
                           className="w-full h-32 object-cover rounded-lg cursor-zoom-in hover:opacity-95 transition-opacity"
@@ -85,6 +95,17 @@ export function CasePhotosSection({
                             ) : ev.is_representative ? (
                               <span className="text-warning font-bold" title="代表照片">★</span>
                             ) : null}
+                            {canUploadPhoto && (
+                              <button
+                                type="button"
+                                title={t("whiteboard.title")}
+                                onClick={() => setWhiteboardTarget(ev)}
+                                className="text-primary hover:text-primary-hover px-1 py-0.5 rounded inline-flex items-center gap-0.5 transition-colors"
+                              >
+                                <span className="material-symbols-outlined text-[15px]">edit_note</span>
+                                <span className="text-[11px]">{t("whiteboard.editBtn")}</span>
+                              </button>
+                            )}
                             {canUploadPhoto && (
                               <button
                                 type="button"
@@ -124,6 +145,13 @@ export function CasePhotosSection({
           目前狀態已鎖定照片異動（僅「處理中／退回重派」可上傳或移除照片）。
         </div>
       )}
+
+      <PhotoWhiteboardModal
+        evidence={whiteboardTarget}
+        defaultLocation={defaultLocation}
+        onClose={() => setWhiteboardTarget(null)}
+        onSaved={() => onWhiteboardUpdated?.()}
+      />
     </div>
   );
 }

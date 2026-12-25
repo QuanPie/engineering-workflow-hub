@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { useI18n } from "../i18n";
 import type { Case } from "../types";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
@@ -36,6 +38,9 @@ export function MyTaskModals({
   uploadTarget, setUploadTarget, uploadPhase, setUploadPhase, uploadFile, setUploadFile,
   uploadCaption, setUploadCaption, submitPhoto, busy,
 }: MyTaskModalsProps) {
+  const { t } = useI18n();
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
   return (
     <>
       <Dialog
@@ -127,8 +132,20 @@ export function MyTaskModals({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#424750] mb-1">選擇圖片</label>
-              <input type="file" accept="image/*" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} className="w-full text-base md:text-sm" />
+              <label className="block text-xs font-medium text-ink-muted mb-1">選擇圖片</label>
+              <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { setUploadFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+              <input ref={galleryInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { setUploadFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => cameraInputRef.current?.click()} className="min-h-[48px] rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+                  <span className="material-symbols-outlined !text-[18px]">photo_camera</span>
+                  <span>{t("photo.takeCamera")}</span>
+                </button>
+                <button type="button" onClick={() => galleryInputRef.current?.click()} className="min-h-[48px] rounded-xl border border-primary/40 bg-primary-light text-primary text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+                  <span className="material-symbols-outlined !text-[18px]">photo_library</span>
+                  <span>{t("photo.pickGallery")}</span>
+                </button>
+              </div>
+              {uploadFile && <div className="text-xs text-ink-muted mt-1.5 truncate">{uploadFile.name}</div>}
             </div>
             <div>
               <label className="block text-xs font-medium text-[#424750] mb-1">說明（選填）</label>

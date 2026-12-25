@@ -18,6 +18,7 @@ import {
   buildCaseVisibilityWhere,
   canViewInternalNotes,
 } from "./accessPolicy.js";
+import { parseBoardMetadataJson } from "./evidenceService.js";
 
 const STATUS_LABEL_SET: Record<string, string> = {
   new: "新案件",
@@ -154,6 +155,9 @@ export interface EvidenceRow {
   taken_at: string | null;
   uploaded_at: string | null;
   created_at: string;
+  original_file_path?: string | null;
+  watermarked_file_path?: string | null;
+  board_metadata_json?: string | null;
 }
 
 export interface TimelineItem {
@@ -439,7 +443,10 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
     blockers,
     decisions,
     history,
-    evidences,
+    evidences: evidences.map((e) => ({
+      ...e,
+      board_metadata: parseBoardMetadataJson(e.board_metadata_json),
+    })),
     related,
     audit_logs,
     timeline,
@@ -480,6 +487,7 @@ export function exportCase(id: string, viewer: ActorInfo | null) {
       file_url: `/api/evidence/${encodeURIComponent(e.id)}/file`,
       file_hash: e.file_hash,
       taken_at: e.taken_at,
+      board_metadata: parseBoardMetadataJson(e.board_metadata_json),
     }));
 
   const audit_logs = canViewInternalNotes(viewer)

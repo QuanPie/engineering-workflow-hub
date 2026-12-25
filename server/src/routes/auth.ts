@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { issueToken, revokeToken, actorFromRequest, requireActor, tokenFromRequest } from "../auth.js";
 import { rateLimit } from "../security.js";
+import { resolveProjectName } from "../services/evidenceService.js";
 import { effectiveRole, findUserByLogin, isExternalEngineer, verifyPasswordAsync } from "../services/userService.js";
 
 export const router = Router();
@@ -21,6 +22,7 @@ router.post("/login", rateLimit(Number(process.env.LOGIN_RATE_LIMIT ?? 10), 15 *
         role: effectiveRole(user),
         external: isExternalEngineer(user),
         display_name: user.display_name,
+        project_name: resolveProjectName(),
       },
     });
   } catch (err) {
@@ -36,7 +38,7 @@ router.post("/logout", requireActor, (req, res) => {
 router.get("/me", (req, res) => {
   const info = actorFromRequest(req);
   if (!info) return res.status(401).json({ error: "unauthorized", message: "未登入" });
-  res.json({ data: info });
+  res.json({ data: { ...info, project_name: resolveProjectName() } });
 });
 
 export default router;

@@ -1,8 +1,11 @@
 import { useEffect, useState, type ImgHTMLAttributes } from "react";
 
-type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & { evidenceId: string };
+type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
+  evidenceId: string;
+  cacheKey?: string | null;
+};
 
-export function EvidenceImage({ evidenceId, alt, ...props }: Props) {
+export function EvidenceImage({ evidenceId, cacheKey, alt, ...props }: Props) {
   const [src, setSrc] = useState("");
   useEffect(() => {
     let objectUrl = "";
@@ -25,7 +28,7 @@ export function EvidenceImage({ evidenceId, alt, ...props }: Props) {
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [evidenceId]);
+  }, [evidenceId, cacheKey]);
 
   if (!src) return <div className={props.className} aria-label={alt} />;
   return <img {...props} src={src} alt={alt} />;
