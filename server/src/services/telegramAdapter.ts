@@ -220,8 +220,8 @@ export async function pollTelegramOnce(
     }
     const events = adapter.parseIncoming(data.result);
     if (events.length > 0) await onEvents(events);
-  } catch {
-    /* ignore transient polling failures */
+  } catch (err) {
+    console.error("[telegram] polling error:", err instanceof Error ? err.message : String(err));
   }
 }
 
@@ -231,6 +231,8 @@ export function startTelegramPolling(
   intervalMs = 5000,
 ): void {
   if (pollingTimer || !adapter.isConfigured() || process.env.NODE_ENV === "test") return;
+  console.log("[telegram] long polling started");
+  void pollTelegramOnce(adapter, onEvents);
   pollingTimer = setInterval(() => {
     void pollTelegramOnce(adapter, onEvents);
   }, intervalMs);

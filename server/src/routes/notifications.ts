@@ -147,11 +147,15 @@ router.post("/digest", requireActor, async (req, res, next) => {
   }
 });
 
-// POST /api/notifications/bind-code — 產生 6 位數一次性 Bot 綁定碼（10 分鐘有效）
-router.post("/bind-code", requireActor, (req, res) => {
-  const info = req.actorInfo ?? actorFromRequest(req)!;
-  const data = issueChannelBindCode(info.actor);
-  res.status(201).json({ data });
+// POST /api/notifications/bind-code — 產生 6 位數一次性 Bot 綁定碼（10 分鐘有效，30 秒冷卻）
+router.post("/bind-code", requireActor, (req, res, next) => {
+  try {
+    const info = req.actorInfo ?? actorFromRequest(req)!;
+    const data = issueChannelBindCode(info.actor);
+    res.status(201).json({ data });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // GET /api/notifications/group-bindings

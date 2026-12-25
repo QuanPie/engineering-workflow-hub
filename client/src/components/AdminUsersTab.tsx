@@ -136,9 +136,19 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                   </td>
                   <td className="px-4 py-3 text-[#424750]">{u.org}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${u.active ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-neutral-100 text-neutral-600 border border-neutral-300"}`}>
-                      {u.active ? "✓ 啟用中" : "✕ 已停用"}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${u.active ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-neutral-100 text-neutral-600 border border-neutral-300"}`}>
+                        {u.active ? "✓ 啟用中" : "✕ 已停用"}
+                      </span>
+                      {u.boundChannels.map((ch) => (
+                        <span
+                          key={ch}
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium bg-primary-light text-primary border border-primary/20 whitespace-nowrap"
+                        >
+                          {ch === "telegram" ? "Telegram" : ch === "line" ? "LINE" : ch}
+                        </span>
+                      ))}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">

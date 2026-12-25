@@ -37,7 +37,32 @@ function addDaysToTaipeiDate(baseDate: string, days: number): string {
   return taipeiToday(dt);
 }
 
-export function issueChannelBindCode(userId: string): { code: string; expires_at: string } {
+export const BIND_CODE_COOLDOWN_SEC = 30;
+
+export function issueChannelBindCode(userId: string): {
+  code: string;
+  expires_at: string;
+  cooldown_sec: number;
+} {
+  const latest = db
+    .prepare(
+      "SELECT created_at FROM channel_bind_codes WHERE user_id = ? ORDER BY created_at DESC LIMIT 1",
+    )
+    .get(userId) as { created_at: string } | undefined;
+  if (latest?.created_at) {
+    const latestMs = Date.parse(`${latest.created_at.replace(" ", "T")}Z`);
+    const elapsedSec = Math.floor((Date.now() - latestMs) / 1000);
+    if (Number.isFinite(elapsedSec) && elapsedSec >= 0 && elapsedSec < BIND_CODE_COOLDOWN_SEC) {
+      const remaining = BIND_CODE_COOLDOWN_SEC - elapsedSec;
+      throw new AppError(
+        429,
+        "bind_code_cooldown",
+        `請稍候 ${remaining} 秒後再重新產生綁定碼`,
+        { retry_after_sec: remaining },
+      );
+    }
+  }
+
   const now = ts();
   const expiresAt = formatOffsetTs(BIND_CODE_TTL_MS);
   const code = String(randomInt(100000, 1000000));
@@ -51,7 +76,7 @@ export function issueChannelBindCode(userId: string): { code: string; expires_at
     ).run(code, userId, expiresAt, now);
   });
 
-  return { code, expires_at: expiresAt };
+  return { code, expires_at: expiresAt, cooldown_sec: BIND_CODE_COOLDOWN_SEC };
 }
 
 export function consumeChannelBindCode(
@@ -92,6 +117,7 @@ export function consumeChannelBindCode(
     ).run(row.user_id, platform, externalId, lineId, now, now);
 
     audit(row.user_id, "user_channel", row.user_id, "channel_bind", null, platform, externalId);
+    recordNotification(row.user_id, "channel_bound", platform, "inapp");
     return { userId: row.user_id };
   });
 }

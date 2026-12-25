@@ -21,6 +21,15 @@ test("bot: bind-code API generates 6-digit code and LINE webhook enforces HMAC-S
     assert.match(code, /^\d{6}$/);
     assert.ok(expires_at);
 
+    const rapidRes = await request("/api/notifications/bind-code", {
+      method: "POST",
+      headers: auth(eng1),
+    });
+    assert.equal(rapidRes.status, 429);
+    const rapidBody = await rapidRes.json();
+    assert.equal(rapidBody.error, "bind_code_cooldown");
+    assert.ok((rapidBody.details?.retry_after_sec ?? 0) > 0);
+
     // Confirm stored in DB unconsumed
     const row = db.prepare("SELECT user_id, consumed_at FROM channel_bind_codes WHERE code = ?").get(code);
     assert.equal(row.user_id, "eng_1");
@@ -254,6 +263,29 @@ test("bot event engine: bind, instant push with inapp-only fallback, digest, rep
       const digestRes = await runDailyDigestForActor({ actor: 'eng_1', role: 'engineer', external: false, display_name: '王大明' });
       assert.ok(digestRes.overdue_count >= 1);
       assert.equal(digestRes.pushed, true);
+
+      // 10. Spaced 6-digit bind code works & unbound /start replies with instructions
+      const pmCode = issueChannelBindCode('pm');
+      const spacedCode = pmCode.code.slice(0, 3) + ' ' + pmCode.code.slice(3);
+      sentTg.length = 0;
+      await processIncomingBotEvents(tg.parseIncoming([
+        { update_id: 90, message: { message_id: 90, chat: { id: 777001, type: 'private' }, from: { id: 777001 }, text: '/start' } },
+      ]));
+      assert.ok(sentTg.some((r) => r.url.endsWith('/sendMessage') && r.body.text.includes('6 位數綁定碼')));
+      await processIncomingBotEvents(tg.parseIncoming([
+        { update_id: 91, message: { message_id: 91, chat: { id: 777001, type: 'private' }, from: { id: 777001 }, text: spacedCode } },
+      ]));
+      const pmBound = db.prepare("SELECT address FROM user_channels WHERE user_id = 'pm' AND channel = 'telegram'").get();
+      assert.equal(pmBound?.address, '777001');
+      const pmBindNotif = db.prepare("SELECT event_type, target_id, channel FROM notifications WHERE user_id = 'pm' AND event_type = 'channel_bound'").get();
+      assert.deepEqual({ ...pmBindNotif }, { event_type: 'channel_bound', target_id: 'telegram', channel: 'inapp' });
+      assert.ok(sentTg.some((r) => r.url.endsWith('/sendMessage') && r.body.text.includes('帳號綁定完成')));
+
+      sentTg.length = 0;
+      await processIncomingBotEvents(tg.parseIncoming([
+        { update_id: 92, message: { message_id: 92, chat: { id: 777001, type: 'private' }, from: { id: 777001 }, text: '/start' } },
+      ]));
+      assert.ok(sentTg.some((r) => r.url.endsWith('/sendMessage') && r.body.text.includes('已完成綁定') && r.body.text.includes('支援操作')));
 
       console.log('BOT_ENGINE_OK');
     `;

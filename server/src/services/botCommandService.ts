@@ -168,8 +168,8 @@ function parseActionParams(raw: string): Record<string, string> {
 }
 
 function parseBindCommand(text: string): string | null {
-  const m = text.trim().match(/^(?:\/bind\s+)?(\d{6})$/i);
-  return m ? m[1] : null;
+  const cleaned = text.trim().replace(/^\/bind\s+/i, "").replace(/\s+/g, "");
+  return /^\d{6}$/.test(cleaned) ? cleaned : null;
 }
 
 function parseDraftReportCommand(text: string): string | null {
@@ -263,16 +263,65 @@ async function handleActionEvent(adapter: ChannelAdapter, event: NormalizedIncom
   }
 }
 
+function buildStartHelpMessage(actorInfo: ActorInfo | null): string {
+  if (!actorInfo) {
+    return [
+      "歡迎使用工程專案通知機器人！",
+      "",
+      "請依以下步驟完成帳號綁定：",
+      "1. 登入系統 → 點右上角「個人資料」→ 找到「Bot 通知綁定」",
+      "2. 點擊「產生 6 位數綁定碼」並複製",
+      "3. 直接將 6 位數綁定碼傳送至此聊天室（10 分鐘內有效）",
+      "",
+      "隨時可輸入 /start 或 /help 查看操作說明。",
+    ].join("\n");
+  }
+  const label = actorInfo.display_name || actorInfo.actor;
+  return [
+    `您好 ${label}，您的帳號已完成綁定！`,
+    "",
+    "支援操作：",
+    "• 自動接收新派工、退回補件與每日逾期彙整通知",
+    "• 直接回覆通知卡片（文字或照片）→ 新增案件公開進度 / 附件",
+    "• 點擊通知卡片按鈕 → 快速登記卡關或回報完工",
+    "• 群組輸入 @Bot /報修 <內容> → 建立報修草稿案件",
+    "",
+    "如需重新綁定，請於系統重新產生 6 位數綁定碼並傳送至此。",
+  ].join("\n");
+}
+
+function buildBindSuccessMessage(userId: string): string {
+  const actor = findActorById(userId);
+  const label = actor?.display_name || userId;
+  return [
+    `帳號綁定完成！（${label}）`,
+    "",
+    "即日起您將可於此接收案件通知並直接互動：",
+    "• 新派工、退回補件與每日逾期彙整推播",
+    "• 回覆通知卡片文字或照片 → 寫入公開進度 / 附件",
+    "• 點擊卡片快速按鈕 → 登記卡關或回報完工",
+    "",
+    "輸入 /start 或 /help 可隨時查看操作提示。",
+  ].join("\n");
+}
+
 async function handleMessageEvent(adapter: ChannelAdapter, event: NormalizedIncomingEvent): Promise<void> {
   const text = (event.text ?? "").trim();
 
-  // 1. DM account binding via 6-digit one-time code
+  // 1. DM /start or /help usage instructions (works for both unbound and bound users)
+  if (!event.isGroup && /^\/(?:start|help)\b/i.test(text)) {
+    const existing = findBoundActor(event.platform, event.senderExternalId);
+    await replyText(adapter, event, buildStartHelpMessage(existing));
+    return;
+  }
+
+  // 2. DM account binding via 6-digit one-time code
   if (!event.isGroup && text) {
     const code = parseBindCommand(text);
     if (code) {
       try {
         const { userId } = consumeChannelBindCode(code, event.platform, event.senderExternalId);
-        await replyText(adapter, event, `帳號綁定成功（${userId}），即日起可接收案件通知與快速回覆。`);
+        await replyText(adapter, event, buildBindSuccessMessage(userId));
       } catch (err) {
         const msg = err instanceof Error ? err.message : "綁定失敗";
         await replyText(adapter, event, `綁定失敗：${msg}`);
@@ -325,7 +374,16 @@ async function handleMessageEvent(adapter: ChannelAdapter, event: NormalizedInco
 
   // 3. Reply to Bot card (or pending photo follow-up) -> append public comment and/or photo
   const ctx = findContextByMessage(event.platform, event.chatId, event.replyToExternalMessageId);
-  if (!ctx) return;
+  if (!ctx) {
+    if (!event.isGroup && !actorInfo && text) {
+      await replyText(
+        adapter,
+        event,
+        "您好！請先於系統「個人資料 → Bot 通知綁定」產生 6 位數綁定碼，並直接傳送至此完成綁定。",
+      );
+    }
+    return;
+  }
 
   if (event.isGroup && binding) {
     try {

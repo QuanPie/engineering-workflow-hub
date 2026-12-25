@@ -177,9 +177,34 @@ function assertRole(role: unknown): Role {
 }
 
 export function listUsers() {
-  return db
+  const users = db
     .prepare(`SELECT id, login_id, display_name, org, role, ui_profile, status FROM users ORDER BY created_at, login_id`)
-    .all();
+    .all() as Array<{
+    id: string;
+    login_id: string;
+    display_name: string | null;
+    org: string | null;
+    role: string;
+    ui_profile: string;
+    status: string;
+  }>;
+  const boundRows = db
+    .prepare(
+      `SELECT user_id, channel FROM user_channels
+       WHERE channel IN ('telegram', 'line')
+         AND (address IS NOT NULL OR line_identity_id IS NOT NULL)`,
+    )
+    .all() as Array<{ user_id: string; channel: string }>;
+  const boundMap = new Map<string, string[]>();
+  for (const row of boundRows) {
+    const list = boundMap.get(row.user_id) ?? [];
+    if (!list.includes(row.channel)) list.push(row.channel);
+    boundMap.set(row.user_id, list);
+  }
+  return users.map((u) => ({
+    ...u,
+    bound_channels: boundMap.get(u.id) ?? [],
+  }));
 }
 
 export function listContractorUsers() {

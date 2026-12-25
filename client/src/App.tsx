@@ -5,6 +5,7 @@ import { MobileBottomNav, MobileHeader } from "./components/AppMobileNav";
 import { Sidebar } from "./components/AppSidebar";
 import { Dialog } from "./components/Dialog";
 import { ConfirmDialog } from "./components/ConfirmDialog";
+import { AlertToast } from "./components/AlertToast";
 import { ChannelBindingPanel } from "./components/ChannelBindingPanel";
 import { FeedbackModal } from "./components/FeedbackModal";
 import { OfflineDraftBanner } from "./components/OfflineDraftBanner";
@@ -64,6 +65,7 @@ export default function App() {
   const [flowOpen, setFlowOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [botToast, setBotToast] = useState<string | null>(null);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   const doLogout = async () => {
@@ -209,13 +211,26 @@ export default function App() {
             <span className="text-ink-muted">角色類型</span>
             <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary-light text-primary">{role ? t(ROLE_KEY[role]) : "未指定"}</span>
           </div>
-          <ChannelBindingPanel />
+          <ChannelBindingPanel
+            onBound={(platform) => {
+              const label = platform === "telegram" ? "Telegram" : "LINE";
+              setBotToast(`${label} — ${t("bot.boundSuccessMsg")}`);
+            }}
+          />
         </div>
         <div className="flex justify-end pt-1">
           <button type="button" onClick={() => setProfileOpen(false)} className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover">關閉</button>
         </div>
       </Dialog>
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+      <AlertToast
+        open={Boolean(botToast)}
+        title={t("bot.boundSuccessTitle")}
+        message={botToast ?? ""}
+        tone="success"
+        position="top-right"
+        onClose={() => setBotToast(null)}
+      />
       <ConfirmDialog
         open={logoutConfirmOpen}
         title="確認登出系統？"

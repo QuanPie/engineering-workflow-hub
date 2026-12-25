@@ -40,6 +40,7 @@ export interface UserRecord {
   org: string;
   active: boolean;
   uiProfile: UiProfile;
+  boundChannels: string[];
 }
 
 export const ROLE_TO_API: Record<RoleType, UserRole> = {
@@ -66,6 +67,7 @@ export const toUserRecord = (u: AccountUser): UserRecord => ({
   org: u.org ?? "未指定",
   active: u.status === "active",
   uiProfile: u.ui_profile,
+  boundChannels: u.bound_channels ?? [],
 });
 
 export const PROFILE_OPTIONS = [

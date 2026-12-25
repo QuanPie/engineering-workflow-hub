@@ -72,6 +72,7 @@ export interface AccountUser {
   role: UserRole;
   ui_profile: "default" | "restricted" | "engineer";
   status: "active" | "disabled";
+  bound_channels?: string[];
 }
 
 export interface AccountUserInput {
@@ -491,6 +492,7 @@ export interface UserChannelItem {
   address: string | null;
   digest_frequency: string;
   line_identity_id: string | null;
+  updated_at?: string;
 }
 
 export const listMyUserChannels = async () =>
@@ -498,7 +500,7 @@ export const listMyUserChannels = async () =>
 
 export const createChannelBindCode = async () =>
   (
-    await api<{ data: { code: string; expires_at: string } }>(
+    await api<{ data: { code: string; expires_at: string; cooldown_sec?: number } }>(
       "/api/notifications/bind-code",
       { method: "POST" },
     )
