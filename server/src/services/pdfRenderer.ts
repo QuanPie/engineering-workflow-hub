@@ -226,19 +226,6 @@ export function renderCaseReportHtml(data: CaseReportData): string {
       }`
     : "";
 
-  const commentsSection = data.sections.publicComments
-    ? `<h2>公開討論紀錄</h2>
-      ${
-        data.public_comments.length > 0
-          ? `<table class="list-table"><thead><tr><th>時間</th><th>留言者</th><th>內容</th></tr></thead><tbody>${data.public_comments
-              .map(
-                (cm) => `<tr><td>${escapeHtml(String(cm.created_at).slice(0, 16))}</td><td>${escapeHtml(cm.author_display_name)}</td><td>${escapeHtml(cm.body)}</td></tr>`,
-              )
-              .join("")}</tbody></table>`
-          : `<div class="meta">尚無公開討論紀錄</div>`
-      }`
-    : "";
-
   const auditSection =
     data.sections.auditLogs && data.audit_logs.length > 0
       ? `<h2>稽核紀錄</h2>
@@ -278,7 +265,6 @@ export function renderCaseReportHtml(data: CaseReportData): string {
   ${pinSection}
   ${photoSection}
   ${progressSection}
-  ${commentsSection}
   ${auditSection}
   ${signOffSection}
 </body>

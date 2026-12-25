@@ -32,6 +32,8 @@ interface CaseEditProcessingModalProps {
   onSave: () => void;
 }
 
+const SHOW_CONTRACTOR_ACCOUNT_UI = false;
+
 export function CaseEditProcessingModal({
   open,
   caseNo,
@@ -117,11 +119,11 @@ export function CaseEditProcessingModal({
               disabled={!isPM}
               options={[
                 { value: "", label: "未指派" },
-                { value: "eng_1", label: "eng_1（黃俊堅）" },
-                { value: "eng_2", label: "eng_2（黃慶文）" },
-                { value: "eng_3", label: "eng_3（張豪顯）" },
-                { value: "eng_4", label: "eng_4（林志明）" },
-                { value: "eng_5", label: "eng_5（陳冠宇）" },
+                { value: "eng_1", label: "黃俊堅" },
+                { value: "eng_2", label: "黃慶文" },
+                { value: "eng_3", label: "張豪顯" },
+                { value: "eng_4", label: "林志明" },
+                { value: "eng_5", label: "陳冠宇" },
                 ...(editEngineerId &&
                 !["eng_1", "eng_2", "eng_3", "eng_4", "eng_5"].includes(editEngineerId)
                   ? [{ value: editEngineerId, label: editEngineerId }]
@@ -166,7 +168,7 @@ export function CaseEditProcessingModal({
               className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
-          {isPM && (
+          {SHOW_CONTRACTOR_ACCOUNT_UI && isPM && (
             <div>
               <label className="block text-xs font-semibold text-ink mb-1">{t("case.contractorAccount")}</label>
               <StitchSelect

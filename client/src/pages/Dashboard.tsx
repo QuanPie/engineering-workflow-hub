@@ -659,7 +659,7 @@ export default function Dashboard() {
                     <td className="py-3 px-4 font-mono-num text-ink-muted">
                       {c.due_date ? String(c.due_date).slice(0, 10) : "-"}
                     </td>
-                    <td className="py-3 px-4 text-ink-muted">{c.responsible_engineer_id ?? "未指派"}</td>
+                    <td className="py-3 px-4 text-ink-muted">{c.responsible_engineer_name || c.responsible_engineer_id || "未指派"}</td>
                   </tr>
                 ))}
               </tbody>

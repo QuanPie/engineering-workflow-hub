@@ -38,12 +38,6 @@ test("pdf reports: reportDataBuilder strips internal data for external roles and
       "INSERT INTO case_updates (id, case_id, body, visibility, entered_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
     ).run("u_pub", "pdf-sec-1", "VISIBLE_PUBLIC_PROGRESS", "shared", "eng_1", "2026-12-01 10:00:00", "2026-12-01 10:00:00");
     db.prepare(
-      "INSERT INTO case_comments (id, case_id, author_id, visibility, body, mentions_json, created_at) VALUES (?, ?, ?, ?, ?, '[]', ?)",
-    ).run("c_int", "pdf-sec-1", "pm", "internal", "SECRET_INTERNAL_COMMENT", "2026-12-01 11:00:00");
-    db.prepare(
-      "INSERT INTO case_comments (id, case_id, author_id, visibility, body, mentions_json, created_at) VALUES (?, ?, ?, ?, ?, '[]', ?)",
-    ).run("c_pub", "pdf-sec-1", "pm", "public", "VISIBLE_PUBLIC_COMMENT", "2026-12-01 12:00:00");
-    db.prepare(
       "INSERT INTO audit_logs (id, actor_id, entity_type, entity_id, action, old_value, new_value, occurred_at, created_at) VALUES (?, 'pm', 'case', ?, 'status_change', 'processing', 'internally_closed', '2026-12-01 13:00:00', '2026-12-01 13:00:00')",
     ).run("al_pdf_1", "pdf-sec-1");
 
@@ -51,7 +45,7 @@ test("pdf reports: reportDataBuilder strips internal data for external roles and
       import { buildCaseReportData } from './src/services/reportDataBuilder.ts';
       import { renderCaseReportHtml } from './src/services/pdfRenderer.ts';
       const actor = { actor: 'contractor_1', role: 'contractor', external: false, display_name: '林承攬' };
-      const data = buildCaseReportData('pdf-sec-1', { mode: 'closure', sections: { publicComments: true, auditLogs: true } }, actor);
+      const data = buildCaseReportData('pdf-sec-1', { mode: 'closure', sections: { auditLogs: true } }, actor);
       const html = renderCaseReportHtml(data);
       console.log(JSON.stringify({ data, html }));
     `;
@@ -63,15 +57,11 @@ test("pdf reports: reportDataBuilder strips internal data for external roles and
 
     assert.equal(extData.public_progress.length, 1);
     assert.equal(extData.public_progress[0].body, "VISIBLE_PUBLIC_PROGRESS");
-    assert.equal(extData.public_comments.length, 1);
-    assert.equal(extData.public_comments[0].body, "VISIBLE_PUBLIC_COMMENT");
     assert.equal(extData.audit_logs.length, 0);
     assert.deepEqual(extData.sign_off_roles, ["提報工程師", "乙方承攬商", "內部主管", "甲方業主"]);
 
     assert.ok(!html.includes("SECRET_INTERNAL_PROGRESS"));
-    assert.ok(!html.includes("SECRET_INTERNAL_COMMENT"));
     assert.ok(html.includes("VISIBLE_PUBLIC_PROGRESS"));
-    assert.ok(html.includes("VISIBLE_PUBLIC_COMMENT"));
     assert.ok(html.includes("提報工程師"));
     assert.ok(html.includes("乙方承攬商"));
     assert.ok(html.includes("內部主管"));

@@ -106,15 +106,22 @@ function syncSignerContact(userId: string, name: string, org: string | null, rol
 }
 
 export function ensureSeedUsers() {
-  const exists = db.prepare("SELECT 1 FROM users WHERE id = ?");
+  const exists = db.prepare("SELECT display_name FROM users WHERE id = ?");
   const insert = db.prepare(
     `INSERT INTO users (id, login_id, display_name, org, role, ui_profile, status, password_hash, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
   );
+  const fillName = db.prepare("UPDATE users SET display_name = ?, updated_at = ? WHERE id = ? AND (display_name IS NULL OR TRIM(display_name) = '')");
   const now = ts();
   const defaultHash = hashPassword(resolveSeedPassword());
   for (const u of SEED_USERS) {
-    if (exists.get(u.id)) continue;
+    const existing = exists.get(u.id) as { display_name: string | null } | undefined;
+    if (existing) {
+      if (!existing.display_name || !existing.display_name.trim()) {
+        fillName.run(u.name, now, u.id);
+      }
+      continue;
+    }
     insert.run(u.id, u.id, u.name, u.org, u.role, u.ui_profile, defaultHash, now, now);
   }
   db.prepare("UPDATE users SET password_hash = ? WHERE password_hash IS NULL").run(defaultHash);

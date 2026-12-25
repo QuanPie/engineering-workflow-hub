@@ -25,6 +25,7 @@ export interface Case {
   occurred_at: string | null;
   reported_at: string | null;
   responsible_engineer_id: string | null;
+  responsible_engineer_name?: string | null;
   contractor_party_id: string | null;
   contractor_contact_id: string | null;
   contractor_user_id?: string | null;
@@ -134,28 +135,6 @@ export interface CaseUpdateItem {
   created_at: string;
 }
 
-export interface CaseCommentItem {
-  id: string;
-  case_id: string;
-  author_id: string;
-  author_display_name: string;
-  author_role: string | null;
-  visibility: "public" | "internal";
-  body: string;
-  mentioned_user_ids: string[];
-  created_at: string;
-  edited_at: string | null;
-  deleted_at: string | null;
-}
-
-export interface MentionCandidate {
-  id: string;
-  login_id: string;
-  display_name: string;
-  org: string | null;
-  role: string;
-}
-
 export interface CaseBlockerItem {
   id: string;
   case_id?: string;
@@ -188,7 +167,6 @@ export interface CaseDecisionItem {
 export interface CaseDetail extends Case {
   locations: CaseLocationItem[];
   updates: CaseUpdateItem[];
-  comments?: CaseCommentItem[];
   blockers: CaseBlockerItem[];
   decisions: CaseDecisionItem[];
   history: unknown[];
@@ -267,6 +245,7 @@ export interface DashboardCaseSummary {
   due_date: string | null;
   days_overdue: number;
   responsible_engineer_id: string | null;
+  responsible_engineer_name?: string | null;
   contractor_party_id: string | null;
   location_name: string | null;
   active_blocker_count: number;

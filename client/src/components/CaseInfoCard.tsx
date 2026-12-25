@@ -17,6 +17,8 @@ interface CaseInfoCardProps {
   onEditProcessing: () => void;
 }
 
+const SHOW_CONTRACTOR_ACCOUNT_UI = false;
+
 export function CaseInfoCard({
   caseData: c,
   contractors,
@@ -97,7 +99,7 @@ export function CaseInfoCard({
           <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm">
             <div>
               <span className="text-xs text-ink-muted block">負責工程師</span>
-              <span className="font-semibold text-ink">{c.responsible_engineer_id ?? "未指派"}</span>
+              <span className="font-semibold text-ink">{c.responsible_engineer_name || c.responsible_engineer_id || "未指派"}</span>
             </div>
             <div>
               <span className="text-xs text-ink-muted block">承攬商</span>
@@ -121,7 +123,7 @@ export function CaseInfoCard({
                 {contactPhone ? ` / ${contactPhone}` : ""}
               </span>
             </div>
-            {c.contractor_user_id && (
+            {SHOW_CONTRACTOR_ACCOUNT_UI && c.contractor_user_id && (
               <div>
                 <span className="text-xs text-ink-muted block">{t("case.contractorAccount")}</span>
                 <span className="font-semibold font-mono-num text-ink">{c.contractor_user_id}</span>

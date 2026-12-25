@@ -195,11 +195,18 @@ export function useCaseList() {
   );
 
   const engineerOptions = useMemo(() => {
-    const set = new Set<string>();
+    const map = new Map<string, string>();
     for (const c of cases) {
-      if (c.responsible_engineer_id) set.add(c.responsible_engineer_id);
+      if (c.responsible_engineer_id) {
+        map.set(
+          c.responsible_engineer_id,
+          c.responsible_engineer_name || c.responsible_engineer_id,
+        );
+      }
     }
-    return Array.from(set).sort();
+    return Array.from(map.entries())
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "zh-Hant"));
   }, [cases]);
 
   const { contractorOptions, hasUnassignedContractor } = useMemo(() => {
@@ -293,7 +300,7 @@ export function useCaseList() {
           return id ? (contractorNameMap[id] ?? id) : "";
         }
         case "priority": return PRIORITY_RANK[c.priority ?? ""] ?? 0;
-        case "responsible_engineer_id": return c.responsible_engineer_id ?? "";
+        case "responsible_engineer_id": return c.responsible_engineer_name || c.responsible_engineer_id || "";
         case "due_date": return c.due_date ? String(c.due_date).slice(0, 10) : "";
         case "handover_names": return (c.handover_names ?? []).join("、");
         case "visibility": return c.visibility ?? "";

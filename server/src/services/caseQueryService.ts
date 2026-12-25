@@ -18,7 +18,6 @@ import {
   buildCaseVisibilityWhere,
   canViewInternalNotes,
 } from "./accessPolicy.js";
-import { listCaseComments } from "./caseCommentService.js";
 import { parseBoardMetadataJson } from "./evidenceService.js";
 
 const STATUS_LABEL_SET: Record<string, string> = {
@@ -320,6 +319,19 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
   const evidenceCountMap = getEvidenceCountsMap(pageIds);
   const handoverMap = new Map<string, { ids: string[]; names: string[] }>();
   const externalHandoverDateMap = new Map<string, string>();
+  const engineerIds = Array.from(
+    new Set(rows.map((c) => c.responsible_engineer_id).filter((id): id is string => Boolean(id))),
+  );
+  const engineerNameMap = new Map<string, string>();
+  if (engineerIds.length > 0) {
+    const placeholders = engineerIds.map(() => "?").join(",");
+    for (const u of db
+      .prepare(`SELECT id, display_name FROM users WHERE id IN (${placeholders})`)
+      .all(...engineerIds) as Array<{ id: string; display_name: string | null }>) {
+      const name = u.display_name?.trim();
+      if (name) engineerNameMap.set(u.id, name);
+    }
+  }
   if (pageIds.length > 0) {
     const placeholders = pageIds.map(() => "?").join(",");
     for (const row of db
@@ -359,6 +371,9 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
     const locMeta = locationMetaMap.get(c.id);
     return {
       ...c,
+      responsible_engineer_name: c.responsible_engineer_id
+        ? (engineerNameMap.get(c.responsible_engineer_id) ?? null)
+        : null,
       primary_location_id: locMeta?.id ?? null,
       primary_location_name: locMeta?.name ?? null,
       primary_location_code: locMeta?.drawing_code ?? null,
@@ -407,13 +422,12 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
      ORDER BY el.sort_order, e.uploaded_at`,
   ).all(id) as unknown as EvidenceRow[];
   const related = db.prepare("SELECT * FROM case_relations WHERE case_id = ? OR related_case_id = ?").all(id, id);
-  const comments = listCaseComments(id, viewer);
   const audit_logs = canViewInternalNotes(viewer)
     ? db
         .prepare(
           `SELECT * FROM audit_logs
            WHERE (entity_type = 'case' AND entity_id = ?)
-              OR (entity_type IN ('case_decision','case_blocker','evidence','case_location','case_comment') AND entity_id = ?)
+              OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
            ORDER BY occurred_at DESC LIMIT 100`,
         )
         .all(id, id)
@@ -437,12 +451,19 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
   const activeHandover = handoverRows.find((r) => r.status === "planned" && r.id !== "ho_demo") ?? null;
   const completedHandover = handoverRows.find((r) => r.status === "completed" && r.result === "pass" && r.id !== "ho_demo") ?? null;
 
+  const engineerRow = c.responsible_engineer_id
+    ? (db
+        .prepare("SELECT display_name FROM users WHERE id = ?")
+        .get(c.responsible_engineer_id) as { display_name: string | null } | undefined)
+    : undefined;
+  const responsible_engineer_name = engineerRow?.display_name?.trim() || null;
+
   return {
     ...c,
+    responsible_engineer_name,
     primary_location_name,
     locations,
     updates,
-    comments,
     blockers,
     decisions,
     history,

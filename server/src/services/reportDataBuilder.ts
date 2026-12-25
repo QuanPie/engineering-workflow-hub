@@ -23,7 +23,6 @@ export interface CaseReportSections {
   floorplanPin: boolean;
   watermarkedPhotos: boolean;
   publicProgress: boolean;
-  publicComments: boolean;
   auditLogs: boolean;
 }
 
@@ -44,14 +43,6 @@ export interface ReportPhotoItem {
   taken_at: string | null;
   board_metadata: BoardMetadata | null;
   data_url: string | null;
-}
-
-export interface ReportCommentItem {
-  id: string;
-  author_display_name: string;
-  body: string;
-  created_at: string;
-  edited_at: string | null;
 }
 
 export interface ReportAuditItem {
@@ -95,7 +86,6 @@ export interface CaseReportData {
   locations: CaseLocationRow[];
   photos: ReportPhotoItem[];
   public_progress: CaseUpdateRow[];
-  public_comments: ReportCommentItem[];
   audit_logs: ReportAuditItem[];
   sign_off_roles: string[];
 }
@@ -158,7 +148,6 @@ function resolveSections(raw: CasePdfRequestInput["sections"]): CaseReportSectio
     floorplanPin: toBoolean(raw?.floorplanPin, true),
     watermarkedPhotos: toBoolean(raw?.watermarkedPhotos, true),
     publicProgress: toBoolean(raw?.publicProgress, true),
-    publicComments: toBoolean(raw?.publicComments, false),
     auditLogs: toBoolean(raw?.auditLogs, false),
   };
 }
@@ -250,21 +239,6 @@ export function buildCaseReportData(
         .all(caseId) as unknown as CaseUpdateRow[])
     : [];
 
-  const publicComments: ReportCommentItem[] = sections.publicComments
-    ? (
-        db
-          .prepare(
-            `SELECT cc.id, COALESCE(u.display_name, cc.author_id) AS author_display_name,
-                    cc.body, cc.created_at, cc.edited_at
-             FROM case_comments cc
-             LEFT JOIN users u ON u.id = cc.author_id
-             WHERE cc.case_id = ? AND cc.deleted_at IS NULL AND cc.visibility = 'public'
-             ORDER BY cc.created_at ASC, cc.id ASC`,
-          )
-          .all(caseId) as unknown as ReportCommentItem[]
-      )
-    : [];
-
   const auditLogs: ReportAuditItem[] =
     sections.auditLogs && canViewInternalNotes(actorInfo)
       ? (db
@@ -273,11 +247,10 @@ export function buildCaseReportData(
              FROM audit_logs
              WHERE (entity_type = 'case' AND entity_id = ?)
                 OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
-                OR (entity_type = 'case_comment' AND entity_id = ? AND COALESCE(old_value, '') != 'internal' AND COALESCE(new_value, '') != 'internal')
              ORDER BY occurred_at ASC
              LIMIT 150`,
           )
-          .all(caseId, caseId, caseId) as unknown as ReportAuditItem[])
+          .all(caseId, caseId) as unknown as ReportAuditItem[])
       : [];
 
   return {
@@ -310,7 +283,6 @@ export function buildCaseReportData(
     locations,
     photos,
     public_progress: publicProgress,
-    public_comments: publicComments,
     audit_logs: auditLogs,
     sign_off_roles: mode === "closure" ? [...CLOSURE_SIGN_OFF_ROLES] : [],
   };

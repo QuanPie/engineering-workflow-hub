@@ -9,7 +9,7 @@ import { ErrorState, LoadingState } from "../components/PageState";
 import { CaseInfoCard } from "../components/CaseInfoCard";
 import { CaseMobileActionBar } from "../components/CaseMobileActionBar";
 import { CasePhotosSection } from "../components/CasePhotosSection";
-import { CaseDiscussionTimeline } from "../components/CaseDiscussionTimeline";
+import { CaseProgressUpdates } from "../components/CaseProgressUpdates";
 import { CaseWorkflowPipeline } from "../components/CaseWorkflowPipeline";
 import { PhotoAnnotator } from "../components/PhotoAnnotator";
 import { PHASE_LABEL, STATUS_LABEL, STATUS_STYLE } from "../constants/caseDetail";
@@ -233,18 +233,15 @@ export default function CaseDetail() {
           )}
         </section>
 
-        {/* 右欄：工作記錄、討論與內部註記、案件進程與稽核軌跡 */}
+        {/* 右欄：一句話進度紀錄、案件進程與稽核軌跡 */}
         <aside className="w-full lg:w-[42%] flex flex-col gap-4">
-          <CaseDiscussionTimeline
-            caseId={c.id}
+          <CaseProgressUpdates
             updates={c.updates ?? []}
-            comments={c.comments ?? []}
             canEditFieldWork={vm.canEditFieldWork}
+            updateBody={vm.updateBody}
+            onUpdateBodyChange={vm.setUpdateBody}
+            onSubmit={vm.handleAddUpdate}
             busy={vm.busy}
-            onBusyChange={vm.setBusy}
-            onMessage={vm.setMsg}
-            onError={vm.setError}
-            onReload={vm.load}
           />
 
           <CaseAuditTimeline

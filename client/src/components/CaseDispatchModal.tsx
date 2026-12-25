@@ -38,6 +38,8 @@ interface CaseDispatchModalProps {
   onSubmit: (e: FormEvent) => void;
 }
 
+const SHOW_CONTRACTOR_ACCOUNT_UI = false;
+
 export function CaseDispatchModal({
   open,
   caseNo,
@@ -134,11 +136,11 @@ export function CaseDispatchModal({
               value={assignEng}
               onChange={onAssignEngChange}
               options={[
-                { value: "eng_1", label: "eng_1（黃俊堅）" },
-                { value: "eng_2", label: "eng_2（黃慶文）" },
-                { value: "eng_3", label: "eng_3（張豪顯）" },
-                { value: "eng_4", label: "eng_4（林志明）" },
-                { value: "eng_5", label: "eng_5（陳冠宇）" },
+                { value: "eng_1", label: "黃俊堅" },
+                { value: "eng_2", label: "黃慶文" },
+                { value: "eng_3", label: "張豪顯" },
+                { value: "eng_4", label: "林志明" },
+                { value: "eng_5", label: "陳冠宇" },
               ]}
             />
           </div>
@@ -160,26 +162,28 @@ export function CaseDispatchModal({
               ]}
             />
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-ink mb-1">
-              {t("case.contractorAccount")}
-            </label>
-            <StitchSelect
-              ariaLabel={t("case.contractorAccount")}
-              value={assignContractorUser}
-              onChange={onAssignContractorUserChange}
-              options={[
-                { value: "", label: t("case.contractorAccountNone") },
-                ...contractorUsers.map((u) => ({
-                  value: u.id,
-                  label: `${u.display_name ?? u.login_id} (${u.login_id})`,
-                })),
-                ...(assignContractorUser && !contractorUsers.some((u) => u.id === assignContractorUser)
-                  ? [{ value: assignContractorUser, label: assignContractorUser }]
-                  : []),
-              ]}
-            />
-          </div>
+          {SHOW_CONTRACTOR_ACCOUNT_UI && (
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1">
+                {t("case.contractorAccount")}
+              </label>
+              <StitchSelect
+                ariaLabel={t("case.contractorAccount")}
+                value={assignContractorUser}
+                onChange={onAssignContractorUserChange}
+                options={[
+                  { value: "", label: t("case.contractorAccountNone") },
+                  ...contractorUsers.map((u) => ({
+                    value: u.id,
+                    label: `${u.display_name ?? u.login_id} (${u.login_id})`,
+                  })),
+                  ...(assignContractorUser && !contractorUsers.some((u) => u.id === assignContractorUser)
+                    ? [{ value: assignContractorUser, label: assignContractorUser }]
+                    : []),
+                ]}
+              />
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-ink mb-1">工種分類</label>

@@ -24,7 +24,7 @@ interface CaseListFiltersProps {
   setPriority: (v: string) => void;
   engineer: string;
   setEngineer: (v: string) => void;
-  engineerOptions: string[];
+  engineerOptions: Array<{ value: string; label: string }>;
   handoverId: string;
   setHandoverId: (v: string) => void;
   handovers: HandoverSummary[];
@@ -103,7 +103,7 @@ export function CaseListFilters(p: CaseListFiltersProps) {
                 options={[{ value: "", label: "全部" }, ...p.contractorOptions.map((item) => ({ value: item, label: item })), ...(p.hasUnassignedContractor ? [{ value: UNASSIGNED_CONTRACTOR, label: "未指定承攬商" }] : [])]}
               />
               <StitchSelect ariaLabel="優先級" prefix="優先級" value={p.priority} onChange={p.setPriority} options={[{ value: "", label: "全部" }, { value: "急", label: "急" }, { value: "一般", label: "一般" }, { value: "低", label: "低" }]} />
-              <StitchSelect ariaLabel="負責工程師" prefix="工程師" value={p.engineer} onChange={p.setEngineer} options={[{ value: "", label: "全部" }, ...p.engineerOptions.map((eng) => ({ value: eng, label: eng }))]} />
+              <StitchSelect ariaLabel="負責工程師" prefix="工程師" value={p.engineer} onChange={p.setEngineer} options={[{ value: "", label: "全部" }, ...p.engineerOptions]} />
               <StitchSelect
                 ariaLabel="點交批次"
                 prefix="點交批次"

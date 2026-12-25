@@ -84,12 +84,6 @@ function formatAuditActionLabel(
       return `變更承攬商帳號：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
     case "evidence_whiteboard_edit":
       return "更新照片電子小白板";
-    case "comment_create":
-      return log.new_value === "internal" ? "新增內部註記" : "新增公開留言";
-    case "comment_edit":
-      return log.new_value === "internal" ? "編輯內部註記" : "編輯公開留言";
-    case "comment_delete":
-      return log.old_value === "internal" ? "刪除內部註記" : "刪除公開留言";
     case "channel_bind":
       return `綁定通知管道：${log.new_value ?? "—"}`;
     case "group_binding_upsert":

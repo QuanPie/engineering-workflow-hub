@@ -1,8 +1,29 @@
-import type { ActorInfo } from "../auth.js";
-import { db } from "../db.js";
+import type { ActorInfo, Role } from "../auth.js";
 import { AppError } from "../lib/appError.js";
 import { DISPATCHED_CASE_STATUSES_SQL, isDispatchedCaseStatus } from "../lib/caseStatuses.js";
 import { canExternalAccessCase } from "./handoverService.js";
+
+export function actorInfoFromUserRow(row: {
+  id: string;
+  role: string;
+  display_name?: string | null;
+  ui_profile?: string | null;
+}): ActorInfo {
+  const role: Role =
+    row.role === "admin" ||
+    row.role === "pm" ||
+    row.role === "engineer" ||
+    row.role === "third_party" ||
+    row.role === "contractor"
+      ? row.role
+      : "third_party";
+  return {
+    actor: row.id,
+    role,
+    display_name: row.display_name ?? null,
+    external: role === "third_party" && row.ui_profile === "engineer",
+  };
+}
 
 export interface CaseAccessSubject {
   id: string;
@@ -39,10 +60,9 @@ export function buildCaseVisibilityWhere(
     };
   }
   if (actorInfo.role === "engineer") {
-    const outerId = `${p || "cases."}id`;
     return {
-      sql: `(${p}responsible_engineer_id = ? OR ${p}entered_by = ? OR EXISTS (SELECT 1 FROM case_comments cc WHERE cc.case_id = ${outerId} AND cc.deleted_at IS NULL AND json_valid(cc.mentions_json) = 1 AND EXISTS (SELECT 1 FROM json_each(cc.mentions_json) je WHERE je.value = ?)))`,
-      params: [actorInfo.actor, actorInfo.actor, actorInfo.actor],
+      sql: `(${p}responsible_engineer_id = ? OR ${p}entered_by = ?)`,
+      params: [actorInfo.actor, actorInfo.actor],
     };
   }
   if (actorInfo.role === "third_party") {
@@ -65,19 +85,9 @@ export function canViewCase(actorInfo: ActorInfo | null, c: CaseAccessSubject): 
   if (isManagerRole(actorInfo)) return true;
   if (actorInfo.external) return canExternalAccessCase(actorInfo.actor, c.id);
   if (actorInfo.role === "engineer") {
-    if (c.responsible_engineer_id === actorInfo.actor || c.entered_by === actorInfo.actor) {
-      return true;
-    }
-    const mentioned = db
-      .prepare(
-        `SELECT 1 FROM case_comments cc
-         WHERE cc.case_id = ? AND cc.deleted_at IS NULL
-           AND json_valid(cc.mentions_json) = 1
-           AND EXISTS (SELECT 1 FROM json_each(cc.mentions_json) je WHERE je.value = ?)
-         LIMIT 1`,
-      )
-      .get(c.id, actorInfo.actor);
-    return Boolean(mentioned);
+    return Boolean(
+      c.responsible_engineer_id === actorInfo.actor || c.entered_by === actorInfo.actor,
+    );
   }
   if (actorInfo.role === "third_party") {
     return (

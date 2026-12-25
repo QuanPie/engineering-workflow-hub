@@ -4,6 +4,7 @@ import {
   exportCasePdfBlob,
   getRole,
   isExternalUser,
+  openBlobInNewTab,
   type CasePdfExportOptions,
 } from "../api";
 import { useI18n } from "../i18n";
@@ -39,33 +40,40 @@ export function CasePdfExportModal({
     floorplanPin: true,
     watermarkedPhotos: true,
     publicProgress: true,
-    publicComments: false,
     auditLogs: false,
   });
-  const [exporting, setExporting] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
 
   const toggle = (key: keyof NonNullable<CasePdfExportOptions["sections"]>) => {
     setSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleExport = async () => {
-    setExporting(true);
+  const buildPayload = (): CasePdfExportOptions => ({
+    mode,
+    sections: {
+      ...sections,
+      auditLogs: canSeeInternal ? sections.auditLogs : false,
+    },
+  });
+
+  const handlePreview = async () => {
+    const previewTab = window.open("about:blank", "_blank");
+    setPreviewing(true);
     try {
-      const blob = await exportCasePdfBlob(caseId, {
-        mode,
-        sections: {
-          ...sections,
-          auditLogs: canSeeInternal ? sections.auditLogs : false,
-        },
-      });
-      const safeNo = caseNo.replace(/[^A-Za-z0-9._-]/g, "_") || caseId;
-      downloadBlob(blob, `case-${safeNo}-${mode}.pdf`);
-      onSuccess(t("pdf.exportSuccess"));
+      const blob = await exportCasePdfBlob(caseId, buildPayload());
+      const ok = openBlobInNewTab(blob, previewTab);
+      if (!ok) {
+        if (previewTab && !previewTab.closed) previewTab.close();
+        const safeNo = caseNo.replace(/[^A-Za-z0-9._-]/g, "_") || caseId;
+        downloadBlob(blob, `case-${safeNo}-${mode}.pdf`);
+        onSuccess(t("pdf.exportSuccess"));
+      }
       onClose();
     } catch (err) {
+      if (previewTab && !previewTab.closed) previewTab.close();
       onError(err instanceof Error ? err.message : t("pdf.exportFailed"));
     } finally {
-      setExporting(false);
+      setPreviewing(false);
     }
   };
 
@@ -78,7 +86,6 @@ export function CasePdfExportModal({
     { key: "floorplanPin", labelKey: "pdf.section.floorplanPin" },
     { key: "watermarkedPhotos", labelKey: "pdf.section.watermarkedPhotos" },
     { key: "publicProgress", labelKey: "pdf.section.publicProgress" },
-    { key: "publicComments", labelKey: "pdf.section.publicComments" },
     { key: "auditLogs", labelKey: "pdf.section.auditLogs", hidden: !canSeeInternal },
   ];
 
@@ -86,7 +93,7 @@ export function CasePdfExportModal({
     <Dialog
       open={open}
       onClose={() => {
-        if (!exporting) onClose();
+        if (!previewing) onClose();
       }}
       ariaLabel={t("pdf.modalTitle")}
       panelClassName="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-xl space-y-4"
@@ -98,7 +105,7 @@ export function CasePdfExportModal({
         </div>
         <button
           type="button"
-          disabled={exporting}
+          disabled={previewing}
           onClick={onClose}
           aria-label="關閉"
           className="text-ink-muted hover:text-ink disabled:opacity-40"
@@ -155,7 +162,7 @@ export function CasePdfExportModal({
       <div className="flex justify-end gap-2 pt-2 border-t border-border">
         <button
           type="button"
-          disabled={exporting}
+          disabled={previewing}
           onClick={onClose}
           className="h-9 px-3.5 rounded-lg border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted disabled:opacity-40"
         >
@@ -163,12 +170,12 @@ export function CasePdfExportModal({
         </button>
         <button
           type="button"
-          disabled={exporting}
-          onClick={handleExport}
+          disabled={previewing}
+          onClick={handlePreview}
           className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
         >
-          <span className="material-symbols-outlined !text-[16px]">download</span>
-          <span>{exporting ? t("pdf.exporting") : t("pdf.exportBtn")}</span>
+          <span className="material-symbols-outlined !text-[16px]">open_in_new</span>
+          <span>{previewing ? t("pdf.previewing") : t("pdf.previewBtn")}</span>
         </button>
       </div>
     </Dialog>

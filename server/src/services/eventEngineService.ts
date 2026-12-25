@@ -4,8 +4,7 @@ import { db, withTx } from "../db.js";
 import { audit, taipeiToday, ts } from "../lib/activity.js";
 import { AppError } from "../lib/appError.js";
 import { OPEN_STATUSES_SQL, isOverdueEligibleStatus } from "../lib/caseStatuses.js";
-import { canViewCase, type CaseAccessSubject } from "./accessPolicy.js";
-import { actorInfoFromUserRow } from "./caseCommentService.js";
+import { actorInfoFromUserRow, canViewCase, type CaseAccessSubject } from "./accessPolicy.js";
 import { getChannelAdapter, type BotCardPayload, type BotPlatform } from "./channelAdapter.js";
 
 export type CaseEventType = "case_assigned" | "case_blocked" | "case_returned" | "case_mention";

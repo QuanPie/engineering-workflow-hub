@@ -190,10 +190,10 @@ test("bot event engine: bind, instant push with inapp-only fallback, digest, rep
           text: '現場已聯絡師傅',
         },
       }));
-      const comments = db.prepare("SELECT body, visibility FROM case_comments WHERE case_id = 'bot-c1'").all();
-      assert.equal(comments.length, 1);
-      assert.equal(comments[0].visibility, 'public');
-      assert.equal(comments[0].body, '現場已聯絡師傅');
+      const updates = db.prepare("SELECT body, visibility FROM case_updates WHERE case_id = 'bot-c1'").all();
+      assert.equal(updates.length, 1);
+      assert.equal(updates[0].visibility, 'shared');
+      assert.equal(updates[0].body, '現場已聯絡師傅');
 
       // 5b. Reply to Bot card with image downloads media and links evidence row
       await processIncomingBotEvents(tg.parseIncoming({

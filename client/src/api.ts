@@ -1,7 +1,6 @@
 import type {
   AddHandoverCasesResult,
   Case,
-  CaseCommentItem,
   CaseDetail,
   DashboardStats,
   FeedbackItem,
@@ -12,7 +11,6 @@ import type {
   HandoverSigner,
   HandoverCandidate,
   LocationItem,
-  MentionCandidate,
 } from "./types";
 
 
@@ -250,45 +248,6 @@ export const rejectCase = (id: string, body: { action: "void" | "return"; reason
 export const addUpdate = (id: string, body: Record<string, unknown>) =>
   api<{ data: Record<string, unknown> }>(`/api/cases/${id}/updates`, { method: "POST", body: JSON.stringify(body) });
 
-export const listCaseComments = async (id: string) =>
-  (await api<{ data: CaseCommentItem[] }>(`/api/cases/${encodeURIComponent(id)}/comments`)).data;
-
-export const listMentionCandidates = async (id: string, visibility: "public" | "internal") =>
-  (
-    await api<{ data: MentionCandidate[] }>(
-      `/api/cases/${encodeURIComponent(id)}/mention-candidates?visibility=${encodeURIComponent(visibility)}`,
-    )
-  ).data;
-
-export const createCaseComment = async (
-  id: string,
-  body: { body: string; visibility: "public" | "internal"; mentioned_user_ids?: string[] },
-) =>
-  (
-    await api<{ data: CaseCommentItem }>(`/api/cases/${encodeURIComponent(id)}/comments`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    })
-  ).data;
-
-export const updateCaseComment = async (
-  id: string,
-  commentId: string,
-  body: { body: string; mentioned_user_ids?: string[] },
-) =>
-  (
-    await api<{ data: CaseCommentItem }>(
-      `/api/cases/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}`,
-      { method: "PATCH", body: JSON.stringify(body) },
-    )
-  ).data;
-
-export const deleteCaseComment = async (id: string, commentId: string) =>
-  api<{ data: { ok: boolean; id: string; deleted_at: string } }>(
-    `/api/cases/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}`,
-    { method: "DELETE" },
-  );
-
 export interface CasePdfExportOptions {
   mode?: "progress" | "closure";
   sections?: {
@@ -296,7 +255,6 @@ export interface CasePdfExportOptions {
     floorplanPin?: boolean;
     watermarkedPhotos?: boolean;
     publicProgress?: boolean;
-    publicComments?: boolean;
     auditLogs?: boolean;
   };
 }
@@ -310,6 +268,17 @@ export function downloadBlob(blob: Blob, filename: string): void {
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function openBlobInNewTab(blob: Blob, targetWindow?: Window | null): boolean {
+  const url = URL.createObjectURL(blob);
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  if (targetWindow && !targetWindow.closed) {
+    targetWindow.location.href = url;
+    return true;
+  }
+  const opened = window.open(url, "_blank", "noopener,noreferrer");
+  return Boolean(opened);
 }
 
 export async function exportCasePdfBlob(

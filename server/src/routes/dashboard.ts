@@ -31,6 +31,7 @@ interface DashboardCaseRow {
   priority: string | null;
   is_emergency: number;
   responsible_engineer_id: string | null;
+  responsible_engineer_name?: string | null;
   contractor_party_id: string | null;
   reporter_party_id?: string | null;
   visibility: string | null;
@@ -59,10 +60,13 @@ interface DashboardHandoverCaseRow {
 
   const allCases = db
     .prepare(
-      `SELECT id, case_no, description, status, priority, is_emergency, responsible_engineer_id,
-              contractor_party_id, reporter_party_id, visibility, created_at, due_date,
-              internally_closed_at, externally_closed_at
-       FROM cases ORDER BY updated_at DESC`,
+      `SELECT c.id, c.case_no, c.description, c.status, c.priority, c.is_emergency, c.responsible_engineer_id,
+              u.display_name AS responsible_engineer_name,
+              c.contractor_party_id, c.reporter_party_id, c.visibility, c.created_at, c.due_date,
+              c.internally_closed_at, c.externally_closed_at
+       FROM cases c
+       LEFT JOIN users u ON u.id = c.responsible_engineer_id
+       ORDER BY c.updated_at DESC`,
     )
     .all() as unknown as DashboardCaseRow[];
   const selfPartyIds = new Set(
@@ -258,6 +262,7 @@ interface DashboardHandoverCaseRow {
     due_date: c.due_date,
     days_overdue: isOverdueCase(c, today) ? daysOverdue(c.due_date, today) : 0,
     responsible_engineer_id: c.responsible_engineer_id,
+    responsible_engineer_name: c.responsible_engineer_name?.trim() || null,
     contractor_party_id: c.contractor_party_id,
     location_name: locationMap.get(c.id) ?? null,
     active_blocker_count: blockerCountMap.get(c.id) ?? 0,

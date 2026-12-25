@@ -7,8 +7,7 @@ import { db } from "../db.js";
 import { ts } from "../lib/activity.js";
 import { AppError } from "../lib/appError.js";
 import { isDispatchedCaseStatus } from "../lib/caseStatuses.js";
-import { canEditCase, canViewCase, type CaseAccessSubject } from "./accessPolicy.js";
-import { actorInfoFromUserRow, createCaseComment } from "./caseCommentService.js";
+import { actorInfoFromUserRow, canEditCase, canViewCase, type CaseAccessSubject } from "./accessPolicy.js";
 import { addCaseBlocker, addCaseUpdate, createCase, submitCase } from "./caseWorkflowService.js";
 import {
   getChannelAdapter,
@@ -347,7 +346,7 @@ async function handleMessageEvent(adapter: ChannelAdapter, event: NormalizedInco
   const attached = await attachMediaFromBot(adapter, event, ctx.case_id, photoPhase, effectiveActor);
   let commented = false;
   if (text) {
-    createCaseComment(ctx.case_id, { body: text, visibility: "public" }, effectiveActor);
+    addCaseUpdate(ctx.case_id, { body: text, visibility: "shared" }, effectiveActor);
     commented = true;
   }
   if (attached || commented) {
@@ -361,7 +360,7 @@ async function handleMessageEvent(adapter: ChannelAdapter, event: NormalizedInco
       }
     }
     const parts: string[] = [];
-    if (commented) parts.push("已新增公開討論");
+    if (commented) parts.push("已新增公開進度");
     if (attached) parts.push("已附加照片");
     await replyText(adapter, event, parts.join("、"));
   }
