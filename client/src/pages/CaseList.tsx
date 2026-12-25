@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { downloadBlob, exportWeeklyPdfBlob } from "../api";
+import { downloadBlob, exportWeeklyPdfBlob, openBlobInNewTab } from "../api";
 import { AlertToast } from "../components/AlertToast";
 import { HandoverBatchBanner } from "../components/handover/HandoverBatchBanner";
 import { CaseListFilters } from "../components/CaseListFilters";
@@ -20,13 +20,19 @@ export default function CaseList() {
   const handleExportWeekly = async (ids: string[]) => {
     const targetIds = ids.slice(0, 100);
     if (targetIds.length === 0) return;
+    const previewTab = window.open("about:blank", "_blank");
     setExportingPdf(true);
     s.setError(null);
     try {
       const blob = await exportWeeklyPdfBlob({ case_ids: targetIds });
-      downloadBlob(blob, `weekly-report-${taipeiToday()}.pdf`);
-      s.setToast(t("pdf.weeklyExportSuccess"));
+      const ok = openBlobInNewTab(blob, previewTab);
+      if (!ok) {
+        if (previewTab && !previewTab.closed) previewTab.close();
+        downloadBlob(blob, `weekly-report-${taipeiToday()}.pdf`);
+        s.setToast(t("pdf.weeklyExportSuccess"));
+      }
     } catch (err) {
+      if (previewTab && !previewTab.closed) previewTab.close();
       s.setError(err instanceof Error ? err.message : t("pdf.exportFailed"));
     } finally {
       setExportingPdf(false);

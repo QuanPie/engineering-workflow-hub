@@ -268,7 +268,9 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
     where.push(`status NOT IN (${CLOSED_STATUSES_SQL})`);
     params.push(today);
   } else if (tab === "returned") {
-    where.push(`id IN (SELECT case_id FROM case_decisions WHERE decision = 'return') AND status = 'processing'`);
+    where.push(
+      `(status = 'returned_triage' OR (status = 'processing' AND id IN (SELECT case_id FROM case_decisions WHERE decision = 'return')))`,
+    );
   } else if (tab === "stale") {
     where.push("status IN ('processing','submitted')");
   } else if (tab === "open") {
@@ -391,6 +393,80 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
   return { data: enriched, count: enriched.length, total, limit, offset };
 }
 
+const USER_VALUE_AUDIT_ACTIONS = new Set([
+  "engineer_change",
+  "contractor_user_change",
+  "manager_approve_tracking",
+  "assign",
+]);
+
+export interface AuditLogWithNames {
+  actor_id: string | null;
+  action: string;
+  old_value: string | null;
+  new_value: string | null;
+  actor_name: string | null;
+  old_value_label: string | null;
+  new_value_label: string | null;
+}
+
+export function enrichAuditLogsWithUserNames<
+  T extends { actor_id: string | null; action: string; old_value: string | null; new_value: string | null },
+>(rows: T[]): Array<T & Pick<AuditLogWithNames, "actor_name" | "old_value_label" | "new_value_label">> {
+  if (rows.length === 0) return [];
+  const ids = new Set<string>();
+  for (const r of rows) {
+    if (r.actor_id) ids.add(r.actor_id);
+    if (USER_VALUE_AUDIT_ACTIONS.has(r.action)) {
+      if (r.old_value) ids.add(r.old_value);
+      if (r.new_value) ids.add(r.new_value);
+    }
+  }
+  const nameMap = new Map<string, string>();
+  if (ids.size > 0) {
+    const idList = Array.from(ids);
+    const placeholders = idList.map(() => "?").join(",");
+    for (const u of db
+      .prepare(`SELECT id, display_name FROM users WHERE id IN (${placeholders})`)
+      .all(...idList) as Array<{ id: string; display_name: string | null }>) {
+      const name = u.display_name?.trim();
+      if (name) nameMap.set(u.id, name);
+    }
+  }
+  return rows.map((r) => {
+    const isUserVal = USER_VALUE_AUDIT_ACTIONS.has(r.action);
+    return {
+      ...r,
+      actor_name: r.actor_id ? (nameMap.get(r.actor_id) ?? null) : null,
+      old_value_label: isUserVal && r.old_value ? (nameMap.get(r.old_value) ?? null) : null,
+      new_value_label: isUserVal && r.new_value ? (nameMap.get(r.new_value) ?? null) : null,
+    };
+  });
+}
+
+function getAuditLogsForCase(caseId: string, viewer: ActorInfo | null) {
+  if (!canViewInternalNotes(viewer)) return [];
+  const rows = db
+    .prepare(
+      `SELECT * FROM audit_logs
+       WHERE (entity_type = 'case' AND entity_id = ?)
+          OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
+       ORDER BY occurred_at DESC LIMIT 100`,
+    )
+    .all(caseId, caseId) as Array<{
+    id: string;
+    actor_id: string | null;
+    entity_type: string;
+    entity_id: string;
+    action: string;
+    old_value: string | null;
+    new_value: string | null;
+    reason: string | null;
+    occurred_at: string;
+  }>;
+  return enrichAuditLogsWithUserNames(rows);
+}
+
 export function getCaseDetail(id: string, viewer: ActorInfo | null) {
   const c = getCaseOrThrow(id);
   assertCanViewCase(viewer, c);
@@ -422,16 +498,7 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
      ORDER BY el.sort_order, e.uploaded_at`,
   ).all(id) as unknown as EvidenceRow[];
   const related = db.prepare("SELECT * FROM case_relations WHERE case_id = ? OR related_case_id = ?").all(id, id);
-  const audit_logs = canViewInternalNotes(viewer)
-    ? db
-        .prepare(
-          `SELECT * FROM audit_logs
-           WHERE (entity_type = 'case' AND entity_id = ?)
-              OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
-           ORDER BY occurred_at DESC LIMIT 100`,
-        )
-        .all(id, id)
-    : [];
+  const audit_logs = getAuditLogsForCase(id, viewer);
   const timeline = buildTimelineFromRows(history, updates, blockers, decisions, evidences);
 
   const primaryLoc = locations.find((l) => l.is_primary) ?? locations[0] ?? null;
@@ -451,16 +518,28 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
   const activeHandover = handoverRows.find((r) => r.status === "planned" && r.id !== "ho_demo") ?? null;
   const completedHandover = handoverRows.find((r) => r.status === "completed" && r.result === "pass" && r.id !== "ho_demo") ?? null;
 
-  const engineerRow = c.responsible_engineer_id
-    ? (db
-        .prepare("SELECT display_name FROM users WHERE id = ?")
-        .get(c.responsible_engineer_id) as { display_name: string | null } | undefined)
-    : undefined;
-  const responsible_engineer_name = engineerRow?.display_name?.trim() || null;
+  const detailUserIds = Array.from(
+    new Set([c.responsible_engineer_id, c.entered_by].filter((v): v is string => Boolean(v))),
+  );
+  const detailUserMap = new Map<string, string>();
+  if (detailUserIds.length > 0) {
+    const ph = detailUserIds.map(() => "?").join(",");
+    for (const u of db
+      .prepare(`SELECT id, display_name FROM users WHERE id IN (${ph})`)
+      .all(...detailUserIds) as Array<{ id: string; display_name: string | null }>) {
+      const name = u.display_name?.trim();
+      if (name) detailUserMap.set(u.id, name);
+    }
+  }
+  const responsible_engineer_name = c.responsible_engineer_id
+    ? (detailUserMap.get(c.responsible_engineer_id) ?? null)
+    : null;
+  const entered_by_name = c.entered_by ? (detailUserMap.get(c.entered_by) ?? null) : null;
 
   return {
     ...c,
     responsible_engineer_name,
+    entered_by_name,
     primary_location_name,
     locations,
     updates,
@@ -514,16 +593,7 @@ export function exportCase(id: string, viewer: ActorInfo | null) {
       board_metadata: parseBoardMetadataJson(e.board_metadata_json),
     }));
 
-  const audit_logs = canViewInternalNotes(viewer)
-    ? db
-        .prepare(
-          `SELECT * FROM audit_logs
-           WHERE (entity_type = 'case' AND entity_id = ?)
-              OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
-           ORDER BY occurred_at DESC LIMIT 100`,
-        )
-        .all(id, id)
-    : [];
+  const audit_logs = getAuditLogsForCase(id, viewer);
 
   const primaryLoc = locations.find((l) => l.is_primary) ?? locations[0] ?? null;
   const handoverRows = db

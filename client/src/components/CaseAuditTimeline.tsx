@@ -39,13 +39,13 @@ function formatAuditActionLabel(
     case "status_change":
       return `狀態變更：${log.old_value ? (statusLabel[log.old_value] ?? log.old_value) : "—"} → ${log.new_value ? (statusLabel[log.new_value] ?? log.new_value) : "—"}`;
     case "manager_approve_tracking":
-      return `工程主管確認簽核進入追蹤（指派：${log.new_value ?? "—"}）`;
+      return `工程主管確認簽核進入追蹤（指派：${log.new_value_label ?? log.new_value ?? "—"}）`;
     case "manager_reject_return":
       return "簽核退回補件";
     case "manager_void_case":
       return "工程主管作廢案件";
     case "assign":
-      return `變更派工設定（${log.new_value ?? "—"}）`;
+      return `變更派工設定（${log.new_value_label ?? log.new_value ?? "—"}）`;
     case "blocker_start":
       return `登記卡關：${log.new_value ?? ""}`;
     case "blocker_end":
@@ -77,11 +77,11 @@ function formatAuditActionLabel(
     case "evidence_void":
       return "作廢照片證據";
     case "engineer_change":
-      return `變更負責工程師：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
+      return `變更負責工程師：${log.old_value_label ?? log.old_value ?? "—"} → ${log.new_value_label ?? log.new_value ?? "—"}`;
     case "contractor_change":
       return `變更承攬廠商：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
     case "contractor_user_change":
-      return `變更承攬商帳號：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
+      return `變更承攬商帳號：${log.old_value_label ?? log.old_value ?? "—"} → ${log.new_value_label ?? log.new_value ?? "—"}`;
     case "evidence_whiteboard_edit":
       return "更新照片電子小白板";
     case "channel_bind":
@@ -136,6 +136,7 @@ export function CaseAuditTimeline({
       old_value: "processing",
       new_value: "submitted",
       actor_id: c.responsible_engineer_id ?? "engineer",
+      actor_name: c.responsible_engineer_name ?? null,
       occurred_at: c.submitted_at,
     });
   }
@@ -144,6 +145,7 @@ export function CaseAuditTimeline({
       id: `syn_create_${c.id}`,
       action: c.source_batch_id ? "imported" : "created",
       actor_id: c.entered_by ?? (c.source_batch_id ? "Google Sheet 匯入" : c.reporter_party_id ?? "system"),
+      actor_name: c.entered_by_name ?? null,
       occurred_at: c.reported_at ?? c.created_at ?? "",
       reason: c.source_batch_id ? "由 Google Sheet 匯入建案" : null,
     });
@@ -286,7 +288,7 @@ export function CaseAuditTimeline({
                 {log.reason && <div className="text-xs text-ink-muted mt-0.5">說明：{log.reason}</div>}
               </div>
               <span className="text-xs font-mono-num text-ink-muted shrink-0">
-                {log.actor_id} · {String(log.occurred_at).slice(0, 16)}
+                {log.actor_name || log.actor_id} · {String(log.occurred_at).slice(0, 16)}
               </span>
             </li>
           );

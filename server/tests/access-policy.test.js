@@ -260,3 +260,36 @@ test("engineer: can view and edit cases they reported even after reassignment to
     );
   });
 });
+
+test("tab=returned includes both returned_triage cases and processing cases returned for rework", async (t) => {
+  await withServer(t, async ({ request, login, auth, createCase, db }) => {
+    const pm = await login("pm");
+    const eng1 = await login("eng_1");
+
+    const created = await request("/api/cases", {
+      method: "POST",
+      headers: auth(eng1, { "content-type": "application/json" }),
+      body: JSON.stringify({ description: "needs more info" }),
+    });
+    assert.equal(created.status, 201);
+    const triageCaseId = (await created.json()).data.id;
+
+    const rej = await request(`/api/cases/${triageCaseId}/reject`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ action: "return", reason: "補件" }),
+    });
+    assert.equal(rej.status, 200);
+
+    createCase("ap-rework-1", "eng_1", "processing");
+    db.prepare(
+      "INSERT INTO case_decisions (id, case_id, decision, source, rework_reason, reason, decided_by, decided_at, created_at, updated_at) VALUES (?, ?, 'return', 'internal_verify', 'quality', 'rework', 'pm', '2026-12-01 10:00:00', '2026-12-01 10:00:00', '2026-12-01 10:00:00')",
+    ).run("dec_ap_rework_1", "ap-rework-1");
+
+    const res = await request("/api/cases?tab=returned", { headers: auth(eng1) });
+    assert.equal(res.status, 200);
+    const ids = (await res.json()).data.map((c) => c.id);
+    assert.ok(ids.includes(triageCaseId), "returned_triage case must appear in tab=returned");
+    assert.ok(ids.includes("ap-rework-1"), "rework processing case must appear in tab=returned");
+  });
+});

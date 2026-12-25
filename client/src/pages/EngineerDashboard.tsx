@@ -80,8 +80,8 @@ function InternalEngineerDashboard() {
     const completionRate =
       active.length > 0 ? Math.round((completed.length / active.length) * 1000) / 10 : 0;
 
-    // 依序取：被退回 > 緊急 > 期限最近 Top 3，避免與「我的任務」列表重複
-    const top3 = [...open]
+    // 依序取：被退回 > 緊急 > 期限最近 Top 7，避免與「我的任務」列表重複
+    const topPriorityItems = [...open]
       .sort((a, b) => {
         const aRet = returnedIds.has(a.id) ? 1 : 0;
         const bRet = returnedIds.has(b.id) ? 1 : 0;
@@ -91,7 +91,7 @@ function InternalEngineerDashboard() {
         if (aUrg !== bUrg) return bUrg - aUrg;
         return String(a.due_date ?? "9999").localeCompare(String(b.due_date ?? "9999"));
       })
-      .slice(0, 3);
+      .slice(0, 7);
 
     return {
       total: active.length,
@@ -100,7 +100,7 @@ function InternalEngineerDashboard() {
       urgentOrOverdueCount: urgentOrOverdue.length,
       reportedByMeCount: reportedByMe.length,
       completionRate,
-      top3,
+      topPriorityItems,
     };
   }, [cases, returnedIds, engId]);
 
@@ -205,19 +205,19 @@ function InternalEngineerDashboard() {
         </div>
       </div>
 
-      {/* 最急 / 優先處理 Top 3（不與我的任務重複） */}
+      {/* 最急 / 優先處理 Top 7（不與我的任務重複） */}
       <div className="bg-surface border border-border rounded-xl shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-5 space-y-3 select-none">
         <div className="flex items-center justify-between border-b border-border pb-2.5">
-          <h2 className="text-base font-semibold text-ink">優先關注項目（Top 3）</h2>
+          <h2 className="text-base font-semibold text-ink">優先關注項目（Top 7）</h2>
           <Link to="/tasks" className="text-xs font-semibold text-primary hover:underline">
             查看全部任務 →
           </Link>
         </div>
-        {metrics.top3.length === 0 ? (
+        {metrics.topPriorityItems.length === 0 ? (
           <div className="text-sm text-ink-muted py-6 text-center">目前沒有待處理的優先項目</div>
         ) : (
           <div className="space-y-2.5">
-            {metrics.top3.map((c) => (
+            {metrics.topPriorityItems.map((c) => (
               <Link
                 key={c.id}
                 to={`/cases/${c.id}`}

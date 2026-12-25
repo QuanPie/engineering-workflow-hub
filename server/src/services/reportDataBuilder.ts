@@ -7,7 +7,13 @@ import { getActiveBlockerCountMap, getPrimaryLocationMetaMap, taipeiToday } from
 import { AppError } from "../lib/appError.js";
 import { isOverdueEligibleStatus } from "../lib/caseStatuses.js";
 import { assertCanViewCase, canViewInternalNotes } from "./accessPolicy.js";
-import { getCaseOrThrow, type CaseLocationRow, type CaseRow, type CaseUpdateRow } from "./caseQueryService.js";
+import {
+  enrichAuditLogsWithUserNames,
+  getCaseOrThrow,
+  type CaseLocationRow,
+  type CaseRow,
+  type CaseUpdateRow,
+} from "./caseQueryService.js";
 import {
   detectImageMime,
   extractSafeUploadFilename,
@@ -47,11 +53,14 @@ export interface ReportPhotoItem {
 
 export interface ReportAuditItem {
   id: string;
-  actor_id: string;
+  actor_id: string | null;
+  actor_name?: string | null;
   entity_type: string;
   action: string;
   old_value: string | null;
   new_value: string | null;
+  old_value_label?: string | null;
+  new_value_label?: string | null;
   reason: string | null;
   occurred_at: string;
 }
@@ -241,16 +250,18 @@ export function buildCaseReportData(
 
   const auditLogs: ReportAuditItem[] =
     sections.auditLogs && canViewInternalNotes(actorInfo)
-      ? (db
-          .prepare(
-            `SELECT id, actor_id, entity_type, action, old_value, new_value, reason, occurred_at
-             FROM audit_logs
-             WHERE (entity_type = 'case' AND entity_id = ?)
-                OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
-             ORDER BY occurred_at ASC
-             LIMIT 150`,
-          )
-          .all(caseId, caseId) as unknown as ReportAuditItem[])
+      ? enrichAuditLogsWithUserNames(
+          db
+            .prepare(
+              `SELECT id, actor_id, entity_type, action, old_value, new_value, reason, occurred_at
+               FROM audit_logs
+               WHERE (entity_type = 'case' AND entity_id = ?)
+                  OR (entity_type IN ('case_decision','case_blocker','evidence','case_location') AND entity_id = ?)
+               ORDER BY occurred_at ASC
+               LIMIT 150`,
+            )
+            .all(caseId, caseId) as unknown as ReportAuditItem[],
+        )
       : [];
 
   return {

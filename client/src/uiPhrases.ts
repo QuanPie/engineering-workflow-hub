@@ -145,7 +145,7 @@ export const UI_PHRASES: Record<string, Pair> = {
   "手頭待處理": ["My Open Cases", "Đang xử lý"],
   "累計已完成結案": ["Total Closed", "Tổng đã hoàn thành"],
   "個人負責案件完成率": ["My Completion Rate", "Tỷ lệ hoàn thành"],
-  "優先關注項目（Top 3）": ["Top 3 Priority Items", "Ưu tiên hàng đầu (Top 3)"],
+  "優先關注項目（Top 7）": ["Top 7 Priority Items", "Ưu tiên hàng đầu (Top 7)"],
   "目前沒有待處理的優先項目": ["No pending priority items", "Hiện không có mục ưu tiên nào"],
   "目前沒有待辦任務": ["No pending tasks", "Hiện không có nhiệm vụ"],
   "目前沒有緊急或急件案件": ["No urgent cases", "Hiện không có vụ việc khẩn cấp"],

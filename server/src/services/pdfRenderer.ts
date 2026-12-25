@@ -232,7 +232,7 @@ export function renderCaseReportHtml(data: CaseReportData): string {
         <table class="list-table"><thead><tr><th>時間</th><th>操作者</th><th>動作</th><th>變更內容</th></tr></thead><tbody>${data.audit_logs
           .map(
             (a) =>
-              `<tr><td>${escapeHtml(String(a.occurred_at).slice(0, 16))}</td><td>${escapeHtml(a.actor_id)}</td><td>${escapeHtml(a.action)}</td><td>${escapeHtml(a.old_value ?? "—")} → ${escapeHtml(a.new_value ?? "—")}</td></tr>`,
+              `<tr><td>${escapeHtml(String(a.occurred_at).slice(0, 16))}</td><td>${escapeHtml(a.actor_name || a.actor_id || "—")}</td><td>${escapeHtml(a.action)}</td><td>${escapeHtml(a.old_value_label ?? a.old_value ?? "—")} → ${escapeHtml(a.new_value_label ?? a.new_value ?? "—")}</td></tr>`,
           )
           .join("")}</tbody></table>`
       : "";

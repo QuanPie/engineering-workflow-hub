@@ -105,6 +105,8 @@ export interface AuditLogItem {
   action: string;
   old_value?: string | null;
   new_value?: string | null;
+  old_value_label?: string | null;
+  new_value_label?: string | null;
   reason?: string | null;
   occurred_at: string;
   created_at?: string;
@@ -165,6 +167,7 @@ export interface CaseDecisionItem {
 }
 
 export interface CaseDetail extends Case {
+  entered_by_name?: string | null;
   locations: CaseLocationItem[];
   updates: CaseUpdateItem[];
   blockers: CaseBlockerItem[];
