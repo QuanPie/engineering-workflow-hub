@@ -1,10 +1,14 @@
-import { Router } from "express";
-import { db, withTx } from "../db.js";
+import { randomUUID } from "node:crypto";
+import { Router, type Request } from "express";
+import { db } from "../db.js";
 import { actorFromRequest, requireActor, requireRoles } from "../auth.js";
-import { ts } from "../lib/activity.js";
-import { OPEN_STATUSES_SQL } from "../lib/caseStatuses.js";
-import { canViewCase, type CaseAccessSubject } from "../lib/caseAccess.js";
+import { audit, ts } from "../lib/activity.js";
+import { AppError } from "../lib/appError.js";
 import { sendEmail } from "../services/notifier.js";
+import { issueChannelBindCode, runDailyDigestForActor } from "../services/eventEngineService.js";
+import { getChannelAdapter } from "../services/channelAdapter.js";
+import { verifyLineSignature } from "../services/lineAdapter.js";
+import { processIncomingBotEvents } from "../services/botCommandService.js";
 
 function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -132,34 +136,100 @@ router.post("/user-channels", requireActor, (req, res) => {
   res.status(201).json({ data: { user_id: userId, channel } });
 });
 
-// POST /api/notifications/digest — 產生每日彙整（依呼叫者權限過濾可見案件）
-router.post("/digest", requireActor, (req, res) => {
+// POST /api/notifications/digest — 產生每日彙整（依呼叫者權限過濾可見案件，並推播已綁定 Bot）
+router.post("/digest", requireActor, async (req, res, next) => {
+  try {
+    const info = req.actorInfo ?? actorFromRequest(req)!;
+    const data = await runDailyDigestForActor(info);
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/notifications/bind-code — 產生 6 位數一次性 Bot 綁定碼（10 分鐘有效）
+router.post("/bind-code", requireActor, (req, res) => {
   const info = req.actorInfo ?? actorFromRequest(req)!;
-  const userId = info.actor;
-  const open = db
-    .prepare(
-      `SELECT id, status, visibility, responsible_engineer_id, contractor_user_id, entered_by
-       FROM cases WHERE status IN (${OPEN_STATUSES_SQL})`,
-    )
-    .all() as unknown as CaseAccessSubject[];
-  const actionable = open.filter(
-    (c) => (c.status === "submitted" || c.status === "processing") && canViewCase(info, c),
-  );
-  const now = ts();
-  const notifications = actionable.map((c) => ({
-    user_id: userId,
-    event_type: c.status === "submitted" ? "case_submitted" : "case_update",
-    target_id: c.id,
-    channel: "inapp",
-    sent_at: now,
-  }));
-  withTx(() => {
-    const insertStmt = db.prepare(
-      "INSERT INTO notifications (id, user_id, event_type, target_id, channel, sent_at, read_at, created_at, updated_at) VALUES (?,?,?,?,?,?,NULL,?,?)",
-    );
-    for (const n of notifications) {
-      insertStmt.run(`nt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, n.user_id, n.event_type, n.target_id, n.channel, n.sent_at, now, now);
+  const data = issueChannelBindCode(info.actor);
+  res.status(201).json({ data });
+});
+
+// GET /api/notifications/group-bindings
+router.get("/group-bindings", requireActor, requireRoles("admin", "pm"), (_req, res) => {
+  const rows = db
+    .prepare("SELECT * FROM group_bindings ORDER BY updated_at DESC")
+    .all() as Array<Record<string, unknown>>;
+  res.json({ data: rows });
+});
+
+// POST /api/notifications/group-bindings
+router.post("/group-bindings", requireActor, requireRoles("admin", "pm"), (req, res, next) => {
+  try {
+    const info = req.actorInfo ?? actorFromRequest(req)!;
+    const p = (req.body ?? {}) as Record<string, unknown>;
+    const platform = p.platform === "telegram" || p.platform === "line" ? p.platform : null;
+    const groupChatId = typeof p.group_chat_id === "string" ? p.group_chat_id.trim() : "";
+    const groupType = p.group_type === "internal" || p.group_type === "external" ? p.group_type : null;
+    if (!platform || !groupChatId || !groupType) {
+      throw new AppError(422, "validation_failed", "platform, group_chat_id, group_type 必填");
     }
-  });
-  res.json({ data: { user_id: userId, digest_count: notifications.length } });
+    const contractorId =
+      typeof p.contractor_id === "string" && p.contractor_id.trim() ? p.contractor_id.trim() : null;
+    const defaultActorId =
+      typeof p.default_actor_id === "string" && p.default_actor_id.trim()
+        ? p.default_actor_id.trim()
+        : null;
+    const active = p.active === false || p.active === 0 ? 0 : 1;
+    const now = ts();
+    const id = `gb_${randomUUID().slice(0, 12)}`;
+
+    db.prepare(
+      `INSERT INTO group_bindings (id, platform, group_chat_id, group_type, contractor_id, default_actor_id, active, created_by, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(platform, group_chat_id) DO UPDATE SET
+         group_type = excluded.group_type,
+         contractor_id = excluded.contractor_id,
+         default_actor_id = excluded.default_actor_id,
+         active = excluded.active,
+         updated_at = excluded.updated_at`,
+    ).run(id, platform, groupChatId, groupType, contractorId, defaultActorId, active, info.actor, now, now);
+
+    const saved = db
+      .prepare("SELECT * FROM group_bindings WHERE platform = ? AND group_chat_id = ?")
+      .get(platform, groupChatId) as Record<string, unknown>;
+    audit(info.actor, "group_binding", String(saved.id ?? id), "group_binding_upsert", null, groupType, groupChatId);
+    res.status(201).json({ data: saved });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/notifications/group-bindings/:id
+router.delete("/group-bindings/:id", requireActor, requireRoles("admin", "pm"), (req, res) => {
+  const result = db.prepare("DELETE FROM group_bindings WHERE id = ?").run(req.params.id);
+  if (result.changes === 0) {
+    return res.status(404).json({ error: "not_found", message: "群組綁定不存在" });
+  }
+  res.json({ data: { ok: true, id: req.params.id } });
+});
+
+// accept-allow: S-01 LINE webhook authenticates via HMAC-SHA256 x-line-signature
+router.post("/webhooks/line", async (req, res, next) => {
+  try {
+    const rawBody = (req as Request & { rawBody?: Buffer }).rawBody ?? Buffer.from(JSON.stringify(req.body ?? {}));
+    const sigHeader = typeof req.headers["x-line-signature"] === "string" ? req.headers["x-line-signature"] : undefined;
+    if (!verifyLineSignature(rawBody, sigHeader)) {
+      return res.status(401).json({ error: "invalid_signature", message: "LINE 簽章驗證失敗" });
+    }
+    const adapter = getChannelAdapter("line");
+    if (adapter) {
+      const events = adapter.parseIncoming(req.body);
+      if (events.length > 0) {
+        await processIncomingBotEvents(events);
+      }
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
 });

@@ -515,3 +515,22 @@ export const updateFeedback = (
     method: "PATCH",
     body: JSON.stringify(body),
   });
+
+export interface UserChannelItem {
+  user_id: string;
+  channel: string;
+  address: string | null;
+  digest_frequency: string;
+  line_identity_id: string | null;
+}
+
+export const listMyUserChannels = async () =>
+  (await api<{ data: UserChannelItem[] }>("/api/notifications/user-channels")).data;
+
+export const createChannelBindCode = async () =>
+  (
+    await api<{ data: { code: string; expires_at: string } }>(
+      "/api/notifications/bind-code",
+      { method: "POST" },
+    )
+  ).data;

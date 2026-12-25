@@ -178,6 +178,51 @@ export const MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: "011_bot_event_engine",
+    description: "Add channel_bind_codes, group_bindings, and bot_message_contexts tables",
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS channel_bind_codes (
+          code TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id),
+          expires_at TEXT NOT NULL,
+          consumed_at TEXT,
+          consumed_channel TEXT,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_channel_bind_codes_user ON channel_bind_codes(user_id);
+
+        CREATE TABLE IF NOT EXISTS group_bindings (
+          id TEXT PRIMARY KEY,
+          platform TEXT NOT NULL CHECK (platform IN ('telegram', 'line')),
+          group_chat_id TEXT NOT NULL,
+          group_type TEXT NOT NULL CHECK (group_type IN ('internal', 'external')),
+          contractor_id TEXT,
+          default_actor_id TEXT REFERENCES users(id),
+          active INTEGER NOT NULL DEFAULT 1,
+          created_by TEXT NOT NULL REFERENCES users(id),
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+          UNIQUE (platform, group_chat_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_group_bindings_lookup ON group_bindings(platform, group_chat_id, active);
+
+        CREATE TABLE IF NOT EXISTS bot_message_contexts (
+          platform TEXT NOT NULL CHECK (platform IN ('telegram', 'line')),
+          chat_id TEXT NOT NULL,
+          message_id TEXT NOT NULL,
+          case_id TEXT NOT NULL REFERENCES cases(id),
+          pending_action TEXT,
+          actor_user_id TEXT,
+          expires_at TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          PRIMARY KEY (platform, chat_id, message_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_bot_message_contexts_chat ON bot_message_contexts(platform, chat_id, expires_at);
+      `);
+    },
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

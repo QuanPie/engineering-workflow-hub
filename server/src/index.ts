@@ -20,13 +20,29 @@ import { router as reportsRouter } from "./routes/reports.js";
 import { ensureSeedUsers } from "./services/userService.js";
 import { idempotencyGuard } from "./lib/idempotency.js";
 import { AppError } from "./lib/appError.js";
+import { registerChannelAdapter } from "./services/channelAdapter.js";
+import { createTelegramAdapter, startTelegramPolling, stopTelegramPolling } from "./services/telegramAdapter.js";
+import { createLineAdapter } from "./services/lineAdapter.js";
+import { processIncomingBotEvents } from "./services/botCommandService.js";
+
+const telegramAdapter = createTelegramAdapter();
+const lineAdapter = createLineAdapter();
+registerChannelAdapter(telegramAdapter);
+registerChannelAdapter(lineAdapter);
 
 export function createApp(): Express {
   const app = express();
   app.disable("x-powered-by");
   app.use(securityHeaders);
   app.use(corsOrigin);
-  app.use(express.json({ limit: "1mb" }));
+  app.use(
+    express.json({
+      limit: "1mb",
+      verify: (req, _res, buf) => {
+        (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buf);
+      },
+    }),
+  );
   app.use((req, res, next) => {
     const headerId = req.headers["x-request-id"];
     const reqId = typeof headerId === "string" && headerId.trim() ? headerId.trim() : `req_${randomUUID().slice(0, 8)}`;
@@ -117,9 +133,11 @@ const app = createApp();
 if (process.env.SKIP_SERVER_LISTEN !== "1" && process.env.NODE_ENV !== "test") {
   const server = app.listen(port, () => {
     console.log(`[api] listening on http://localhost:${port}`);
+    startTelegramPolling(telegramAdapter, processIncomingBotEvents);
   });
   const shutdown = (signal: string) => {
     console.log(`[api] received ${signal}, shutting down gracefully`);
+    stopTelegramPolling();
     server.close(() => {
       db.close();
       process.exit(0);

@@ -90,6 +90,10 @@ function formatAuditActionLabel(
       return log.new_value === "internal" ? "編輯內部註記" : "編輯公開留言";
     case "comment_delete":
       return log.old_value === "internal" ? "刪除內部註記" : "刪除公開留言";
+    case "channel_bind":
+      return `綁定通知管道：${log.new_value ?? "—"}`;
+    case "group_binding_upsert":
+      return `設定群組綁定：${log.new_value ?? "—"}`;
     case "visibility_change":
       return `可見範圍變更：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
     case "location_attach":

@@ -5,6 +5,7 @@ import { isClosedCaseStatus, isValidInitialCaseStatus } from "../lib/caseStatuse
 import { canEditCase, canViewInternalNotes, isManagerRole } from "./accessPolicy.js";
 import { updateCaseStatus } from "./caseStatus.js";
 import { removeCaseFromPlannedHandovers } from "./handoverService.js";
+import { emitCaseEvent } from "./eventEngineService.js";
 import {
   CaseServiceError,
   getCaseOrThrow,
@@ -326,6 +327,13 @@ export function patchCase(id: string, p: PatchCaseInput, actorInfo: ActorInfo): 
       vals.push(ts());
       db.prepare(`UPDATE cases SET ${sets.join(", ")} WHERE id = ?`).run(...vals, id);
     });
+    const assignedIds = [
+      p.responsible_engineer_id !== undefined && p.responsible_engineer_id !== c.responsible_engineer_id ? p.responsible_engineer_id : null,
+      nextContractorUserId !== undefined && nextContractorUserId !== c.contractor_user_id ? nextContractorUserId : null,
+    ].filter((v): v is string => Boolean(v));
+    if (assignedIds.length > 0) {
+      void emitCaseEvent({ type: "case_assigned", caseId: id, actorId: actor, recipientUserIds: assignedIds, summary: `已指派案件 ${c.case_no}` });
+    }
   }
   return getCaseOrThrow(id);
 }
@@ -374,7 +382,7 @@ export function assignCase(id: string, p: AssignCaseInput, actorId: string) {
   }
   vals.push(id);
 
-  return withTx(() => {
+  const updated = withTx(() => {
     db.prepare(`UPDATE cases SET ${sets.join(", ")} WHERE id = ?`).run(...vals);
     if (nextContractorUserId !== undefined && nextContractorUserId !== c.contractor_user_id) {
       audit(actorId, "case", id, "contractor_user_change", c.contractor_user_id, nextContractorUserId, signoffNote);
@@ -396,6 +404,11 @@ export function assignCase(id: string, p: AssignCaseInput, actorId: string) {
     }
     return updateCaseStatus(id, "processing", actorId);
   });
+  const targets = [p.responsible_engineer_id, nextContractorUserId].filter((v): v is string => Boolean(v));
+  if (targets.length > 0) {
+    void emitCaseEvent({ type: "case_assigned", caseId: id, actorId, recipientUserIds: targets, summary: `已指派案件 ${c.case_no}` });
+  }
+  return updated;
 }
 
 export function rejectCase(id: string, p: RejectCaseInput, actorId: string) {
@@ -412,7 +425,7 @@ export function rejectCase(id: string, p: RejectCaseInput, actorId: string) {
   const now = ts();
   const nextStatus = action === "void" ? "voided" : "returned_triage";
 
-  return withTx(() => {
+  const result = withTx(() => {
     db.prepare(
       `INSERT INTO case_decisions (id, case_id, decision, source, rework_reason, attributed_party_id, attribution_status, handover_case_id, reason, decided_by, on_behalf_of, decided_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     ).run(
@@ -429,6 +442,10 @@ export function rejectCase(id: string, p: RejectCaseInput, actorId: string) {
     }
     return updated;
   });
+  if (nextStatus === "returned_triage" && c.entered_by) {
+    void emitCaseEvent({ type: "case_returned", caseId: id, actorId, recipientUserIds: [c.entered_by], summary: `案件 ${c.case_no} 已退回補件：${reason}` });
+  }
+  return result;
 }
 
 export function submitCase(id: string, p: SubmitCaseInput, actorInfo: ActorInfo) {
@@ -514,7 +531,7 @@ export function returnCase(id: string, p: ReturnCaseInput, actor: string) {
   }
 
   const now = ts();
-  return withTx(() => {
+  const res = withTx(() => {
     db.prepare(
       `INSERT INTO case_decisions (id, case_id, decision, source, rework_reason, attributed_party_id, attribution_status, handover_case_id, reason, decided_by, on_behalf_of, decided_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     ).run(
@@ -526,6 +543,9 @@ export function returnCase(id: string, p: ReturnCaseInput, actor: string) {
     audit(actor, "case_decision", id, "return", null, "processing", p.reason ?? p.rework_reason ?? null);
     return updateCaseStatus(id, "processing", actor);
   });
+  const returnTargets = [c.responsible_engineer_id, c.contractor_user_id, c.entered_by].filter((v): v is string => Boolean(v));
+  void emitCaseEvent({ type: "case_returned", caseId: id, actorId: actor, recipientUserIds: returnTargets, summary: `案件 ${c.case_no} 退回重工：${p.reason ?? p.rework_reason ?? ""}` });
+  return res;
 }
 
 export function mergeCase(id: string, p: MergeCaseInput, actorId: string) {
@@ -603,6 +623,9 @@ export function addCaseBlocker(id: string, p: AddBlockerInput, actorInfo: ActorI
     db.prepare("UPDATE cases SET updated_at = ? WHERE id = ?").run(now, id);
     audit(blkActor, "case_blocker", id, "blocker_start", null, p.reason_category ?? null, p.note ?? null);
   });
+  const mgrs = (db.prepare("SELECT id FROM users WHERE role IN ('admin', 'pm') AND status = 'active'").all() as Array<{ id: string }>).map((r) => r.id);
+  const blkTargets = c.responsible_engineer_id ? [...mgrs, c.responsible_engineer_id] : mgrs;
+  void emitCaseEvent({ type: "case_blocked", caseId: id, actorId: blkActor, recipientUserIds: blkTargets, summary: `案件 ${c.case_no} 登記卡關：${p.reason_category}` });
 
   return {
     id: bId,

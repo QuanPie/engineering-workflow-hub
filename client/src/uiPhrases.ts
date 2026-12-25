@@ -13,6 +13,8 @@ export const UI_PHRASES: Record<string, Pair> = {
   "編輯公開留言": ["Edit Public Comment", "Sửa bình luận công khai"],
   "刪除內部註記": ["Delete Internal Note", "Xóa ghi chú nội bộ"],
   "刪除公開留言": ["Delete Public Comment", "Xóa bình luận công khai"],
+  "匯出週報 PDF": ["Export Weekly PDF", "Xuất PDF tuần"],
+  "匯出中...": ["Exporting...", "Đang xuất..."],
   "工程進度管理平台": ["Engineering Platform", "Quản lý Công trình"],
   "營建工程管理系統": ["Construction Management System", "Hệ thống Quản lý Xây dựng"],
   "工程主管首頁": ["Manager Dashboard", "Trang chủ Quản lý"],

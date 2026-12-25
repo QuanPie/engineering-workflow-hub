@@ -9,6 +9,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Dialog } from "../components/Dialog";
 import { StitchSelect } from "../components/StitchSelect";
 import { CaseAuditLog } from "../components/CaseAuditLog";
+import { ChannelBindingPanel } from "../components/ChannelBindingPanel";
 
 function mapExternalStatus(status: string): string {
   if (status === "externally_closed") return "closed";
@@ -27,6 +28,7 @@ export default function ThirdPartyPortal() {
   const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<{ id: string; caption?: string } | null>(null);
+  const [bindingOpen, setBindingOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
 
@@ -91,6 +93,13 @@ export default function ThirdPartyPortal() {
 
         <div className="flex items-center gap-2 flex-wrap">
           <LanguageSwitcher compact />
+          <button
+            type="button"
+            onClick={() => setBindingOpen(true)}
+            className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
+          >
+            {t("bot.bindingTitle")}
+          </button>
           <Link
             to="/report"
             className="h-8 px-3.5 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-xs font-semibold inline-flex items-center justify-center shadow-sm transition-colors"
@@ -422,6 +431,26 @@ export default function ThirdPartyPortal() {
             </div>
           </>
         )}
+      </Dialog>
+
+      <Dialog
+        open={bindingOpen}
+        onClose={() => setBindingOpen(false)}
+        ariaLabel={t("bot.bindingTitle")}
+        panelClassName="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-xl space-y-3"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold text-ink">{t("bot.bindingTitle")}</h2>
+          <button
+            type="button"
+            onClick={() => setBindingOpen(false)}
+            aria-label="關閉"
+            className="text-ink-muted hover:text-ink cursor-pointer"
+          >
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <ChannelBindingPanel />
       </Dialog>
 
       <ConfirmDialog

@@ -8,6 +8,7 @@ import {
   canViewInternalNotes,
   type CaseAccessSubject,
 } from "./accessPolicy.js";
+import { emitCaseEvent } from "./eventEngineService.js";
 
 export type CommentVisibility = "public" | "internal";
 
@@ -188,18 +189,6 @@ function getCommentRowById(caseId: string, commentId: string): RawCommentRow | u
     .get(commentId, caseId) as RawCommentRow | undefined;
 }
 
-function insertMentionNotifications(caseId: string, userIds: string[], now: string): void {
-  if (userIds.length === 0) return;
-  const stmt = db.prepare(
-    `INSERT INTO notifications (id, user_id, event_type, target_id, channel, sent_at, read_at, created_at, updated_at)
-     VALUES (?, ?, 'case_mention', ?, 'inapp', ?, NULL, ?, ?)`,
-  );
-  for (const uid of userIds) {
-    const id = `nt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    stmt.run(id, uid, caseId, now, now, now);
-  }
-}
-
 export function listCaseComments(caseId: string, viewer: ActorInfo | null): CaseCommentItem[] {
   const c = getCaseSubjectOrThrow(caseId);
   assertCanViewCase(viewer, c);
@@ -261,13 +250,21 @@ export function createCaseComment(
       `INSERT INTO case_comments (id, case_id, author_id, visibility, body, mentions_json, created_at, edited_at, deleted_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)`,
     ).run(commentId, caseId, actorInfo.actor, effectiveVis, body, JSON.stringify(mentions), now);
-    insertMentionNotifications(caseId, notifyUserIds, now);
     db.prepare("UPDATE cases SET updated_at = ? WHERE id = ?").run(now, caseId);
     audit(actorInfo.actor, "case_comment", caseId, "comment_create", null, effectiveVis, commentId);
   });
 
   const created = getCommentRowById(caseId, commentId);
   if (!created) throw new AppError(500, "internal_error", "建立留言失敗");
+  if (notifyUserIds.length > 0) {
+    void emitCaseEvent({
+      type: "case_mention",
+      caseId,
+      actorId: actorInfo.actor,
+      recipientUserIds: notifyUserIds,
+      summary: body.slice(0, 120),
+    });
+  }
   return toCommentItem(created);
 }
 
@@ -304,12 +301,20 @@ export function updateCaseComment(
     db.prepare(
       `UPDATE case_comments SET body = ?, mentions_json = ?, edited_at = ? WHERE id = ? AND case_id = ?`,
     ).run(body, JSON.stringify(nextMentions), now, commentId, caseId);
-    insertMentionNotifications(caseId, addedMentions, now);
     audit(actorInfo.actor, "case_comment", caseId, "comment_edit", effectiveVis, effectiveVis, commentId);
   });
 
   const updated = getCommentRowById(caseId, commentId);
   if (!updated) throw new AppError(404, "not_found", "留言不存在或已刪除");
+  if (addedMentions.length > 0) {
+    void emitCaseEvent({
+      type: "case_mention",
+      caseId,
+      actorId: actorInfo.actor,
+      recipientUserIds: addedMentions,
+      summary: body.slice(0, 120),
+    });
+  }
   return toCommentItem(updated);
 }
 
