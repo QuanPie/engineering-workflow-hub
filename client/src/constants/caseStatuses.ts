@@ -66,3 +66,29 @@ export function isEffectivelyClosedCase(c: {
 }): boolean {
   return isClosedCaseStatus(c.status) || isInternalSelfCloseCase(c);
 }
+
+const TRADE_LABEL: Record<string, string> = {
+  water: "給排水",
+  electric: "水電",
+  electrical: "水電",
+  hvac: "空調",
+  fire: "消防",
+  civil: "泥作",
+  deco: "裝修",
+  arch: "建築",
+  struct: "結構",
+  general: "一般",
+};
+
+export function formatTradeLabel(tradeId: string | null | undefined): string {
+  const key = tradeId?.trim();
+  if (!key) return "—";
+  return TRADE_LABEL[key.toLowerCase()] ?? key;
+}
+
+export const EVIDENCE_PHASE_LABEL: Record<string, string> = {
+  before: "改善前",
+  during: "改善中",
+  after: "改善後",
+  other: "其他",
+};

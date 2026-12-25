@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CaseBlockerItem, CaseDetail } from "../types";
+import { EVIDENCE_PHASE_LABEL } from "../constants/caseStatuses";
 
 interface CaseAuditTimelineProps {
   caseData: CaseDetail;
@@ -69,6 +70,16 @@ function formatAuditActionLabel(
       return "所屬點交批次已取消";
     case "evidence_upload":
       return "上傳照片證據";
+    case "evidence_phase_change":
+      return `變更照片階段：${log.old_value ? (EVIDENCE_PHASE_LABEL[log.old_value] ?? log.old_value) : "—"} → ${log.new_value ? (EVIDENCE_PHASE_LABEL[log.new_value] ?? log.new_value) : "—"}`;
+    case "evidence_unlink":
+      return "移除照片關聯";
+    case "evidence_void":
+      return "作廢照片證據";
+    case "engineer_change":
+      return `變更負責工程師：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
+    case "contractor_change":
+      return `變更承攬廠商：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
     case "visibility_change":
       return `可見範圍變更：${log.old_value ?? "—"} → ${log.new_value ?? "—"}`;
     case "location_attach":

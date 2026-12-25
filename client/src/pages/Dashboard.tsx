@@ -130,8 +130,8 @@ export default function Dashboard() {
     if (series.length === 0) return null;
     const w = 640;
     const h = 200;
-    const padL = 10;
-    const padR = 10;
+    const padL = 40;
+    const padR = 40;
     const padT = 22;
     const padB = 28;
     const plotW = w - padL - padR;
