@@ -185,7 +185,6 @@ export function MobileBottomNav({
                 <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
               </button>
             )}
-            <ThemeSwitcher variant="sheet" />
             <button type="button" onClick={() => { setMoreOpen(false); onOpenFeedback(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
               <span className="material-symbols-outlined text-[20px] text-primary">feedback</span>
               <span>{t("nav.feedback")}</span>
@@ -194,6 +193,7 @@ export function MobileBottomNav({
               <span className="material-symbols-outlined text-[20px] text-primary">help</span>
               <span>{t("nav.flowHelp")}</span>
             </button>
+            <ThemeSwitcher variant="sheet" />
             {actor ? (
               <button type="button" onClick={() => { setMoreOpen(false); onRequestLogout(); }} className="w-full flex items-center gap-3 px-3 py-3 border-t border-border/60 mt-1 hover:bg-danger-bg/40 text-sm font-semibold text-danger text-left">
                 <span className="material-symbols-outlined text-[20px]">logout</span>

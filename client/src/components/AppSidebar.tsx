@@ -151,7 +151,6 @@ export function Sidebar({
             <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
           </button>
         )}
-        <ThemeSwitcher variant="sidebar" />
         <button type="button" onClick={onOpenFeedback} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
           <span className="material-symbols-outlined text-[18px]">feedback</span>
           <span>{t("nav.feedback")}</span>
@@ -160,6 +159,7 @@ export function Sidebar({
           <span className="material-symbols-outlined text-[18px]">help</span>
           <span>{t("nav.flowHelp")}</span>
         </button>
+        <ThemeSwitcher variant="sidebar" />
         {actor ? (
           <div className="px-1 pt-2.5 mt-1 border-t border-border/60">
             <button onClick={onLogout} className="w-full h-8 px-2.5 flex items-center justify-center rounded-lg text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
