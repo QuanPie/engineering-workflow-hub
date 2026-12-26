@@ -12,9 +12,25 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function getCurrentActor(): string {
+  try {
+    return (localStorage.getItem("eng_actor") || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+function getActorThemeKey(actor: string): string {
+  return `${THEME_MODE_KEY}:${actor}`;
+}
+
 function readStoredMode(): ThemeMode {
   try {
-    return localStorage.getItem(THEME_MODE_KEY) === "dark" ? "dark" : "light";
+    const actor = getCurrentActor();
+    const stored = actor
+      ? localStorage.getItem(getActorThemeKey(actor))
+      : localStorage.getItem(THEME_MODE_KEY);
+    return stored === "dark" ? "dark" : "light";
   } catch { /* ignore */ }
   return "light";
 }
@@ -36,7 +52,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === THEME_MODE_KEY) setModeState(readStoredMode());
+      if (e.key === THEME_MODE_KEY || e.key === "eng_actor" || e.key?.startsWith(`${THEME_MODE_KEY}:`)) {
+        setModeState(readStoredMode());
+      }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -44,7 +62,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setMode = (next: ThemeMode) => {
     setModeState(next);
-    try { localStorage.setItem(THEME_MODE_KEY, next); } catch { /* ignore */ }
+    try {
+      const actor = getCurrentActor();
+      if (actor) localStorage.setItem(getActorThemeKey(actor), next);
+      localStorage.setItem(THEME_MODE_KEY, next);
+    } catch { /* ignore */ }
   };
 
   return (
