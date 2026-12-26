@@ -127,8 +127,8 @@ export default function ExperimentalMcpLlm() {
         <RefreshButton onRefresh={load} />
       </div>
 
-      {/* Connection Header */}
-      <section className="bg-surface border border-border rounded-2xl p-5 space-y-4">
+      {/* Connection Header, Token Manager & Install Prompt */}
+      <section className="bg-surface border border-border rounded-2xl p-5 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <div className="text-xs font-semibold text-ink-muted">Streamable HTTP MCP 端點（POST only）</div>
@@ -141,77 +141,77 @@ export default function ExperimentalMcpLlm() {
             複製端點
           </button>
         </div>
-        <div className="pt-3 border-t border-border">
-          <McpClientSnippets endpointUrl={endpointUrl} token={createdPlaintext} />
-        </div>
-      </section>
 
-      {/* Token Manager */}
-      <section className="bg-surface border border-border rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-ink">MCP 個人存取權杖（PAT）</h2>
-          <form onSubmit={(e) => void handleCreateToken(e)} className="flex items-center gap-2">
-            <input
-              type="text"
-              value={newTokenName}
-              onChange={(e) => setNewTokenName(e.target.value)}
-              placeholder="輸入裝置名稱（如 Claude Desktop）"
-              className="h-9 rounded-lg border border-border bg-canvas px-3 text-xs text-ink w-56"
-            />
-            <button type="submit" disabled={!newTokenName.trim() || creating} className="h-9 px-3.5 rounded-lg bg-primary text-white text-xs font-semibold disabled:opacity-40">
-              {creating ? "建立中..." : "建立 Token"}
-            </button>
-          </form>
-        </div>
-
-        {createdPlaintext && (
-          <div className="rounded-xl border border-warning-border bg-warning-bg p-3 space-y-1.5">
-            <div className="text-xs font-semibold text-warning">請立即複製以下 Token（關閉後將不再顯示明文）：</div>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 text-xs font-mono-num text-ink bg-surface px-2.5 py-1.5 rounded border border-border truncate">{createdPlaintext}</code>
-              <button type="button" onClick={() => void copyText(createdPlaintext, "已複製明文 Token")} className="px-2.5 py-1.5 rounded border border-border bg-surface text-xs font-semibold text-ink">複製</button>
-              <button type="button" onClick={() => setCreatedPlaintext(null)} className="px-2 py-1.5 text-xs text-ink-muted hover:text-ink">關閉</button>
-            </div>
+        <div className="pt-4 border-t border-border space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-ink">1. MCP 個人存取權杖（PAT）</h2>
+            <form onSubmit={(e) => void handleCreateToken(e)} className="flex items-center gap-2">
+              <input
+                type="text"
+                value={newTokenName}
+                onChange={(e) => setNewTokenName(e.target.value)}
+                placeholder="輸入裝置名稱（如 Claude Desktop）"
+                className="h-9 rounded-lg border border-border bg-canvas px-3 text-xs text-ink w-56"
+              />
+              <button type="submit" disabled={!newTokenName.trim() || creating} className="h-9 px-3.5 rounded-lg bg-primary text-white text-xs font-semibold disabled:opacity-40">
+                {creating ? "建立中..." : "建立 Token"}
+              </button>
+            </form>
           </div>
-        )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-surface-muted/60 border-b border-border text-ink-muted">
-              <tr>
-                <th className="px-3 py-2">名稱</th>
-                <th className="px-3 py-2">建立者</th>
-                <th className="px-3 py-2">最後使用</th>
-                <th className="px-3 py-2">到期日</th>
-                <th className="px-3 py-2">狀態</th>
-                <th className="px-3 py-2 text-right">操作</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {tokens.length === 0 ? (
-                <tr><td colSpan={6} className="px-3 py-6 text-center text-ink-muted">尚未建立任何 MCP Token</td></tr>
-              ) : (
-                tokens.map((tk) => (
-                  <tr key={tk.id}>
-                    <td className="px-3 py-2 font-semibold text-ink">{tk.name}</td>
-                    <td className="px-3 py-2 text-ink-muted">{tk.user_name || tk.user_id}</td>
-                    <td className="px-3 py-2 font-mono-num text-ink-muted">{tk.last_used_at ?? "未使用"}</td>
-                    <td className="px-3 py-2 font-mono-num text-ink-muted">{tk.expires_at ? tk.expires_at.slice(0, 10) : "永久"}</td>
-                    <td className="px-3 py-2">
-                      <span className={`px-2 py-0.5 rounded-full font-semibold ${tk.revoked_at ? "bg-surface-muted text-ink-muted" : "bg-success-bg text-success"}`}>
-                        {tk.revoked_at ? "已撤銷" : "啟用中"}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      {!tk.revoked_at && (
-                        <button type="button" onClick={() => void handleRevoke(tk.id)} className="px-2.5 py-1 rounded border border-danger-border text-danger hover:bg-danger-bg font-semibold">撤銷</button>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+          {createdPlaintext && (
+            <div className="rounded-xl border border-warning-border bg-warning-bg p-3 space-y-1.5">
+              <div className="text-xs font-semibold text-warning">請立即複製以下 Token（關閉後將不再顯示明文）：</div>
+              <div className="flex items-center gap-2">
+                <code className="flex-1 text-xs font-mono-num text-ink bg-surface px-2.5 py-1.5 rounded border border-border truncate">{createdPlaintext}</code>
+                <button type="button" onClick={() => void copyText(createdPlaintext, "已複製明文 Token")} className="px-2.5 py-1.5 rounded border border-border bg-surface text-xs font-semibold text-ink">複製</button>
+                <button type="button" onClick={() => setCreatedPlaintext(null)} className="px-2 py-1.5 text-xs text-ink-muted hover:text-ink">關閉</button>
+              </div>
+            </div>
+          )}
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-surface-muted/60 border-b border-border text-ink-muted">
+                <tr>
+                  <th className="px-3 py-2">名稱</th>
+                  <th className="px-3 py-2">建立者</th>
+                  <th className="px-3 py-2">最後使用</th>
+                  <th className="px-3 py-2">到期日</th>
+                  <th className="px-3 py-2">狀態</th>
+                  <th className="px-3 py-2 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50">
+                {tokens.length === 0 ? (
+                  <tr><td colSpan={6} className="px-3 py-6 text-center text-ink-muted">尚未建立任何 MCP Token</td></tr>
+                ) : (
+                  tokens.map((tk) => (
+                    <tr key={tk.id}>
+                      <td className="px-3 py-2 font-semibold text-ink">{tk.name}</td>
+                      <td className="px-3 py-2 text-ink-muted">{tk.user_name || tk.user_id}</td>
+                      <td className="px-3 py-2 font-mono-num text-ink-muted">{tk.last_used_at ?? "未使用"}</td>
+                      <td className="px-3 py-2 font-mono-num text-ink-muted">{tk.expires_at ? tk.expires_at.slice(0, 10) : "永久"}</td>
+                      <td className="px-3 py-2">
+                        <span className={`px-2 py-0.5 rounded-full font-semibold ${tk.revoked_at ? "bg-surface-muted text-ink-muted" : "bg-success-bg text-success"}`}>
+                          {tk.revoked_at ? "已撤銷" : "啟用中"}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-right">
+                        {!tk.revoked_at && (
+                          <button type="button" onClick={() => void handleRevoke(tk.id)} className="px-2.5 py-1 rounded border border-danger-border text-danger hover:bg-danger-bg font-semibold">撤銷</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-border">
+          <McpClientSnippets endpointUrl={endpointUrl} token={createdPlaintext} />
         </div>
       </section>
 
