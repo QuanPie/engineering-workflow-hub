@@ -79,7 +79,7 @@ export function MyMcpTokensPanel() {
           onClick={() => setShowSnippets((v) => !v)}
           className="text-[11px] font-semibold text-primary hover:underline"
         >
-          {showSnippets ? "收起設定教學" : "連線設定範例"}
+          {showSnippets ? "收起安裝 Prompt" : "一鍵安裝 Prompt"}
         </button>
       </div>
 
