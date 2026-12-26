@@ -29,7 +29,9 @@ async function parseMcpBody(res) {
 
 test("mcp: stateless auth, 405 methods, host/origin allowlist, RBAC, 8 tools, 3 prompts, and 24 KB cap", async (t) => {
   await withServer(t, async ({ request, login, auth, createCase, db }) => {
+    const admin = await login("admin");
     const pm = await login("pm");
+    const eng1 = await login("eng_1");
     const thirdParty = await login("third_party");
 
     // GET / DELETE must return 405 with Allow: POST
@@ -42,6 +44,33 @@ test("mcp: stateless auth, 405 methods, host/origin allowlist, RBAC, 8 tools, 3 
     // Query-string token must be rejected with 401
     const qsRes = await request("/api/mcp?token=abc", { method: "POST", headers: JSON_HDR, body: "{}" });
     assert.equal(qsRes.status, 401);
+
+    // Default allowed roles: only admin & pm
+    assert.equal((await (await request("/api/mcp/access", { headers: auth(admin) })).json()).data.allowed, true);
+    assert.equal((await (await request("/api/mcp/access", { headers: auth(pm) })).json()).data.allowed, true);
+    assert.equal((await (await request("/api/mcp/access", { headers: auth(eng1) })).json()).data.allowed, false);
+    assert.equal((await (await request("/api/mcp/access", { headers: auth(thirdParty) })).json()).data.allowed, false);
+    const engDenied = await request("/api/mcp/tokens", {
+      method: "POST",
+      headers: auth(eng1, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "Eng Denied" }),
+    });
+    assert.equal(engDenied.status, 403);
+    const tpDenied = await request("/api/mcp/tokens", {
+      method: "POST",
+      headers: auth(thirdParty, { "content-type": "application/json" }),
+      body: JSON.stringify({ name: "TP Denied" }),
+    });
+    assert.equal(tpDenied.status, 403);
+
+    // Admin enables third_party for MCP via automation-settings
+    const enableRes = await request("/api/admin/automation-settings", {
+      method: "PUT",
+      headers: auth(admin, { "content-type": "application/json" }),
+      body: JSON.stringify({ mcp_allowed_roles: ["admin", "pm", "third_party"] }),
+    });
+    assert.equal(enableRes.status, 200);
+    assert.equal((await (await request("/api/mcp/access", { headers: auth(thirdParty) })).json()).data.allowed, true);
 
     // Create PM and third_party PATs
     const pmPatRes = await request("/api/mcp/tokens", {

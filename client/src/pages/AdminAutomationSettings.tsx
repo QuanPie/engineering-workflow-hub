@@ -10,6 +10,7 @@ import {
   type AiModelProvider,
   type AutomationSettingsData,
   type DispatchNotifyMode,
+  type UserRole,
 } from "../api";
 import { AdminGroupBindingsTab } from "../components/AdminGroupBindingsTab";
 import { AlertToast } from "../components/AlertToast";
@@ -19,6 +20,13 @@ import { toUserRecord, type UserRecord } from "../constants/adminSettings";
 import { useI18n } from "../i18n";
 
 const WEEKDAY_LABELS = ["日", "一", "二", "三", "四", "五", "六"];
+const MCP_ROLE_OPTIONS: Array<{ role: UserRole; label: string; locked?: boolean }> = [
+  { role: "admin", label: "系統管理員", locked: true },
+  { role: "pm", label: "工程主管 (PM)" },
+  { role: "engineer", label: "工程師" },
+  { role: "third_party", label: "第三方" },
+  { role: "contractor", label: "承攬商" },
+];
 
 export default function AdminAutomationSettings() {
   const { t } = useI18n();
@@ -51,6 +59,7 @@ export default function AdminAutomationSettings() {
   const [aiVisionEnabled, setAiVisionEnabled] = useState(true);
   const [aiLocalOnly, setAiLocalOnly] = useState(false);
   const [aiSiteRules, setAiSiteRules] = useState("");
+  const [mcpAllowedRoles, setMcpAllowedRoles] = useState<UserRole[]>(["admin", "pm"]);
 
   const syncForm = (d: AutomationSettingsData) => {
     setBotEnabled(d.bot_digest_enabled);
@@ -63,6 +72,7 @@ export default function AdminAutomationSettings() {
     setAiVisionEnabled(d.ai_vision_enabled);
     setAiLocalOnly(d.ai_local_only);
     setAiSiteRules(d.ai_site_rules_text);
+    setMcpAllowedRoles(d.mcp_allowed_roles?.length ? d.mcp_allowed_roles : ["admin", "pm"]);
   };
 
   const load = useCallback(async (): Promise<boolean> => {
@@ -150,6 +160,7 @@ export default function AdminAutomationSettings() {
         ai_vision_enabled: aiVisionEnabled,
         ai_local_only: aiLocalOnly,
         ai_site_rules_text: aiSiteRules,
+        mcp_allowed_roles: mcpAllowedRoles,
       });
       setData(updated);
       syncForm(updated);
@@ -383,6 +394,36 @@ export default function AdminAutomationSettings() {
                 <div className="text-xs text-ink-muted">啟用後僅允許呼叫 Ollama 與 Custom 地端端點，任何雲端供應商請求均回傳 403 並寫入稽核紀錄。</div>
               </div>
             </label>
+          </div>
+
+          <div className="space-y-2 border-t border-border pt-4">
+            <div>
+              <div className="text-xs font-semibold text-ink">允許自助建立 MCP Token 的角色</div>
+              <div className="text-[11px] text-ink-muted">預設僅開放系統管理員與工程主管（PM）。停用後該角色將無法在個人資料建立 Token 或呼叫 /api/mcp。</div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {MCP_ROLE_OPTIONS.map((opt) => {
+                const active = opt.locked || mcpAllowedRoles.includes(opt.role);
+                return (
+                  <button
+                    key={opt.role}
+                    type="button"
+                    disabled={opt.locked}
+                    onClick={() => {
+                      if (opt.locked) return;
+                      setMcpAllowedRoles((prev) =>
+                        prev.includes(opt.role) ? prev.filter((r) => r !== opt.role) : [...prev, opt.role],
+                      );
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                      active ? "bg-primary text-white border-primary" : "bg-surface text-ink-muted border-border hover:text-ink"
+                    } ${opt.locked ? "opacity-80 cursor-not-allowed" : ""}`}
+                  >
+                    {opt.label}{opt.locked ? "（固定）" : ""}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="space-y-1.5 border-t border-border pt-4">

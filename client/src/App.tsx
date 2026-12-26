@@ -7,6 +7,7 @@ import { Dialog } from "./components/Dialog";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { AlertToast } from "./components/AlertToast";
 import { ChannelBindingPanel } from "./components/ChannelBindingPanel";
+import { MyMcpTokensPanel } from "./components/ai/MyMcpTokensPanel";
 import { FeedbackModal } from "./components/FeedbackModal";
 import { OfflineDraftBanner } from "./components/OfflineDraftBanner";
 import { RoleFlowDrawer } from "./components/RoleFlowDrawer";
@@ -190,7 +191,7 @@ export default function App() {
         open={profileOpen}
         onClose={() => setProfileOpen(false)}
         ariaLabel="個人資料"
-        panelClassName="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-xl space-y-4"
+        panelClassName="bg-surface border border-border rounded-xl max-w-lg w-full max-h-[85dvh] overflow-y-auto p-5 shadow-xl space-y-4"
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
@@ -220,6 +221,7 @@ export default function App() {
               setBotToast(`${label} — ${t("bot.boundSuccessMsg")}`);
             }}
           />
+          <MyMcpTokensPanel />
         </div>
         <div className="flex justify-end pt-1">
           <button type="button" onClick={() => setProfileOpen(false)} className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover">關閉</button>

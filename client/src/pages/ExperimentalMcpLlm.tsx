@@ -12,6 +12,7 @@ import {
 } from "../api";
 import { AlertToast } from "../components/AlertToast";
 import { McpAuditLogTable } from "../components/ai/McpAuditLogTable";
+import { McpClientSnippets } from "../components/ai/McpClientSnippets";
 import { RefreshButton } from "../components/RefreshButton";
 import { useI18n } from "../i18n";
 
@@ -110,19 +111,6 @@ export default function ExperimentalMcpLlm() {
     }
   };
 
-  const mcpSnippet = JSON.stringify(
-    {
-      mcpServers: {
-        "engineering-workflow": {
-          url: endpointUrl,
-          headers: { Authorization: `Bearer ${createdPlaintext || "<YOUR_MCP_PAT>"}` },
-        },
-      },
-    },
-    null,
-    2,
-  );
-
   return (
     <div className="space-y-5 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
@@ -140,21 +128,21 @@ export default function ExperimentalMcpLlm() {
       </div>
 
       {/* Connection Header */}
-      <section className="bg-surface border border-border rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="space-y-1 min-w-0">
-          <div className="text-xs font-semibold text-ink-muted">Streamable HTTP MCP 端點（POST only）</div>
-          <div className="text-sm font-mono-num text-ink truncate">{endpointUrl}</div>
-          <div className="text-xs text-ink-muted">
-            預設 Micro-AI：{settings?.ai_active_provider || "自動選擇"} / {settings?.ai_active_model || "預設模型"}
+      <section className="bg-surface border border-border rounded-2xl p-5 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="text-xs font-semibold text-ink-muted">Streamable HTTP MCP 端點（POST only）</div>
+            <div className="text-sm font-mono-num text-ink truncate">{endpointUrl}</div>
+            <div className="text-xs text-ink-muted">
+              預設 Micro-AI：{settings?.ai_active_provider || "自動選擇"} / {settings?.ai_active_model || "預設模型"}
+            </div>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button type="button" onClick={() => void copyText(endpointUrl, "已複製 MCP 端點 URL")} className="px-3 py-2 rounded-lg border border-border bg-surface-muted text-xs font-semibold text-ink hover:text-primary">
+          <button type="button" onClick={() => void copyText(endpointUrl, "已複製 MCP 端點 URL")} className="px-3 py-2 rounded-lg border border-border bg-surface-muted text-xs font-semibold text-ink hover:text-primary shrink-0">
             複製端點
           </button>
-          <button type="button" onClick={() => void copyText(mcpSnippet, "已複製 Claude/Cursor JSON 設定")} className="px-3 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover">
-            複製 JSON 連線片段
-          </button>
+        </div>
+        <div className="pt-3 border-t border-border">
+          <McpClientSnippets endpointUrl={endpointUrl} token={createdPlaintext} />
         </div>
       </section>
 

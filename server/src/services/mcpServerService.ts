@@ -11,7 +11,7 @@ import { hashArgs, sanitizeErrorMessage } from "../lib/aiSafety.js";
 import { OPEN_STATUSES_SQL, isOverdueEligibleStatus } from "../lib/caseStatuses.js";
 import { getActiveTaxonomy } from "../lib/taxonomy.js";
 import { actorInfoFromUserRow, assertCanViewCase, buildCaseVisibilityWhere, canViewInternalNotes, isManagerRole, type CaseAccessSubject } from "./accessPolicy.js";
-import { getSiteRulesText } from "./digestSchedulerService.js";
+import { getSiteRulesText, isRoleAllowedMcp } from "./digestSchedulerService.js";
 import { findSimilarCases, getDispatchClusters } from "./dispatchClusterService.js";
 import { logAiCall } from "./llmRouterService.js";
 
@@ -92,7 +92,11 @@ export function authenticateMcpBearer(req: Request): ActorInfo {
   }
 
   db.prepare("UPDATE mcp_api_tokens SET last_used_at = ? WHERE id = ?").run(ts(), row.id);
-  return actorInfoFromUserRow(user);
+  const actorInfo = actorInfoFromUserRow(user);
+  if (!isRoleAllowedMcp(actorInfo.role)) {
+    throw new AppError(403, "mcp_role_disabled", "目前角色未開放使用 MCP 連線");
+  }
+  return actorInfo;
 }
 
 export function capToolPayload<T extends Record<string, unknown>>(
@@ -532,6 +536,9 @@ export async function handleStatelessMcpRequest(req: Request, res: Response, act
 }
 
 export function listMcpTokens(actorInfo: ActorInfo) {
+  if (!isRoleAllowedMcp(actorInfo.role)) {
+    throw new AppError(403, "mcp_role_disabled", "目前角色未開放使用 MCP Token");
+  }
   const sql = isManagerRole(actorInfo) && actorInfo.role === "admin"
     ? `SELECT t.id, t.user_id, u.display_name AS user_name, t.name, t.last_used_at, t.expires_at, t.revoked_at, t.created_at
        FROM mcp_api_tokens t LEFT JOIN users u ON u.id = t.user_id ORDER BY t.created_at DESC`
@@ -543,6 +550,9 @@ export function listMcpTokens(actorInfo: ActorInfo) {
 }
 
 export function createMcpToken(actorInfo: ActorInfo, input: { name?: string; expires_in_days?: number }) {
+  if (!isRoleAllowedMcp(actorInfo.role)) {
+    throw new AppError(403, "mcp_role_disabled", "目前角色未開放自助建立 MCP Token");
+  }
   const name = String(input.name ?? "").trim();
   if (!name || name.length > 80) throw new AppError(422, "validation_failed", "Token 名稱須為 1–80 字元");
   const plaintext = `mcp_pat_${randomBytes(24).toString("hex")}`;

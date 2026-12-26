@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireActor, requireRoles } from "../auth.js";
 import { AppError } from "../lib/appError.js";
+import { isRoleAllowedMcp } from "../services/digestSchedulerService.js";
 import {
   authenticateMcpBearer,
   createMcpToken,
@@ -40,8 +41,21 @@ router.delete("/", (_req, res) => {
   res.status(405).json({ error: "method_not_allowed", message: "Stateless MCP endpoint accepts POST only" });
 });
 
-router.get("/tokens", requireActor, (req, res) => {
-  res.json({ data: listMcpTokens(req.actorInfo!) });
+router.get("/access", requireActor, (req, res) => {
+  res.json({
+    data: {
+      allowed: isRoleAllowedMcp(req.actorInfo!.role),
+      role: req.actorInfo!.role,
+    },
+  });
+});
+
+router.get("/tokens", requireActor, (req, res, next) => {
+  try {
+    res.json({ data: listMcpTokens(req.actorInfo!) });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post("/tokens", requireActor, (req, res, next) => {

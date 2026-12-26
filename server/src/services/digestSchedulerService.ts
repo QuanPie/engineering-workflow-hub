@@ -1,3 +1,4 @@
+import type { Role } from "../auth.js";
 import { db, withTx } from "../db.js";
 import { audit, taipeiToday, ts } from "../lib/activity.js";
 import { AppError } from "../lib/appError.js";
@@ -11,6 +12,7 @@ const AUTOMATION_KEYS = [
   "ai_vision_enabled",
   "ai_local_only",
   "ai_site_rules_text",
+  "mcp_allowed_roles_json",
   "bot_dispatch_notify_mode",
   "bot_digest_enabled",
   "bot_digest_times_json",
@@ -18,6 +20,9 @@ const AUTOMATION_KEYS = [
   "bot_emergency_instant_push",
   "bot_last_digest_slot",
 ] as const;
+
+const VALID_ROLES: Role[] = ["admin", "pm", "engineer", "third_party", "contractor"];
+const DEFAULT_MCP_ROLES: Role[] = ["admin", "pm"];
 
 const VALID_PROVIDERS: AiModelProvider[] = ["openai", "gemini", "anthropic", "openrouter", "ollama", "custom"];
 const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -30,6 +35,7 @@ export interface AutomationSettingsData {
   ai_vision_enabled: boolean;
   ai_local_only: boolean;
   ai_site_rules_text: string;
+  mcp_allowed_roles: Role[];
   bot_dispatch_notify_mode: DispatchNotifyMode;
   bot_digest_enabled: boolean;
   bot_digest_times: string[];
@@ -46,11 +52,34 @@ export interface UpdateAutomationSettingsInput {
   ai_vision_enabled?: boolean;
   ai_local_only?: boolean;
   ai_site_rules_text?: string;
+  mcp_allowed_roles?: string[];
   bot_dispatch_notify_mode?: string;
   bot_digest_enabled?: boolean;
   bot_digest_times?: string[];
   bot_digest_weekdays?: number[];
   bot_emergency_instant_push?: boolean;
+}
+
+function parseMcpAllowedRolesJson(raw: string | undefined): Role[] {
+  try {
+    const parsed = JSON.parse(raw ?? JSON.stringify(DEFAULT_MCP_ROLES)) as unknown;
+    if (Array.isArray(parsed)) {
+      const valid = [...new Set(parsed.filter((v): v is Role => typeof v === "string" && VALID_ROLES.includes(v as Role)))];
+      if (!valid.includes("admin")) valid.unshift("admin");
+      return valid;
+    }
+  } catch { /* fallback */ }
+  return [...DEFAULT_MCP_ROLES];
+}
+
+export function getMcpAllowedRoles(): Role[] {
+  const row = db.prepare("SELECT value FROM system_settings WHERE key = 'mcp_allowed_roles_json'").get() as { value: string } | undefined;
+  return parseMcpAllowedRolesJson(row?.value);
+}
+
+export function isRoleAllowedMcp(role: Role): boolean {
+  if (role === "admin") return true;
+  return getMcpAllowedRoles().includes(role);
 }
 
 function readSettingsMap(): Map<string, string> {
@@ -138,6 +167,7 @@ export function getAutomationSettings(now = new Date()): AutomationSettingsData 
     ai_vision_enabled: (m.get("ai_vision_enabled") ?? "true") !== "false",
     ai_local_only: m.get("ai_local_only") === "true",
     ai_site_rules_text: m.get("ai_site_rules_text") ?? "",
+    mcp_allowed_roles: parseMcpAllowedRolesJson(m.get("mcp_allowed_roles_json")),
     bot_dispatch_notify_mode: botMode,
     bot_digest_enabled: botDigestEnabled,
     bot_digest_times: botDigestTimes,
@@ -196,6 +226,17 @@ export function updateAutomationSettings(actorId: string, input: UpdateAutomatio
       throw new AppError(422, "validation_failed", "工地規則不可超過 2000 字元");
     }
     updates.push(["ai_site_rules_text", input.ai_site_rules_text]);
+  }
+  if (input.mcp_allowed_roles !== undefined) {
+    if (!Array.isArray(input.mcp_allowed_roles)) {
+      throw new AppError(422, "validation_failed", "MCP 允許角色格式錯誤");
+    }
+    const invalid = input.mcp_allowed_roles.some((r) => typeof r !== "string" || !VALID_ROLES.includes(r as Role));
+    if (invalid) {
+      throw new AppError(422, "validation_failed", "包含無效的角色名稱");
+    }
+    const deduped = [...new Set(["admin", ...(input.mcp_allowed_roles as Role[])])];
+    updates.push(["mcp_allowed_roles_json", JSON.stringify(deduped)]);
   }
   if (input.bot_dispatch_notify_mode !== undefined) {
     if (input.bot_dispatch_notify_mode !== "batched_digest" && input.bot_dispatch_notify_mode !== "instant") {

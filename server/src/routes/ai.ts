@@ -67,12 +67,12 @@ router.post("/analyze-photo", requireActor, (req, res, next) => {
         if (body.evidence_id) {
           const ev = db
             .prepare(
-              `SELECT e.id, e.mime_type, e.storage_path, el.target_id
+              `SELECT e.id, e.storage_path, el.target_id
                FROM evidences e
                JOIN evidence_links el ON el.evidence_id = e.id AND el.target_type = 'case' AND el.removed_at IS NULL
                WHERE e.id = ? AND e.voided = 0 LIMIT 1`,
             )
-            .get(body.evidence_id) as { id: string; mime_type: string; storage_path: string; target_id: string } | undefined;
+            .get(body.evidence_id) as { id: string; storage_path: string; target_id: string } | undefined;
           if (!ev) throw new AppError(404, "not_found", "找不到指定照片證據");
           const c = db.prepare("SELECT id, status, visibility, responsible_engineer_id, contractor_user_id, entered_by FROM cases WHERE id = ?").get(ev.target_id) as CaseAccessSubject | undefined;
           if (!c) throw new AppError(404, "not_found", "找不到對應案件");
@@ -80,7 +80,7 @@ router.post("/analyze-photo", requireActor, (req, res, next) => {
           const absPath = resolve(UPLOAD_DIR, ev.storage_path);
           if (!absPath.startsWith(resolve(UPLOAD_DIR))) throw new AppError(403, "forbidden", "無效的檔案路徑");
           imageBuf = readFileSync(absPath);
-          declaredMime = ev.mime_type;
+          declaredMime = "";
         } else {
           let rawB64 = body.image_base64 ?? "";
           declaredMime = body.mime_type ?? "";
@@ -179,18 +179,21 @@ router.post("/suggest-case-fields", requireActor, requireRoles("admin", "pm"), a
     if (body.include_photo && isVisionEnabled()) {
       const ev = db
         .prepare(
-          `SELECT e.mime_type, e.storage_path FROM evidence_links el
+          `SELECT e.storage_path FROM evidence_links el
            JOIN evidences e ON e.id = el.evidence_id
            WHERE el.target_type = 'case' AND el.target_id = ? AND el.phase = 'before' AND el.removed_at IS NULL AND e.voided = 0
            LIMIT 1`,
         )
-        .get(caseId) as { mime_type: string; storage_path: string } | undefined;
-      if (ev && ALLOWED_MIME.has(ev.mime_type.toLowerCase())) {
+        .get(caseId) as { storage_path: string } | undefined;
+      if (ev) {
         try {
           const absPath = resolve(UPLOAD_DIR, ev.storage_path);
           if (absPath.startsWith(resolve(UPLOAD_DIR))) {
             const buf = readFileSync(absPath);
-            if (buf.length <= MAX_IMAGE_BYTES) image = { mimeType: ev.mime_type, base64: buf.toString("base64") };
+            const detected = detectImageMime(buf);
+            if (buf.length <= MAX_IMAGE_BYTES && detected && ALLOWED_MIME.has(detected)) {
+              image = { mimeType: detected, base64: buf.toString("base64") };
+            }
           }
         } catch { /* skip missing photo gracefully */ }
       }

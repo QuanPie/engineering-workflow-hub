@@ -46,7 +46,18 @@ test("micro-ai: RBAC, MIME/size validation, and strict taxonomy allowlist", asyn
     });
     assert.equal(badMime.status, 422);
 
-    // 4. Taxonomy allowlist normalization & invalid value nulling
+    // 4. Regression: PM calling /api/ai/suggest-case-fields with include_photo: true must not fail with SQL error
+    const pm = await login("pm");
+    const pmSuggest = await request("/api/ai/suggest-case-fields", {
+      method: "POST",
+      headers: auth(pm, JSON_HDR),
+      body: JSON.stringify({ case_id: "mai-c1", include_photo: true }),
+    });
+    assert.notEqual(pmSuggest.status, 500);
+    const pmSuggestText = await pmSuggest.text();
+    assert.equal(pmSuggestText.includes("mime_type"), false);
+
+    // 5. Taxonomy allowlist normalization & invalid value nulling
     const script = `
       import assert from 'node:assert/strict';
       import { validateTaxonomyValue, validatePriorityValue } from './src/lib/taxonomy.ts';

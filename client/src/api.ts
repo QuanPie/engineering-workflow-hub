@@ -755,6 +755,7 @@ export interface AutomationSettingsData {
   ai_vision_enabled: boolean;
   ai_local_only: boolean;
   ai_site_rules_text: string;
+  mcp_allowed_roles: UserRole[];
   bot_dispatch_notify_mode: DispatchNotifyMode;
   bot_digest_enabled: boolean;
   bot_digest_times: string[];
@@ -771,6 +772,7 @@ export interface UpdateAutomationSettingsInput {
   ai_vision_enabled?: boolean;
   ai_local_only?: boolean;
   ai_site_rules_text?: string;
+  mcp_allowed_roles?: UserRole[];
   bot_dispatch_notify_mode?: DispatchNotifyMode;
   bot_digest_enabled?: boolean;
   bot_digest_times?: string[];
@@ -846,6 +848,9 @@ export interface AiCallLogRow {
   error_message: string | null;
   created_at: string;
 }
+
+export const getMcpAccess = async () =>
+  (await api<{ data: { allowed: boolean; role: UserRole } }>("/api/mcp/access")).data;
 
 export const listMcpTokens = async () =>
   (await api<{ data: McpTokenItem[] }>("/api/mcp/tokens")).data;
