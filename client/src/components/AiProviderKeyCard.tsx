@@ -222,7 +222,7 @@ export function AiProviderKeyCard({
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4">
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-ink">
               API Key{" "}
@@ -312,7 +312,7 @@ export function AiProviderKeyCard({
             <button
               type="button"
               onClick={() => onRequestClear(config.provider, config.title)}
-              className="px-3 py-2 rounded-lg border border-red-300 text-xs font-semibold text-danger hover:bg-red-50"
+              className="px-3 py-2 rounded-lg border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg"
             >
               清除設定
             </button>
@@ -321,7 +321,7 @@ export function AiProviderKeyCard({
         <button
           type="submit"
           disabled={!canSave || saving}
-          className="px-4 py-2 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-xs font-semibold disabled:opacity-40"
+          className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-40"
         >
           {saving ? "儲存中..." : "儲存設定"}
         </button>
