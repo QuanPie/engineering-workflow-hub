@@ -226,7 +226,7 @@ function InternalEngineerDashboard() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-num text-sm font-semibold text-primary">{c.case_no}</span>
                   {returnedIds.has(c.id) && (
-                    <span className="px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800 dark:bg-[#2B2217] dark:text-[#D8B47C] font-semibold">
+                    <span className="px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800 bg-warning-bg text-warning font-semibold">
                       被退回
                     </span>
                   )}

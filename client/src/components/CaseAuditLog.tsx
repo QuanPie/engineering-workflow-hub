@@ -120,7 +120,7 @@ export function CaseAuditLog({
                 key={log.id}
                 className={`flex items-start justify-between gap-3 px-3 py-2 rounded-lg border text-xs ${
                   isBlocker
-                    ? "bg-amber-50/70 border-amber-200 text-amber-900 dark:bg-[#2B2217] dark:border-[#473824] dark:text-[#D8B47C]"
+                    ? "bg-amber-50/70 border-amber-200 text-amber-900 bg-warning-bg border-warning-border text-warning"
                     : "bg-canvas border-border/60 text-ink"
                 }`}
               >

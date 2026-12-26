@@ -13,10 +13,16 @@
   --color-border: #C3C6D1;
   --color-danger: #BA1A1A;
   --color-danger-bg: #FFDAD6;
+  --color-danger-border: #FECACA;
   --color-warning: #92400E;
   --color-warning-bg: #FFDCBD;
+  --color-warning-border: #FCD34D;
   --color-success: #146C2E;
   --color-success-bg: #D7F5DF;
+  --color-success-border: #A7F3D0;
+  --color-blocker: #B12D00;
+  --color-blocker-bg: #FFDBD1;
+  --color-blocker-border: #FDBA74;
 }
 
 .dark {
@@ -33,13 +39,20 @@
   --color-border: #2E2E36;
   --color-danger: #B84545;
   --color-danger-bg: #2D1A1C;
+  --color-danger-border: #4A2E32;
   --color-danger-text: #DF8B8B;
   --color-warning: #B37835;
   --color-warning-bg: #2B2214;
+  --color-warning-border: #473824;
   --color-warning-text: #D9B173;
   --color-success: #2E7D56;
   --color-success-bg: #15281F;
+  --color-success-border: #284436;
   --color-success-text: #7BC49B;
+  --color-blocker: #96432B;
+  --color-blocker-bg: #2C2019;
+  --color-blocker-border: #493427;
+  --color-blocker-text: #D9A07E;
 }
 
 @layer utilities {
@@ -48,6 +61,7 @@
   :where(.dark) .text-danger { color: var(--color-danger-text); }
   :where(.dark) .text-warning { color: var(--color-warning-text); }
   :where(.dark) .text-success { color: var(--color-success-text); }
+  :where(.dark) .text-blocker { color: var(--color-blocker-text); }
 }
 
 @layer base {
@@ -56,6 +70,19 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 0.75;
   }
 }
 

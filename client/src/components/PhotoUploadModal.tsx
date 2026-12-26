@@ -242,7 +242,7 @@ export function PhotoUploadModal({
             )}
           </div>
           {!isOnline && (
-            <p role="status" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 dark:bg-[#2B2217] dark:border-[#473824] dark:text-[#D8B47C] rounded-lg px-3 py-2">
+            <p role="status" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 bg-warning-bg border-warning-border text-warning rounded-lg px-3 py-2">
               目前無網路連線，點擊上傳將自動暫存至本機離線草稿箱。
             </p>
           )}

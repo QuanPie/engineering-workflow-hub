@@ -120,7 +120,7 @@ export function OfflineDraftBanner() {
           role="status"
           className={`mb-4 rounded-xl border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ${
             !isOnline
-              ? "bg-amber-50 border-amber-300 text-amber-900 dark:bg-[#2B2217] dark:border-[#473824] dark:text-[#D8B47C]"
+              ? "bg-amber-50 border-amber-300 text-amber-900 bg-warning-bg border-warning-border text-warning"
               : "bg-primary-light/70 border-primary/30 text-primary"
           }`}
         >
@@ -139,7 +139,7 @@ export function OfflineDraftBanner() {
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className={`px-3 py-1.5 rounded-lg border ${!isOnline ? "border-amber-700/60 dark:border-[#473824]" : "border-primary/50"} bg-surface shadow-xs hover:bg-surface-muted text-xs font-semibold transition-colors`}
+                className={`px-3 py-1.5 rounded-lg border ${!isOnline ? "border-amber-700/60 border-warning-border" : "border-primary/50"} bg-surface shadow-xs hover:bg-surface-muted text-xs font-semibold transition-colors`}
               >
                 查看草稿 ({drafts.length})
               </button>

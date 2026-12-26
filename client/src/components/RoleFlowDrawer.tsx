@@ -56,7 +56,7 @@ const ROLE_MATRIX = [
   },
   {
     role: "第三方",
-    badge: "bg-amber-100 text-amber-900 dark:bg-[#2B2217] dark:text-[#D8B47C]",
+    badge: "bg-amber-100 text-amber-900 bg-warning-bg text-warning",
     scope: "受限入口：僅限缺失通報與查看授權範圍進度，不可簽核或結案。",
   },
 ];

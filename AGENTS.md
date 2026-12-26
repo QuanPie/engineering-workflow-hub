@@ -20,6 +20,7 @@
   - Pure types, constants, i18n dicts, and configs (`types.ts`, `uiPhrases.ts`, `schema.sql`) are exempt.
 - **No Unjustified `any`**: Define explicit TS interfaces for `client/src/api.ts` and backend route request/response (no new `body: any` or `data: any`).
 - **Single Role/Name Source**: Rely on `/api/auth/me`; never hardcode account maps or infer roles from string prefixes in frontend components.
+- **Theme Tokens**: Use semantic tokens from `client/src/index.css` (`bg-canvas`, `bg-surface`, `bg-surface-muted`, `text-ink`, `text-ink-muted`, `border-border`, `bg-primary`, `bg-danger-bg`, `bg-warning-bg`, `bg-success-bg`, `bg-blocker-bg`); never hardcode `bg-white` or light hexes (`#121C2A`, `#424750`, `#C3C6D1`) in UI components.
 
 ## 4. Dead Code & Verification Discipline
 - **Workspace Isolation**: For large refactors (e.g., splitting >500-line files, multi-file restructuring), create a dedicated branch or `git worktree` before editing instead of modifying `main` directly.

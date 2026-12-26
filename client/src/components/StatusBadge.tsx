@@ -32,9 +32,9 @@ const STATUS_MAP: Record<
   blocked: {
     label: "卡關中",
     icon: "▲",
-    bg: "bg-amber-50 dark:bg-[#2B2217]",
-    text: "text-amber-800 dark:text-[#D8B47C]",
-    border: "border-amber-300 dark:border-[#473824]",
+    bg: "bg-warning-bg",
+    text: "text-warning",
+    border: "border-warning-border",
   },
   pending_verification: {
     label: "待驗證",
@@ -46,16 +46,16 @@ const STATUS_MAP: Record<
   returned: {
     label: "被退回",
     icon: "↩",
-    bg: "bg-red-50 dark:bg-[#2C1C1E]",
-    text: "text-[#BA1A1A] dark:text-[#DB9292]",
-    border: "border-red-200 dark:border-[#4A2E32]",
+    bg: "bg-danger-bg",
+    text: "text-[#BA1A1A] text-danger",
+    border: "border-danger-border",
   },
   closed: {
     label: "已結案",
     icon: "✓",
-    bg: "bg-emerald-50 dark:bg-[#172720]",
-    text: "text-emerald-800 dark:text-[#86C3A1]",
-    border: "border-emerald-200 dark:border-[#284436]",
+    bg: "bg-success-bg",
+    text: "text-success",
+    border: "border-success-border",
   },
   voided: {
     label: "已作廢",

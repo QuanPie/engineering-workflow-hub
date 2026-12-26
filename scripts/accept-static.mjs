@@ -161,6 +161,22 @@ if (appFile) {
   });
 }
 
+// S-THEME avoid hardcoded light surfaces/hexes in client UI components
+const THEME_SKIP = new Set([
+  "client/src/components/PhotoAnnotator.tsx",
+  "client/src/components/PhotoAnnotatorToolbar.tsx",
+  "client/src/components/CaseLightboxModal.tsx",
+]);
+eachLine(
+  (f) => inClient(f) && f.endsWith(".tsx") && !THEME_SKIP.has(f),
+  (f, l, n) => {
+    if (f === "client/src/pages/Login.tsx" && l.includes("bg-white/10")) return;
+    if (/\bbg-white\b|#(121C2A|424750|C3C6D1)\b/i.test(l)) {
+      add("S-THEME", "FLAG", f, n, "use semantic theme tokens (bg-surface, text-ink, text-ink-muted, border-border) instead of hardcoded light classes/hexes");
+    }
+  },
+);
+
 // report
 const order = { FAIL: 0, FLAG: 1, INFO: 2 };
 out.sort((a, b) => order[a.sev] - order[b.sev] || a.id.localeCompare(b.id));

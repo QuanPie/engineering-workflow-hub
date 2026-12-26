@@ -7,11 +7,11 @@ import { EntityIdBadge } from "./entity/EntityIdBadge";
 
 const STATUS_META: Record<string, { label: string; icon: string; badgeClass: string }> = {
   new: { label: "新建立", icon: "fiber_new", badgeClass: "bg-[#D5E3FF] text-[#124782] dark:bg-[#1C2634] dark:text-[#93B4D8]" },
-  processing: { label: "處理中", icon: "pending", badgeClass: "bg-[#FFDCBD] text-[#693C00] dark:bg-[#2B2217] dark:text-[#D8B47C]" },
+  processing: { label: "處理中", icon: "pending", badgeClass: "bg-[#FFDCBD] text-[#693C00] bg-warning-bg text-warning" },
   submitted: { label: "待內部驗證", icon: "fact_check", badgeClass: "bg-[#E6EEFF] text-[#1E4F8A] dark:bg-[#232233] dark:text-[#A9AEDB]" },
-  internally_closed: { label: "內部結案", icon: "check_circle", badgeClass: "bg-[#D7F5DF] text-[#146C2E] dark:bg-[#172720] dark:text-[#86C3A1]" },
-  externally_closed: { label: "外部結案", icon: "verified", badgeClass: "bg-[#D7F5DF] text-[#146C2E] dark:bg-[#172720] dark:text-[#86C3A1]" },
-  merged: { label: "已合併", icon: "merge", badgeClass: "bg-[#E6EEFF] text-[#424750] dark:bg-[#222227] dark:text-[#A1A1AA]" },
+  internally_closed: { label: "內部結案", icon: "check_circle", badgeClass: "bg-[#D7F5DF] text-[#146C2E] bg-success-bg text-success" },
+  externally_closed: { label: "外部結案", icon: "verified", badgeClass: "bg-[#D7F5DF] text-[#146C2E] bg-success-bg text-success" },
+  merged: { label: "已合併", icon: "merge", badgeClass: "bg-[#E6EEFF] text-ink-muted dark:bg-[#222227] dark:text-[#A1A1AA]" },
 };
 
 interface MyTaskCardProps {
@@ -50,7 +50,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
       badgeSlot={
         <>
           {isReturned && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-[#2B2217] dark:text-[#D8B47C] text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 bg-warning-bg text-warning text-xs font-semibold">
               <span className="material-symbols-outlined text-[14px]">undo</span>
               <span>被退回</span>
             </span>
@@ -68,7 +68,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
             </span>
           ) : null}
           {blocked && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFDBD1] text-[#B12D00] dark:bg-[#2C2019] dark:text-[#D9A07E] text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFDBD1] text-[#B12D00] bg-blocker-bg text-blocker text-xs font-medium">
               <span className="material-symbols-outlined text-[15px]">block</span>
               <span>{t("tasks.blocked")}</span>
             </span>
@@ -116,7 +116,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
       actionSlot={
         c.status === "processing" ? (
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-orange-400/50 bg-[#FFDBD1]/50 text-[#872000] dark:bg-[#2C2019] dark:text-[#D9A07E] dark:border-[#493427] dark:hover:bg-[#38281F] text-xs font-semibold hover:bg-[#FFDBD1] transition-colors">
+            <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-orange-400/50 bg-[#FFDBD1]/50 text-[#872000] bg-blocker-bg text-blocker border-blocker-border hover:opacity-90 text-xs font-semibold hover:bg-[#FFDBD1] transition-colors">
               <span className="material-symbols-outlined text-[16px]">block</span>
               <span>{t("tasks.action.blocker")}</span>
             </button>

@@ -64,7 +64,7 @@ export function MyTaskModals({
                     type="button"
                     onClick={() => setBlockerForm({ ...blockerForm, reason_category: r })}
                     className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-medium border transition ${
-                      blockerForm.reason_category === r ? "bg-[#B12D00] text-white border-[#B12D00] dark:bg-[#96432B] dark:border-[#96432B]" : "bg-surface text-ink-muted border-border hover:bg-surface-muted"
+                      blockerForm.reason_category === r ? "bg-blocker text-white border-blocker" : "bg-surface text-ink-muted border-border hover:bg-surface-muted"
                     }`}
                   >
                     {r}
@@ -105,7 +105,7 @@ export function MyTaskModals({
 
             <div className="flex gap-2 justify-end pt-2">
               <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={() => setBlockerTarget(null)}>取消</button>
-              <button type="button" disabled={busy} className="min-h-[44px] px-4 py-2 bg-[#B12D00] dark:bg-[#96432B] dark:hover:bg-[#803723] text-white rounded-lg text-sm font-semibold disabled:opacity-50" onClick={submitBlocker}>{busy ? "登記中..." : "登記卡關"}</button>
+              <button type="button" disabled={busy} className="min-h-[44px] px-4 py-2 bg-blocker hover:opacity-90 text-white rounded-lg text-sm font-semibold disabled:opacity-50" onClick={submitBlocker}>{busy ? "登記中..." : "登記卡關"}</button>
             </div>
           </>
         )}

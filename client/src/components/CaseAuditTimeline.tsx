@@ -214,7 +214,7 @@ export function CaseAuditTimeline({
       {/* 合併後的單一「目前階段 ＋ 卡關可收合詳情」卡片 */}
       <div
         className={`rounded-lg border overflow-hidden ${
-          hasActiveBlocker ? "border-orange-300 bg-orange-50/50 dark:border-[#493427] dark:bg-[#2C2019]" : "border-border/60 bg-surface-muted/70"
+          hasActiveBlocker ? "border-orange-300 bg-orange-50/50 border-blocker-border bg-blocker-bg" : "border-border/60 bg-surface-muted/70"
         }`}
       >
         <button
@@ -226,17 +226,17 @@ export function CaseAuditTimeline({
             if (hasActiveBlocker) setBlockerDetailOpen((v) => !v);
           }}
           className={`w-full text-left flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 ${
-            hasActiveBlocker ? "cursor-pointer hover:bg-orange-50 dark:hover:bg-[#38281F]" : ""
+            hasActiveBlocker ? "cursor-pointer hover:bg-blocker-bg" : ""
           }`}
         >
           <span className="font-semibold text-ink">
             目前階段：
-            <span className={hasActiveBlocker ? "text-orange-700 dark:text-[#D9A07E]" : "text-primary"}>
+            <span className={hasActiveBlocker ? "text-blocker" : "text-primary"}>
               {currentStageSummary}
             </span>
           </span>
           {hasActiveBlocker && (
-            <span className="text-[11px] font-semibold text-orange-700 dark:text-[#D9A07E] inline-flex items-center gap-0.5">
+            <span className="text-[11px] font-semibold text-blocker inline-flex items-center gap-0.5">
               <span>{blockerDetailOpen ? "收合卡關詳情" : `檢視卡關詳情 (${activeBlockers.length})`}</span>
               <span className="material-symbols-outlined !text-[15px]">
                 {blockerDetailOpen ? "expand_less" : "expand_more"}
@@ -246,7 +246,7 @@ export function CaseAuditTimeline({
         </button>
 
         {hasActiveBlocker && blockerDetailOpen && (
-          <div className="px-3 pb-3 pt-2 space-y-2 border-t border-orange-200/80 dark:border-[#493427] text-xs">
+          <div className="px-3 pb-3 pt-2 space-y-2 border-t border-blocker-border text-xs">
             {activeBlockers.map((b) => (
               <div key={b.id} className="space-y-1">
                 <div className="font-semibold text-ink">

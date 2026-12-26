@@ -35,7 +35,7 @@ export function AdminAreasTab() {
                 <span className="font-mono-num font-bold text-primary mr-2">{a.code}</span>
                 <span className="text-sm font-medium text-ink">{a.name}</span>
               </div>
-              <span className={`text-xs px-2 py-0.5 rounded font-semibold ${a.mapped ? "bg-emerald-50 text-emerald-800 dark:bg-[#172720] dark:text-[#86C3A1]" : "bg-amber-50 text-amber-800 dark:bg-[#2B2217] dark:text-[#D8B47C]"}`}>
+              <span className={`text-xs px-2 py-0.5 rounded font-semibold ${a.mapped ? "bg-emerald-50 text-emerald-800 bg-success-bg text-success" : "bg-amber-50 text-amber-800 bg-warning-bg text-warning"}`}>
                 {a.mapped ? "✓ 已標示圖面" : "○ 未標示"}
               </span>
             </div>
