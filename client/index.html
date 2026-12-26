@@ -8,6 +8,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        var m = localStorage.getItem("eng_theme_mode");
+        var mode = m === "light" || m === "dark" || m === "system" ? m : "system";
+        var t = localStorage.getItem("eng_dark_tone");
+        var tone = t === "zinc" || t === "slate" ? t : "slate";
+        var isDark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.classList.toggle("dark", isDark);
+        root.dataset.darkTone = tone;
+        root.style.colorScheme = isDark ? "dark" : "light";
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

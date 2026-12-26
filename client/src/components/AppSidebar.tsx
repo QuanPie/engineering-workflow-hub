@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { isExternalUser, type UserRole } from "../api";
 import { NAV_ITEMS, ROLE_KEY } from "../constants/navigation";
 import { LanguageSwitcher, useI18n } from "../i18n";
+import { ThemeSwitcher } from "../theme";
 
 function SidebarAdminDropdown({
   active,
@@ -150,6 +151,7 @@ export function Sidebar({
             <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
           </button>
         )}
+        <ThemeSwitcher variant="sidebar" />
         <button type="button" onClick={onOpenFeedback} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
           <span className="material-symbols-outlined text-[18px]">feedback</span>
           <span>{t("nav.feedback")}</span>

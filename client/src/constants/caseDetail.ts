@@ -19,7 +19,7 @@ export const STATUS_STYLE: Record<string, string> = {
   internally_closed: "bg-success-bg text-success",
   externally_closed: "bg-success-bg text-success font-semibold",
   merged: "bg-surface-muted text-ink-muted",
-  voided: "bg-neutral-200 text-neutral-600 font-semibold",
+  voided: "bg-neutral-200 text-neutral-600 dark:bg-neutral-800/80 dark:text-neutral-300 font-semibold",
 };
 
 export const PHASE_LABEL: Record<string, string> = {

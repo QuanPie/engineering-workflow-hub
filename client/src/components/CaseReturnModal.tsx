@@ -31,7 +31,7 @@ export function CaseReturnModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg"
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <h3 className="text-lg font-bold text-ink">

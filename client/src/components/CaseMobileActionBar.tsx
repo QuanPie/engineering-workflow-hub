@@ -98,7 +98,7 @@ export function CaseMobileActionBar({
           }}
           className={`flex-1 h-11 rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
             activeBlockers.length > 0
-              ? "border-amber-700 bg-amber-50 text-amber-900 hover:bg-amber-100"
+              ? "border-amber-700 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
               : "border-warning bg-warning-bg/40 text-warning hover:bg-warning-bg/70"
           }`}
         >

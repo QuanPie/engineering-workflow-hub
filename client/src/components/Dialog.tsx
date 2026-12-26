@@ -96,7 +96,7 @@ export function Dialog({
   children,
   variant = "center",
   zIndexClass = "z-50",
-  backdropClassName = "bg-ink/40 backdrop-blur-sm",
+  backdropClassName = "bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm",
   containerClassName = "",
   panelClassName,
   role = "dialog",
@@ -192,7 +192,7 @@ export function Dialog({
           aria-modal="true"
           aria-label="尚有未送出的變更"
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/55 dark:bg-black/75 p-4"
         >
           <div className="w-full max-w-sm max-h-[85dvh] overflow-y-auto rounded-2xl bg-surface border border-border p-5 shadow-lg space-y-4">
             <div className="space-y-1">

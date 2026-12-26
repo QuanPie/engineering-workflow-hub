@@ -76,7 +76,7 @@ export function RefreshButton({
           const toast = (
             <div
               role="status"
-              className="pointer-events-auto max-w-sm bg-white/90 backdrop-blur-md border border-border shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3"
+              className="pointer-events-auto max-w-sm bg-surface/95 backdrop-blur-md border border-border shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span className="material-symbols-outlined text-[18px] text-success shrink-0">

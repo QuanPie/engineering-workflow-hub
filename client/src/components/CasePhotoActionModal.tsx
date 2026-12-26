@@ -27,7 +27,7 @@ export function CasePhotoActionModal({
     <Dialog
       open={Boolean(target)}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
     >
       {target && (
         <>

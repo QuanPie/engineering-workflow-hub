@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { isExternalUser, type UserRole } from "../api";
 import { homeForRole, NAV_ITEMS } from "../constants/navigation";
 import { LanguageSwitcher, useI18n } from "../i18n";
+import { ThemeSwitcher } from "../theme";
 import { Dialog } from "./Dialog";
 
 export function MobileHeader({ role }: { actor: string; role: UserRole | null }) {
@@ -105,7 +106,7 @@ export function MobileBottomNav({
         onClose={() => setAdminMenuOpen(false)}
         variant="sheet-bottom"
         zIndexClass="z-[45]"
-        backdropClassName="md:hidden bg-ink/40 backdrop-blur-sm"
+        backdropClassName="md:hidden bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm"
         panelClassName="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl"
         ariaLabel="後台設定"
       >
@@ -133,7 +134,7 @@ export function MobileBottomNav({
         onClose={() => setMoreOpen(false)}
         variant="sheet-bottom"
         zIndexClass="z-[45]"
-        backdropClassName="md:hidden bg-ink/40 backdrop-blur-sm"
+        backdropClassName="md:hidden bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm"
         panelClassName="w-full bg-surface border-t border-border rounded-t-2xl p-4 pb-20 space-y-2 shadow-xl"
         ariaLabel="其他功能"
       >
@@ -184,6 +185,7 @@ export function MobileBottomNav({
                 <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
               </button>
             )}
+            <ThemeSwitcher variant="sheet" />
             <button type="button" onClick={() => { setMoreOpen(false); onOpenFeedback(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
               <span className="material-symbols-outlined text-[20px] text-primary">feedback</span>
               <span>{t("nav.feedback")}</span>

@@ -79,7 +79,7 @@ export default function Login() {
   return (
     <main className="flex min-h-screen w-full">
       {/* 左側（45%）品牌面板 */}
-      <div className="hidden lg:flex lg:w-[45%] bg-primary text-white flex-col justify-between p-12 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-[45%] bg-primary dark:bg-[#112240] dark:border-r dark:border-border text-white flex-col justify-between p-12 relative overflow-hidden">
         <div
           className="absolute inset-0 opacity-10 pointer-events-none"
           style={{

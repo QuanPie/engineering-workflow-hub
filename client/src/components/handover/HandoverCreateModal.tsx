@@ -94,7 +94,7 @@ export function HandoverCreateModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
     >
       <h3 className="text-lg font-bold text-ink">
         {confirming ? "確認建立點交批次" : "新增點交批次"}

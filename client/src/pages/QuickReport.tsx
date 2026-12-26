@@ -303,11 +303,11 @@ export default function QuickReport() {
         <div className="flex items-center gap-3">
           <Link
             to={isGuest || getRole() === "third_party" ? "/portal" : getRole() === "pm" || getRole() === "admin" ? "/" : "/tasks"}
-            className="min-h-[48px] px-2 inline-flex items-center text-[#1E4F8A] font-medium"
+            className="min-h-[48px] px-2 inline-flex items-center text-primary font-medium"
           >
             ← {t("report.back")}
           </Link>
-          <h1 className="text-xl font-bold text-[#121C2A]">{t("report.title")}</h1>
+          <h1 className="text-xl font-bold text-ink">{t("report.title")}</h1>
         </div>
       </div>
 
@@ -317,7 +317,7 @@ export default function QuickReport() {
           className={`rounded-lg px-4 py-3 text-sm font-medium border ${
             msg.includes("暫存至本機")
               ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-              : "bg-[#FFDAD6] border-red-300 text-[#BA1A1A]"
+              : "bg-danger-bg border-danger/30 text-danger"
           }`}
         >
           {msg}
@@ -366,22 +366,22 @@ export default function QuickReport() {
       />
 
       {/* 3. 核心必填：缺失描述 & 提出方 */}
-      <section className="bg-white rounded-xl border border-[#C3C6D1] p-4 space-y-4">
+      <section className="bg-surface rounded-xl border border-border p-4 space-y-4">
         <div className="space-y-1.5">
-          <label className="block text-sm font-semibold text-[#121C2A]">
-            缺失描述 <span className="text-[#BA1A1A]">*</span>
+          <label className="block text-sm font-semibold text-ink">
+            缺失描述 <span className="text-danger">*</span>
           </label>
           <textarea
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="一句話說明問題（可描述多句細節）"
-            className="w-full resize-y rounded-lg border border-slate-400 px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none field-sizing-content min-h-[4.5rem]"
+            className="w-full resize-y rounded-lg border border-slate-400 dark:border-slate-500 bg-surface px-3 py-2 text-base text-ink focus:border-primary focus:outline-none field-sizing-content min-h-[4.5rem]"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-sm font-semibold text-[#121C2A]">
+          <label className="block text-sm font-semibold text-ink">
             提出方
           </label>
           <StitchSelect
@@ -400,22 +400,22 @@ export default function QuickReport() {
       </section>
 
       {/* 4. 折疊區「事後再補」 */}
-      <section className="bg-white rounded-xl border border-[#C3C6D1]">
+      <section className="bg-surface rounded-xl border border-border">
         <button
           type="button"
           onClick={() => setShowMore(!showMore)}
-          className="w-full min-h-[48px] px-4 rounded-xl flex items-center justify-between text-sm font-semibold text-[#424750] hover:bg-slate-50"
+          className="w-full min-h-[48px] px-4 rounded-xl flex items-center justify-between text-sm font-semibold text-ink-muted hover:bg-surface-muted"
         >
           <span>事後再補（緊急程度、工種、現象）</span>
-          <span className="material-symbols-outlined text-[20px] text-[#424750]">
+          <span className="material-symbols-outlined text-[20px] text-ink-muted">
             {showMore ? "expand_less" : "expand_more"}
           </span>
         </button>
 
         {showMore && (
-          <div className="p-4 pt-0 space-y-3 border-t border-slate-100">
+          <div className="p-4 pt-0 space-y-3 border-t border-border/50">
             <div className="space-y-1.5 pt-3">
-              <label className="block text-sm font-semibold text-[#121C2A]">
+              <label className="block text-sm font-semibold text-ink">
                 緊急程度
               </label>
               <StitchSelect
@@ -428,7 +428,7 @@ export default function QuickReport() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-[#121C2A]">
+              <label className="block text-sm font-semibold text-ink">
                 工種
               </label>
               <StitchSelect
@@ -444,7 +444,7 @@ export default function QuickReport() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-[#121C2A]">
+              <label className="block text-sm font-semibold text-ink">
                 現象
               </label>
               <StitchSelect
@@ -463,7 +463,7 @@ export default function QuickReport() {
       <div className="pt-2 pb-24 md:pb-8">
         <div className="max-w-xl lg:max-w-3xl mx-auto space-y-2">
           {triedSubmit && missing.length > 0 && (
-            <p className="text-xs font-medium text-[#BA1A1A] text-center">
+            <p className="text-xs font-medium text-danger text-center">
               還缺：{missing.join(" / ")}
             </p>
           )}
@@ -483,7 +483,7 @@ export default function QuickReport() {
               className={`flex-1 min-h-[48px] rounded-xl font-semibold text-base text-white transition ${
                 missing.length > 0 || busy
                   ? "bg-slate-600 cursor-not-allowed"
-                  : "bg-[#1E4F8A] hover:bg-[#163C6B]"
+                  : "bg-primary hover:bg-primary-hover"
               }`}
             >
               {busy

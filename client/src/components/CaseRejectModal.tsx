@@ -24,7 +24,7 @@ export function CaseRejectModal({
     <Dialog
       open={Boolean(rejectMode)}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg"
     >
       {rejectMode && (
       <form onSubmit={onSubmit} className="space-y-4">

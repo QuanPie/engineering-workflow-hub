@@ -81,12 +81,12 @@ export default function ThirdPartyPortal() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-bold text-[#121C2A]">{t("portal.title")}</h1>
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+            <h1 className="text-2xl font-bold text-ink">{t("portal.title")}</h1>
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/35">
               {t("portal.roleBadge")}
             </span>
           </div>
-          <p className="text-sm text-[#424750] mt-1">
+          <p className="text-sm text-ink-muted mt-1">
             {t("portal.subtitle")}
           </p>
         </div>
@@ -102,14 +102,14 @@ export default function ThirdPartyPortal() {
           </button>
           <Link
             to="/report"
-            className="h-8 px-3.5 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-xs font-semibold inline-flex items-center justify-center shadow-sm transition-colors"
+            className="h-8 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold inline-flex items-center justify-center shadow-sm transition-colors"
           >
             {t("portal.newReport")}
           </Link>
           <button
             type="button"
             onClick={() => setLogoutConfirmOpen(true)}
-            className="h-8 px-3 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-[#121C2A] text-xs font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
+            className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
           >
             {t("auth.logout")}
           </button>
@@ -118,32 +118,32 @@ export default function ThirdPartyPortal() {
 
       {/* 統計摘要 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white rounded-xl border border-[#C3C6D1] p-4">
-          <div className="text-xs font-semibold text-[#424750]">授權範圍總案件</div>
-          <div className="text-2xl font-bold font-mono-num text-[#121C2A] mt-1">
+        <div className="bg-surface rounded-xl border border-border p-4">
+          <div className="text-xs font-semibold text-ink-muted">授權範圍總案件</div>
+          <div className="text-2xl font-bold font-mono-num text-ink mt-1">
             {cases.length}
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-[#C3C6D1] p-4">
-          <div className="text-xs font-semibold text-[#424750]">處理中</div>
-          <div className="text-2xl font-bold font-mono-num text-[#1E4F8A] mt-1">
+        <div className="bg-surface rounded-xl border border-border p-4">
+          <div className="text-xs font-semibold text-ink-muted">處理中</div>
+          <div className="text-2xl font-bold font-mono-num text-primary mt-1">
             {openCount}
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-[#C3C6D1] p-4">
-          <div className="text-xs font-semibold text-[#424750]">已點交結案</div>
-          <div className="text-2xl font-bold font-mono-num text-emerald-700 mt-1">
+        <div className="bg-surface rounded-xl border border-border p-4">
+          <div className="text-xs font-semibold text-ink-muted">已點交結案</div>
+          <div className="text-2xl font-bold font-mono-num text-emerald-700 dark:text-emerald-400 mt-1">
             {closedCount}
           </div>
         </div>
       </div>
 
       {/* 授權案件清單（唯讀，無簽核/退回/結案按鈕） */}
-      <div className="bg-white rounded-xl border border-[#C3C6D1]">
-        <div className="px-4 py-3 border-b border-[#C3C6D1] bg-[#F8F9FF] rounded-t-xl flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-surface rounded-xl border border-border">
+        <div className="px-4 py-3 border-b border-border bg-canvas rounded-t-xl flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-[#121C2A]">授權進度清單（對外狀態）</h2>
-            <span className="text-xs font-mono-num text-[#424750]">
+            <h2 className="text-sm font-bold text-ink">授權進度清單（對外狀態）</h2>
+            <span className="text-xs font-mono-num text-ink-muted">
               共 {filteredCases.length} 筆
             </span>
           </div>
@@ -153,7 +153,7 @@ export default function ThirdPartyPortal() {
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="搜尋案號或缺失描述..."
-              className="h-9 px-3 rounded-lg border border-slate-400 bg-white text-base md:text-xs text-[#121C2A] w-48 focus:outline-none focus:border-[#1E4F8A]"
+              className="h-9 px-3 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-base md:text-xs text-ink w-48 focus:outline-none focus:border-primary"
             />
             <StitchSelect
               ariaLabel="狀態篩選"
@@ -175,7 +175,7 @@ export default function ThirdPartyPortal() {
                   setKeyword("");
                   setStatusFilter("all");
                 }}
-                className="h-9 px-2.5 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs text-[#424750]"
+                className="h-9 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs text-ink-muted"
               >
                 清除
               </button>
@@ -184,15 +184,15 @@ export default function ThirdPartyPortal() {
         </div>
 
         {loading ? (
-          <div className="p-6 text-sm text-[#424750]">載入中...</div>
+          <div className="p-6 text-sm text-ink-muted">載入中...</div>
         ) : filteredCases.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#424750]">
+          <div className="p-8 text-center text-sm text-ink-muted">
             沒有符合篩選條件的案件
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 border-b border-[#C3C6D1] text-xs text-[#424750]">
+              <thead className="bg-surface-muted/60 border-b border-border text-xs text-ink-muted">
                 <tr>
                   <th className="px-4 py-3">案號</th>
                   <th className="px-4 py-3">缺失描述</th>
@@ -200,21 +200,21 @@ export default function ThirdPartyPortal() {
                   <th className="px-4 py-3">通報時間</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border/50">
                 {filteredCases.map((c) => (
                   <tr
                     key={c.id}
                     onClick={() => openDetail(c.id)}
-                    className="hover:bg-[#F8F9FF] cursor-pointer transition-colors"
+                    className="hover:bg-surface-muted/40 cursor-pointer transition-colors"
                   >
-                    <td className="px-4 py-3 font-mono-num font-bold text-[#1E4F8A] hover:underline">
+                    <td className="px-4 py-3 font-mono-num font-bold text-primary hover:underline">
                       {c.case_no}
                     </td>
-                    <td className="px-4 py-3 text-[#121C2A]">{c.description}</td>
+                    <td className="px-4 py-3 text-ink">{c.description}</td>
                     <td className="px-4 py-3">
                       <StatusBadge status={mapExternalStatus(c.status)} />
                     </td>
-                    <td className="px-4 py-3 font-mono-num text-xs text-[#424750]">
+                    <td className="px-4 py-3 font-mono-num text-xs text-ink-muted">
                       {c.reported_at ? String(c.reported_at).slice(0, 10) : "-"}
                     </td>
                   </tr>
@@ -231,7 +231,7 @@ export default function ThirdPartyPortal() {
         backdropClassName="bg-black/30"
         closeOnBackdropClick={false}
         closeOnEscape={false}
-        panelClassName="bg-white rounded-xl px-5 py-3 text-sm text-[#121C2A] shadow-lg"
+        panelClassName="bg-surface border border-border rounded-xl px-5 py-3 text-sm text-ink shadow-lg"
       >
         載入案件詳情中...
       </Dialog>
@@ -242,13 +242,13 @@ export default function ThirdPartyPortal() {
         onClose={() => setSelectedCase(null)}
         closeOnEscape={!previewPhoto}
         backdropClassName="bg-black/45 backdrop-blur-sm"
-        panelClassName="w-full max-w-2xl max-h-[85vh] bg-white/90 backdrop-blur-md rounded-2xl shadow-lg flex flex-col overflow-hidden"
+        panelClassName="w-full max-w-2xl max-h-[85vh] bg-surface/95 border border-border backdrop-blur-md rounded-2xl shadow-lg flex flex-col overflow-hidden"
       >
         {selectedCase && (
           <>
-            <div className="px-5 py-4 border-b border-[#C3C6D1] bg-[#F8F9FF] flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-border bg-canvas flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="font-mono-num text-lg font-bold text-[#1E4F8A]">
+                <span className="font-mono-num text-lg font-bold text-primary">
                   {selectedCase.case_no}
                 </span>
                 <StatusBadge status={mapExternalStatus(selectedCase.status)} />
@@ -256,23 +256,23 @@ export default function ThirdPartyPortal() {
               <button
                 type="button"
                 onClick={() => setSelectedCase(null)}
-                className="px-3 py-1.5 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#121C2A] whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink whitespace-nowrap shrink-0 cursor-pointer"
               >
                 關閉
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-5 text-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F8F9FF] rounded-lg border border-[#C3C6D1]/70 p-3.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-canvas rounded-lg border border-border/70 p-3.5 text-xs">
                 <div>
-                  <span className="text-[#424750] block">主要區域</span>
-                  <span className="font-semibold text-[#121C2A]">
+                  <span className="text-ink-muted block">主要區域</span>
+                  <span className="font-semibold text-ink">
                     {selectedCase.primary_location_name ?? selectedCase.location_detail ?? "—"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#424750] block">通報日期 / 預計改善日</span>
-                  <span className="font-mono-num font-semibold text-[#121C2A]">
+                  <span className="text-ink-muted block">通報日期 / 預計改善日</span>
+                  <span className="font-mono-num font-semibold text-ink">
                     {selectedCase.reported_at ? String(selectedCase.reported_at).slice(0, 10) : "—"} /{" "}
                     {selectedCase.due_date ? String(selectedCase.due_date).slice(0, 10) : "—"}
                   </span>
@@ -280,14 +280,14 @@ export default function ThirdPartyPortal() {
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-[#424750]">缺失內容描述</div>
-                <div className="text-[#121C2A] leading-relaxed font-medium">
+                <div className="text-xs font-semibold text-ink-muted">缺失內容描述</div>
+                <div className="text-ink leading-relaxed font-medium">
                   {selectedCase.description}
                 </div>
                 {selectedCase.improvement_method && (
-                  <div className="pt-2 border-t border-slate-100">
-                    <span className="text-xs font-semibold text-[#424750] block mb-0.5">改善方式</span>
-                    <div className="text-[#121C2A]">{selectedCase.improvement_method}</div>
+                  <div className="pt-2 border-t border-border/50">
+                    <span className="text-xs font-semibold text-ink-muted block mb-0.5">改善方式</span>
+                    <div className="text-ink">{selectedCase.improvement_method}</div>
                   </div>
                 )}
               </div>
@@ -300,18 +300,18 @@ export default function ThirdPartyPortal() {
                 const beforePhotos = publicPhotos.filter((e: EvidenceItem) => e.phase === "before");
                 const afterPhotos = publicPhotos.filter((e: EvidenceItem) => e.phase === "after");
                 return (
-                  <div className="space-y-3 pt-2 border-t border-[#C3C6D1]/60">
-                    <div className="text-xs font-semibold text-[#424750]">
+                  <div className="space-y-3 pt-2 border-t border-border/60">
+                    <div className="text-xs font-semibold text-ink-muted">
                       現場照片（共 {publicPhotos.length} 張）
                     </div>
                     {publicPhotos.length === 0 ? (
-                      <div className="text-xs text-[#424750] py-4 text-center bg-[#F8F9FF] rounded-lg">
+                      <div className="text-xs text-ink-muted py-4 text-center bg-canvas rounded-lg">
                         目前尚無公開照片
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <div className="text-xs font-semibold text-[#121C2A]">
+                          <div className="text-xs font-semibold text-ink">
                             改善前（{beforePhotos.length} 張）
                           </div>
                           {beforePhotos.map((ev: EvidenceItem) => (
@@ -325,15 +325,15 @@ export default function ThirdPartyPortal() {
                                   caption: ev.caption ?? "改善前",
                                 })
                               }
-                              className="w-full h-40 object-cover rounded-lg border border-[#C3C6D1] cursor-pointer hover:opacity-90 transition-opacity"
+                              className="w-full h-40 object-cover rounded-lg border border-border cursor-pointer hover:opacity-90 transition-opacity"
                             />
                           ))}
                           {beforePhotos.length === 0 && (
-                            <div className="text-xs text-[#424750]">尚無照片</div>
+                            <div className="text-xs text-ink-muted">尚無照片</div>
                           )}
                         </div>
                         <div className="space-y-2">
-                          <div className="text-xs font-semibold text-[#121C2A]">
+                          <div className="text-xs font-semibold text-ink">
                             改善後（{afterPhotos.length} 張）
                           </div>
                           {afterPhotos.map((ev: EvidenceItem) => (
@@ -347,11 +347,11 @@ export default function ThirdPartyPortal() {
                                   caption: ev.caption ?? "改善後",
                                 })
                               }
-                              className="w-full h-40 object-cover rounded-lg border border-[#C3C6D1] cursor-pointer hover:opacity-90 transition-opacity"
+                              className="w-full h-40 object-cover rounded-lg border border-border cursor-pointer hover:opacity-90 transition-opacity"
                             />
                           ))}
                           {afterPhotos.length === 0 && (
-                            <div className="text-xs text-[#424750]">尚無照片</div>
+                            <div className="text-xs text-ink-muted">尚無照片</div>
                           )}
                         </div>
                       </div>
@@ -367,12 +367,12 @@ export default function ThirdPartyPortal() {
               />
 
               {/* 進度紀錄 */}
-              <div className="space-y-2.5 pt-3 border-t border-[#C3C6D1]/60">
-                <div className="text-xs font-semibold text-[#424750]">
+              <div className="space-y-2.5 pt-3 border-t border-border/60">
+                <div className="text-xs font-semibold text-ink-muted">
                   進度紀錄（{(selectedCase.updates ?? []).length}）
                 </div>
                 {(selectedCase.updates ?? []).length === 0 ? (
-                  <div className="text-xs text-[#424750] py-3 text-center bg-[#F8F9FF] rounded-lg">
+                  <div className="text-xs text-ink-muted py-3 text-center bg-canvas rounded-lg">
                     尚無進度紀錄
                   </div>
                 ) : (
@@ -380,17 +380,17 @@ export default function ThirdPartyPortal() {
                     {(selectedCase.updates ?? []).map((u) => (
                       <div
                         key={u.id}
-                        className="px-3 py-2 rounded-lg border border-[#C3C6D1]/60 bg-[#F8F9FF] text-xs space-y-1"
+                        className="px-3 py-2 rounded-lg border border-border/60 bg-canvas text-xs space-y-1"
                       >
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#424750]">
-                          <span className="font-semibold text-[#121C2A]">
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                          <span className="font-semibold text-ink">
                             {u.entered_by ?? u.actor_name ?? "系統"}
                           </span>
                           <span className="font-mono-num whitespace-nowrap">
                             {u.created_at ? String(u.created_at).slice(0, 16).replace("T", " ") : "—"}
                           </span>
                         </div>
-                        <div className="text-[#121C2A] leading-relaxed whitespace-pre-wrap">
+                        <div className="text-ink leading-relaxed whitespace-pre-wrap">
                           {u.body ?? u.note ?? ""}
                         </div>
                       </div>

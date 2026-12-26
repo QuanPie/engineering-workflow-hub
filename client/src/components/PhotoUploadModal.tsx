@@ -170,7 +170,7 @@ export function PhotoUploadModal({
         onClose={onClose}
         closeOnEscape={!annotating}
         dirty={Boolean(file || caption.trim()) && !busy}
-        panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
       >
           <h3 className="text-lg font-bold text-ink">上傳照片 — {caseNo}</h3>
           <div className="space-y-3 text-sm">
@@ -207,7 +207,7 @@ export function PhotoUploadModal({
                 <img
                   src={previewUrl}
                   alt="待上傳預覽"
-                  className="w-16 h-16 object-cover rounded border border-border bg-white shrink-0"
+                  className="w-16 h-16 object-cover rounded border border-border bg-surface-muted shrink-0"
                 />
                 <div className="flex-1 min-w-0 text-xs">
                   <div className="font-medium text-ink truncate">{file?.name}</div>
@@ -242,7 +242,7 @@ export function PhotoUploadModal({
             )}
           </div>
           {!isOnline && (
-            <p role="status" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <p role="status" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 dark:bg-amber-500/15 dark:border-amber-400/35 dark:text-amber-200 rounded-lg px-3 py-2">
               目前無網路連線，點擊上傳將自動暫存至本機離線草稿箱。
             </p>
           )}

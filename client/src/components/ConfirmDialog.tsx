@@ -40,30 +40,30 @@ export function ConfirmDialog({
       open={open}
       onClose={handleCancel}
       backdropClassName="bg-black/40 backdrop-blur-sm"
-      panelClassName="w-full max-w-md rounded-2xl bg-surface p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md rounded-2xl bg-surface border border-border p-6 shadow-lg space-y-4"
       ariaLabelledBy="confirm-dialog-title"
     >
         <div className="space-y-1.5">
           <h3
             id="confirm-dialog-title"
-            className={`text-lg font-bold ${danger ? "text-[#BA1A1A]" : "text-[#121C2A]"}`}
+            className={`text-lg font-bold ${danger ? "text-danger" : "text-ink"}`}
           >
             {title}
           </h3>
-          <p className="text-sm text-[#424750] leading-relaxed">{description}</p>
+          <p className="text-sm text-ink-muted leading-relaxed">{description}</p>
         </div>
 
         {requireReason && (
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#121C2A]">
-              操作原因 <span className="text-[#BA1A1A]">*</span>
+            <label className="block text-sm font-medium text-ink">
+              操作原因 <span className="text-danger">*</span>
             </label>
             <textarea
               rows={3}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={reasonPlaceholder}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-[#1E4F8A] focus:outline-none focus:ring-1 focus:ring-[#1E4F8A]"
+              className="w-full rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
         )}
@@ -75,7 +75,7 @@ export function ConfirmDialog({
               setReason("");
               onCancel();
             }}
-            className="min-h-[48px] px-4 rounded-lg border border-slate-300 bg-white text-[#121C2A] text-sm font-semibold hover:bg-slate-50"
+            className="min-h-[48px] px-4 rounded-lg border border-border bg-surface text-ink text-sm font-semibold hover:bg-surface-muted"
           >
             {cancelLabel}
           </button>
@@ -88,10 +88,10 @@ export function ConfirmDialog({
             }}
             className={`min-h-[48px] px-5 rounded-lg text-sm font-semibold text-white transition-colors ${
               !canConfirm
-                ? "bg-slate-300 cursor-not-allowed"
+                ? "bg-slate-400 dark:bg-slate-600 cursor-not-allowed"
                 : danger
-                ? "bg-[#BA1A1A] hover:bg-red-800"
-                : "bg-[#1E4F8A] hover:bg-[#163C6B]"
+                ? "bg-danger hover:bg-red-800"
+                : "bg-primary hover:bg-primary-hover"
             }`}
           >
             {confirmLabel}

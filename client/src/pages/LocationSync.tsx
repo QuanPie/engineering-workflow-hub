@@ -272,7 +272,7 @@ export default function LocationSync() {
         onClose={() => setToast(null)}
       />
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-2.5 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/15 dark:border-red-400/35 dark:text-red-300 rounded-lg px-4 py-2.5 text-sm">
           {error}
         </div>
       )}
@@ -344,7 +344,7 @@ export default function LocationSync() {
 
       {/* 2. 尚未綁定正式區域的案件（待 PM 補綁） */}
       <div className="bg-surface border border-border rounded-[10px] shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-amber-50/60">
+        <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-amber-50/60 dark:bg-amber-500/15">
           <div>
             <h2 className="text-sm font-bold text-ink">
               待補綁正式區域的案件（{unmappedCases.length} 件）
@@ -377,7 +377,7 @@ export default function LocationSync() {
                         <EntityIdBadge>{c.case_no}</EntityIdBadge>
                       </Link>
                     </td>
-                    <td className="py-2.5 px-4 text-amber-800 text-xs font-medium">
+                    <td className="py-2.5 px-4 text-amber-800 dark:text-amber-300 text-xs font-medium">
                       {c.location_detail || "（未填位置）"}
                     </td>
                     <td className="py-2.5 px-4 text-ink max-w-[240px] truncate" title={c.description}>
@@ -454,7 +454,7 @@ export default function LocationSync() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(r)}
-                        className="px-2.5 py-1 rounded border border-red-200 bg-surface hover:bg-red-50 text-xs text-red-600 transition-colors"
+                        className="px-2.5 py-1 rounded border border-red-200 dark:border-red-400/35 bg-surface hover:bg-red-50 dark:hover:bg-red-500/15 text-xs text-red-600 dark:text-red-300 transition-colors"
                       >
                         刪除
                       </button>
@@ -487,7 +487,7 @@ export default function LocationSync() {
               <h3 id="bind-location-title" className="text-base font-bold text-ink">
                 綁定正式區域 — #{bindModalCase.case_no}
               </h3>
-              <p className="text-xs text-amber-800 mt-0.5">
+              <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
                 現場描述：{bindModalCase.location_detail || "（未填位置）"}
               </p>
             </div>
@@ -567,7 +567,7 @@ export default function LocationSync() {
               editType !== (editLoc.location_type === "area" ? "area" : "space")),
         ) && !savingEdit}
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-white rounded-2xl shadow-lg w-full max-w-md"
+        panelClassName="bg-surface border border-border rounded-2xl shadow-lg w-full max-w-md"
       >
         {({ requestClose }) => editLoc && (
           <form onSubmit={handleSaveEdit} className="p-5 space-y-4">

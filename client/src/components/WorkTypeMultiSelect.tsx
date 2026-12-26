@@ -81,12 +81,12 @@ export function WorkTypeMultiSelect({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`w-full rounded-lg border border-[#C3C6D1] bg-white hover:border-[#1E4F8A]/60 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${buttonClassName}`}
+        className={`w-full rounded-lg border border-border bg-surface hover:border-primary/60 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${buttonClassName}`}
       >
-        <span className={`truncate ${value.length === 0 ? "text-[#424750]" : "text-[#121C2A] font-medium"}`}>
+        <span className={`truncate ${value.length === 0 ? "text-ink-muted" : "text-ink font-medium"}`}>
           {label}
         </span>
-        <span className="material-symbols-outlined !text-[18px] text-[#424750] shrink-0">
+        <span className="material-symbols-outlined !text-[18px] text-ink-muted shrink-0">
           {open ? "expand_less" : "expand_more"}
         </span>
       </button>
@@ -97,22 +97,22 @@ export function WorkTypeMultiSelect({
           <div
             ref={menuRef}
             style={{ top: pos.top, left: pos.left }}
-            className="fixed w-56 rounded-xl border border-[#C3C6D1] bg-white shadow-lg py-1.5 z-[70] max-h-60 overflow-y-auto"
+            className="fixed w-56 rounded-xl border border-border bg-surface shadow-lg py-1.5 z-[70] max-h-60 overflow-y-auto"
           >
             {WORK_TYPE_OPTIONS.map((wt) => {
               const checked = value.includes(wt);
               return (
                 <label
                   key={wt}
-                  className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-[#121C2A] hover:bg-[#F8F9FF] cursor-pointer"
+                  className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-ink hover:bg-surface-muted/60 cursor-pointer"
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => onChange(toggleSelection(value, wt))}
-                    className="h-4 w-4 rounded border-[#C3C6D1] accent-[#1E4F8A]"
+                    className="h-4 w-4 rounded border-border accent-primary"
                   />
-                  <span className={checked ? "font-semibold text-[#1E4F8A]" : ""}>{wt}</span>
+                  <span className={checked ? "font-semibold text-primary" : ""}>{wt}</span>
                 </label>
               );
             })}

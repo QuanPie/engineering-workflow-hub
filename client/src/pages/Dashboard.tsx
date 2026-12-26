@@ -440,7 +440,7 @@ export default function Dashboard() {
             ) : (
               <div className="relative w-full">
                 {hoverIdx !== null && trendData.series[hoverIdx] && (
-                  <div className="absolute top-1 right-1 z-10 bg-white/90 backdrop-blur-md shadow-lg rounded-lg px-2.5 py-1 text-[11px] sm:text-xs flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-none">
+                  <div className="absolute top-1 right-1 z-10 bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-lg px-2.5 py-1 text-[11px] sm:text-xs flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-none">
                     <span className="font-mono-num font-semibold text-ink">
                       {trendData.series[hoverIdx].week} 週
                     </span>
@@ -463,8 +463,8 @@ export default function Dashboard() {
                 >
                   <defs>
                     <linearGradient id="gradCreated" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#1E4F8A" stopOpacity="0.18" />
-                      <stop offset="100%" stopColor="#1E4F8A" stopOpacity="0.0" />
+                      <stop offset="0%" stopColor="var(--color-primary-text, #1E4F8A)" stopOpacity="0.18" />
+                      <stop offset="100%" stopColor="var(--color-primary-text, #1E4F8A)" stopOpacity="0.0" />
                     </linearGradient>
                     <linearGradient id="gradClosed" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#146C2E" stopOpacity="0.18" />
@@ -482,7 +482,7 @@ export default function Dashboard() {
                           y1={y}
                           x2={chartSvg.w - chartSvg.padR}
                           y2={y}
-                          stroke="#C3C6D1"
+                          stroke="var(--color-border)"
                           strokeDasharray="3 3"
                           strokeOpacity="0.6"
                         />
@@ -514,7 +514,7 @@ export default function Dashboard() {
                   <path
                     d={chartSvg.createdPath}
                     fill="none"
-                    stroke="#1E4F8A"
+                    stroke="var(--color-primary-text, #1E4F8A)"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                   />
@@ -542,7 +542,7 @@ export default function Dashboard() {
                         y1={chartSvg.padT}
                         x2={chartSvg.createdPts[hoverIdx].x}
                         y2={chartSvg.padT + chartSvg.plotH}
-                        stroke="#1E4F8A"
+                        stroke="var(--color-primary-text, #1E4F8A)"
                         strokeDasharray="3 3"
                         strokeOpacity="0.4"
                       />
@@ -551,7 +551,7 @@ export default function Dashboard() {
                         cy={chartSvg.createdPts[hoverIdx].y}
                         r="4.5"
                         fill="#FFFFFF"
-                        stroke="#1E4F8A"
+                        stroke="var(--color-primary-text, #1E4F8A)"
                         strokeWidth="2.5"
                       />
                       <circle

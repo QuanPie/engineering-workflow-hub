@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-primary: #1E4F8A;
@@ -16,6 +17,47 @@
   --color-warning-bg: #FFDCBD;
   --color-success: #146C2E;
   --color-success-bg: #D7F5DF;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-light: #172554;
+  --color-primary-text: #60A5FA;
+  --color-canvas: #0B1120;
+  --color-surface: #131C2E;
+  --color-surface-muted: #1E293B;
+  --color-ink: #F1F5F9;
+  --color-ink-muted: #94A3B8;
+  --color-border: #334155;
+  --color-danger: #DC2626;
+  --color-danger-bg: #3F1518;
+  --color-danger-text: #F87171;
+  --color-warning: #D97706;
+  --color-warning-bg: #3B2608;
+  --color-warning-text: #FBBF24;
+  --color-success: #16A34A;
+  --color-success-bg: #0D3321;
+  --color-success-text: #4ADE80;
+}
+
+.dark[data-dark-tone="zinc"] {
+  --color-canvas: #09090B;
+  --color-surface: #141417;
+  --color-surface-muted: #202024;
+  --color-ink: #FAFAFA;
+  --color-ink-muted: #A1A1AA;
+  --color-border: #32323A;
+  --color-primary-light: #172038;
+}
+
+@layer utilities {
+  :where(.dark) .text-primary { color: var(--color-primary-text); }
+  :where(.dark) .hover\:text-primary:hover { color: var(--color-primary-text); }
+  :where(.dark) .text-danger { color: var(--color-danger-text); }
+  :where(.dark) .text-warning { color: var(--color-warning-text); }
+  :where(.dark) .text-success { color: var(--color-success-text); }
 }
 
 @layer base {
@@ -38,6 +80,10 @@ select {
   padding-right: 2.25rem !important;
   line-height: 1.4;
   vertical-align: middle;
+}
+
+.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
 
 .font-mono-num {

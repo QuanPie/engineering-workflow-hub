@@ -100,14 +100,14 @@ export function CaseAuditLog({
   );
 
   return (
-    <div className="space-y-2.5 pt-3 border-t border-[#C3C6D1]/60">
+    <div className="space-y-2.5 pt-3 border-t border-border/60">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-[#424750]">
+        <span className="text-xs font-semibold text-ink-muted">
           {title}（{sorted.length}）
         </span>
       </div>
       {sorted.length === 0 ? (
-        <div className="text-xs text-[#424750] py-3 text-center bg-[#F8F9FF] rounded-lg">
+        <div className="text-xs text-ink-muted py-3 text-center bg-canvas rounded-lg">
           尚無事件紀錄
         </div>
       ) : (
@@ -120,8 +120,8 @@ export function CaseAuditLog({
                 key={log.id}
                 className={`flex items-start justify-between gap-3 px-3 py-2 rounded-lg border text-xs ${
                   isBlocker
-                    ? "bg-amber-50/70 border-amber-200 text-amber-900"
-                    : "bg-[#F8F9FF] border-[#C3C6D1]/60 text-[#121C2A]"
+                    ? "bg-amber-50/70 border-amber-200 text-amber-900 dark:bg-amber-500/15 dark:border-amber-400/35 dark:text-amber-200"
+                    : "bg-canvas border-border/60 text-ink"
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -129,12 +129,12 @@ export function CaseAuditLog({
                     {formatActionLabel(log)}
                   </div>
                   {(log.actor_name || log.actor_id) && (
-                    <div className="text-[11px] text-[#424750] mt-0.5">
+                    <div className="text-[11px] text-ink-muted mt-0.5">
                       操作人：{log.actor_name ?? log.actor_id}
                     </div>
                   )}
                 </div>
-                <span className="font-mono-num text-[11px] text-[#424750] shrink-0 whitespace-nowrap">
+                <span className="font-mono-num text-[11px] text-ink-muted shrink-0 whitespace-nowrap">
                   {(log.created_at ?? log.occurred_at)
                     ? String(log.created_at ?? log.occurred_at).slice(0, 16).replace("T", " ")
                     : "—"}

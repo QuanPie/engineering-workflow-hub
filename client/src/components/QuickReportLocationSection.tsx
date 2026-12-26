@@ -139,19 +139,19 @@ export function QuickReportLocationSection({
   };
 
   return (
-    <section className="bg-white rounded-xl border border-[#C3C6D1] p-4 space-y-3">
+    <section className="bg-surface rounded-xl border border-border p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <label className="block text-sm font-semibold text-[#121C2A]">
-          位置 <span className="text-[#BA1A1A]">*</span>
+        <label className="block text-sm font-semibold text-ink">
+          位置 <span className="text-danger">*</span>
         </label>
-        <div className="inline-flex rounded-lg border border-[#C3C6D1] p-0.5 bg-slate-50 text-xs">
+        <div className="inline-flex rounded-lg border border-border p-0.5 bg-surface-muted text-xs">
           <button
             type="button"
             onClick={() => onLocationModeChange("select")}
             className={`px-2.5 py-1 rounded-md font-medium transition ${
               locationMode === "select"
-                ? "bg-[#1E4F8A] text-white shadow-sm"
-                : "text-[#424750] hover:text-[#121C2A]"
+                ? "bg-primary text-white shadow-sm"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
             搜尋區域
@@ -161,8 +161,8 @@ export function QuickReportLocationSection({
             onClick={() => onLocationModeChange("unknown")}
             className={`px-2.5 py-1 rounded-md font-medium transition ${
               locationMode === "unknown"
-                ? "bg-[#1E4F8A] text-white shadow-sm"
-                : "text-[#424750] hover:text-[#121C2A]"
+                ? "bg-primary text-white shadow-sm"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
             不知道編號
@@ -173,13 +173,13 @@ export function QuickReportLocationSection({
       {locationMode === "select" ? (
         selectedLocation ? (
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-lg bg-[#EFF4FF] border border-[#1E4F8A]/30">
+            <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-lg bg-primary-light/60 border border-primary/30">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#1E4F8A] text-white">
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-primary text-white">
                     {selectedLocation.drawing_code || selectedLocation.id}
                   </span>
-                  <span className="text-base font-semibold text-[#121C2A] truncate">
+                  <span className="text-base font-semibold text-ink truncate">
                     {selectedLocation.name}
                   </span>
                 </div>
@@ -187,14 +187,14 @@ export function QuickReportLocationSection({
               <button
                 type="button"
                 onClick={() => onSelectLocationId("")}
-                className="shrink-0 text-xs font-semibold text-[#1E4F8A] hover:underline px-2 py-1"
+                className="shrink-0 text-xs font-semibold text-primary hover:underline px-2 py-1"
               >
                 更換
               </button>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-medium text-[#424750]">
+              <label className="block text-xs font-medium text-ink-muted">
                 細部位置補充（選填）
               </label>
               <input
@@ -202,7 +202,7 @@ export function QuickReportLocationSection({
                 value={locationDetailNote}
                 onChange={(e) => onLocationDetailNoteChange(e.target.value)}
                 placeholder="例如：北側牆面、入口右側天花板"
-                className="w-full min-h-[44px] rounded-lg border border-slate-400 px-3 text-base md:text-sm text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-slate-400 dark:border-slate-500 bg-surface px-3 text-base md:text-sm text-ink focus:border-primary focus:outline-none"
               />
             </div>
           </div>
@@ -211,7 +211,7 @@ export function QuickReportLocationSection({
             {/* 最近使用 */}
             {recentLocations.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-xs font-medium text-[#424750]">最近使用</div>
+                <div className="text-xs font-medium text-ink-muted">最近使用</div>
                 <div className="flex flex-wrap gap-1.5">
                   {recentLocations.map((loc) => (
                     <EntityRow
@@ -261,7 +261,7 @@ export function QuickReportLocationSection({
                   setIsDropdownOpen(true);
                 }}
                 placeholder="點此選擇，或輸入名稱／編號搜尋（例：發電機房、泵浦、P018）"
-                className="w-full min-h-[48px] rounded-lg border border-slate-400 bg-white px-3 pr-14 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:ring-2 focus:ring-[#1E4F8A]/15 focus:outline-none"
+                className="w-full min-h-[48px] rounded-lg border border-slate-400 dark:border-slate-500 bg-surface px-3 pr-14 text-base text-ink focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
               />
               {locationSearchPending && (
                 <span role="status" className="sr-only">搜尋中…</span>
@@ -281,7 +281,7 @@ export function QuickReportLocationSection({
                   type="button"
                   onClick={() => setIsDropdownOpen((prev) => !prev)}
                   aria-label="展開區域選單"
-                  className="text-slate-500 hover:text-[#1E4F8A] px-1 text-sm"
+                  className="text-ink-muted hover:text-primary px-1 text-sm"
                 >
                   {isDropdownOpen ? "▲" : "▼"}
                 </button>
@@ -291,19 +291,19 @@ export function QuickReportLocationSection({
               {isDropdownOpen && (
                 <div
                   role="listbox"
-                  className="absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-[#1E4F8A]/30 rounded-xl shadow-lg max-h-64 overflow-y-auto divide-y divide-slate-100"
+                  className="absolute left-0 right-0 top-full mt-1 z-40 bg-surface border border-primary/40 rounded-xl shadow-lg max-h-64 overflow-y-auto divide-y divide-border/50"
                 >
                   {locationsLoading ? (
-                    <div className="p-4 text-center text-sm text-slate-500">
+                    <div className="p-4 text-center text-sm text-ink-muted">
                       載入區域清單中...
                     </div>
                   ) : locationsError ? (
                     <div className="p-4 text-center space-y-2">
-                      <div className="text-xs text-[#BA1A1A]">{locationsError}</div>
+                      <div className="text-xs text-danger">{locationsError}</div>
                       <button
                         type="button"
                         onClick={onRetryLoadLocations}
-                        className="text-xs font-semibold text-[#1E4F8A] hover:underline"
+                        className="text-xs font-semibold text-primary hover:underline"
                       >
                         重新載入
                       </button>
@@ -323,34 +323,34 @@ export function QuickReportLocationSection({
                           }}
                           className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 transition ${
                             idx === activeIndex
-                              ? "bg-[#EFF4FF]"
-                              : "hover:bg-slate-50"
+                              ? "bg-primary-light/70"
+                              : "hover:bg-surface-muted/60"
                           }`}
                         >
                           <div className="min-w-0">
-                            <div className="text-sm font-medium text-[#121C2A] truncate">
+                            <div className="text-sm font-medium text-ink truncate">
                               {loc.name}
                             </div>
                             {loc.aliases && (
-                              <div className="text-xs text-slate-500 truncate">
+                              <div className="text-xs text-ink-muted truncate">
                                 別稱：{loc.aliases}
                               </div>
                             )}
                           </div>
-                          <span className="shrink-0 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-[#1E4F8A]">
+                          <span className="shrink-0 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-muted text-primary">
                             {loc.drawing_code || loc.id}
                           </span>
                         </button>
                       ))}
                       {filteredLocations.length > 50 && (
-                        <div className="px-3 py-2 text-xs text-center text-slate-500 bg-slate-50">
+                        <div className="px-3 py-2 text-xs text-center text-ink-muted bg-canvas">
                           顯示前 50 筆（共 {filteredLocations.length} 筆），請繼續輸入關鍵字縮小範圍
                         </div>
                       )}
                     </>
                   ) : (
                     <div className="p-4 text-center space-y-2">
-                      <div className="text-sm text-slate-500">
+                      <div className="text-sm text-ink-muted">
                         {locationQuery
                           ? `找不到符合「${locationQuery}」的區域`
                           : "目前沒有可選區域"}
@@ -363,7 +363,7 @@ export function QuickReportLocationSection({
                           onLocationModeChange("unknown");
                           setIsDropdownOpen(false);
                         }}
-                        className="text-xs font-semibold text-[#1E4F8A] hover:underline"
+                        className="text-xs font-semibold text-primary hover:underline"
                       >改用文字描述位置（標記為位置待確認）→</button>
                     </div>
                   )}
@@ -374,7 +374,7 @@ export function QuickReportLocationSection({
             <button
               type="button"
               onClick={() => onLocationModeChange("unknown")}
-              className="w-full text-left text-xs text-[#1E4F8A] hover:underline pt-0.5"
+              className="w-full text-left text-xs text-primary hover:underline pt-0.5"
             >
               找不到或不確定區域編號？點此先填位置描述，後續由工程主管補編號 →
             </button>
@@ -382,7 +382,7 @@ export function QuickReportLocationSection({
         )
       ) : (
         <div className="space-y-2.5">
-          <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 dark:bg-amber-500/15 dark:border-amber-400/35 dark:text-amber-200 rounded-lg px-3 py-2">
             若圖面上有此區域但系統尚未建檔，或現場不確定編號，請直接輸入位置描述（可附上圖面編號）。案件將標記「位置待確認」，由工程主管於後台補建正式區域並綁定。
           </div>
           <textarea
@@ -390,7 +390,7 @@ export function QuickReportLocationSection({
             value={unknownLocationDesc}
             onChange={(e) => onUnknownLocationDescChange(e.target.value)}
             placeholder="請描述現場位置（例：AA101 北側出入口、道班房外走廊轉角）"
-            className="w-full resize-y rounded-lg border border-slate-400 px-3 py-2 text-base text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none"
+            className="w-full resize-y rounded-lg border border-slate-400 dark:border-slate-500 bg-surface px-3 py-2 text-base text-ink focus:border-primary focus:outline-none"
           />
         </div>
       )}

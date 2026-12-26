@@ -74,12 +74,12 @@ export default function SubmitVerification() {
 
   if (error && !c) {
     return (
-      <div className="p-6 text-[#BA1A1A] bg-[#FFDAD6] rounded-xl text-sm">
+      <div className="p-6 text-danger bg-danger-bg rounded-xl text-sm">
         載入失敗：{error}
       </div>
     );
   }
-  if (!c) return <div className="p-6 text-[#424750] text-sm">載入中...</div>;
+  if (!c) return <div className="p-6 text-ink-muted text-sm">載入中...</div>;
 
   const activeEvidences = (c.evidences ?? []).filter((e) => !e.voided);
   const hasBeforePhoto = activeEvidences.some((e) => e.phase === "before");
@@ -152,7 +152,7 @@ export default function SubmitVerification() {
               {msg && (
                 <div
                   role="status"
-                  className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                  className="pointer-events-auto bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
                 >
                   <span className="material-symbols-outlined text-success !text-[20px] shrink-0 mt-0.5">
                     check_circle
@@ -174,7 +174,7 @@ export default function SubmitVerification() {
               {error && (
                 <div
                   role="alert"
-                  className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                  className="pointer-events-auto bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
                 >
                   <span className="material-symbols-outlined text-danger !text-[20px] shrink-0 mt-0.5">
                     error
@@ -203,44 +203,44 @@ export default function SubmitVerification() {
       <div className="flex items-center gap-3">
         <Link
           to={`/cases/${c.id}`}
-          className="min-h-[44px] px-2 inline-flex items-center gap-1 text-[#1E4F8A] font-medium text-sm shrink-0"
+          className="min-h-[44px] px-2 inline-flex items-center gap-1 text-primary font-medium text-sm shrink-0"
         >
           <span className="material-symbols-outlined !text-[18px]">arrow_back</span>
           <span>返回</span>
         </Link>
-        <h1 className="text-lg sm:text-xl font-bold text-[#121C2A] truncate font-mono-num">
+        <h1 className="text-lg sm:text-xl font-bold text-ink truncate font-mono-num">
           提交 #{c.case_no} 給工程主管驗證
         </h1>
       </div>
 
       {/* 1. 提交前檢核（Stitch M4 Required Checklist Card） */}
-      <section className="bg-white rounded-xl border border-[#C3C6D1] shadow-sm p-4 space-y-3">
+      <section className="bg-surface rounded-xl border border-border shadow-sm p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-[#121C2A]">提交前檢核</h2>
-          <span className="font-mono-num text-xs font-semibold text-[#424750]">
+          <h2 className="text-base font-bold text-ink">提交前檢核</h2>
+          <span className="font-mono-num text-xs font-semibold text-ink-muted">
             {readyCount}/2 已備齊
           </span>
         </div>
 
         {/* Item 1: 改善前照片 */}
-        <div className="border border-[#C3C6D1] rounded-lg p-3 space-y-2">
+        <div className="border border-border rounded-lg p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span
                 className={`material-symbols-outlined !text-[20px] ${
-                  beforeOk ? "text-[#1E4F8A]" : "text-[#BA1A1A]"
+                  beforeOk ? "text-primary" : "text-danger"
                 }`}
                 style={{ fontVariationSettings: "'FILL' 1" }}
               >
                 {beforeOk ? "check_circle" : "cancel"}
               </span>
-              <span className="text-sm font-semibold text-[#121C2A]">改善前照片</span>
+              <span className="text-sm font-semibold text-ink">改善前照片</span>
             </div>
             <span
               className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${
                 beforeOk
-                  ? "bg-[#D5E3FF] text-[#124782]"
-                  : "bg-[#FFDAD6] text-[#93000A]"
+                  ? "bg-primary-light text-primary"
+                  : "bg-danger-bg text-danger"
               }`}
             >
               {hasBeforePhoto ? "已有" : noBeforeReason.trim() ? "已填略過理由" : "缺少"}
@@ -248,11 +248,11 @@ export default function SubmitVerification() {
           </div>
 
           {!hasBeforePhoto && (
-            <div className="pt-1 border-t border-[#C3C6D1]/60 space-y-2">
+            <div className="pt-1 border-t border-border/60 space-y-2">
               <button
                 type="button"
                 onClick={() => setShowBeforeReason((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E4F8A] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
               >
                 <span>沒有改善前照片？填寫略過理由</span>
                 <span className="material-symbols-outlined !text-[16px]">
@@ -260,14 +260,14 @@ export default function SubmitVerification() {
                 </span>
               </button>
               {(showBeforeReason || noBeforeReason.trim().length > 0) && (
-                <div className="bg-[#EFF4FF] border border-[#C3C6D1] rounded-lg p-2.5 space-y-1">
-                  <label className="block text-xs text-[#424750]">未拍攝理由</label>
+                <div className="bg-surface-muted border border-border rounded-lg p-2.5 space-y-1">
+                  <label className="block text-xs text-ink-muted">未拍攝理由</label>
                   <input
                     type="text"
                     value={noBeforeReason}
                     onChange={(e) => setNoBeforeReason(e.target.value)}
                     placeholder="例如：緊急事件，當時無法拍攝"
-                    className="w-full h-11 px-3 bg-white border border-slate-400 rounded-lg text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
+                    className="w-full h-11 px-3 bg-surface border border-slate-400 dark:border-slate-500 rounded-lg text-base md:text-sm text-ink focus:outline-none focus:border-primary"
                   />
                 </div>
               )}
@@ -277,17 +277,17 @@ export default function SubmitVerification() {
 
         {/* Item 2: 改善後照片 */}
         {afterOk ? (
-          <div className="border border-[#C3C6D1] rounded-lg p-3 flex items-center justify-between gap-2">
+          <div className="border border-border rounded-lg p-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span
-                className="material-symbols-outlined !text-[20px] text-[#1E4F8A]"
+                className="material-symbols-outlined !text-[20px] text-primary"
                 style={{ fontVariationSettings: "'FILL' 1" }}
               >
                 check_circle
               </span>
-              <span className="text-sm font-semibold text-[#121C2A]">改善後照片</span>
+              <span className="text-sm font-semibold text-ink">改善後照片</span>
             </div>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#D5E3FF] text-[#124782] text-xs font-semibold">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-primary-light text-primary text-xs font-semibold">
               已有
             </span>
           </div>
@@ -298,41 +298,41 @@ export default function SubmitVerification() {
               setUploadPhase("after");
               setShowUploadModal(true);
             }}
-            className="w-full text-left border border-[#BA1A1A]/40 bg-[#FFDAD6]/40 hover:bg-[#FFDAD6]/60 rounded-lg p-3 flex items-center justify-between gap-3 transition-colors"
+            className="w-full text-left border border-danger/40 bg-danger-bg/50 hover:bg-danger-bg/70 rounded-lg p-3 flex items-center justify-between gap-3 transition-colors"
           >
             <div className="flex items-start gap-2.5">
               <span
-                className="material-symbols-outlined !text-[20px] text-[#BA1A1A] mt-0.5"
+                className="material-symbols-outlined !text-[20px] text-danger mt-0.5"
                 style={{ fontVariationSettings: "'FILL' 1" }}
               >
                 cancel
               </span>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-[#121C2A]">改善後照片</span>
-                  <span className="px-2 py-0.5 rounded bg-[#FFDAD6] text-[#93000A] text-[11px] font-semibold">
+                  <span className="text-sm font-semibold text-ink">改善後照片</span>
+                  <span className="px-2 py-0.5 rounded bg-danger-bg text-danger text-[11px] font-semibold">
                     缺少
                   </span>
                 </div>
-                <p className="text-xs text-[#BA1A1A] mt-0.5">點擊此處立即上傳改善後照片（無法略過）</p>
+                <p className="text-xs text-danger mt-0.5">點擊此處立即上傳改善後照片（無法略過）</p>
               </div>
             </div>
-            <span className="material-symbols-outlined !text-[22px] text-[#BA1A1A]">add_a_photo</span>
+            <span className="material-symbols-outlined !text-[22px] text-danger">add_a_photo</span>
           </button>
         )}
       </section>
 
       {/* 2. 補上傳照片（共用 Pop-out 模組） */}
-      <section className="bg-white rounded-xl border border-[#C3C6D1] shadow-sm p-4 flex items-center justify-between gap-3">
+      <section className="bg-surface rounded-xl border border-border shadow-sm p-4 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-[#121C2A]">補上傳照片</h2>
-          <p className="text-xs text-[#424750]">支援改善前／施作中／改善後階段與標註編輯</p>
+          <h2 className="text-base font-bold text-ink">補上傳照片</h2>
+          <p className="text-xs text-ink-muted">支援改善前／施作中／改善後階段與標註編輯</p>
         </div>
         <button
           type="button"
           disabled={!canEdit}
           onClick={() => setShowUploadModal(true)}
-          className="h-10 px-4 rounded-xl bg-[#1E4F8A] hover:bg-[#163C6B] text-white font-semibold text-sm inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <span className="material-symbols-outlined !text-[18px]">add_a_photo</span>
           <span>補上傳照片</span>
@@ -354,16 +354,16 @@ export default function SubmitVerification() {
       />
 
       {/* 3. 照片整理區（Stitch M4 大圖卡片 ＋ 3 階段 Pill） */}
-      <section className="bg-white rounded-xl border border-[#C3C6D1] shadow-sm p-4 space-y-4">
+      <section className="bg-surface rounded-xl border border-border shadow-sm p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-[#121C2A]">照片整理</h2>
-          <span className="font-mono-num text-xs text-[#424750]">
+          <h2 className="text-base font-bold text-ink">照片整理</h2>
+          <span className="font-mono-num text-xs text-ink-muted">
             共 {activeEvidences.length} 張
           </span>
         </div>
 
         {activeEvidences.length === 0 ? (
-          <div className="text-center py-6 text-sm text-[#424750]">尚無照片</div>
+          <div className="text-center py-6 text-sm text-ink-muted">尚無照片</div>
         ) : (
           <div className="space-y-3">
             {activeEvidences.map((e, idx) => (
@@ -372,26 +372,26 @@ export default function SubmitVerification() {
                 gap="relaxed"
                 padding="compact"
                 mediaSlot={
-                  <div className="relative w-full h-44 rounded-lg overflow-hidden border border-[#C3C6D1] bg-[#EFF4FF]">
+                  <div className="relative w-full h-44 rounded-lg overflow-hidden border border-border bg-surface-muted">
                     <EvidenceImage
                       evidenceId={e.id}
                       alt={e.caption ?? e.phase}
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#121C2A]/75 text-white font-mono-num text-xs">
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/75 text-white font-mono-num text-xs">
                       #{idx + 1}
                     </span>
                   </div>
                 }
                 titleSlot={
                   <label className="block space-y-1.5">
-                    <span className="block text-xs font-medium text-[#424750]">工程階段</span>
+                    <span className="block text-xs font-medium text-ink-muted">工程階段</span>
                     <select
                       aria-label="工程階段"
                       disabled={!canEdit}
                       value={e.phase}
                       onChange={(ev) => handlePhaseChange(e.id, ev.target.value as (typeof PHASES)[number]["key"])}
-                      className="w-full h-10 px-3 rounded-lg border border-[#C3C6D1] bg-white text-base md:text-sm font-medium text-[#121C2A] focus:outline-none focus:ring-2 focus:ring-[#1E4F8A]/30 focus:border-[#1E4F8A] disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {PHASES.map((p) => (
                         <option key={p.key} value={p.key}>
@@ -411,8 +411,8 @@ export default function SubmitVerification() {
                       onClick={() => handleRepToggle(e.id, e.is_representative)}
                       className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                         e.is_representative
-                          ? "border-[#1E4F8A] bg-[#D5E3FF] text-[#124782]"
-                          : "border-[#C3C6D1] bg-white text-[#424750] hover:bg-[#EFF4FF]"
+                          ? "border-primary bg-primary-light text-primary"
+                          : "border-border bg-surface text-ink-muted hover:bg-surface-muted"
                       }`}
                     >
                       <span
@@ -423,7 +423,7 @@ export default function SubmitVerification() {
                       </span>
                       <span>{e.is_representative ? "代表照片" : "設為代表"}</span>
                     </button>
-                    <span className="text-xs text-[#424750] truncate">
+                    <span className="text-xs text-ink-muted truncate">
                       {e.caption || "無說明"}
                     </span>
                   </div>
@@ -435,28 +435,28 @@ export default function SubmitVerification() {
       </section>
 
       {/* 4. 選填：承攬商告知完成時間 */}
-      <section className="bg-white rounded-xl border border-[#C3C6D1] shadow-sm p-4 space-y-2">
-        <label className="block text-sm font-semibold text-[#121C2A]">
+      <section className="bg-surface rounded-xl border border-border shadow-sm p-4 space-y-2">
+        <label className="block text-sm font-semibold text-ink">
           承攬商告知完成時間（選填）
         </label>
         <input
           type="datetime-local"
           value={contractorReportedAt}
           onChange={(e) => setContractorReportedAt(e.target.value)}
-          className="w-full h-12 px-3 bg-white border border-slate-400 rounded-lg text-base md:text-sm text-[#121C2A] focus:outline-none focus:border-[#1E4F8A]"
+          className="w-full h-12 px-3 bg-surface border border-slate-400 dark:border-slate-500 rounded-lg text-base md:text-sm text-ink focus:outline-none focus:border-primary"
         />
       </section>
 
       {/* 5. 底部固定送出列（對齊 QuickReport，避開手機底部導覽列與桌面側邊欄） */}
-      <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 bg-white/95 backdrop-blur-md border-t border-[#C3C6D1] px-4 py-3 z-30">
+      <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 bg-surface/95 backdrop-blur-md border-t border-border px-4 py-3 z-30">
         <div className="max-w-xl lg:max-w-3xl mx-auto space-y-1.5">
           {!complete && (
-            <p className="text-xs font-medium text-[#BA1A1A] text-center">
+            <p className="text-xs font-medium text-danger text-center">
               還缺：{missingList.join(" / ")}
             </p>
           )}
           {c.status !== "processing" && (
-            <p className="text-xs text-[#424750] text-center">
+            <p className="text-xs text-ink-muted text-center">
               目前狀態為 {c.status}，僅「處理中」可提交驗證。
             </p>
           )}
@@ -467,7 +467,7 @@ export default function SubmitVerification() {
             className={`w-full h-12 rounded-xl font-semibold text-base text-white transition-colors ${
               busy || !complete || !canEdit
                 ? "bg-slate-600 cursor-not-allowed"
-                : "bg-[#1E4F8A] hover:bg-[#163C6B]"
+                : "bg-primary hover:bg-primary-hover"
             }`}
           >
             {busy ? (submitElapsed > 0 ? `提交中（已耗時 ${submitElapsed} 秒）...` : "提交中...") : "提交驗證"}

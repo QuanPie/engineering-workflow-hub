@@ -41,29 +41,29 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-xl border border-[#C3C6D1] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-surface rounded-xl border border-border p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-[#121C2A]">各頁面與操作權限管控矩陣</h2>
-          <p className="text-xs text-[#424750] mt-0.5">依角色勾選各頁面與關卡的操作權限，設定後點擊「儲存權限設定」立即生效。</p>
+          <h2 className="text-base font-bold text-ink">各頁面與操作權限管控矩陣</h2>
+          <p className="text-xs text-ink-muted mt-0.5">依角色勾選各頁面與關卡的操作權限，設定後點擊「儲存權限設定」立即生效。</p>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setConfirmResetPerm(true)} className="h-10 px-3.5 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#121C2A] cursor-pointer">重設預設</button>
+          <button type="button" onClick={() => setConfirmResetPerm(true)} className="h-10 px-3.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink cursor-pointer">重設預設</button>
           <button
             type="button"
             onClick={() => {
               localStorage.setItem(PERM_STORAGE_KEY, JSON.stringify(permissions));
               setPermToast("已儲存頁面與操作權限設定");
             }}
-            className="h-10 px-4 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-xs font-semibold"
+            className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold"
           >
             儲存權限設定
           </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-[#C3C6D1] overflow-x-auto">
+      <div className="bg-surface rounded-xl border border-border overflow-x-auto">
         <table className="w-full text-sm text-left">
-          <thead className="bg-[#EFF4FF] text-[#424750] text-xs border-b border-[#C3C6D1]">
+          <thead className="bg-surface-muted text-ink-muted text-xs border-b border-border">
             <tr>
               <th className="px-4 py-3 font-semibold whitespace-nowrap">頁面 / 路由</th>
               <th className="px-4 py-3 font-semibold min-w-[220px]">操作權限項目</th>
@@ -72,11 +72,11 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#C3C6D1]/50">
+          <tbody className="divide-y divide-border/50">
             {permissions.map((row) => (
-              <tr key={row.id} className="hover:bg-[#F8F9FF]">
-                <td className="px-4 py-3 font-semibold text-[#121C2A] whitespace-nowrap">{row.page}</td>
-                <td className="px-4 py-3 text-xs text-[#424750]">{row.action}</td>
+              <tr key={row.id} className="hover:bg-surface-muted/40">
+                <td className="px-4 py-3 font-semibold text-ink whitespace-nowrap">{row.page}</td>
+                <td className="px-4 py-3 text-xs text-ink-muted">{row.action}</td>
                 {(["管理員", "工程主管", "工程師", "第三方"] as RoleType[]).map((roleKey) => {
                   const locked = row.id === "admin_settings" && roleKey === "管理員";
                   return (
@@ -92,7 +92,7 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                             ),
                           );
                         }}
-                        className="w-4 h-4 rounded border-[#C3C6D1] text-[#1E4F8A] focus:ring-[#1E4F8A] cursor-pointer disabled:opacity-50"
+                        className="w-4 h-4 rounded border-border accent-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                       />
                     </td>
                   );
@@ -103,11 +103,11 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
         </table>
       </div>
 
-      <div className="bg-white rounded-xl border border-[#C3C6D1] p-4 space-y-4">
+      <div className="bg-surface rounded-xl border border-border p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-[#121C2A]">單一帳號權限微調（覆寫角色預設 Base）</h2>
-            <p className="text-xs text-[#424750] mt-0.5">點選下方使用者帳號，可針對該帳號個別開啟或關閉特定頁面操作權限。</p>
+            <h2 className="text-base font-bold text-ink">單一帳號權限微調（覆寫角色預設 Base）</h2>
+            <p className="text-xs text-ink-muted mt-0.5">點選下方使用者帳號，可針對該帳號個別開啟或關閉特定頁面操作權限。</p>
           </div>
           <div className="flex items-center gap-2">
             {!editingOverride ? (
@@ -117,16 +117,16 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                   setDraftOverride({ ...(userOverrides[targetUser?.id ?? ""] ?? {}) });
                   setEditingOverride(true);
                 }}
-                className="h-9 px-4 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#121C2A] cursor-pointer"
+                className="h-9 px-4 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink cursor-pointer"
               >
                 編輯微調
               </button>
             ) : (
               <>
                 {targetUser && Object.keys(draftOverride ?? {}).length > 0 && (
-                  <button type="button" onClick={() => setDraftOverride({})} className="h-9 px-3 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#424750] cursor-pointer">恢復角色預設</button>
+                  <button type="button" onClick={() => setDraftOverride({})} className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted cursor-pointer">恢復角色預設</button>
                 )}
-                <button type="button" onClick={() => { setEditingOverride(false); setDraftOverride(null); }} className="h-9 px-3 rounded-lg border border-[#C3C6D1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#424750] cursor-pointer">取消</button>
+                <button type="button" onClick={() => { setEditingOverride(false); setDraftOverride(null); }} className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted cursor-pointer">取消</button>
                 <button
                   type="button"
                   onClick={() => {
@@ -140,7 +140,7 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                     setDraftOverride(null);
                     setPermToast(`已儲存「${targetUser.name}」的個人權限微調`);
                   }}
-                  className="h-9 px-4 rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-xs font-semibold cursor-pointer"
+                  className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold cursor-pointer"
                 >
                   儲存帳號微調
                 </button>
@@ -150,7 +150,7 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs font-semibold text-[#424750]">選擇帳號：</span>
+          <span className="text-xs font-semibold text-ink-muted">選擇帳號：</span>
           <StitchSelect
             ariaLabel="選擇微調權限帳號"
             value={targetUser?.id ?? ""}
@@ -165,9 +165,9 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
         </div>
 
         {targetUser && (
-          <div className="border border-[#C3C6D1] rounded-lg overflow-x-auto">
+          <div className="border border-border rounded-lg overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#F8F9FF] text-[#424750] text-xs border-b border-[#C3C6D1]">
+              <thead className="bg-canvas text-ink-muted text-xs border-b border-border">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">頁面 / 路由</th>
                   <th className="px-4 py-2.5 font-semibold">操作權限項目</th>
@@ -175,18 +175,18 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                   <th className="px-4 py-2.5 font-semibold text-center whitespace-nowrap">此帳號實際權限</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#C3C6D1]/50">
+              <tbody className="divide-y divide-border/50">
                 {permissions.map((row) => {
                   const baseAllowed = row.roles[targetUser.role];
                   const activeMap = editingOverride ? (draftOverride ?? {}) : currentOverrides;
                   const hasOverride = Object.prototype.hasOwnProperty.call(activeMap, row.id);
                   const effective = hasOverride ? activeMap[row.id] : baseAllowed;
                   return (
-                    <tr key={row.id} className="hover:bg-[#F8F9FF]">
-                      <td className="px-4 py-2.5 font-semibold text-[#121C2A] whitespace-nowrap">{row.page}</td>
-                      <td className="px-4 py-2.5 text-xs text-[#424750]">{row.action}</td>
+                    <tr key={row.id} className="hover:bg-surface-muted/40">
+                      <td className="px-4 py-2.5 font-semibold text-ink whitespace-nowrap">{row.page}</td>
+                      <td className="px-4 py-2.5 text-xs text-ink-muted">{row.action}</td>
                       <td className="px-4 py-2.5 text-center">
-                        <input type="checkbox" checked={baseAllowed} disabled aria-label={`角色預設 ${targetUser.role}`} className="h-4 w-4 rounded border-[#C3C6D1] accent-[#1E4F8A] opacity-60 cursor-not-allowed" />
+                        <input type="checkbox" checked={baseAllowed} disabled aria-label={`角色預設 ${targetUser.role}`} className="h-4 w-4 rounded border-border accent-primary opacity-60 cursor-not-allowed" />
                       </td>
                       <td className="px-4 py-2.5 text-center">
                         <label className={`inline-flex items-center gap-2 ${editingOverride ? "cursor-pointer" : "cursor-not-allowed opacity-70"}`}>
@@ -204,9 +204,9 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                                 return userMap;
                               });
                             }}
-                            className="w-4 h-4 rounded border-[#C3C6D1] text-[#1E4F8A] focus:ring-[#1E4F8A]"
+                            className="w-4 h-4 rounded border-border accent-primary focus:ring-primary"
                           />
-                          {hasOverride && <span className="text-[11px] font-semibold text-[#1E4F8A]">已微調</span>}
+                          {hasOverride && <span className="text-[11px] font-semibold text-primary">已微調</span>}
                         </label>
                       </td>
                     </tr>

@@ -176,7 +176,7 @@ export function HandoverEditModal({
         open={handover !== null}
         onClose={onClose}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md max-h-[88vh] overflow-y-auto bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base sm:text-lg font-bold text-ink">編輯點交批次</h3>
@@ -297,7 +297,7 @@ export function HandoverEditModal({
               </span>
             </button>
             {signerDropdownOpen && (
-              <div className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto rounded-xl border border-border bg-white shadow-lg p-1.5 space-y-0.5">
+              <div className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto rounded-xl border border-border bg-surface shadow-lg p-1.5 space-y-0.5">
                 {(() => {
                   const optionMap = new Map<string, string>();
                   for (const s of signerOptions) {

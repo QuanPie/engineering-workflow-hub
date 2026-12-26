@@ -33,17 +33,17 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Left: PDF/CAD Soft-Gradient Zone Map */}
-      <div className="lg:col-span-8 bg-white rounded-xl border border-[#C3C6D1] overflow-hidden flex flex-col">
-        <div className="px-4 py-3 border-b border-[#C3C6D1] flex flex-wrap items-center justify-between gap-2 bg-[#F8F9FF]">
+      <div className="lg:col-span-8 bg-surface rounded-xl border border-border overflow-hidden flex flex-col">
+        <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas">
           <div>
-            <h3 className="text-sm font-bold text-[#121C2A]">
+            <h3 className="text-sm font-bold text-ink">
               PDF / CAD 平面圖進度總覽（漸層軟邊界切片）
             </h3>
-            <p className="text-xs text-[#424750]">
+            <p className="text-xs text-ink-muted">
               滑鼠移入區域即時預覽缺失，點擊區域可「定住面板」進行派工
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs text-[#424750]">
+          <div className="flex items-center gap-3 text-xs text-ink-muted">
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-full bg-red-500/70" /> 卡關/急件
             </span>
@@ -56,7 +56,7 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
           </div>
         </div>
 
-        <div className="relative h-[420px] bg-slate-50 overflow-hidden select-none">
+        <div className="relative h-[420px] bg-surface-muted/60 overflow-hidden select-none">
           {/* Subtle CAD-like grid background */}
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none opacity-40"
@@ -103,7 +103,7 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
               : "rgba(20, 108, 46, 0.26)";
 
             const badgeBg = hasBlocked
-              ? "bg-[#BA1A1A] text-white"
+              ? "bg-danger text-white"
               : openCount > 0
               ? "bg-amber-600 text-white"
               : "bg-emerald-700 text-white";
@@ -129,8 +129,8 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
                 <div
                   className={`px-2.5 py-1 rounded-lg shadow-sm border text-xs font-bold flex items-center gap-1.5 ${
                     isPinned
-                      ? "bg-[#1E4F8A] text-white border-[#1E4F8A] ring-4 ring-[#1E4F8A]/25"
-                      : "bg-white/95 text-[#121C2A] border-[#C3C6D1]"
+                      ? "bg-primary text-white border-primary ring-4 ring-primary/25"
+                      : "bg-surface/95 text-ink border-border"
                   }`}
                 >
                   <span className="font-mono-num">{zone.code}</span>
@@ -143,7 +143,7 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
             );
           })}
 
-          <div className="absolute bottom-3 left-3 bg-white/90 border border-[#C3C6D1] rounded-lg px-3 py-1.5 text-xs text-[#424750] shadow-sm">
+          <div className="absolute bottom-3 left-3 bg-surface/95 border border-border rounded-lg px-3 py-1.5 text-xs text-ink-muted shadow-sm">
             {pinnedCode
               ? `📌 已定住區域 ${pinnedCode}（再次點擊該區可解除定住）`
               : "滑鼠移入區域預覽，點擊可定住右側面板"}
@@ -152,31 +152,31 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
       </div>
 
       {/* Right: Pinned / Hovered Zone Detail Panel */}
-      <div className="lg:col-span-4 bg-white rounded-xl border border-[#C3C6D1] p-4 flex flex-col justify-between space-y-4">
+      <div className="lg:col-span-4 bg-surface rounded-xl border border-border p-4 flex flex-col justify-between space-y-4">
         {activeZone ? (
           <>
             <div className="space-y-3">
-              <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-start justify-between gap-2 border-b border-border/50 pb-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono-num text-sm font-bold text-[#1E4F8A] bg-[#EFF4FF] px-2 py-0.5 rounded">
+                    <span className="font-mono-num text-sm font-bold text-primary bg-primary-light px-2 py-0.5 rounded">
                       {activeZone.code}
                     </span>
                     {pinnedCode === activeZone.code && (
-                      <span className="text-xs font-semibold text-[#1E4F8A]">📌 已定住</span>
+                      <span className="text-xs font-semibold text-primary">📌 已定住</span>
                     )}
                   </div>
-                  <h4 className="text-base font-bold text-[#121C2A] mt-1">
+                  <h4 className="text-base font-bold text-ink mt-1">
                     {activeZone.name}
                   </h4>
                 </div>
-                <span className="text-xs font-mono-num font-semibold text-[#424750]">
+                <span className="text-xs font-mono-num font-semibold text-ink-muted">
                   共 {activeZone.cases.length} 件
                 </span>
               </div>
 
               {activeZone.cases.length === 0 ? (
-                <div className="py-8 text-center text-sm text-[#424750]">
+                <div className="py-8 text-center text-sm text-ink-muted">
                   此區域目前無未結案缺失，已達點交準備狀態。
                 </div>
               ) : (
@@ -185,15 +185,15 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
                     <Link
                       key={c.id}
                       to={`/cases/${c.id}`}
-                      className="block rounded-lg border border-[#C3C6D1] p-3 hover:border-[#1E4F8A] hover:bg-[#F8F9FF] transition"
+                      className="block rounded-lg border border-border p-3 hover:border-primary hover:bg-surface-muted/50 transition"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono-num text-xs font-bold text-[#424750]">
+                        <span className="font-mono-num text-xs font-bold text-ink-muted">
                           #{c.id.slice(0, 8)}
                         </span>
                         <StatusBadge status={c.status} />
                       </div>
-                      <p className="text-sm font-medium text-[#121C2A] mt-1 line-clamp-2">
+                      <p className="text-sm font-medium text-ink mt-1 line-clamp-2">
                         {c.description}
                       </p>
                     </Link>
@@ -202,17 +202,17 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
               )}
             </div>
 
-            <div className="pt-2 border-t border-slate-100 flex items-center gap-2">
+            <div className="pt-2 border-t border-border/50 flex items-center gap-2">
               <Link
                 to={`/cases?area=${encodeURIComponent(activeZone.code)}`}
-                className="flex-1 min-h-[48px] rounded-lg bg-[#1E4F8A] hover:bg-[#163C6B] text-white text-sm font-semibold flex items-center justify-center"
+                className="flex-1 min-h-[48px] rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold flex items-center justify-center"
               >
                 安排工項 / 檢視該區案件
               </Link>
             </div>
           </>
         ) : (
-          <div className="py-12 text-center text-sm text-[#424750]">
+          <div className="py-12 text-center text-sm text-ink-muted">
             請將滑鼠移入或點擊左側平面圖的任一區域，以檢視該區缺失與進度。
           </div>
         )}

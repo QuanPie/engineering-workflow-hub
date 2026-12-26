@@ -20,13 +20,13 @@ export function WorkflowPipeline({
   onSelect,
 }: WorkflowPipelineProps) {
   return (
-    <section className="bg-white rounded-xl border border-[#C3C6D1] p-4 space-y-3">
+    <section className="bg-surface rounded-xl border border-border p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-bold text-[#121C2A]">
+          <h2 className="text-base font-bold text-ink">
             專案流程管線（點擊節點篩選案件）
           </h2>
-          <p className="text-xs text-[#424750]">
+          <p className="text-xs text-ink-muted">
             即時檢視各階段停留件數與負責角色，快速找出瓶頸
           </p>
         </div>
@@ -34,7 +34,7 @@ export function WorkflowPipeline({
           <button
             type="button"
             onClick={() => onSelect(null)}
-            className="text-xs font-semibold text-[#1E4F8A] hover:underline px-2 py-1"
+            className="text-xs font-semibold text-primary hover:underline px-2 py-1"
           >
             清除篩選（顯示全部）
           </button>
@@ -51,25 +51,25 @@ export function WorkflowPipeline({
               onClick={() => onSelect(isActive ? null : stage.key)}
               className={`relative text-left rounded-lg p-3 border transition-colors min-h-[84px] flex flex-col justify-between ${
                 isActive
-                  ? "bg-[#EFF4FF] border-[#1E4F8A] ring-2 ring-[#1E4F8A]/25"
-                  : "bg-[#F8F9FF] border-[#C3C6D1] hover:border-[#1E4F8A]/60 hover:bg-white"
+                  ? "bg-primary-light border-primary ring-2 ring-primary/25"
+                  : "bg-canvas border-border hover:border-primary/60 hover:bg-surface-muted/60"
               }`}
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-xs font-semibold text-[#424750]">
+                <span className="text-xs font-semibold text-ink-muted">
                   {idx + 1}. {stage.label}
                 </span>
               </div>
               <div className="flex items-baseline justify-between mt-1">
-                <span className="text-2xl font-bold font-mono-num text-[#121C2A]">
+                <span className="text-2xl font-bold font-mono-num text-ink">
                   {stage.count}
                 </span>
-                <span className="text-[11px] font-medium text-[#424750]">
+                <span className="text-[11px] font-medium text-ink-muted">
                   {stage.owner}
                 </span>
               </div>
               {stage.blockedCount && stage.blockedCount > 0 ? (
-                <div className="mt-1 text-[11px] font-semibold text-amber-800 bg-amber-100 rounded px-1.5 py-0.5 inline-block w-fit">
+                <div className="mt-1 text-[11px] font-semibold text-amber-800 bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 rounded px-1.5 py-0.5 inline-block w-fit">
                   ▲ 含 {stage.blockedCount} 件卡關
                 </div>
               ) : null}
@@ -89,7 +89,7 @@ export function WorkflowPipelineStepper({
   onSelect: (key: string | null) => void;
 }) {
   return (
-    <section className="bg-white rounded-xl border border-[#C3C6D1] p-4 sm:p-5 space-y-4">
+    <section className="bg-surface rounded-xl border border-border p-4 sm:p-5 space-y-4">
       <div>
         <h2 className="text-base font-bold text-ink">
           專案流程管線（點擊節點檢視案件）
@@ -143,7 +143,7 @@ export function WorkflowPipelineStepper({
                   </div>
                   <div className="text-[11px] text-[#6B7280]">{stage.owner}</div>
                   {stage.blockedCount && stage.blockedCount > 0 ? (
-                    <div className="mt-0.5 text-[10px] font-semibold text-amber-800 bg-amber-100 rounded px-1.5 py-0.5 inline-block">
+                    <div className="mt-0.5 text-[10px] font-semibold text-amber-800 bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 rounded px-1.5 py-0.5 inline-block">
                       ▲ {stage.blockedCount} 卡關
                     </div>
                   ) : null}

@@ -59,7 +59,7 @@ export function HandoverResultModal({ handoverId, onClose, onSuccess }: Handover
     <Dialog
       open={Boolean(handoverId)}
       onClose={onClose}
-      panelClassName="w-full max-w-2xl max-h-[88vh] flex flex-col bg-white rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-2xl max-h-[88vh] flex flex-col bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
     >
       <div className="flex items-start justify-between gap-2">
         <div>

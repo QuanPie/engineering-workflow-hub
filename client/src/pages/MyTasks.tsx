@@ -169,11 +169,11 @@ export default function MyTasks() {
 
   return (
     <div className="pb-24 md:pb-16 max-w-2xl mx-auto">
-      <header className="sticky top-0 z-30 bg-[#FFFFFF] border border-[#C3C6D1]/70 rounded-xl shadow-sm flex items-center justify-between px-4 min-h-[56px] mb-3">
+      <header className="sticky top-0 z-30 bg-surface border border-border/70 rounded-xl shadow-sm flex items-center justify-between px-4 min-h-[56px] mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <h1 className="text-[20px] leading-[28px] font-bold text-[#121C2A] tracking-tight shrink-0">{t("tasks.title")}</h1>
+          <h1 className="text-[20px] leading-[28px] font-bold text-ink tracking-tight shrink-0">{t("tasks.title")}</h1>
           {isActorScoped ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#EFF4FF] text-[#1E4F8A] text-sm font-medium min-h-[36px]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-primary-light text-primary text-sm font-medium min-h-[36px]">
               <span className="material-symbols-outlined text-[16px]">person</span>
               <span className="font-mono-num">{currentActor}</span>
             </span>
@@ -183,7 +183,7 @@ export default function MyTasks() {
               value={engId}
               onChange={setEngId}
               className="w-36"
-              buttonClassName="h-10 px-2.5 text-sm font-medium bg-[#EFF4FF] border-[#EFF4FF] text-[#1E4F8A]"
+              buttonClassName="h-10 px-2.5 text-sm font-medium bg-primary-light border-primary-light text-primary"
               options={[{ value: "ALL", label: t("tasks.allEngineers") }, { value: "eng_1", label: "eng_1" }, { value: "eng_2", label: "eng_2" }]}
             />
           )}
@@ -192,7 +192,7 @@ export default function MyTasks() {
           type="button"
           aria-label="搜尋案件"
           onClick={() => { setSearchOpen((prev) => !prev); if (searchOpen) setSearchQuery(""); }}
-          className={`flex items-center justify-center min-h-[44px] min-w-[44px] -mr-1.5 rounded-lg transition-colors ${searchOpen ? "bg-[#EFF4FF] text-[#1E4F8A]" : "text-[#424750] hover:bg-[#EFF4FF]"}`}
+          className={`flex items-center justify-center min-h-[44px] min-w-[44px] -mr-1.5 rounded-lg transition-colors ${searchOpen ? "bg-primary-light text-primary" : "text-ink-muted hover:bg-surface-muted"}`}
         >
           <span className="material-symbols-outlined text-[24px]">{searchOpen ? "close" : "search"}</span>
         </button>
@@ -200,17 +200,17 @@ export default function MyTasks() {
 
       {searchOpen && (
         <div className="mb-3">
-          <input type="text" autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="搜尋案號、位置、缺失描述或承攬商..." className="w-full min-h-[44px] rounded-xl border border-[#C3C6D1] bg-[#FFFFFF] px-3.5 text-base md:text-sm text-[#121C2A] focus:border-[#1E4F8A] focus:outline-none shadow-sm" />
+          <input type="text" autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="搜尋案號、位置、缺失描述或承攬商..." className="w-full min-h-[44px] rounded-xl border border-border bg-surface px-3.5 text-base md:text-sm text-ink focus:border-primary focus:outline-none shadow-sm" />
         </div>
       )}
 
       {error && (
-        <div className="bg-[#FFDAD6] border border-[#BA1A1A]/30 text-[#BA1A1A] rounded-xl px-4 py-3 text-sm mb-3 flex items-center justify-between gap-2">
+        <div className="bg-danger-bg border border-danger/30 text-danger rounded-xl px-4 py-3 text-sm mb-3 flex items-center justify-between gap-2">
           <span>{error}</span>
           <button type="button" onClick={load} className="shrink-0 font-semibold underline text-xs">重試</button>
         </div>
       )}
-      {toast && <div className="bg-[#D7F5DF] border border-[#146C2E]/30 text-[#146C2E] rounded-xl px-4 py-3 text-sm mb-3">{toast}</div>}
+      {toast && <div className="bg-success-bg border border-success/30 text-success rounded-xl px-4 py-3 text-sm mb-3">{toast}</div>}
 
       <section aria-label="任務狀態篩選" className="bg-surface border border-border rounded-[10px] p-3.5 shadow-sm space-y-3 mb-3">
         <div className="relative">
@@ -239,11 +239,11 @@ export default function MyTasks() {
 
       <div className="flex flex-col gap-3">
         {loading ? (
-          <div className="bg-[#FFFFFF] border border-[#C3C6D1] rounded-xl p-8 text-center text-sm text-[#424750]">載入任務清單中...</div>
+          <div className="bg-surface border border-border rounded-xl p-8 text-center text-sm text-ink-muted">載入任務清單中...</div>
         ) : !error && filteredCases.length === 0 ? (
-          <div className="bg-[#FFFFFF] border border-[#C3C6D1] rounded-xl p-8 text-center text-[#424750] space-y-3">
+          <div className="bg-surface border border-border rounded-xl p-8 text-center text-ink-muted space-y-3">
             <div className="text-sm">{searchQuery ? `找不到符合「${searchQuery}」的任務` : "目前沒有待辦任務"}</div>
-            <Link to="/report" className="inline-flex items-center gap-1.5 bg-[#1E4F8A] hover:bg-[#00386D] text-white rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors">
+            <Link to="/report" className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors">
               <span className="material-symbols-outlined text-[18px]">add</span>
               <span>回報缺失</span>
             </Link>

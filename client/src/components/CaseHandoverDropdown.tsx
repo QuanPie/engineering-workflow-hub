@@ -157,7 +157,7 @@ export function CaseHandoverDropdown({
         open={open}
         onClose={() => setOpen(false)}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-sm bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-5 shadow-lg space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-bold text-ink">編輯點交批次</h3>
@@ -219,7 +219,7 @@ export function CaseHandoverDropdown({
           setOpen(false);
         }}
         ariaLabel="確認更新點交批次"
-        panelClassName="w-full max-w-sm bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-5 shadow-lg space-y-4"
       >
         <h3 className="text-base font-bold text-ink">確認更新點交批次</h3>
         <p className="text-sm text-ink-muted">

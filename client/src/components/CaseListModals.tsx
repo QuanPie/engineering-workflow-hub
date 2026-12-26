@@ -141,7 +141,7 @@ export function CaseListModals(p: CaseListModalsProps) {
 
   return (
     <>
-      <Dialog open={p.showAddToHandover} onClose={() => p.setShowAddToHandover(false)} panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4">
+      <Dialog open={p.showAddToHandover} onClose={() => p.setShowAddToHandover(false)} panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4">
         <h3 className="text-lg font-bold text-ink">加入點交批次（已選 {p.selectedIds.size} 筆）</h3>
         <div className="space-y-3 text-sm">
           <div>
@@ -191,7 +191,7 @@ export function CaseListModals(p: CaseListModalsProps) {
         open={confirmAddOpen}
         onClose={() => setConfirmAddOpen(false)}
         ariaLabel="確認加入點交批次"
-        panelClassName="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
       >
         <h3 className="text-base font-bold text-ink">確認加入點交批次</h3>
         <p className="text-sm text-ink-muted">
@@ -252,7 +252,7 @@ export function CaseListModals(p: CaseListModalsProps) {
         </div>
       </Dialog>
 
-      <Dialog open={Boolean(p.showRemoveFromHandover && p.handoverId)} onClose={() => p.setShowRemoveFromHandover(false)} panelClassName="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4">
+      <Dialog open={Boolean(p.showRemoveFromHandover && p.handoverId)} onClose={() => p.setShowRemoveFromHandover(false)} panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4">
         <h3 className="text-lg font-bold text-danger">確認移出點交批次</h3>
         <p className="text-sm text-ink">
           確定要將選取的 <span className="font-mono-num font-bold">{p.selectedIds.size}</span> 筆案件從「

@@ -56,8 +56,8 @@ export default function AdminSettings({
   return (
     <div className="space-y-5 pb-12">
       <div>
-        <h1 className="text-2xl font-bold text-[#121C2A]">{SECTION_TITLE[section].title}</h1>
-        <p className="text-sm text-[#424750]">{SECTION_TITLE[section].desc}</p>
+        <h1 className="text-2xl font-bold text-ink">{SECTION_TITLE[section].title}</h1>
+        <p className="text-sm text-ink-muted">{SECTION_TITLE[section].desc}</p>
       </div>
 
       {section === "users" && (
@@ -69,9 +69,9 @@ export default function AdminSettings({
       {permToast &&
         (() => {
           const toast = (
-            <div role="status" className="pointer-events-auto max-w-sm bg-white/90 backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-[#121C2A] flex items-center justify-between gap-3">
+            <div role="status" className="pointer-events-auto max-w-sm bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3">
               <span>{permToast}</span>
-              <button type="button" onClick={() => setPermToast(null)} className="text-xs text-[#424750] hover:text-[#121C2A]">關閉</button>
+              <button type="button" onClick={() => setPermToast(null)} className="text-xs text-ink-muted hover:text-ink">關閉</button>
             </div>
           );
           const stack = getToastStackContainer("top-right");

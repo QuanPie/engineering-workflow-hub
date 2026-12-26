@@ -36,7 +36,7 @@ export function CaseEditLocationModal({
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
     >
         <h3 className="text-lg font-bold text-ink">編輯位置與區域 — {caseNo}</h3>
         <div className="space-y-3 text-sm">

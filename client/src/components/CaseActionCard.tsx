@@ -147,7 +147,7 @@ export function CaseActionCard({
                 }}
                 className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
                   activeBlockers.length > 0
-                    ? "border-amber-700 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                    ? "border-amber-700 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
                     : "border-warning bg-warning-bg/40 text-warning hover:bg-warning-bg/70"
                 }`}
               >
@@ -234,7 +234,7 @@ export function CaseActionCard({
       )}
 
       {c.status === "internally_closed" && !isInternalSelfClose && (
-        <div className="bg-emerald-50 border border-success/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-emerald-50 dark:bg-emerald-500/15 border border-success/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="text-sm font-bold text-success flex items-center gap-1.5 flex-wrap">
               <span className="material-symbols-outlined text-success text-[18px] shrink-0">event_available</span>
