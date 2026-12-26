@@ -54,6 +54,7 @@ declare module "multer" {
   function multer(options?: Options): Multer;
   namespace multer {
     function diskStorage(options: DiskStorageOptions): StorageEngine;
+    function memoryStorage(): StorageEngine;
   }
   export = multer;
 }

@@ -21,6 +21,9 @@ interface QuickReportPhotosSectionProps {
   activePhotoIdx: number;
   defaultLocation: string;
   defaultSummary: string;
+  canAnalyzeWithAi?: boolean;
+  aiBusy?: boolean;
+  onAnalyzeWithAi?: () => void;
   onSelectActivePhoto: (idx: number) => void;
   onPickFiles: (files: FileList | null) => void;
   onEditPhoto: (idx: number) => void;
@@ -33,6 +36,9 @@ export function QuickReportPhotosSection({
   activePhotoIdx,
   defaultLocation,
   defaultSummary,
+  canAnalyzeWithAi = false,
+  aiBusy = false,
+  onAnalyzeWithAi,
   onSelectActivePhoto,
   onPickFiles,
   onEditPhoto,
@@ -147,7 +153,21 @@ export function QuickReportPhotosSection({
       )}
 
       {activePhoto && (
-        <WhiteboardMetadataFields
+        <>
+          {canAnalyzeWithAi && onAnalyzeWithAi && (
+            <div className="flex items-center justify-end">
+              <button
+                type="button"
+                disabled={aiBusy}
+                onClick={onAnalyzeWithAi}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-primary text-xs font-semibold disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined !text-[16px]">auto_awesome</span>
+                <span>{aiBusy ? "AI 分析中..." : "AI 分析照片"}</span>
+              </button>
+            </div>
+          )}
+          <WhiteboardMetadataFields
           compact
           projectName={getProjectName()}
           reporter={getActor() ?? "—"}
@@ -158,6 +178,7 @@ export function QuickReportPhotosSection({
           summary={activePhoto.boardSummary || defaultSummary}
           onSummaryChange={(val) => onUpdatePhotoMeta(resolvedIdx, { boardSummary: val })}
         />
+        </>
       )}
     </section>
   );

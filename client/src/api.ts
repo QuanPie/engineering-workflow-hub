@@ -745,3 +745,195 @@ export const testAdminBotSettings = async (platform: KeyProvider) =>
       body: JSON.stringify({ platform }),
     })
   ).data;
+
+export type AiModelProvider = "openai" | "gemini" | "anthropic" | "openrouter" | "ollama" | "custom";
+export type DispatchNotifyMode = "batched_digest" | "instant";
+
+export interface AutomationSettingsData {
+  ai_active_provider: AiModelProvider | "";
+  ai_active_model: string;
+  ai_vision_enabled: boolean;
+  ai_local_only: boolean;
+  ai_site_rules_text: string;
+  bot_dispatch_notify_mode: DispatchNotifyMode;
+  bot_digest_enabled: boolean;
+  bot_digest_times: string[];
+  bot_digest_weekdays: number[];
+  bot_emergency_instant_push: boolean;
+  bot_last_digest_slot: string;
+  next_scheduled_slot: string | null;
+  configured_ai_providers: Array<{ provider: AiModelProvider; model: string | null }>;
+}
+
+export interface UpdateAutomationSettingsInput {
+  ai_active_provider?: AiModelProvider | "";
+  ai_active_model?: string;
+  ai_vision_enabled?: boolean;
+  ai_local_only?: boolean;
+  ai_site_rules_text?: string;
+  bot_dispatch_notify_mode?: DispatchNotifyMode;
+  bot_digest_enabled?: boolean;
+  bot_digest_times?: string[];
+  bot_digest_weekdays?: number[];
+  bot_emergency_instant_push?: boolean;
+}
+
+export const getAutomationSettings = async () =>
+  (await api<{ data: AutomationSettingsData }>("/api/admin/automation-settings")).data;
+
+export const updateAutomationSettings = async (body: UpdateAutomationSettingsInput) =>
+  (
+    await api<{ data: AutomationSettingsData }>("/api/admin/automation-settings", {
+      method: "PUT",
+      body: JSON.stringify(body),
+    })
+  ).data;
+
+export const runDigestNow = async () =>
+  (
+    await api<{
+      ok: boolean;
+      data: { processed_users: number; pushed_users: number; skipped_zero_noise: number };
+    }>("/api/admin/automation-settings/run-digest-now", { method: "POST" })
+  ).data;
+
+export interface McpTokenItem {
+  id: string;
+  user_id: string;
+  user_name?: string | null;
+  name: string;
+  last_used_at: string | null;
+  expires_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export interface McpCatalogResponse {
+  endpoint: string;
+  tools: Array<{
+    name: string;
+    description: string;
+    annotations: {
+      readOnlyHint: boolean;
+      destructiveHint: boolean;
+      idempotentHint: boolean;
+      openWorldHint: boolean;
+    };
+    inputSchema: Record<string, unknown>;
+  }>;
+  prompts: Array<{
+    name: string;
+    description: string;
+    arguments: Array<{ name: string; description: string; required: boolean }>;
+  }>;
+}
+
+export interface AiCallLogRow {
+  id: string;
+  actor_id: string;
+  actor_name: string | null;
+  feature: string;
+  provider: string | null;
+  model: string | null;
+  tool_name: string | null;
+  args_hash: string | null;
+  result_bytes: number | null;
+  truncated: number;
+  status: "ok" | "error" | "blocked" | "aborted";
+  latency_ms: number;
+  prompt_tokens: number | null;
+  completion_tokens: number | null;
+  error_message: string | null;
+  created_at: string;
+}
+
+export const listMcpTokens = async () =>
+  (await api<{ data: McpTokenItem[] }>("/api/mcp/tokens")).data;
+
+export const createMcpToken = async (body: { name: string; expires_in_days?: number }) =>
+  (
+    await api<{ data: { token: string; meta: McpTokenItem } }>("/api/mcp/tokens", {
+      method: "POST",
+      body: JSON.stringify(body),
+    })
+  ).data;
+
+export const revokeMcpToken = (id: string) =>
+  api<{ data: { ok: boolean; id: string } }>(`/api/mcp/tokens/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+
+export const getMcpCatalog = async () =>
+  (await api<{ data: McpCatalogResponse }>("/api/mcp/tools")).data;
+
+export const testMcpTool = async (name: string, args: Record<string, unknown>) =>
+  (
+    await api<{ data: unknown; meta?: { result_bytes: number; truncated: boolean; latency_ms: number } }>(
+      `/api/mcp/tools/${encodeURIComponent(name)}/test`,
+      { method: "POST", body: JSON.stringify({ arguments: args }) },
+    )
+  );
+
+export const listAiAuditLogs = async (params?: {
+  feature?: string;
+  status?: string;
+  provider?: string;
+  limit?: number;
+  offset?: number;
+}) => {
+  const sp = new URLSearchParams();
+  if (params?.feature) sp.set("feature", params.feature);
+  if (params?.status) sp.set("status", params.status);
+  if (params?.provider) sp.set("provider", params.provider);
+  if (params?.limit) sp.set("limit", String(params.limit));
+  if (params?.offset) sp.set("offset", String(params.offset));
+  const qs = sp.toString();
+  return api<{ data: AiCallLogRow[]; total: number }>(`/api/mcp/audit-logs${qs ? `?${qs}` : ""}`);
+};
+
+export interface AnalyzePhotoResponse {
+  ok: boolean;
+  description: string | null;
+  trade_id: string | null;
+  symptom_id: string | null;
+  priority: "urgent" | "general" | "low" | null;
+  fallback_reason?: string;
+}
+
+export const analyzePhotoWithAi = (body: {
+  image_base64: string;
+  mime_type: string;
+  note?: string;
+}) =>
+  api<AnalyzePhotoResponse>("/api/ai/analyze-photo", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export interface DuplicateCandidate {
+  case_id: string;
+  case_no: string;
+  score: number;
+  band: "high" | "review" | "low";
+  reasons: string[];
+  status: string;
+  location_detail: string | null;
+  trade_id: string | null;
+  description: string;
+}
+
+export interface SuggestCaseFieldsResponse {
+  ok: boolean;
+  trade_id: string | null;
+  symptom_id: string | null;
+  priority: "urgent" | "general" | "low" | null;
+  improvement_method_draft: string | null;
+  duplicate_candidates: DuplicateCandidate[];
+  rationale: string | null;
+}
+
+export const suggestCaseFieldsWithAi = (body: { case_id: string; include_photo?: boolean }) =>
+  api<SuggestCaseFieldsResponse>("/api/ai/suggest-case-fields", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });

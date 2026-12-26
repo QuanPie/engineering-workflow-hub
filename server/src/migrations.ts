@@ -216,6 +216,107 @@ export const MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: "013_route_a_mcp_micro_ai",
+    description: "Add ai_call_logs (with result_bytes/truncated/aborted) and mcp_api_tokens tables",
+    up: (db) => {
+      const existing = db
+        .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'ai_call_logs'")
+        .get() as { sql?: string } | undefined;
+
+      if (existing) {
+        const cols = (db.prepare("PRAGMA table_info(ai_call_logs)").all() as Array<{ name: string }>).map(
+          (c) => c.name,
+        );
+        const colSet = new Set(cols);
+        const hasAbortedCheck = Boolean(existing.sql && existing.sql.includes("'aborted'"));
+        if (!colSet.has("result_bytes") || !colSet.has("truncated") || !hasAbortedCheck) {
+          db.exec(`
+            CREATE TABLE ai_call_logs_new (
+              id TEXT PRIMARY KEY,
+              tenant_id TEXT NOT NULL DEFAULT 't_demo',
+              actor_id TEXT NOT NULL REFERENCES users(id),
+              feature TEXT NOT NULL,
+              provider TEXT,
+              model TEXT,
+              tool_name TEXT,
+              args_hash TEXT,
+              result_bytes INTEGER,
+              truncated INTEGER NOT NULL DEFAULT 0,
+              status TEXT NOT NULL CHECK (status IN ('ok', 'error', 'blocked', 'aborted')),
+              latency_ms INTEGER NOT NULL DEFAULT 0,
+              prompt_tokens INTEGER,
+              completion_tokens INTEGER,
+              error_message TEXT,
+              created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+          `);
+          const copyCols = [
+            "id",
+            "tenant_id",
+            "actor_id",
+            "feature",
+            "provider",
+            "model",
+            "tool_name",
+            "args_hash",
+            "result_bytes",
+            "truncated",
+            "status",
+            "latency_ms",
+            "prompt_tokens",
+            "completion_tokens",
+            "error_message",
+            "created_at",
+          ].filter((c) => colSet.has(c));
+          if (copyCols.length > 0) {
+            const list = copyCols.join(", ");
+            db.exec(`INSERT INTO ai_call_logs_new (${list}) SELECT ${list} FROM ai_call_logs;`);
+          }
+          db.exec("DROP TABLE ai_call_logs;");
+          db.exec("ALTER TABLE ai_call_logs_new RENAME TO ai_call_logs;");
+        }
+      } else {
+        db.exec(`
+          CREATE TABLE IF NOT EXISTS ai_call_logs (
+            id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL DEFAULT 't_demo',
+            actor_id TEXT NOT NULL REFERENCES users(id),
+            feature TEXT NOT NULL,
+            provider TEXT,
+            model TEXT,
+            tool_name TEXT,
+            args_hash TEXT,
+            result_bytes INTEGER,
+            truncated INTEGER NOT NULL DEFAULT 0,
+            status TEXT NOT NULL CHECK (status IN ('ok', 'error', 'blocked', 'aborted')),
+            latency_ms INTEGER NOT NULL DEFAULT 0,
+            prompt_tokens INTEGER,
+            completion_tokens INTEGER,
+            error_message TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+          );
+        `);
+      }
+
+      db.exec(`
+        CREATE INDEX IF NOT EXISTS idx_ai_call_logs_created ON ai_call_logs(created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_ai_call_logs_actor_feature ON ai_call_logs(actor_id, feature, created_at DESC);
+
+        CREATE TABLE IF NOT EXISTS mcp_api_tokens (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id),
+          name TEXT NOT NULL,
+          token_hash TEXT NOT NULL UNIQUE,
+          last_used_at TEXT,
+          expires_at TEXT,
+          revoked_at TEXT,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_mcp_api_tokens_user ON mcp_api_tokens(user_id, revoked_at);
+      `);
+    },
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

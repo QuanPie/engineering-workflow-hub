@@ -1,10 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { suggestCaseFieldsWithAi, type DuplicateCandidate } from "../api";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
 interface CaseEditProblemModalProps {
   open: boolean;
+  caseId: string;
   caseNo: string;
+  canUseAi?: boolean;
   busy: boolean;
   trades: readonly string[];
   symptoms: readonly string[];
@@ -31,7 +34,9 @@ interface CaseEditProblemModalProps {
 
 export function CaseEditProblemModal({
   open,
+  caseId,
   caseNo,
+  canUseAi = false,
   busy,
   trades,
   symptoms,
@@ -66,6 +71,29 @@ export function CaseEditProblemModal({
     editPriority: string;
   } | null>(null);
   const wasOpenRef = useRef(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiNote, setAiNote] = useState<string | null>(null);
+  const [aiDups, setAiDups] = useState<DuplicateCandidate[]>([]);
+
+  const handleAiSuggest = async () => {
+    if (aiBusy) return;
+    setAiBusy(true);
+    setAiNote(null);
+    setAiDups([]);
+    try {
+      const res = await suggestCaseFieldsWithAi({ case_id: caseId, include_photo: true });
+      if (!editTrade && res.trade_id && trades.includes(res.trade_id)) onEditTradeChange(res.trade_id);
+      if (!editSymptom && res.symptom_id && symptoms.includes(res.symptom_id)) onEditSymptomChange(res.symptom_id);
+      if (!editMethod.trim() && res.improvement_method_draft) onEditMethodChange(res.improvement_method_draft);
+      if (res.priority) onEditPriorityChange(res.priority);
+      setAiDups(res.duplicate_candidates ?? []);
+      setAiNote(res.rationale ?? "已填入空白建議欄位，請確認後手動儲存。");
+    } catch (err) {
+      setAiNote(`AI 建議無法取得：${err instanceof Error ? err.message : "未知錯誤"}`);
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (open && !wasOpenRef.current) {
@@ -106,7 +134,30 @@ export function CaseEditProblemModal({
     >
       {({ requestClose }) => (
         <>
-        <h3 id="case-edit-problem-title" className="text-lg font-bold text-ink">編輯問題與處置說明 — {caseNo}</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 id="case-edit-problem-title" className="text-lg font-bold text-ink">編輯問題與處置說明 — {caseNo}</h3>
+          {canUseAi && (
+            <button
+              type="button"
+              disabled={aiBusy || busy}
+              onClick={() => void handleAiSuggest()}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/40 bg-primary-light text-primary text-xs font-semibold shrink-0 disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined !text-[15px]">auto_awesome</span>
+              <span>{aiBusy ? "建議中..." : "AI 建議"}</span>
+            </button>
+          )}
+        </div>
+        {(aiNote || aiDups.length > 0) && (
+          <div className="rounded-xl border border-border bg-canvas px-3 py-2 text-xs space-y-1">
+            {aiNote && <p className="text-ink-muted">{aiNote}</p>}
+            {aiDups.length > 0 && (
+              <p className="text-warning font-semibold">
+                疑似重複案件：{aiDups.map((d) => `${d.case_no} (${d.score})`).join("、")}
+              </p>
+            )}
+          </div>
+        )}
         <div className="space-y-3 text-sm">
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">缺失描述 *</label>

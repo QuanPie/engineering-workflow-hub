@@ -1,5 +1,5 @@
-import { useEffect, useRef, type FormEvent } from "react";
-import type { AccountUser } from "../api";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { suggestCaseFieldsWithAi, type AccountUser, type DuplicateCandidate } from "../api";
 import { useI18n } from "../i18n";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
@@ -11,7 +11,9 @@ interface ContractorOption {
 
 interface CaseDispatchModalProps {
   open: boolean;
+  caseId: string;
   caseNo: string;
+  canUseAi?: boolean;
   status: string;
   busy: boolean;
   contractors: ContractorOption[];
@@ -42,7 +44,9 @@ const SHOW_CONTRACTOR_ACCOUNT_UI = false;
 
 export function CaseDispatchModal({
   open,
+  caseId,
   caseNo,
+  canUseAi = false,
   status,
   busy,
   contractors,
@@ -80,6 +84,28 @@ export function CaseDispatchModal({
     assignNote: string;
   } | null>(null);
   const wasOpenRef = useRef(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiHint, setAiHint] = useState<string | null>(null);
+  const [aiDups, setAiDups] = useState<DuplicateCandidate[]>([]);
+
+  const handleAiSuggest = async () => {
+    if (aiBusy) return;
+    setAiBusy(true);
+    setAiHint(null);
+    setAiDups([]);
+    try {
+      const res = await suggestCaseFieldsWithAi({ case_id: caseId, include_photo: false });
+      if (!assignTrade && res.trade_id && trades.includes(res.trade_id)) onAssignTradeChange(res.trade_id);
+      if (!assignSymptom && res.symptom_id && symptoms.includes(res.symptom_id)) onAssignSymptomChange(res.symptom_id);
+      if (res.priority) onAssignPriorityChange(res.priority);
+      setAiDups(res.duplicate_candidates ?? []);
+      setAiHint(res.improvement_method_draft ? `建議改善方式：${res.improvement_method_draft}` : (res.rationale ?? "已填入建議欄位，請確認後派工。"));
+    } catch (err) {
+      setAiHint(`AI 建議無法取得：${err instanceof Error ? err.message : "未知錯誤"}`);
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (open && !wasOpenRef.current) {
@@ -119,13 +145,34 @@ export function CaseDispatchModal({
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">
-        <div className="shrink-0 px-6 pt-6 pb-3">
+        <div className="shrink-0 px-6 pt-6 pb-3 flex items-center justify-between gap-2">
           <h3 className="text-lg font-bold text-ink">
             {status === "processing"
               ? `變更派工設定 — ${caseNo}`
               : `工程主管確認簽核進入追蹤 — ${caseNo}`}
           </h3>
+          {canUseAi && (
+            <button
+              type="button"
+              disabled={aiBusy || busy}
+              onClick={() => void handleAiSuggest()}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/40 bg-primary-light text-primary text-xs font-semibold shrink-0 disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined !text-[15px]">auto_awesome</span>
+              <span>{aiBusy ? "建議中..." : "AI 建議"}</span>
+            </button>
+          )}
         </div>
+        {(aiHint || aiDups.length > 0) && (
+          <div className="mx-6 mb-2 rounded-xl border border-border bg-canvas px-3 py-2 text-xs space-y-1">
+            {aiHint && <p className="text-ink-muted">{aiHint}</p>}
+            {aiDups.length > 0 && (
+              <p className="text-warning font-semibold">
+                疑似重複案件：{aiDups.map((d) => `${d.case_no} (${d.score})`).join("、")}
+              </p>
+            )}
+          </div>
+        )}
         <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-4 space-y-3 text-sm">
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">

@@ -128,10 +128,16 @@ export function MobileBottomNav({
               <span>承包商管理與維護</span>
             </Link>
             {role === "admin" && (
-              <Link to="/admin/keys" onClick={() => setAdminMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
-                <span className="material-symbols-outlined text-[20px] text-primary">key</span>
-                <span>金鑰設定</span>
-              </Link>
+              <>
+                <Link to="/admin/keys" onClick={() => setAdminMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                  <span className="material-symbols-outlined text-[20px] text-primary">key</span>
+                  <span>金鑰設定</span>
+                </Link>
+                <Link to="/admin/automation" onClick={() => setAdminMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                  <span className="material-symbols-outlined text-[20px] text-primary">schedule_send</span>
+                  <span>{t("nav.adminAutomation")}</span>
+                </Link>
+              </>
             )}
       </Dialog>
 
@@ -175,6 +181,10 @@ export function MobileBottomNav({
                   <span className="material-symbols-outlined text-[20px] text-primary">key</span>
                   <span>金鑰設定</span>
                 </Link>
+                <Link to="/admin/automation" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                  <span className="material-symbols-outlined text-[20px] text-primary">schedule_send</span>
+                  <span>{t("nav.adminAutomation")}</span>
+                </Link>
                 <Link to="/admin/areas" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
                   <span className="material-symbols-outlined text-[20px] text-primary">science</span>
                   <span>{t("experimental.badge")}：{t("nav.adminAreas")}</span>
@@ -182,10 +192,6 @@ export function MobileBottomNav({
                 <Link to="/admin/experimental/mcp-llm" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
                   <span className="material-symbols-outlined text-[20px] text-primary">smart_toy</span>
                   <span>{t("experimental.badge")}：{t("nav.experimentalMcpLlm")}</span>
-                </Link>
-                <Link to="/admin/experimental/ai-dispatch-assistant" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
-                  <span className="material-symbols-outlined text-[20px] text-primary">auto_awesome</span>
-                  <span>{t("experimental.badge")}：{t("nav.experimentalAiDispatch")}</span>
                 </Link>
               </>
             )}

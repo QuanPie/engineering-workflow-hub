@@ -42,7 +42,9 @@ export function CaseDetailModals({ vm }: CaseDetailModalsProps) {
     <>
       <CaseDispatchModal
         open={vm.showAssign}
+        caseId={c.id}
         caseNo={c.case_no}
+        canUseAi={vm.isPM}
         status={c.status}
         busy={vm.busy}
         contractors={vm.contractors}
@@ -131,7 +133,9 @@ export function CaseDetailModals({ vm }: CaseDetailModalsProps) {
 
       <CaseEditProblemModal
         open={vm.editingProblem}
+        caseId={c.id}
         caseNo={c.case_no}
+        canUseAi={vm.isPM}
         busy={vm.busy}
         trades={TRADES}
         symptoms={SYMPTOMS}

@@ -15,6 +15,7 @@ export interface EmitCaseEventInput {
   actorId: string;
   recipientUserIds: string[];
   summary: string;
+  inAppOnly?: boolean;
 }
 
 const EVENT_TITLES: Record<CaseEventType, string> = {
@@ -194,6 +195,12 @@ export async function emitCaseEvent(input: EmitCaseEventInput): Promise<{ pushed
     if (!user || user.status !== "active") continue;
     if (!canViewCase(actorInfoFromUserRow(user), caseRow)) continue;
 
+    if (input.inAppOnly) {
+      fallbackInApp += 1;
+      recordNotification(uid, input.type, caseRow.id, "inapp");
+      continue;
+    }
+
     const channels = db
       .prepare("SELECT channel, address, line_identity_id FROM user_channels WHERE user_id = ? AND channel IN ('telegram', 'line')")
       .all(uid) as Array<{ channel: BotPlatform; address: string | null; line_identity_id: string | null }>;
@@ -270,6 +277,15 @@ export async function runDailyDigestForActor(actorInfo: ActorInfo): Promise<{
       actionableIds.add(c.id);
       digestRows.push({ event_type: "case_due_soon", target_id: c.id });
     } else if (c.status === "submitted" || c.status === "processing") {
+      // PlanRadar Mute-Self rule: skip noise if the latest update/audit was triggered by the actor themselves.
+      const lastUpd = db
+        .prepare("SELECT entered_by FROM case_updates WHERE case_id = ? ORDER BY created_at DESC LIMIT 1")
+        .get(c.id) as { entered_by: string | null } | undefined;
+      if (lastUpd?.entered_by && lastUpd.entered_by === userId) continue;
+      const lastAudit = db
+        .prepare("SELECT actor_id FROM audit_logs WHERE entity_id = ? ORDER BY created_at DESC LIMIT 1")
+        .get(c.id) as { actor_id: string | null } | undefined;
+      if (!lastUpd && lastAudit?.actor_id && lastAudit.actor_id === userId) continue;
       actionableIds.add(c.id);
       digestRows.push({
         event_type: c.status === "submitted" ? "case_submitted" : "case_update",

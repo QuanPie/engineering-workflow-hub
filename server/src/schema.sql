@@ -539,3 +539,36 @@ CREATE TABLE IF NOT EXISTS system_settings (
   updated_by TEXT REFERENCES users(id),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS ai_call_logs (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL DEFAULT 't_demo',
+  actor_id TEXT NOT NULL REFERENCES users(id),
+  feature TEXT NOT NULL,
+  provider TEXT,
+  model TEXT,
+  tool_name TEXT,
+  args_hash TEXT,
+  result_bytes INTEGER,
+  truncated INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL CHECK (status IN ('ok', 'error', 'blocked', 'aborted')),
+  latency_ms INTEGER NOT NULL DEFAULT 0,
+  prompt_tokens INTEGER,
+  completion_tokens INTEGER,
+  error_message TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ai_call_logs_created ON ai_call_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ai_call_logs_actor_feature ON ai_call_logs(actor_id, feature, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS mcp_api_tokens (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  name TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  last_used_at TEXT,
+  expires_at TEXT,
+  revoked_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_mcp_api_tokens_user ON mcp_api_tokens(user_id, revoked_at);

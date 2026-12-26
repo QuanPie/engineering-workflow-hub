@@ -16,7 +16,11 @@ import { router as contractorsRouter } from "./routes/contractors.js";
 import { router as usersRouter } from "./routes/users.js";
 import { router as feedbacksRouter } from "./routes/feedbacks.js";
 import { router as reportsRouter } from "./routes/reports.js";
+import { router as adminAutomationRouter } from "./routes/adminAutomation.js";
+import { router as mcpRouter } from "./routes/mcp.js";
+import { router as aiRouter } from "./routes/ai.js";
 import { ensureSeedUsers } from "./services/userService.js";
+import { startDigestScheduler, stopDigestScheduler } from "./services/digestSchedulerService.js";
 import { idempotencyGuard } from "./lib/idempotency.js";
 import { AppError } from "./lib/appError.js";
 import { registerChannelAdapter } from "./services/channelAdapter.js";
@@ -36,6 +40,7 @@ export function createApp(): Express {
   app.disable("x-powered-by");
   app.use(securityHeaders);
   app.use(corsOrigin);
+  app.use("/api/ai/analyze-photo", express.json({ limit: "5mb" }));
   app.use(
     express.json({
       limit: "1mb",
@@ -96,6 +101,9 @@ export function createApp(): Express {
   app.use("/api/users", usersRouter);
   app.use("/api/feedbacks", feedbacksRouter);
   app.use("/api/reports", reportsRouter);
+  app.use("/api/admin/automation-settings", adminAutomationRouter);
+  app.use("/api/mcp", mcpRouter);
+  app.use("/api/ai", aiRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: "not_found" });
@@ -134,11 +142,13 @@ if (process.env.SKIP_SERVER_LISTEN !== "1" && process.env.NODE_ENV !== "test") {
   const server = app.listen(port, () => {
     console.log(`[api] listening on http://localhost:${port}`);
     startTelegramPolling(telegramAdapter, processIncomingBotEvents);
+    startDigestScheduler();
     void refreshBotProfilesIfMissing();
   });
   const shutdown = (signal: string) => {
     console.log(`[api] received ${signal}, shutting down gracefully`);
     stopTelegramPolling();
+    stopDigestScheduler();
     server.close(() => {
       db.close();
       process.exit(0);

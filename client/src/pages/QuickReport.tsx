@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { attachCaseLocation, createCase, getActor, getProjectName, getRole, listLocations, uploadEvidence } from "../api";
+import { analyzePhotoWithAi, attachCaseLocation, createCase, getActor, getProjectName, getRole, listLocations, uploadEvidence } from "../api";
+import { resizeImageForAi } from "../utils/imageResize";
 import type { LocationItem } from "../types";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { PhotoAnnotator } from "../components/PhotoAnnotator";
@@ -45,6 +46,7 @@ export default function QuickReport() {
   const [showMore, setShowMore] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
@@ -329,6 +331,36 @@ export default function QuickReport() {
         activePhotoIdx={activePhotoIdx}
         defaultLocation={defaultBoardLocation}
         defaultSummary={description}
+        canAnalyzeWithAi={getRole() !== "contractor"}
+        aiBusy={aiBusy}
+        onAnalyzeWithAi={() => {
+          const targetPhoto = photos[activePhotoIdx] ?? photos[0];
+          if (!targetPhoto || aiBusy) return;
+          setAiBusy(true);
+          setMsg(null);
+          void (async () => {
+            try {
+              const resized = await resizeImageForAi(targetPhoto.originalFile, 1024, 0.82);
+              const res = await analyzePhotoWithAi({
+                image_base64: resized.base64,
+                mime_type: resized.mimeType,
+                note: description.trim() || undefined,
+              });
+              if (!res.ok) {
+                setMsg(res.fallback_reason === "vision_disabled" ? "AI 照片分析目前已停用，請手動填寫。" : "AI 暫時無法分析，請直接手動填寫送出。");
+                return;
+              }
+              if (!description.trim() && res.description) setDescription(res.description);
+              if (!trade && res.trade_id && TRADES.includes(res.trade_id)) setTrade(res.trade_id);
+              if (!symptom && res.symptom_id && SYMPTOMS.includes(res.symptom_id)) setSymptom(res.symptom_id);
+              if (res.priority === "urgent" && priority === "一般") setPriority("緊急");
+            } catch (err) {
+              setMsg(`AI 分析略過（不影響送出）：${err instanceof Error ? err.message : "連線失敗"}`);
+            } finally {
+              setAiBusy(false);
+            }
+          })();
+        }}
         onSelectActivePhoto={setActivePhotoIdx}
         onPickFiles={(fl) => void onPickFiles(fl)}
         onEditPhoto={setEditingIdx}

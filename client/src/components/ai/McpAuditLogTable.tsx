@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useState } from "react";
+import { listAiAuditLogs, type AiCallLogRow } from "../../api";
+import { StitchSelect } from "../StitchSelect";
+
+const STATUS_BADGE: Record<AiCallLogRow["status"], string> = {
+  ok: "bg-success-bg text-success",
+  error: "bg-danger-bg text-danger",
+  blocked: "bg-warning-bg text-warning",
+  aborted: "bg-surface-muted text-ink-muted",
+};
+
+export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
+  const [rows, setRows] = useState<AiCallLogRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [feature, setFeature] = useState("");
+  const [status, setStatus] = useState("");
+  const [provider, setProvider] = useState("");
+  const [offset, setOffset] = useState(0);
+  const limit = 20;
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await listAiAuditLogs({
+        feature: feature || undefined,
+        status: status || undefined,
+        provider: provider || undefined,
+        limit,
+        offset,
+      });
+      setRows(res.data);
+      setTotal(res.total);
+    } catch {
+      setRows([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [feature, status, provider, offset]);
+
+  useEffect(() => {
+    void load();
+  }, [load, refreshKey]);
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const currentPage = Math.floor(offset / limit) + 1;
+
+  return (
+    <section className="bg-surface border border-border rounded-2xl overflow-hidden">
+      <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-canvas">
+        <div>
+          <h2 className="text-sm font-bold text-ink">AI 與 MCP 呼叫稽核紀錄（ai_call_logs）</h2>
+          <p className="text-xs text-ink-muted">共 {total} 筆紀錄；僅保存參數雜湊與位元組數，不保存金鑰與原始照片。</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="w-36">
+            <StitchSelect
+              ariaLabel="篩選功能"
+              value={feature}
+              onChange={(v) => { setFeature(v); setOffset(0); }}
+              options={[
+                { value: "", label: "所有功能" },
+                { value: "mcp_tool", label: "MCP Tool" },
+                { value: "photo_prefill", label: "照片分析" },
+                { value: "case_field_assist", label: "PM 建議" },
+                { value: "sandbox", label: "Sandbox" },
+              ]}
+            />
+          </div>
+          <div className="w-32">
+            <StitchSelect
+              ariaLabel="篩選狀態"
+              value={status}
+              onChange={(v) => { setStatus(v); setOffset(0); }}
+              options={[
+                { value: "", label: "所有狀態" },
+                { value: "ok", label: "ok" },
+                { value: "error", label: "error" },
+                { value: "blocked", label: "blocked" },
+                { value: "aborted", label: "aborted" },
+              ]}
+            />
+          </div>
+          <div className="w-32">
+            <StitchSelect
+              ariaLabel="篩選供應商"
+              value={provider}
+              onChange={(v) => { setProvider(v); setOffset(0); }}
+              options={[
+                { value: "", label: "所有供應商" },
+                { value: "mcp", label: "mcp" },
+                { value: "openai", label: "openai" },
+                { value: "gemini", label: "gemini" },
+                { value: "anthropic", label: "anthropic" },
+                { value: "openrouter", label: "openrouter" },
+                { value: "ollama", label: "ollama" },
+                { value: "custom", label: "custom" },
+              ]}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs text-left">
+          <thead className="bg-surface-muted/60 border-b border-border text-ink-muted">
+            <tr>
+              <th className="px-4 py-2.5 whitespace-nowrap">時間</th>
+              <th className="px-4 py-2.5 whitespace-nowrap">操作者</th>
+              <th className="px-4 py-2.5 whitespace-nowrap">功能</th>
+              <th className="px-4 py-2.5 whitespace-nowrap">模型 / 工具</th>
+              <th className="px-4 py-2.5 whitespace-nowrap text-right">Tokens</th>
+              <th className="px-4 py-2.5 whitespace-nowrap text-right">Bytes</th>
+              <th className="px-4 py-2.5 whitespace-nowrap text-right">耗時</th>
+              <th className="px-4 py-2.5 whitespace-nowrap">狀態</th>
+              <th className="px-4 py-2.5">錯誤訊息</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/50">
+            {loading && rows.length === 0 ? (
+              <tr><td colSpan={9} className="px-4 py-8 text-center text-ink-muted">載入中...</td></tr>
+            ) : rows.length === 0 ? (
+              <tr><td colSpan={9} className="px-4 py-8 text-center text-ink-muted">尚無呼叫紀錄</td></tr>
+            ) : (
+              rows.map((r) => (
+                <tr key={r.id} className="hover:bg-surface-muted/40">
+                  <td className="px-4 py-2.5 font-mono-num whitespace-nowrap text-ink-muted">{r.created_at}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap text-ink">{r.actor_name || r.actor_id}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap text-ink">{r.feature}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap font-mono-num text-ink">{r.tool_name || `${r.provider ?? "—"}/${r.model ?? "—"}`}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap text-right font-mono-num text-ink-muted">
+                    {r.prompt_tokens !== null || r.completion_tokens !== null ? `${r.prompt_tokens ?? 0}/${r.completion_tokens ?? 0}` : "—"}
+                  </td>
+                  <td className="px-4 py-2.5 whitespace-nowrap text-right font-mono-num text-ink-muted">
+                    {r.result_bytes !== null ? r.result_bytes : "—"}
+                    {r.truncated ? <span className="ml-1 px-1.5 py-0.5 rounded bg-warning-bg text-warning text-[10px] font-semibold">截斷</span> : null}
+                  </td>
+                  <td className="px-4 py-2.5 whitespace-nowrap text-right font-mono-num text-ink-muted">{r.latency_ms}ms</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap">
+                    <span className={`px-2 py-0.5 rounded-full font-semibold ${STATUS_BADGE[r.status]}`}>{r.status}</span>
+                  </td>
+                  <td className="px-4 py-2.5 text-ink-muted max-w-[240px] truncate" title={r.error_message ?? ""}>{r.error_message || "—"}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="px-5 py-2.5 border-t border-border flex items-center justify-between text-xs text-ink-muted">
+        <span>第 {currentPage} / {totalPages} 頁</span>
+        <div className="flex items-center gap-2">
+          <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))} className="px-2.5 py-1 rounded border border-border bg-surface text-ink disabled:opacity-40">上一頁</button>
+          <button type="button" disabled={offset + limit >= total} onClick={() => setOffset(offset + limit)} className="px-2.5 py-1 rounded border border-border bg-surface text-ink disabled:opacity-40">下一頁</button>
+        </div>
+      </div>
+    </section>
+  );
+}

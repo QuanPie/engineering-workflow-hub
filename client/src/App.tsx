@@ -24,6 +24,7 @@ const EngineerDashboard = lazy(() => import("./pages/EngineerDashboard"));
 const Login = lazy(() => import("./pages/Login"));
 const AdminSettings = lazy(() => import("./pages/AdminSettings"));
 const AdminBotSettings = lazy(() => import("./pages/AdminBotSettings"));
+const AdminAutomationSettings = lazy(() => import("./pages/AdminAutomationSettings"));
 const ContractorManagement = lazy(() => import("./pages/ContractorManagement"));
 const ThirdPartyPortal = lazy(() => import("./pages/ThirdPartyPortal"));
 const SignerWorkbench = lazy(() => import("./pages/SignerWorkbench"));
@@ -31,7 +32,6 @@ const FloorplanOverview = lazy(() => import("./pages/FloorplanOverview"));
 const LocationSync = lazy(() => import("./pages/LocationSync"));
 const AdminFeedback = lazy(() => import("./pages/AdminFeedback"));
 const ExperimentalMcpLlm = lazy(() => import("./pages/ExperimentalMcpLlm"));
-const ExperimentalAiDispatch = lazy(() => import("./pages/ExperimentalAiDispatch"));
 
 const PageFallback = <div className="p-8 text-center text-sm text-ink-muted">載入中...</div>;
 
@@ -167,10 +167,10 @@ export default function App() {
               <Route path="/admin/locations" element={<RequireRole role={role} allowed={["pm", "admin"]}><LocationSync /></RequireRole>} />
               <Route path="/admin/feedback" element={<RequireRole role={role} allowed={["admin"]}><AdminFeedback /></RequireRole>} />
               <Route path="/admin/keys" element={<RequireRole role={role} allowed={["admin"]}><AdminBotSettings /></RequireRole>} />
+              <Route path="/admin/automation" element={<RequireRole role={role} allowed={["admin"]}><AdminAutomationSettings /></RequireRole>} />
               <Route path="/admin/bot-settings" element={<Navigate to="/admin/keys" replace />} />
               <Route path="/report" element={<RequireRole role={role} allowed={["pm", "admin", "engineer"]}><QuickReport /></RequireRole>} />
               <Route path="/admin/experimental/mcp-llm" element={<RequireRole role={role} allowed={["admin"]}><ExperimentalMcpLlm /></RequireRole>} />
-              <Route path="/admin/experimental/ai-dispatch-assistant" element={<RequireRole role={role} allowed={["admin"]}><ExperimentalAiDispatch /></RequireRole>} />
               <Route path="*" element={<Navigate to={homeForRole(role)} replace />} />
             </Routes>
           </Suspense>

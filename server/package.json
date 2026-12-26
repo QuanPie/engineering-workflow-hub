@@ -13,6 +13,7 @@
     "start": "node --env-file-if-exists=../.env dist/index.js"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "express": "^4.21.2",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.5"

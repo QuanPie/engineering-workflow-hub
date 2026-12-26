@@ -105,6 +105,7 @@ export function Sidebar({
                       { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
                       { to: "/admin/feedback", label: "意見回報紀錄", icon: "feedback" },
                       { to: "/admin/keys", label: "金鑰設定", icon: "key" },
+                      { to: "/admin/automation", label: t("nav.adminAutomation"), icon: "schedule_send" },
                     ]
                   : [
                       { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
@@ -135,7 +136,6 @@ export function Sidebar({
             subItems={[
               { to: "/admin/areas", label: t("nav.adminAreas"), icon: "architecture" },
               { to: "/admin/experimental/mcp-llm", label: t("nav.experimentalMcpLlm"), icon: "smart_toy" },
-              { to: "/admin/experimental/ai-dispatch-assistant", label: t("nav.experimentalAiDispatch"), icon: "auto_awesome" },
             ]}
           />
         )}

@@ -6,6 +6,7 @@ import { canEditCase, canViewInternalNotes, isManagerRole } from "./accessPolicy
 import { updateCaseStatus } from "./caseStatus.js";
 import { removeCaseFromPlannedHandovers } from "./handoverService.js";
 import { emitCaseEvent } from "./eventEngineService.js";
+import { shouldPushDispatchImmediately } from "./digestSchedulerService.js";
 import {
   CaseServiceError,
   getCaseOrThrow,
@@ -332,7 +333,15 @@ export function patchCase(id: string, p: PatchCaseInput, actorInfo: ActorInfo): 
       nextContractorUserId !== undefined && nextContractorUserId !== c.contractor_user_id ? nextContractorUserId : null,
     ].filter((v): v is string => Boolean(v));
     if (assignedIds.length > 0) {
-      void emitCaseEvent({ type: "case_assigned", caseId: id, actorId: actor, recipientUserIds: assignedIds, summary: `已指派案件 ${c.case_no}` });
+      const effectiveIsEmergency = Boolean(p.is_emergency !== undefined ? p.is_emergency : c.is_emergency);
+      void emitCaseEvent({
+        type: "case_assigned",
+        caseId: id,
+        actorId: actor,
+        recipientUserIds: assignedIds,
+        summary: `已指派案件 ${c.case_no}`,
+        inAppOnly: !shouldPushDispatchImmediately(effectiveIsEmergency),
+      });
     }
   }
   return getCaseOrThrow(id);
@@ -406,7 +415,15 @@ export function assignCase(id: string, p: AssignCaseInput, actorId: string) {
   });
   const targets = [p.responsible_engineer_id, nextContractorUserId].filter((v): v is string => Boolean(v));
   if (targets.length > 0) {
-    void emitCaseEvent({ type: "case_assigned", caseId: id, actorId, recipientUserIds: targets, summary: `已指派案件 ${c.case_no}` });
+    const effectiveIsEmergency = Boolean(p.is_emergency !== undefined ? p.is_emergency : c.is_emergency);
+    void emitCaseEvent({
+      type: "case_assigned",
+      caseId: id,
+      actorId,
+      recipientUserIds: targets,
+      summary: `已指派案件 ${c.case_no}`,
+      inAppOnly: !shouldPushDispatchImmediately(effectiveIsEmergency),
+    });
   }
   return updated;
 }
