@@ -1,14 +1,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useI18n } from "./i18n";
 
-export type ThemeMode = "system" | "light" | "dark";
-export type ResolvedTheme = "light" | "dark";
+export type ThemeMode = "light" | "dark";
 
 export const THEME_MODE_KEY = "eng_theme_mode";
 
 interface ThemeContextValue {
   mode: ThemeMode;
-  resolvedTheme: ResolvedTheme;
+  resolvedTheme: ThemeMode;
   setMode: (mode: ThemeMode) => void;
 }
 
@@ -16,43 +15,25 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function readStoredMode(): ThemeMode {
   try {
-    const value = localStorage.getItem(THEME_MODE_KEY);
-    if (value === "light" || value === "dark" || value === "system") return value;
+    return localStorage.getItem(THEME_MODE_KEY) === "dark" ? "dark" : "light";
   } catch { /* ignore */ }
-  return "system";
+  return "light";
 }
 
-function getSystemPrefersDark(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-
-function applyThemeToDocument(resolvedTheme: ResolvedTheme) {
+function applyThemeToDocument(mode: ThemeMode) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  root.classList.toggle("dark", resolvedTheme === "dark");
+  root.classList.toggle("dark", mode === "dark");
   delete root.dataset.darkTone;
-  root.style.colorScheme = resolvedTheme;
+  root.style.colorScheme = mode;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(readStoredMode);
-  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(getSystemPrefersDark);
-
-  const resolvedTheme: ResolvedTheme = mode === "system" ? (systemPrefersDark ? "dark" : "light") : mode;
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
-    setSystemPrefersDark(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    applyThemeToDocument(resolvedTheme);
-  }, [resolvedTheme]);
+    applyThemeToDocument(mode);
+  }, [mode]);
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
@@ -68,7 +49,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ mode, resolvedTheme, setMode }}>
+    <ThemeContext.Provider value={{ mode, resolvedTheme: mode, setMode }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -81,7 +62,6 @@ export function useTheme(): ThemeContextValue {
 }
 
 const MODE_OPTIONS: { value: ThemeMode; icon: string; labelKey: string }[] = [
-  { value: "system", icon: "desktop_windows", labelKey: "theme.system" },
   { value: "light", icon: "light_mode", labelKey: "theme.light" },
   { value: "dark", icon: "dark_mode", labelKey: "theme.dark" },
 ];

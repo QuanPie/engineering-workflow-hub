@@ -10,9 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <script>
       try {
-        var m = localStorage.getItem("eng_theme_mode");
-        var mode = m === "light" || m === "dark" || m === "system" ? m : "system";
-        var isDark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var isDark = localStorage.getItem("eng_theme_mode") === "dark";
         var root = document.documentElement;
         root.classList.toggle("dark", isDark);
         root.style.colorScheme = isDark ? "dark" : "light";
