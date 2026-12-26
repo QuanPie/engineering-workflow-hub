@@ -94,7 +94,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
         )}
         <button type="submit" disabled={!newName.trim() || !newAccount.trim() || newPassword.length < 6} className="min-h-[44px] rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 disabled:opacity-40">＋ 新增帳號</button>
       </form>
-      {userError && <div className="rounded-lg border border-red-300 dark:border-red-400/35 bg-red-50 dark:bg-red-500/15 text-danger text-sm px-3 py-2">{userError}</div>}
+      {userError && <div className="rounded-lg border border-red-300 dark:border-[#4A2E32] bg-red-50 dark:bg-[#2C1C1E] text-danger text-sm px-3 py-2">{userError}</div>}
 
       <div className="bg-surface rounded-xl border border-border overflow-hidden">
         <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas">
@@ -137,7 +137,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                   <td className="px-4 py-3 text-ink-muted">{u.org}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${u.active ? "bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/30" : "bg-neutral-100 text-neutral-600 border border-neutral-300 dark:bg-neutral-800/80 dark:text-neutral-300 dark:border-neutral-600"}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${u.active ? "bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-[#172720] dark:text-[#86C3A1] dark:border-[#284436]" : "bg-neutral-100 text-neutral-600 border border-neutral-300 dark:bg-neutral-800/80 dark:text-neutral-300 dark:border-neutral-600"}`}>
                         {u.active ? "✓ 啟用中" : "✕ 已停用"}
                       </span>
                       {u.boundChannels.map((ch) => (
@@ -166,7 +166,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                       <button
                         type="button"
                         onClick={() => setToggleTarget(u)}
-                        className={`px-3 py-1.5 rounded-md text-xs font-semibold border whitespace-nowrap ${u.active ? "border-red-300 dark:border-red-400/35 text-danger hover:bg-red-50 dark:hover:bg-red-500/15" : "border-emerald-300 dark:border-emerald-400/35 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15"}`}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold border whitespace-nowrap ${u.active ? "border-red-300 dark:border-[#4A2E32] text-danger hover:bg-red-50 dark:hover:bg-[#382426]" : "border-emerald-300 dark:border-[#284436] text-emerald-800 dark:text-[#86C3A1] hover:bg-emerald-50 dark:hover:bg-[#1F342A]"}`}
                       >
                         {u.active ? "停用帳號" : "重新啟用"}
                       </button>

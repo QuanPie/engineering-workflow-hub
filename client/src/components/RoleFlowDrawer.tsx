@@ -51,12 +51,12 @@ const ROLE_MATRIX = [
   },
   {
     role: "現場工程師",
-    badge: "bg-blue-100 text-[#1E4F8A] dark:bg-blue-500/15 dark:text-blue-300",
+    badge: "bg-blue-100 text-[#1E4F8A] dark:bg-[#1C2634] dark:text-[#93B4D8]",
     scope: "個人待辦、快速回報與照片標註、提交驗證、登記卡關（無退回/作廢/結案權限）。",
   },
   {
     role: "第三方",
-    badge: "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200",
+    badge: "bg-amber-100 text-amber-900 dark:bg-[#2B2217] dark:text-[#D8B47C]",
     scope: "受限入口：僅限缺失通報與查看授權範圍進度，不可簽核或結案。",
   },
 ];

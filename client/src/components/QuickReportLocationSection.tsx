@@ -382,7 +382,7 @@ export function QuickReportLocationSection({
         )
       ) : (
         <div className="space-y-2.5">
-          <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 dark:bg-amber-500/15 dark:border-amber-400/35 dark:text-amber-200 rounded-lg px-3 py-2">
+          <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 dark:bg-[#2B2217] dark:border-[#473824] dark:text-[#D8B47C] rounded-lg px-3 py-2">
             若圖面上有此區域但系統尚未建檔，或現場不確定編號，請直接輸入位置描述（可附上圖面編號）。案件將標記「位置待確認」，由工程主管於後台補建正式區域並綁定。
           </div>
           <textarea

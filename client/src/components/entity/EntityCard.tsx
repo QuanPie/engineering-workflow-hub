@@ -61,7 +61,7 @@ export function EntityCard({
     return (
       <article
         className={`rounded-xl border border-border bg-surface ${PADDING_CLASS[padding]} flex flex-wrap items-center gap-3 ${
-          tone === "blocked" ? "border-l-4 border-l-[#FE5E2F]" : ""
+          tone === "blocked" ? "border-l-4 border-l-[#FE5E2F] dark:border-l-[#B86A4B]" : ""
         } ${className}`}
       >
         <div className="min-w-0 flex-1 space-y-1">
@@ -76,7 +76,7 @@ export function EntityCard({
   return (
     <article
       className={`rounded-xl border border-border bg-surface ${PADDING_CLASS[padding]} ${
-        tone === "blocked" ? "border-l-4 border-l-[#FE5E2F]" : ""
+        tone === "blocked" ? "border-l-4 border-l-[#FE5E2F] dark:border-l-[#B86A4B]" : ""
       } ${GAP_CLASS[gap]} ${className}`}
     >
       {header}

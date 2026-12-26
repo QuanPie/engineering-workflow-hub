@@ -155,7 +155,7 @@ export default function ContractorManagement() {
       </div>
 
       {error && (
-        <div className="px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 dark:bg-red-500/15 dark:border-red-400/35 dark:text-red-300">
+        <div className="px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 dark:bg-[#2C1C1E] dark:border-[#4A2E32] dark:text-[#DB9292]">
           {error}
         </div>
       )}
@@ -348,7 +348,7 @@ export default function ContractorManagement() {
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(item)}
-                              className="px-3 py-1.5 rounded-md text-xs font-semibold border border-red-300 dark:border-red-400/35 text-danger hover:bg-red-50 dark:hover:bg-red-500/15 cursor-pointer"
+                              className="px-3 py-1.5 rounded-md text-xs font-semibold border border-red-300 dark:border-[#4A2E32] text-danger hover:bg-red-50 dark:hover:bg-[#382426] cursor-pointer"
                             >
                               刪除
                             </button>

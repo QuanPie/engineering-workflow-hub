@@ -6,12 +6,12 @@ import { EntityCard } from "./entity/EntityCard";
 import { EntityIdBadge } from "./entity/EntityIdBadge";
 
 const STATUS_META: Record<string, { label: string; icon: string; badgeClass: string }> = {
-  new: { label: "新建立", icon: "fiber_new", badgeClass: "bg-[#D5E3FF] text-[#124782] dark:bg-blue-500/15 dark:text-blue-300" },
-  processing: { label: "處理中", icon: "pending", badgeClass: "bg-[#FFDCBD] text-[#693C00] dark:bg-amber-500/15 dark:text-amber-300" },
-  submitted: { label: "待內部驗證", icon: "fact_check", badgeClass: "bg-[#E6EEFF] text-[#1E4F8A] dark:bg-indigo-500/15 dark:text-indigo-300" },
-  internally_closed: { label: "內部結案", icon: "check_circle", badgeClass: "bg-[#D7F5DF] text-[#146C2E] dark:bg-emerald-500/15 dark:text-emerald-300" },
-  externally_closed: { label: "外部結案", icon: "verified", badgeClass: "bg-[#D7F5DF] text-[#146C2E] dark:bg-emerald-500/15 dark:text-emerald-300" },
-  merged: { label: "已合併", icon: "merge", badgeClass: "bg-[#E6EEFF] text-[#424750] dark:bg-slate-800/80 dark:text-slate-300" },
+  new: { label: "新建立", icon: "fiber_new", badgeClass: "bg-[#D5E3FF] text-[#124782] dark:bg-[#1C2634] dark:text-[#93B4D8]" },
+  processing: { label: "處理中", icon: "pending", badgeClass: "bg-[#FFDCBD] text-[#693C00] dark:bg-[#2B2217] dark:text-[#D8B47C]" },
+  submitted: { label: "待內部驗證", icon: "fact_check", badgeClass: "bg-[#E6EEFF] text-[#1E4F8A] dark:bg-[#232233] dark:text-[#A9AEDB]" },
+  internally_closed: { label: "內部結案", icon: "check_circle", badgeClass: "bg-[#D7F5DF] text-[#146C2E] dark:bg-[#172720] dark:text-[#86C3A1]" },
+  externally_closed: { label: "外部結案", icon: "verified", badgeClass: "bg-[#D7F5DF] text-[#146C2E] dark:bg-[#172720] dark:text-[#86C3A1]" },
+  merged: { label: "已合併", icon: "merge", badgeClass: "bg-[#E6EEFF] text-[#424750] dark:bg-[#222227] dark:text-[#A1A1AA]" },
 };
 
 interface MyTaskCardProps {
@@ -50,7 +50,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
       badgeSlot={
         <>
           {isReturned && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-[#2B2217] dark:text-[#D8B47C] text-xs font-semibold">
               <span className="material-symbols-outlined text-[14px]">undo</span>
               <span>被退回</span>
             </span>
@@ -68,7 +68,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
             </span>
           ) : null}
           {blocked && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFDBD1] text-[#B12D00] dark:bg-orange-500/15 dark:text-orange-300 text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFDBD1] text-[#B12D00] dark:bg-[#2C2019] dark:text-[#D9A07E] text-xs font-medium">
               <span className="material-symbols-outlined text-[15px]">block</span>
               <span>{t("tasks.blocked")}</span>
             </span>
@@ -116,7 +116,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
       actionSlot={
         c.status === "processing" ? (
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-orange-400/50 bg-[#FFDBD1]/50 text-[#872000] dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-400/35 text-xs font-semibold hover:bg-[#FFDBD1] dark:hover:bg-orange-500/25 transition-colors">
+            <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-orange-400/50 bg-[#FFDBD1]/50 text-[#872000] dark:bg-[#2C2019] dark:text-[#D9A07E] dark:border-[#493427] dark:hover:bg-[#38281F] text-xs font-semibold hover:bg-[#FFDBD1] transition-colors">
               <span className="material-symbols-outlined text-[16px]">block</span>
               <span>{t("tasks.action.blocker")}</span>
             </button>

@@ -82,7 +82,7 @@ export default function ThirdPartyPortal() {
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-2xl font-bold text-ink">{t("portal.title")}</h1>
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/35">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-[#2B2217] dark:text-[#D8B47C] dark:border-[#473824]">
               {t("portal.roleBadge")}
             </span>
           </div>
@@ -132,7 +132,7 @@ export default function ThirdPartyPortal() {
         </div>
         <div className="bg-surface rounded-xl border border-border p-4">
           <div className="text-xs font-semibold text-ink-muted">已點交結案</div>
-          <div className="text-2xl font-bold font-mono-num text-emerald-700 dark:text-emerald-400 mt-1">
+          <div className="text-2xl font-bold font-mono-num text-emerald-700 dark:text-[#86C3A1] mt-1">
             {closedCount}
           </div>
         </div>

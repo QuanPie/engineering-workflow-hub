@@ -69,7 +69,7 @@ export function WorkflowPipeline({
                 </span>
               </div>
               {stage.blockedCount && stage.blockedCount > 0 ? (
-                <div className="mt-1 text-[11px] font-semibold text-amber-800 bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 rounded px-1.5 py-0.5 inline-block w-fit">
+                <div className="mt-1 text-[11px] font-semibold text-amber-800 bg-amber-100 dark:bg-[#2B2217] dark:text-[#D8B47C] rounded px-1.5 py-0.5 inline-block w-fit">
                   ▲ 含 {stage.blockedCount} 件卡關
                 </div>
               ) : null}
@@ -143,7 +143,7 @@ export function WorkflowPipelineStepper({
                   </div>
                   <div className="text-[11px] text-[#6B7280]">{stage.owner}</div>
                   {stage.blockedCount && stage.blockedCount > 0 ? (
-                    <div className="mt-0.5 text-[10px] font-semibold text-amber-800 bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 rounded px-1.5 py-0.5 inline-block">
+                    <div className="mt-0.5 text-[10px] font-semibold text-amber-800 bg-amber-100 dark:bg-[#2B2217] dark:text-[#D8B47C] rounded px-1.5 py-0.5 inline-block">
                       ▲ {stage.blockedCount} 卡關
                     </div>
                   ) : null}
