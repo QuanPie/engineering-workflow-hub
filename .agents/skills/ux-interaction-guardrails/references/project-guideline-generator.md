@@ -9,20 +9,20 @@
 During a repository's **Full Baseline Scan**, combine `.ux/env-profile.json` (`configFingerprint`, `techStack.majorVersions`, `browserDriver`, `usesCssVariableTokens`, `ruleOverrides.scopedIgnores`, `projectConventions`) and `.ux/audit-ledger.json` (dual-lock SHA-1 per-file `R1`-`R6` + Final Judge verification ledger) with observed codebase helpers to **specialize universal rules into exact project-native idioms**:
 
 1. **Zero Cross-Version Hallucination Lock**: Subsequent Incremental Scans and the Stage 3 Final Judge read ONLY `docs/ux-guidelines.md` + `.ux/env-profile.json` + `.ux/audit-ledger.json` (locking out `references/*.md`), using the project's exact installed major versions, `.css` variable tokens, URL-sync hooks, and error boundaries.
-2. **Explicit Sync & Dual-Lock Ledger Store**: Stamps `baseline-skill-version: "8.6.0"` and `browser-verification-policy: "skip-by-default"`, pairing with `.ux/env-profile.json` (`scopedIgnores` + `projectConventions`) and `.ux/audit-ledger.json` (`--mark-audited`, `--mark-judge-pass`, `--verify-convergence`).
+2. **Explicit Sync & Dual-Lock Ledger Store**: Stamps `baseline-skill-version: "10.0.0"` and `browser-verification-policy: "skip-by-default"`, pairing with `.ux/env-profile.json` (`scopedIgnores` + `projectConventions`) and `.ux/audit-ledger.json` (`--mark-audited`, `--mark-judge-pass`, `--verify-convergence`).
 
 ## Required Structure of `docs/ux-guidelines.md` (Keep Under 200 Lines)
 
 ```yaml
 ---
 customized-for-project: "<repo-or-app-name>"
-baseline-skill-version: "8.6.0"
+baseline-skill-version: "10.0.0"
 baseline-established: "YYYY-MM-DD"
 last-tuned: "YYYY-MM-DD"
 device-scope: "desktop-only | cross-device-touch"
 theme-polarity: "light | dark | dual"
 density-mode: "fluid-fixed | user-presets-2tier | user-presets-3tier"
-browser-verification-policy: "skip-by-default | dom-only | with-screenshots"
+browser-verification-policy: "skip-by-default | parallel-subagents-dom-only | parallel-subagents-with-screenshots"
 ---
 ```
 
@@ -34,7 +34,7 @@ browser-verification-policy: "skip-by-default | dom-only | with-screenshots"
 3. **Continuity, Atomic `popstate` URL Sync, Anti-Jank, Query Errors & Waiting ETA (`R2`-`R5`)**:
    - Lock **In-Place Execution**, **Atomic `popstate` Hydration** (`urlSyncHooks`), **Anti-Jank Rules** (`< 100ms` active feedback, `useDeferredValue`, `>= 300ms` `replaceState`, column-gated `ResizeObserver`, `loading="lazy" decoding="async"`, zero `backdrop-blur`/`transition-all` in repeating items/primitives), **Visible Query Error States (`isError / ErrorBoundary`)**, **Dirty Exit Guards**, **Client-Side ETA / `2s->15s` Backoff Polling**, **Neutral Auth/Server Errors**, and **Fluid Collection Widths**.
 4. **Universal Optical Surface Ladder (Buttons != Static Tags), Polarity Danger, Icon-vs-Text & CJK (`R6`, `>= 9/10`)**:
-   - Lock the **Optical Surface Elevation Map** separating **Clickable Controls** (`>= 1.32:1` fill or `>= 2.20:1` border/ring contrast on dark cards: `bg-slate-800 border/ring-slate-600` or `>= /30` tinted fill + `>= /60` border - forbidding faint `<= /20` translucent fills on buttons!) from **Non-Clickable Static Tags** (`/10~/20` tints + `/30` borders), polarity danger tokens, `1 : <= 2 : N` CTAs, **3-Tier Icon-vs-Text**, and **CJK rules**.
+   - Lock the **Worst-Branch Perceptual Elevation Map** locking **Daytime/Light Contrast** (`text-slate-900/700/600` `>= 6.4:1`, `border-slate-400|500` inputs, `bg-white border-slate-300` secondary buttons, `bg-*-50 text-*-700|800 border-*-200` static tags -- forbidding `text-slate-400/500` compromises and dark pastel leaks!) alongside **Dark Controls** (`>= 1.55:1` fill & `|delta L*| >= 14` via `bg-slate-700` / `bg-indigo-500/50`, or `bg-slate-800 + border-slate-500|600`), polarity danger tokens, `1 : <= 2 : N` CTAs, **3-Tier Icon-vs-Text**, and **CJK rules**.
 5. **Repo Customization, Scoped Exceptions & Project-Adaptive Tuning Log**:
    - Dual-synced with `.ux/env-profile.json` (`ruleOverrides.scopedIgnores`, `disabledRules`, and `projectConventions`).
 

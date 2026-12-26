@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import crypto from 'node:crypto';
-import { spawn, execSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { findExecutableOnPath } from './fs-and-baseline.js';
 
 function findLocalChromeBinary() {
   if (process.env.CHROME_BIN && fs.existsSync(process.env.CHROME_BIN)) return process.env.CHROME_BIN;
@@ -13,17 +13,14 @@ function findLocalChromeBinary() {
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
     '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
   ];
   for (const p of platformPaths) {
     if (fs.existsSync(p)) return p;
   }
   for (const cmd of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'msedge']) {
-    try {
-      const resolved = execSync(`command -v ${cmd}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 1500 }).trim();
-      if (resolved) return resolved;
-    } catch {}
+    const found = findExecutableOnPath(cmd);
+    if (found) return found;
   }
   return null;
 }
@@ -41,122 +38,52 @@ function httpGetJson(url) {
   });
 }
 
-function createMinimalWsClient(wsUrl) {
+function connectStandardWebSocket(wsUrl) {
   return new Promise((resolve, reject) => {
-    const u = new URL(wsUrl);
-    const key = crypto.randomBytes(16).toString('base64');
-    const req = http.request({
-      hostname: u.hostname,
-      port: Number(u.port) || 80,
-      path: u.pathname + u.search,
-      method: 'GET',
-      headers: { Connection: 'Upgrade', Upgrade: 'websocket', 'Sec-WebSocket-Key': key, 'Sec-WebSocket-Version': '13' }
-    });
+    const WS = globalThis.WebSocket;
+    if (typeof WS !== 'function') {
+      reject(new Error('Standard WebSocket requires Node 21+ or Playwright/Puppeteer'));
+      return;
+    }
+    const ws = new WS(wsUrl);
+    let nextId = 1;
+    const pending = new Map();
 
-    req.on('error', reject);
-    req.on('upgrade', (_res, socket, head) => {
-      socket.setNoDelay(true);
-      let recvBuf = head && head.length ? Buffer.from(head) : Buffer.alloc(0);
-      let nextId = 1;
-      const pending = new Map();
-      let fragBuffers = [];
-
-      function encodeTextFrame(str) {
-        const payload = Buffer.from(str, 'utf8');
-        const len = payload.length;
-        const headerLen = len < 126 ? 2 : (len < 65536 ? 4 : 10);
-        const frame = Buffer.alloc(headerLen + 4 + len);
-        frame[0] = 0x81;
-        let offset = 2;
-        if (len < 126) {
-          frame[1] = 0x80 | len;
-        } else if (len < 65536) {
-          frame[1] = 0x80 | 126;
-          frame.writeUInt16BE(len, 2);
-          offset = 4;
-        } else {
-          frame[1] = 0x80 | 127;
-          frame.writeBigUInt64BE(BigInt(len), 2);
-          offset = 10;
-        }
-        const mask = crypto.randomBytes(4);
-        mask.copy(frame, offset);
-        offset += 4;
-        for (let i = 0; i < len; i++) frame[offset + i] = payload[i] ^ mask[i & 3];
-        return frame;
-      }
-
-      function processFrames() {
-        while (recvBuf.length >= 2) {
-          const fin = (recvBuf[0] & 0x80) !== 0;
-          const opcode = recvBuf[0] & 0x0f;
-          const masked = (recvBuf[1] & 0x80) !== 0;
-          let payloadLen = recvBuf[1] & 0x7f;
-          let offset = 2;
-          if (payloadLen === 126) {
-            if (recvBuf.length < 4) return;
-            payloadLen = recvBuf.readUInt16BE(2);
-            offset = 4;
-          } else if (payloadLen === 127) {
-            if (recvBuf.length < 10) return;
-            payloadLen = Number(recvBuf.readBigUInt64BE(2));
-            offset = 10;
-          }
-          const maskLen = masked ? 4 : 0;
-          if (recvBuf.length < offset + maskLen + payloadLen) return;
-
-          let data = recvBuf.subarray(offset + maskLen, offset + maskLen + payloadLen);
-          if (masked) {
-            const mask = recvBuf.subarray(offset, offset + 4);
-            const unmasked = Buffer.alloc(payloadLen);
-            for (let i = 0; i < payloadLen; i++) unmasked[i] = data[i] ^ mask[i & 3];
-            data = unmasked;
-          }
-          recvBuf = recvBuf.subarray(offset + maskLen + payloadLen);
-
-          if (opcode === 0x08) { socket.end(); return; }
-          if (opcode === 0x09) { socket.write(Buffer.from([0x8a, 0x80, 0, 0, 0, 0])); continue; }
-          if (opcode === 0x01 || opcode === 0x00) {
-            fragBuffers.push(Buffer.from(data));
-            if (fin) {
-              const fullStr = Buffer.concat(fragBuffers).toString('utf8');
-              fragBuffers = [];
-              try {
-                const msg = JSON.parse(fullStr);
-                if (msg.id && pending.has(msg.id)) {
-                  const { resFn, rejFn } = pending.get(msg.id);
-                  pending.delete(msg.id);
-                  if (msg.error) rejFn(new Error(msg.error.message || JSON.stringify(msg.error)));
-                  else resFn(msg.result);
-                }
-              } catch {}
-            }
-          }
-        }
-      }
-
-      socket.on('data', (chunk) => { recvBuf = Buffer.concat([recvBuf, chunk]); processFrames(); });
-      socket.on('close', () => { for (const { rejFn } of pending.values()) rejFn(new Error('CDP socket closed')); pending.clear(); });
-      processFrames();
-
+    ws.addEventListener('open', () => {
       resolve({
         send(method, params = {}) {
           const id = nextId++;
           return new Promise((resFn, rejFn) => {
             pending.set(id, { resFn, rejFn });
-            socket.write(encodeTextFrame(JSON.stringify({ id, method, params })));
+            ws.send(JSON.stringify({ id, method, params }));
           });
         },
-        close() { try { socket.destroy(); } catch {} }
+        close() { try { ws.close(); } catch {} }
       });
     });
-    req.end();
+    ws.addEventListener('message', (ev) => {
+      try {
+        const msg = JSON.parse(typeof ev.data === 'string' ? ev.data : String(ev.data));
+        if (msg.id && pending.has(msg.id)) {
+          const { resFn, rejFn } = pending.get(msg.id);
+          pending.delete(msg.id);
+          if (msg.error) rejFn(new Error(msg.error.message || JSON.stringify(msg.error)));
+          else resFn(msg.result);
+        }
+      } catch {}
+    });
+    ws.addEventListener('error', (err) => reject(err?.error || new Error('CDP WebSocket error')));
+    ws.addEventListener('close', () => {
+      for (const { rejFn } of pending.values()) rejFn(new Error('CDP WebSocket closed'));
+      pending.clear();
+    });
   });
 }
 
 async function launchNativeChromeCdp(explicitWsUrl = null) {
+  if (typeof globalThis.WebSocket !== 'function') return null;
   if (explicitWsUrl) {
-    const cdp = await createMinimalWsClient(explicitWsUrl);
+    const cdp = await connectStandardWebSocket(explicitWsUrl);
     return { cdp, cleanup: async () => cdp.close() };
   }
   const chromeBin = findLocalChromeBinary();
@@ -165,20 +92,19 @@ async function launchNativeChromeCdp(explicitWsUrl = null) {
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ux_cdp_profile_'));
   const proc = spawn(chromeBin, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profileDir}`,
-    '--no-first-run', '--no-default-browser-check', '--disable-gpu',
-    '--disable-extensions', '--disable-background-networking', '--no-sandbox', 'about:blank'
+    '--no-first-run', '--no-default-browser-check', '--disable-gpu', 'about:blank'
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
 
   const browserWs = await new Promise((resolve, reject) => {
     let stderrAcc = '';
-    const timer = setTimeout(() => reject(new Error('Timed out waiting for Chrome DevTools ws://')), 10000);
+    const timer = setTimeout(() => reject(new Error('Timed out waiting for DevTools ws://')), 10000);
     proc.stderr.setEncoding('utf8');
     proc.stderr.on('data', (chunk) => {
       stderrAcc += chunk;
       const m = stderrAcc.match(/DevTools listening on (ws:\/\/[^\s\r\n]+)/);
       if (m) { clearTimeout(timer); resolve(m[1]); }
     });
-    proc.on('exit', (code) => { clearTimeout(timer); reject(new Error(`Chrome exited prematurely (${code}): ${stderrAcc.slice(0, 240)}`)); });
+    proc.on('exit', (code) => { clearTimeout(timer); reject(new Error(`Browser exited (${code})`)); });
   });
 
   const u = new URL(browserWs);
@@ -186,7 +112,7 @@ async function launchNativeChromeCdp(explicitWsUrl = null) {
   const targets = await httpGetJson(`${baseHttp}/json/list`);
   let pageTarget = Array.isArray(targets) ? targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl) : null;
   if (!pageTarget) pageTarget = await httpGetJson(`${baseHttp}/json/new?about:blank`);
-  const cdp = await createMinimalWsClient(pageTarget.webSocketDebuggerUrl);
+  const cdp = await connectStandardWebSocket(pageTarget.webSocketDebuggerUrl);
 
   const cleanup = async () => {
     cdp.close();
@@ -261,3 +187,46 @@ export async function createUnifiedSession(cwd, explicitCdpWs = null) {
     async close() { await cleanup(); }
   };
 }
+
+function probePortHttp(port) {
+  return new Promise((resolve) => {
+    const req = http.get({ hostname: '127.0.0.1', port, path: '/', timeout: 260 }, (res) => {
+      const ctype = String(res.headers?.['content-type'] || '');
+      res.resume();
+      const ok = res.statusCode && res.statusCode < 500 && (!ctype || /html|plain|octet/i.test(ctype) || res.statusCode === 301 || res.statusCode === 302);
+      resolve(ok ? `http://localhost:${port}` : null);
+    });
+    req.on('error', () => resolve(null));
+    req.on('timeout', () => { req.destroy(); resolve(null); });
+  });
+}
+
+export async function discoverLiveLocalUrl() {
+  const baseSeeds = [5173, 3000, 8000, 8080, 4173, 4200, 4300, 8888, 9000];
+  try {
+    const profPath = path.resolve('.ux/env-profile.json');
+    if (fs.existsSync(profPath)) {
+      const bh = JSON.parse(fs.readFileSync(profPath, 'utf8'))?.browserHarness;
+      const custom = Array.isArray(bh?.detectedPorts) ? bh.detectedPorts : (bh?.detectedPort ? [bh.detectedPort] : []);
+      for (const p of [...custom].reverse()) {
+        if (Number(p) >= 1024 && !baseSeeds.includes(Number(p))) baseSeeds.unshift(Number(p));
+      }
+    }
+  } catch {}
+  const candidatePorts = [];
+  const seen = new Set();
+  for (const base of baseSeeds) {
+    for (const offset of [0, 1, 2, 3]) {
+      const pt = Number(base) + offset;
+      if (pt <= 65535 && !seen.has(pt)) { seen.add(pt); candidatePorts.push(pt); }
+    }
+  }
+  for (let i = 0; i < candidatePorts.length; i += 8) {
+    const batch = candidatePorts.slice(i, i + 8);
+    const results = await Promise.all(batch.map((pt) => probePortHttp(pt)));
+    const hit = results.find(Boolean);
+    if (hit) return hit;
+  }
+  return null;
+}
+

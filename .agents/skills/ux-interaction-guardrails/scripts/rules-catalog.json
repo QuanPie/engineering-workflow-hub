@@ -1,6 +1,6 @@
 {
-  "skillVersion": "8.6.0",
-  "schemaVersion": 11,
+  "skillVersion": "10.2.0",
+  "schemaVersion": 25,
   "uiExtensions": [
     ".tsx",
     ".jsx",
@@ -19,14 +19,29 @@
     ".turbo",
     ".cache",
     ".ux",
-    "storybook-static"
+    "storybook-static",
+    ".worktrees",
+    "worktrees",
+    ".git-worktrees",
+    ".claude",
+    ".agents",
+    ".cursor",
+    "playwright-report",
+    "test-results",
+    "out",
+    "tmp",
+    "temp"
   ],
   "trackedTechPackages": [
+    "@ant-design/icons",
     "@playwright/test",
     "@tanstack/react-query",
     "@tanstack/react-router",
+    "@xyflow/react",
+    "ag-grid-react",
     "ant-design-vue",
     "antd",
+    "antd-style",
     "next",
     "nuqs",
     "nuxt",
@@ -65,7 +80,17 @@
       "Input",
       "a-input",
       "Select",
-      "a-select"
+      "a-select",
+      "Label",
+      "FormLabel",
+      "FieldLabel",
+      "Description",
+      "CardDescription",
+      "DialogDescription",
+      "FormDescription",
+      "FormMessage",
+      "HelperText",
+      "Textarea"
     ],
     "formControlTags": [
       "input",
@@ -78,7 +103,11 @@
       "a-textarea",
       "a-select",
       "el-input",
-      "el-select"
+      "el-select",
+      "Textarea",
+      "InputNumber",
+      "AutoComplete",
+      "SelectTrigger"
     ],
     "singlelineInputTags": [
       "input",
@@ -88,7 +117,8 @@
     "textareaTags": [
       "textarea",
       "TextArea",
-      "a-textarea"
+      "a-textarea",
+      "Textarea"
     ],
     "buttonTags": [
       "button",
@@ -245,7 +275,13 @@
     "FILE_COMPLEXITY_HARD_CAP": "component-complexity-split",
     "FILE_COMPLEXITY_SOFT_WARN": "component-complexity-split",
     "LIST_IMAGE_MISSING_LAZY_DECODE": "anti-jank-and-perceived-latency",
-    "QUERY_MISSING_ERROR_STATE": "eta-and-anti-polling-storm"
+    "QUERY_MISSING_ERROR_STATE": "eta-and-anti-polling-storm",
+    "FORM_HYDRATION_DIRTY_TRAP": "dirty-form-and-crud-safety",
+    "I18N_HARDCODED_UI_STRING": "multilingual-cjk-and-type-scale",
+    "DUAL_THEME_MISSING_DARK_COUNTERPART": "polarity-contrast-and-elevation",
+    "FORM_MISSING_DIRTY_EXIT_GUARD": "dirty-form-and-crud-safety",
+    "TAB_SWITCHER_MISSING_URL_SYNC": "url-history-push-replace",
+    "URL_SYNC_MISSING_POPSTATE": "url-history-push-replace"
   },
   "patterns": {
     "searchOrFilterInputRegex": "\\b(?:search|filter|query|find|keyword|lookup)\\b|搜尋|搜索|篩選|過濾|查找|關鍵字",
@@ -286,25 +322,40 @@
     "ENTITY_SAME_DENSITY": "Multiple views hand-roll same-density card/row markup for the same domain entity; extract one canonical Domain Entity Card/Row component in Stage 0 (shard-0-shared) with controlled slots (badgeSlot/metaSlot/actionSlot).",
     "ENTITY_CROSS_DENSITY": "Views render the same entity at different layout densities (media card vs compact row); keep distinct card vs row layouts if intentional, and share canonical sub-primitives (ID/source badges, metadata formatters, action hooks).",
     "LIST_IMAGE_MISSING_LAZY_DECODE": "Repeating list/card <img> lacks loading=\"lazy\" or decoding=\"async\", causing main-thread image decode jank during scroll; add loading=\"lazy\" decoding=\"async\".",
-    "QUERY_MISSING_ERROR_STATE": "Async data query (useQuery/useSWR/useAsyncData) lacks visible error/isError handling or ErrorBoundary in file, risking silent blank/broken UI on network failure."
+    "QUERY_MISSING_ERROR_STATE": "Async data query (useQuery/useSWR/useAsyncData) lacks visible error/isError handling or ErrorBoundary in file, risking silent blank/broken UI on network failure.",
+    "FORM_HYDRATION_DIRTY_TRAP": "Form calls setFieldsValue() while computing dirty state via onFieldsChange or unguarded isFieldsTouched(), causing false dirty-exit prompts on untouched modal Cancel; track user edits strictly via onValuesChange and reset isDirty=false after setFieldsValue/resetFields.",
+    "I18N_HARDCODED_UI_STRING": "Hardcoded user-facing string violates project i18n convention; wrap copy in t('namespace.key') and propose locale entries via sharedWriteProposals.",
+    "DUAL_THEME_MISSING_DARK_COUNTERPART": "Single-polarity surface/text token in a dual-theme project breaks either Daytime or Dark mode; pair crisp Daytime + Dark counterparts (e.g. bg-white dark:bg-slate-900, text-slate-900 dark:text-slate-100, text-slate-600 dark:text-slate-400) -- NEVER compromise with washed-out middle-gray text-slate-400/500!",
+    "FORM_MISSING_DIRTY_EXIT_GUARD": "Multi-field form lacks dirty-exit guard; track user edits via onValuesChange/isDirty and guard modal/route dismissal (beforeunload/useBlocker/maskClosable={false}).",
+    "TAB_SWITCHER_MISSING_URL_SYNC": "Multi-tab view switches tabs in local memory without URL sync; sync activeTab via searchParams/pushState and restore on popstate.",
+    "URL_SYNC_MISSING_POPSTATE": "URL sync module calls history.pushState/replaceState without a popstate listener; bind window.addEventListener('popstate', ...) to reset omitted params and sync active tab/filters."
   },
-  "rubricVersion": "8.6",
+  "rubricVersion": "9.1",
   "mandatoryRubric6": [
     "R1: Entity & Technical Shell Reuse (same-density canonical card/row; cross-density shared sub-badges)",
     "R2: In-Place Continuity & Anti-Jank (<100ms active feedback, quick tag filter, zero loop blur/transition-all)",
     "R3: Atomic popstate URL Sync & Dirty Exit Guards (reset omitted params, switch tab before hydrating filters)",
     "R4: Waiting ETA, Backoff Polling & Safe Errors (M/N local ETA or stage milestones, 2s->15s backoff, neutral auth errors)",
     "R5: Fluid Collection Widths, <=85-88dvh Modals & Live Resize (auto-fill grids, scrollable modal body, column-gated ResizeObserver)",
-    "R6: Figure-Ground Surface Ladder, 1:<=2:N CTA, Icon-vs-Text & CJK (dark +1/+2 tier + border/ring-1, polarity danger, CJK nowrap/leading-snug)"
+    "R6: Daytime-First & Dual-Polarity Optical Contrast (WCAG >=4.5:1 prose / >=3.0:1 icons & input borders, crisp light text-slate-900/700/600 & border-slate-400/500, dark +1/+2 tier, 1:<=2:N CTA, CJK)"
   ],
   "judgeMinModifiedFiles": 2,
   "opticalContrast": {
     "darkSurfaceMaxLuminance": 0.08,
-    "darkControlMinFillRatio": 1.32,
-    "darkControlMinBorderRatio": 2.2,
-    "lightControlMinFillRatio": 1.08,
-    "lightControlMinBorderRatio": 1.4,
+    "darkButtonMinFillRatio": 1.55,
+    "darkButtonMinDeltaLStar": 14.0,
+    "darkNeutralStepMinDeltaLStar": 8.0,
+    "darkControlMinBorderRatio": 2.35,
+    "darkInputMinFillRatio": 1.22,
+    "lightControlMinFillRatio": 1.2,
+    "lightControlMinBorderRatio": 1.45,
     "badgeMinFillRatio": 1.12,
-    "badgeMinBorderRatio": 1.45
-  }
+    "badgeMinBorderRatio": 1.45,
+    "lightControlMinDeltaLStar": 7.5,
+    "lightInputMinBorderRatio": 2.2,
+    "textNormalMinRatio": 4.5,
+    "textLargeOrIconMinRatio": 3.0
+  },
+  "maxParallelStage12Shards": 4,
+  "compactBudgetMaxBytes": 8500
 }

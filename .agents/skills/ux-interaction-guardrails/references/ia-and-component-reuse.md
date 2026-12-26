@@ -41,7 +41,7 @@ Grounded in Progressive Disclosure (Nielsen Heuristics #1, #3, #4, #6, #7, #8), 
 
 ## 6. Proportional Auto-Grow Inputs & Hover Jargon Routing
 
-- **Auto-Grow Textareas & Search-Input Exemption**: Use auto-growing `<textarea>` (`minRows: 2-3`, clamped at `maxRows: 8-10` / `max-h-[35vh]`) for `> 40-50` char / multi-line prose fields (`LONG_TEXT_IN_SINGLELINE_INPUT`; single-line search/filter inputs such as `"搜尋...內容"` or `"Filter..."` are exempt); scale single-line inputs proportionally with `maxLength` counters and `Cmd/Ctrl + Enter` submit.
+- **Auto-Grow Textareas & Search-Input Exemption**: Use auto-growing `<textarea>` (`minRows: 2-3`, clamped at `maxRows: 8-10` / `max-h-[35vh]`) for `> 40-50` char / multi-line prose fields (`LONG_TEXT_IN_SINGLELINE_INPUT`; single-line search/filter inputs such as `"Search transcript content..."` or `"Filter message body..."` are exempt); scale single-line inputs proportionally with `maxLength` counters and `Cmd/Ctrl + Enter` submit.
 - **Hover Jargon Routing (WCAG 1.4.13)**: Keep required constraints inline; route plain `1-2` sentence jargon -> `Tooltip`, formulas/links -> `Popover`, `> 4-5` terms -> `Drawer` (`300-500ms` delay, zero native HTML `title` explanations).
 
 </core_invariants>

@@ -1,70 +1,99 @@
 ---
 name: ux-interaction-guardrails
-description: 'High-throughput, token-conscious UX usability and visual hierarchy guardrails for web UIs (v8.6). Uses a 2+1+Judge pipeline with <12KB full-coverage read-only --compact scanning, universal WCAG alpha-composited optical contrast math (Tailwind/#hex/CSS-vars, separating clickable buttons from static tags), exhaustive R1-R6 rubric, and dual-lock SHA-1 .ux/audit-ledger.json convergence (enforcing independent Final Judge --mark-judge-pass whenever >=2 files are modified). Use when asked to improve UX, 優化使用者體驗, 調整UI互動與視覺層級, 暗色模式按鈕對比, 跨頁元件一致性, 原位操作與快速篩選, 等待進度與防卡頓, 視窗即時縮放, or 防呆設計.'
+description: UX usability audit, UI refactoring, and visual hierarchy guardrails for web frontends (React, Next.js, Vue, Tailwind CSS, Ant Design, AG Grid, CSS-in-JS). Use when asked to review or improve UX/UI usability, fix dark/light contrast or WCAG accessibility, refine CTA hierarchy, consolidate duplicate cards/modals, sync tab/filter URL state, fix responsive resize or modal overflow, eliminate scroll/loading jank, or add dirty-form exit guards and CRUD confirmations.
 metadata:
-  version: "8.6.0"
-  architecture: "universal-optical-contrast-dual-lock-judge-monorepo-v8.6"
+  version: "10.2.0"
+  architecture: "non-silent-cli-true-prescribed-fastpath-auto-gate-backfill-differential-g5-g6-directive-guard-v10.2"
 ---
 
 # ux-interaction-guardrails
 
-Orchestrate exhaustive, deterministic UI usability refactoring and UX audits through an XML-structured, tech-stack-specialized `2+1+Judge` pipeline with `< 1s` / `< 12 KB` read-only full-coverage `--compact` indexing, a **Universal Alpha-Composited Optical Contrast Engine** (`Tailwind` / `#hex` / `rgb()` / `.css` variables), a **6-Gate Per-File Rubric (`R1`-`R6`)**, and a **Dual-Lock SHA-1 Convergence Ledger (`.ux/audit-ledger.json`)** requiring an independent `git diff` **Final Judge (`--mark-judge-pass`)** whenever `>= 2` files are modified.
+Orchestrate deterministic, token-disciplined UI usability refactoring and UX audits through a tech-stack-specialized `2+1+Judge` pipeline featuring **Region- & Theme-Ternary-Aware Static Scanning**, **Per-Hotspot Verdict Dispositions (`hotspotDispositions`)**, **Judge `prescribedFix` Fast-Path & Unjudged-Delta Lite Mechanical Judge**, **Pinned Shard Plans with `--extend-session` & `--switch-mode`**, **`HEAD`-Anchored `lint` + `tsc --noEmit` Quality-Gate Ratchets**, **Shared-Write Delegation (`sharedWriteProposals`)**, and **Proportional Browser Topologies with Custom Project Harness Support**.
 
 <core_invariants>
-These universal UX invariants (enforced as the **6 Mandatory Rubric Gates `R1`-`R6`** across every interactive file) apply across every framework version, theme polarity, language script, viewport, and LLM model:
+These universal UX invariants (the **6 Mandatory Rubric Gates `R1`-`R6`**) apply across every framework version, styling engine (`tailwind`, `antd-css-in-js`, `css-modules`, `hybrid`), polarity, language, and viewport:
 
-- **`R1` - Density-Aware Cross-File Entity & Technical Component Uniqueness (1-Hop, Form-Safe)**: Every recurring technical shell (`Modal`, `Drawer`, `Toolbar`) and **same-density Domain Entity Display Card/Row** (`>= 2` views sharing media-card or compact-row anatomy, excluding `<form>` containers) MUST converge onto **one canonical shared component** with controlled slots (`badgeSlot`, `metaSlot`, `actionSlot`). Across **intentionally different layout densities** (`medium` `cross-density-subprimitive`, e.g., cover card vs. 44px compact lookup row), preserve distinct shells and share canonical **sub-primitives** (ID/source badges, formatters, action hooks).
-- **`R2` - In-Place Continuity, Quick Tag Filtering & Anti-Jank Fluency (`< 100ms` Response)**: Execute collection previews/playback, bookmarks, and tag-chip quick-filters **in place** (inline, persistent mini-bar, or Drawer) without forced tab jumps. Light up `:active` / selected states within `< 100ms`, decouple typing from heavy filtering (`useDeferredValue` / `150-250ms` debounce), debounce `history.replaceState` (`>= 300ms`), gate `ResizeObserver` updates on column-count changes, enforce `loading="lazy" decoding="async"` on repeating list `<img>` (`LIST_IMAGE_MISSING_LAZY_DECODE`), and ban `backdrop-blur-*` / `transition-all` inside repeating items and item primitives (`LOOP_EXPENSIVE_VISUAL_EFFECT`).
-- **`R3` - Atomic `popstate` URL History Sync & Dirty-State Dual Exit Guards**: Sync view/tab switches via `pushState` and live search/tag filters via debounced `replaceState`. On `popstate` (indexed in `structuralMap.urlSyncHooks`), **reset omitted query params to clean defaults AND apply target tab/view BEFORE hydrating restored filters** so tab-change side effects never wipe restored filters. Guard dirty non-autosaved forms/modals (`isDirty`) with both SPA route/backdrop confirmation and `beforeunload`.
-- **`R4` - Waiting ETA, Progressive Backoff Polling, Query Error States & Safe Feedback**: Enforce anti-flicker loading (`150-300ms` delay, `300-500ms` min) and visible `error / isError / ErrorBoundary` handling on every `useQuery / useSWR` view (`QUERY_MISSING_ERROR_STATE`). For tasks `> 3-5s`, show **client-side moving-average ETA** when `M/N` exists (`0` server requests) or **stage milestones + local elapsed timer + background mode** when indeterminate (`2s->4s->8s->15s` backoff + `document.hidden` pause). Route `> 40-50` char prose fields to auto-growing `<textarea>` (search/filter inputs exempt), and keep auth/server errors anti-enumerative and stack-trace-free.
-- **`R5` - Content-Typed Viewport Utilization, `<= 85-88dvh` Modals & Live Resize Without Reload**: Constrain prose (`45-75ch`) and single-column forms (`max-w-2xl/3xl`), but use fluid containers (`auto-fill / minmax()`) on multi-column grids, tables, and workspaces (`COLLECTION_NARROW_MAX_WIDTH`). Cap centered Modals at `<= 85-88dvh` (`MODAL_UNBOUNDED_HEIGHT`, never `95vh/100vh`; `fullscreen ? max-h-dvh : max-h-[85vh]` toggles and `inset-y-0` Drawers exempt) with `overflow-y-auto` bodies and pinned footers, and adapt JS grids/virtualizers live on resize without reload.
-- **`R6` - Universal Optical Surface Contrast (Clickable Controls != Static Tags), `1:<=2:N` CTA, Icon-vs-Text & CJK**: Compute actual alpha-composited sRGB luminance against the enclosing parent container (`SURFACE_CAMOUFLAGE_CONTROL`, across Tailwind, `#hex`, and `.css` variables; floating media overlays and `<button><img/></button>` thumbnail wrappers are exempt):
-  - **Clickable Controls (`<button>`, `<a>`, inputs, tabs)**: MUST achieve **`>= 1.32:1` composited fill contrast OR `>= 2.20:1` border/ring contrast** on dark surfaces (`>= 1.08:1` fill or `>= 1.40:1` border on light surfaces). **Never style clickable dark-card buttons with faint `<= /20` translucent tints** (e.g. `bg-indigo-500/15`, which blends to `1.19:1`); use solid elevated surfaces (`bg-slate-800 hover:bg-slate-700 border/ring-slate-600` or `border-indigo-400/60`) or `>= /30` tinted fill + `>= /60` bright border!
-  - **Non-Clickable Static Tags/Badges**: Subtle `/10` to `/20` tints + `/30` borders are reserved strictly for non-interactive pills (`fill >= 1.12:1` or `border >= 1.45:1`).
-  - Keep `<= 1` solid Primary CTA per Modal/view branch (`MULTI_PRIMARY_CTA`, `LOOP_REPEATED_PRIMARY_CTA`), polarity danger tokens, 3-Tier Icon-vs-Text, and CJK resilience (`px-* whitespace-nowrap`, `min-w-0`, `>= leading-snug`).
-- **Dual-Lock SHA-1 Convergence & Scoped Exception Escape Hatches**: Queue all unverified interactive surfaces into `shards`, fix/report 100% of coordinates without Top-K truncation, avoid global rule disables via inline `// ux-ignore: RULE_ID`, `ruleOverrides.scopedIgnores`, or `--allow-exception "<reason>"`, and pass `node scripts/ux-scan.js --verify-convergence` (which enforces `--mark-judge-pass` whenever `>= 2` files are modified).
+- **`R1` - Density-Aware Cross-File Entity & Technical Component Uniqueness (1-Hop, Form-Safe)**: Converge recurring shells (`Modal`, `Drawer`, `Toolbar`) and **same-density Domain Entity Cards/Rows** (`>= 2` non-form views, `entityViewClusters[].occurrences`) onto **one canonical shared component** with slots (`badgeSlot`, `metaSlot`, `actionSlot`). Across distinct densities (`cross-density-subprimitive`), keep distinct shells and share sub-primitives.
+- **`R2` - In-Place Continuity, Framework-Native Cells/Nodes & Anti-Jank Fluency (`< 100ms`)**: Run previews, playback, and quick tag filters in place. Respect framework-managed cells/nodes (`AG Grid` `cellRenderer`, `ReactFlow`/`G6`/`X6` nodes). Enforce debounced search, `>= 300ms` `replaceState`, column-gated `ResizeObserver`, `loading="lazy" decoding="async"` on list `<img>`, and zero loop `backdrop-blur-*` / `transition-all`.
+- **`R3` - Atomic `popstate` URL Sync & Hydration-Safe Dirty Exit Guards (`FORM_HYDRATION_DIRTY_TRAP`)**: Sync tabs via `pushState` and filters via debounced `replaceState`; on `popstate`, reset omitted params and switch tab BEFORE hydrating filters. Guard dirty forms/modals **strictly on user-initiated edits** (`onValuesChange` + explicit `setIsDirty(false)` reset after `setFieldsValue`/`resetFields`).
+- **`R4` - Waiting ETA, Backoff Polling, Query Error States & Tiered CRUD Safety**: Enforce anti-flicker loading, visible `error / isError / ErrorBoundary` on `useQuery / useSWR`, local `M/N` ETA or stage milestones (`2s->15s` backoff + `document.hidden` pause), auto-grow prose `<textarea>`, and Tier 1/2/3 CRUD safety (`Modal.confirm` / `Popconfirm` are compliant Tier-2 dialogs; only native `window.confirm/alert/prompt` is flagged).
+- **`R5` - Content-Typed Viewport Utilization, `<= 85-88dvh` Modals & Live Resize**: Use fluid `auto-fill` grids on multi-column collections, cap centered Modals at `<= 85-88dvh` (`overflow-y-auto` + pinned footer), and reflow live on resize without reload.
+- **`R6` - Daytime-First & Dual-Polarity Optical Contrast (`4.5:1` Text / `3.0:1` Icons & Input Borders), AntD v5 Token Semantics, Region `1:<=2:N` CTA & CJK**: Composite foreground text, placeholders, borders, and button fills over true enclosing surfaces independently across **both Daytime (`light`) and Dark (`dark` / `dark:*` / `isDarkMode`) branches**. In Daytime/Light mode, use crisp `text-slate-900` (primary `15.4:1`), `text-slate-700` (secondary `10.0:1`), `text-slate-600` (muted helper `>= 6.4:1` even on `bg-slate-50/100` cards), `border-slate-400|500` on form inputs (`>= 2.59-4.76:1`; NEVER `border-slate-100..300` on inputs), `bg-white border-slate-300|400 text-slate-800` secondary buttons, and deep `-700/-800` text on `-50/-100` semantic badges (`bg-indigo-50 text-indigo-700 border-indigo-200`). **NEVER** degrade Daytime contrast with middle-gray compromises (`text-slate-400/500`), alpha-faded text (`text-slate-900/40`), solid `-500 text-white` (`bg-amber-500/emerald-500/sky-500 text-white`), or dark-mode pastel leaks (`bg-indigo-500/15 text-indigo-200`); in dual-theme apps always pair explicit `light + dark:*` tokens (`text-slate-700 dark:text-slate-300`, `text-slate-600 dark:text-slate-400`). On AntD v5 CSS-in-JS, use `token.colorText` or `token.colorTextSecondary` (`>= 5.7:1`) for prose -- NEVER `token.colorTextTertiary` (`~3.35:1` fails Light Mode prose; icons only) or `colorTextQuaternary`. Keep `<= 1` Primary CTA per region (`Modal`, `TabPane`, `Form`, `Card`), `<Label>`/`<Badge>` `>= 12px`, `<Textarea>` `>= 16px` mobile, and CJK resilience.
 </core_invariants>
 
 <project_adaptation_priority>
-The repository's auto-detected root (`repoRoot`, even when scanning monorepo subdirectories like `apps/web/src`), `techStack` major versions, `.css` variable tokens, `scopedIgnores` / `projectConventions` in `.ux/env-profile.json`, and `docs/ux-guidelines.md` take strict precedence whenever they satisfy `<core_invariants>`.
+Deep-probed `techStack`, `docs/ux-guidelines.md`, and `.ux/env-profile.json` take strict precedence whenever they satisfy `<core_invariants>`. Always execute the **dynamic CLI commands** emitted in JSON (`richContextCommand`, `upgradeCommand`, `fastForwardCommand`, `remediationCommands`). Verify `subagentPromptBrief` ends with `[END_BRIEF]` and `--compact` ends with `"eofSentinel": "UX_SCAN_COMPLETE"`. Never add unrequested theme toggles or i18n frameworks to single-theme or single-language apps.
 </project_adaptation_priority>
 
-<output_communication_contract>
-Keep internal orchestration invisible and protect the user's token budget:
+<progressive_reference_routing>
+Load **at most 2-3** matching `references/*.md` files on demand (NEVER load all 16 files, and NEVER load `ARCHITECTURE.md` outside Track A Skill maintenance):
 
-- **Read-Only `< 12 KB` `--compact` Scans & Mandatory Judge Disclosure**: `node scripts/ux-scan.js --compact` is **100% read-only on disk** (never dirtying `git status`; only `--probe` / `--sync-profile` writes `.ux/env-profile.json` or `docs/ux-guidelines.md`). In Mode A when `>= 2` files are modified, **never declare completion without running an independent Final Judge Agent (`--mark-judge-pass`) and stating 1 concise line summarizing the Judge's `git diff` verdict and reviewed file count**. Never report ms, shard counts, `Stage 0-3` labels, `refactoringLineCapGuards` line caps, or Track A internal diagnostics.
-- **Opt-In Browser / Native-CDP Gate (`skip-by-default`)**: Never launch browsers without Step 1 consent or `"本次跑完整驗證"` / `"本次跑 DOM 快篩"`. Append 1 short reminder sentence when skipped by default noting `--dom-only` (includes live `getComputedStyle` optical button contrast check, 0 images) or `--with-screenshots` is available anytime.
+- **Orchestration & Project Baseline**: Load `references/execution-and-sharding.md` for Mode A/B sharding, `--verdicts-file` schema, `--extend-session`, `--switch-mode`, and Judge fast-paths; load `references/project-guideline-generator.md` only when creating/updating `docs/ux-guidelines.md`.
+- **Tech-Stack Adapter (pick 1 when `docs/ux-guidelines.md` is absent)**: `references/stack-react-tailwind-antd.md` (React/Next/AntD v5 token contrast ladder/AG Grid), `references/stack-vue-tailwind-antdv.md` (Vue/Nuxt), or `references/stack-vanilla-tailwind.md` (Vanilla/Svelte/other).
+- **Screen Role / Mode (pick 1 when locking repo profile)**: `references/role-fast-operator.md`, `references/role-portal-workspace.md`, `references/role-admin-governance.md`, `references/mode-immersive-media.md`, or `references/mode-personal-utility.md`.
+- **Deep Rubric Specs & Live Browser Playbook (only when relevant)**: `references/ia-and-component-reuse.md` (`R1-R3/R5`), `references/visual-hierarchy-and-attention.md` (`R6`), `references/feedback-loading-and-safety.md` (`R3/R4`), `references/responsive-and-accelerators.md` (touch/shortcuts), `references/task-flow-walkthrough.md` (browser subagents), `references/external-benchmarks.md`.
+</progressive_reference_routing>
+
+<output_communication_contract>
+Keep orchestration invisible, protect token budgets, and state verification boundaries honestly:
+
+- **3-Tier Anti-Cascade Judge (`lite-mechanical-auto` | `prescribed-fix-fast-path` | `full-semantic-subagent`), `G6` Directive Guard & `STATIC_ONLY` Boundary**: In Mode A with `>= 2` session-modified files, pure mechanical diffs auto-pass `G4` (`lite-mechanical-auto`); if Final Judge prescribes `prescribedFixes`, applying the snippet and running `<ux-scan> --verify-fix <file>` directly stamps `judgeHash` (`prescribed-fix-fast-path`, zero extra Judge round!). `G6_SIDE_EFFECT_OR_DIRECTIVE_TAMPER` blocks unauthorized `eslint-disable`/`@ts-expect-error` deletions or out-of-scope `.ts` edits (`< 15ms` `git diff`). When browser testing is skipped, state `[Verification Scope: STATIC_ONLY]`.
+- **Proportional Browser Topology & Custom Project Browser Harness**: Never run browser tools in Lead. Follow `browserVerificationPlan.recommendedTopology`: use **1 single spot-check subagent** (`single-spot-check-subagent`) when `<= 3` files and `<= 2` routes are queued, or **2-3 parallel DOM/Form shards + 1 solo `b-shard-perf` shard** (`two-tier-parallel`) for multi-route sweeps. Any declared/detected project browser agent or skill (`browserHarness.customActor.name`, recorded via `browserEvidence`) is a first-class execution actor.
 </output_communication_contract>
 
 ## Steps
 
-### Step 0: Auto-Rooted Read-Only Profile & SHA-1 Audit Ledger Check
+### Step 0: Read-Only Pre-Scan, Migration Sync, Mode Switch & Pinned `--start-session`
 
-1. **Monorepo-Safe Profile & Ledger**: `ux-scan.js` walks upward to locate the true `repoRoot` (`.ux/env-profile.json`, `docs/ux-guidelines.md`, `pnpm-workspace.yaml`, `.git`) even when passed a subdirectory (`apps/web/src`). Run `--probe` (or `--sync-profile`) ONLY when initializing/updating `.ux/env-profile.json` or syncing `baseline-skill-version: "8.6.0"`.
+1. **Run `<ux-scan> [targetDir] --compact` FIRST**: Clean prior-rubric entries are pre-fast-forwarded before sharding.
+2. **Sync Migrations & Lock Shard Plan BEFORE Dispatching Any Subagent**:
+   - If `profileMigrationAlert` is present, run `<ux-scan> --sync-profile` (backfills `tsc --noEmit` into `qualityGates` for TypeScript repos while preserving overrides).
+   - If `auditLedger.ledgerMigrationAlert` is present, run `<ux-scan> --migrate-ledger`.
+   - Run **`<ux-scan> --start-session`** to snapshot `sessionBaselineHashes`, capture clean `HEAD` `qualityGateBaseline` (`lint` + `tsc --noEmit`), and pin **`.ux/shard-plan.json`**.
+   - **Same-Session Mode B -> Mode A Transition**: Run **`<ux-scan> --switch-mode refactor`** to promote prior `CONFIRMED_DEFECT` (`OPEN_ISSUES`) findings directly into pinned Mode A refactor shards while keeping clean surfaces skipped!
+3. **Zero-Redundant-Question Scoping (`interactivePromptPlan`)**: Ask **ONLY** unresolved items in `questionsRequiredNow`.
 
-### Step 1: Interactive Scope & Token-Budget Gate + Single `--compact` Pre-Scan
+### Step 1 & Step 2: Pinned Shards, `--extend-session`, Shared-Write Delegation & `--verdicts-file` Schema
 
-1. **Interactive Scoping Questions** (Skip items locked in `docs/ux-guidelines.md`; honor conversational overrides):
+- **Pinned Shard Execution & Regression Extension**: Prepend `subagentPromptBrief` into each subagent prompt. Subagents run `<ux-scan> --shard-context <shardId>` (aborting immediately with `verdicts: []` on `SHARD_NOT_FOUND_ABORT`). Edit **ONLY** `exclusiveWriteFiles`; if a regression fix requires touching out-of-shard files, Lead formally registers them via **`<ux-scan> --extend-session a.tsx,b.tsx --reason "regression fix"`**! Never edit `sharedWriteFiles` (`locales/*.json`, `tokens.ts`) directly in shards; return `sharedWriteProposals` for Lead atomic merge. Run only file-scoped `<ux-scan> --verify-fix <ownEditedCsv>` inside shards.
+- **Shift-Left Validated File-Backed Handoff (`--write-verdict` / `--validate-verdicts` -> `--merge-shared-writes` -> `--merge-shard-verdicts`) & 3-Way Disposition Schema (auto-injected into `subagentPromptBrief` & `--shard-context`; accepts `verdicts` or `results`)**:
+  ```json
+  {
+    "verdicts": [
+      {
+        "file": "src/components/EditorPanel.tsx",
+        "outcome": "CLEAN",
+        "modified": true,
+        "rulesFixed": ["FORM_MISSING_DIRTY_EXIT_GUARD", "THEME_LOW_CONTRAST_TEXT"],
+        "summary": "Added dirty-exit guard and raised helper copy contrast",
+        "hotspots": [
+          { "rule": "RIGID_WIDE_PANEL", "anchor": "RIGID_WIDE_PANEL@EditorPanel:aside#a1b2c3", "disposition": "NOT_A_DEFECT", "reason": "Intentional fixed 320px desktop split-pane rail" }
+        ]
+      }
+    ],
+    "sharedWriteProposals": [
+      { "targetFile": "src/locales/en.ts", "entries": { "editor.save": "Save" } }
+    ],
+    "browserEvidence": { "actor": "ux-browser-check-subagent", "routesTested": ["/editor"], "passed": true },
+    "judgePassFiles": ["src/components/EditorPanel.tsx"],
+    "judgeNotes": "Verified R1-R6 diff and contrast tokens"
+  }
+  ```
+  - **Explicit 3-Way `hotspots[].disposition` & Semantic Anchors (`anchor`)**: Use `NOT_A_DEFECT` (scanner FP or intentional design -> auto-suppressed in `notADefectRules`), `DEFERRED_OUT_OF_SCOPE` (real UX debt acknowledged out of current scope -> tracked in `deferredOutOfScopeRules`, never blocks `G3` or `--verify-fix`), or `CONFIRMED_DEFECT` (in-scope defect -> auto-generates `fixerDispatches` prompts in `--switch-mode refactor`). Subagents and Final Judge MUST write verdict files to disk and run **`<ux-scan> --validate-verdicts <verdictFile>`** (`EXIT=0` required; or `<ux-scan> --write-verdict <verdictFile> '<json>'`) BEFORE returning so malformed hotspots or drifted fields fail inside the subagent turn. Lead runs **`<ux-scan> --merge-shared-writes`** (pure Unicode/CJK AST parser + cross-shard dedupe + `TS1117` prevention + **`HEAD`-differential `G5_I18N_LOCALE_ASYMMETRY` ratchet** that blocks ONLY newly introduced missing keys while exempting pre-existing `HEAD` locale debt). `--verdicts-file` accepts repeated flags and shell-expanded globs cleanly while failing loud (`EXIT=2`) on conflicting command flags or unknown flags. Lead direct edits use `--lead-fix <files> --notes "..."`. Use `outcome: "CLEAN"` (all real defects resolved; attach residual `FALSE_POSITIVE` / `ARCH_EXCEPTION` / `DEFERRED` rules in `hotspots[]` using `reason` or `summary`) or `outcome: "CONFIRMED_DEFECT"` (Mode B unfixed defect; any sibling `FALSE_POSITIVE` rules in `hotspots[]` are pre-suppressed for Mode A Fixers!). Legacy file-level `status` values remain 100% supported. `sharedWriteProposals` merges into **both `.json` and `.ts`/`.js` export objects** and auto-deduplicates repeated keys across shards.
 
-   - **Q1 - Scan Mode**: **Full Baseline Scan (`full`)** (add `--force-rescan` only to re-audit unchanged SHA-1 verified files) vs. **Incremental Scan (`incremental`)** (`--changed`, `--since`, `--files`).
-   - **Q2 - Role, Touch & Density Presets** *(Ask ONLY when `docs/ux-guidelines.md` is absent)*.
-   - **Q3 - Baseline Consent & Browser Budget** *(Default OFF / `skip-by-default`)*: Ask before creating `docs/ux-guidelines.md`, and offer **(A) Static + Dual-Lock Convergence Judge Only (Default)**, **(B) DOM, Optical Contrast & Jank Fast-Check (`--dom-only`, 0 images)**, or **(C) Full Contact-Sheet Check (`--with-screenshots`)**.
+### Step 3: Lead Post-Wave Barrier (`--run-gates`, Anti-Cascade Judge, `--verify-convergence --summary`)
 
-2. **Run Single Read-Only `--compact` Pre-Scan Silently**: Consume `< 12 KB` full-coordinate `slices` (decorative `10-11px` counter badges omitted from hotspot noise), `[SEMANTIC_AUDIT|R1-R6]` surfaces, `auditLedger`, `structuralMap`, and `entityViewClusters`.
-
-### Step 2 & Step 3: Exhaustive `R1`-`R6` Execution & Dual-Lock Convergence (`references/execution-and-sharding.md`)
-
-- **Turn-1 Parallel Batch-Read & `R1`-`R6` Check**: Parallel-read all assigned shard files and `pendingUrlSyncHooks` in Turn 1; check all `R1`-`R6` gates across 100% of coordinates.
-- **Mode A (Refactoring + Dual-Lock Judge Convergence)**: Conditional **Stage 0** -> parallel shards (**Stage 1 + Stage 2**, stamping `node scripts/ux-scan.js --mark-audited <csv> --modified`, using `--allow-exception "<reason>"` or `// ux-ignore: RULE_ID` for verified architectural exceptions) -> **Stage 3**: whenever **`>= 2` files were modified**, spawn an **independent read-only `Final Judge Agent`** to audit `git diff` against `R1`-`R6` and run `node scripts/ux-scan.js --mark-judge-pass <modifiedCsv>`, then run `node scripts/ux-scan.js --verify-convergence` + `qualityGates` until `converged: true` (`EXIT=0`).
-- **Mode B (Read-Only Audit)**: Parallel `Stage 0/1/2` Auditors stamp `--mark-audited <cleanCsv>` and `--mark-open <openCsv> --notes "..."`, then verify 100% inspection via `node scripts/ux-scan.js --verify-convergence --audit-only`.
+- **Mode A (`--mode refactor`)**: Lead commits `.ux/verdicts.json` via `<ux-scan> --verdicts-file .ux/verdicts.json`, runs **`<ux-scan> --run-gates`** (auto-backfills playable `lint` + `tsc --noEmit` gates even on Vite `"build": "tsc && vite build"` repos when `qualityGates` was empty, compares against clean `HEAD` worktree, and fails loud `EXIT=2` on skipped/timed-out gates; `45s-240s` adaptive timeout), and checks `<ux-scan> --verify-convergence --mode refactor --summary` -> `EXIT=0` (using `O(1)` compact `<680`-char `judgeDispatchPrompt` + `G6` directive-tamper check).
+- **Mode B (`--mode audit`)**: Lead commits verdicts via `--verdicts-file` and verifies `<ux-scan> --verify-convergence --mode audit --summary` (`EXIT=0`).
 
 <self_diagnostics>
 
-- **Track A - Maintainer Entry (OFF by Default)**: Never emit internal Skill debug logs unless asked to test/debug the Skill. Read `ARCHITECTURE.md` first when upgrading this Skill.
-- **Track B - Project-Adaptive Feedback Loop (Active & Consent-Gated)**: Trigger ONLY when a rule hits **`>= 3` false positives (`< 50%` precision)** from an intentional project pattern or **`>= 2` shards** hit the same repo exception: ask in `<= 2` plain sentences, then persist `scopedIgnores` / `disabledRules` / `projectConventions` in `.ux/env-profile.json` and `docs/ux-guidelines.md`.
+- **Track A - Maintainer Entry (OFF by Default)**: Read `ARCHITECTURE.md` and run `node scripts/ux-self-test.js` before packaging any Skill update.
+- **Track B - Project-Adaptive Custom Rules**: Register repo conventions (`conventionsConfig.enforceI18n`, `enforceDualThemeTokens`, `customRules`, or `browserHarness.customActor` in `.ux/env-profile.json`) so `ux-scan.js` enforces them statically.
 </self_diagnostics>
 
 ## Gotchas
 
-- **Never declare Mode A completion before `node scripts/ux-scan.js --verify-convergence` exits `0` (`converged: true`)**: When `>= 2` files are modified, `--verify-convergence` blocks completion until an independent Final Judge reviews `git diff` and runs `--mark-judge-pass`.
-- **Never demote clickable dark-card buttons to faint `<= /20` translucent fills (`bg-indigo-500/15`)**: Reserve `<= /20` tints for static tags; clickable buttons need `bg-slate-800/700` solid step-up or `>= /30` tint + `>= /60` border.
+- **Use `hotspotDispositions` inside `status: "PASS"` when a fixed file still has a residual FP**: Never bury real Mode A fix summaries inside a file-level `"FALSE_POSITIVE"` status.
+- **Use `--extend-session <files> --reason "..."` for out-of-shard regression edits**, and let Judge attach `prescribedFix` on `JUDGE_FAIL` so verbatim fixes fast-pass `G4` without cascading extra Final Judges.
+- **Never run repo-wide lint/`tsc` inside parallel shards**: Subagents run `--verify-fix <ownFiles>`; Lead runs `--run-gates` and `--verify-convergence --summary` once per wave.

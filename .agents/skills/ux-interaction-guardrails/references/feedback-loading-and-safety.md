@@ -12,7 +12,7 @@ Communicate system status and remaining wait time transparently without degradin
 - **Perceived `< 100ms` Trigger Feedback**: For heavy view transitions or drawer opens, update the clicked control's active state or open the container shell on the very next frame (`startTransition` / skeleton shell) so the UI never freezes silently after a click.
 - **Long Operations (`> 3-5s`) - Client-Side ETA vs. Stage Milestones**:
   - **Determinate Denominator (`M / N` items or upload/download bytes)**: Compute smooth **client-side moving-average ETA** (`elapsed / completed * remaining`) locally in the browser (`0` extra server requests) alongside a determinate progress bar.
-  - **Indeterminate Heavy Tasks (AI inference, transcoding, report builds)**: **Never fake a progress bar stuck at `99%`**. Display **named business-stage milestones** (`Queued -> Processing -> Finalizing`) + a **local elapsed timer with typical duration range** (e.g., `"Typically 30-60s · Elapsed 14s"`) + non-blocking background execution where feasible.
+  - **Indeterminate Heavy Tasks (AI inference, transcoding, report builds)**: **Never fake a progress bar stuck at `99%`**. Display **named business-stage milestones** (`Queued -> Processing -> Finalizing`) + a **local elapsed timer with typical duration range** (e.g., `"Typically 30-60s | Elapsed 14s"`) + non-blocking background execution where feasible.
 - **Anti-Polling-Storm Rule (`AGGRESSIVE_POLLING_INTERVAL`)**: Prefer SSE (`EventSource`) or WebSocket push when available. If HTTP status polling is required, **forbid fixed sub-2s `setInterval` loops**; enforce **progressive backoff (`2s -> 4s -> 8s -> 15s` cap)** + **in-flight request mutex** (never stack overlapping requests) + **`document.hidden` pause/slowdown** on background tabs + strict unmount cleanup.
 
 ## 2. Dirty-State Dual Exit Guards (Unsaved Input Protection)
@@ -20,7 +20,8 @@ Communicate system status and remaining wait time transparently without degradin
 Whenever a non-autosaved form, multi-parameter editor, or edit Modal/Drawer has uncommitted user edits (`isDirty === true`), prevent silent data loss using APIs compatible with the repo's installed `techStack`:
 
 - **Browser Close / Reload Guard (`beforeunload`)**: Attach `beforeunload` **only** while `isDirty === true` and clear immediately on save/reset.
-- **SPA Route / Tab-Switch & Backdrop Guard**: Intercept in-app tab/route changes (using repo-compatible router hooks - never call React Router `useBlocker` unless the app uses a Data Router) and disable silent backdrop/`Esc` dismissal (`maskClosable={!isDirty}`), routing close attempts to a `"Keep Editing / Discard Changes"` prompt while letting clean overlays close instantly.
+- **Hydration-Safe User-Only Dirty Tracking (Preventing `setFieldsValue` False-Dirty Bug)**: **NEVER** compute `isDirty` from raw `onFieldsChange` or unreset `form.isFieldsTouched()` when opening/hydrating edit modals via `form.setFieldsValue(record)` - programmatic hydration can mark fields touched and trap users in false `"Discard changes?"` prompts on clean Cancel! Track strictly user-initiated mutations (`onValuesChange={() => setIsDirty(true)}` or deep equality against the hydrated initial snapshot) and reset `setIsDirty(false)` immediately after `resetFields()` / `setFieldsValue(initialRecord)`.
+- **SPA Route / Tab-Switch & Backdrop Guard**: Intercept in-app tab/route changes (never call React Router `useBlocker` unless a Data Router is verified) and gate backdrop/`Esc` dismissal (`maskClosable={!isDirty}`), letting clean overlays close in 1 click.
 
 ## 3. Three-Tier CRUD Confirmation & RBAC Guardrails
 

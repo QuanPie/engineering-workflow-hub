@@ -1,59 +1,26 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { SETS, PATTERNS, HINTS } from './catalog.js';
+import { SETS, PATTERNS, HINTS, isScopedIgnored, isSharedPrimitivePath } from './catalog.js';
 import {
   computeMapLoopLines,
   extractOpeningTags,
   inferFilePolarity,
   extractLocalClassMap,
+  extractOwnClassText,
   expandTagWithClassMap,
   hasInlineUxIgnore,
   isTagDisabled,
   isInteractiveTag,
-  isExplanatoryTitleString,
-  isExemptNonSemanticClick,
   stripVariantPrefixedUtilities,
-  extractTopLevelTitleLiteral,
   isUnconditionalSolidPrimaryButton,
   coalesceHotspots
 } from './jsx-parser.js';
+import { evaluateOpticalTextAndControlBorders } from './optical-text-contrast.js';
 import { extractEntityCandidates } from './entity-cluster.js';
-import { checkSurfaceCamouflage } from './color-contrast.js';
+import { evaluateStage1AndTypographyTagRules } from './baseline-and-route-hooks.js';
+import { checkSurfaceCamouflage, classifyOpticalCoverageForControl } from './color-contrast.js';
 import { runLineAndSurfaceProbes } from './line-and-surface-probes.js';
-
-function isScopedIgnored(relPath, rule, scopedIgnores) {
-  if (!Array.isArray(scopedIgnores) || scopedIgnores.length === 0) return false;
-  for (const item of scopedIgnores) {
-    if (!item || !item.file) continue;
-    const normFile = String(item.file).replace(/\\/g, '/');
-    const fileMatches = relPath === normFile || relPath.endsWith(`/${normFile}`) || normFile.endsWith(`/${relPath}`);
-    const ruleMatches = !item.rule || item.rule === '*' || item.rule === rule;
-    if (fileMatches && ruleMatches) return true;
-  }
-  return false;
-}
-
-function computeTopLevelReturnGroups(lines) {
-  const groups = new Array(lines.length).fill(0);
-  let braceDepth = 0;
-  let curGroup = 0;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    // Only split render branches on top-level component guard clauses (braceDepth <= 1), never nested callbacks!
-    if (braceDepth <= 1 && /^\s*if\s*\([^)]*\)\s*(?:\{\s*)?return\b/.test(line)) {
-      curGroup += 1;
-    }
-    groups[i] = curGroup;
-    for (let c = 0; c < line.length; c++) {
-      if (line[c] === '{') braceDepth += 1;
-      else if (line[c] === '}' && braceDepth > 0) braceDepth -= 1;
-    }
-    if (braceDepth <= 1 && /^\s*if\s*\([^)]*\)\s*return\b.*;\s*$/.test(line)) {
-      curGroup += 1;
-    }
-  }
-  return groups;
-}
+import { computeJsxRegionIdByLine, splitThemePolarityBranches, runProjectConventionAndCustomRules } from './region-and-custom-rules.js';
 
 export function scanFile(filePath, rootDir, profile, options = {}) {
   const content = fs.readFileSync(filePath, 'utf8');
@@ -66,20 +33,12 @@ export function scanFile(filePath, rootDir, profile, options = {}) {
   if (profile?.desktopOnlyTouchExempt) disabledRuleSet.add('MOBILE_SUB_16PX_INPUT');
 
   const localClassMap = extractLocalClassMap(content);
-  const expandLineClasses = (str) => stripVariantPrefixedUtilities(expandTagWithClassMap(str, localClassMap));
+  const expandLineClasses = (str, keepVariants = false) => keepVariants ? expandTagWithClassMap(str, localClassMap) : stripVariantPrefixedUtilities(expandTagWithClassMap(str, localClassMap));
+  const fileHasDualSwitch = /\bdark:(?:bg|text|border|ring)-/.test(content) || /\b(?:isDark(?:Mode|Theme)?|darkMode|colorMode)\b|theme\s*===\s*["'](?:dark|light)["']/.test(content);
+  const forceDual = Boolean(fileHasDualSwitch || (profile?.themePolarity === 'dual' && profile?.conventionsConfig?.enforceDualThemeTokens !== false));
   const cssVars = options.cssVars || null;
 
-  const lowTextRe = new RegExp(
-    polarity === 'dark'
-      ? '\\b(?:placeholder:)?text-(?:slate|gray|zinc|neutral)-(?:500|600)(?![/-])\\b'
-      : '\\b(?:placeholder:)?text-(?:slate|gray|zinc|neutral)-(?:300|400)(?![/-])\\b'
-  );
-  const lowBorderRe = new RegExp(
-    polarity === 'dark'
-      ? '\\bborder-(?:slate|gray|zinc|neutral)-(?:700|800|900)(?![/-])\\b'
-      : '\\bborder-(?:slate|gray|zinc|neutral)-(?:100|200)(?![/-])\\b'
-  );
-
+  const hasTailwind = Boolean(profile?.uiLibraries?.includes('tailwindcss'));
   const fileHasAutogrowHelper = /\b(?:autoSize|autosize|field-sizing|scrollHeight)\b/.test(content);
   const fileHasResizeObserver = /\b(?:ResizeObserver|matchMedia|measureElement)\b|addEventListener\(\s*["']resize["']/.test(content);
   const fileHasUrlSync = /\b(?:useSearchParams|URLSearchParams|pushState|replaceState|useRouter|useNavigate|useLocation|useRoute)\b|\broute\.query\b|\brouter\.(?:push|replace)\b|\bwindow\.location\.search\b/.test(content);
@@ -93,9 +52,11 @@ export function scanFile(filePath, rootDir, profile, options = {}) {
     /(?:Card|Row|Tile|ListItem|GridItem)s?\.(?:[jt]sx?|vue|svelte)$/i.test(baseName) &&
     !/(?:Modal|Dialog|Drawer|Page|View|Layout)\./i.test(baseName);
   const isRepeatingPerfSurface = isRepeatingItemComponent || (!isSingletonOverlayFile && /(?:Primitives|ProgressPanel)s?\.(?:[jt]sx?|vue|svelte)$/i.test(baseName));
-  const isDedicatedModalPrimitive = (/(?:^|\/)(?:ui|common|shared)\//.test(relPath) && /(?:Modal|Dialog|Drawer)/i.test(baseName)) ||
-    (/(?:^|\/)(?:components|ui|common|shared)\//.test(relPath) && /^(?:BaseModal|AppModal|SharedModal|CommonModal|Dialog|Drawer|Confirm.*Modal)\./i.test(baseName));
+  const isDedicatedModalPrimitive = (isSharedPrimitivePath(relPath) && /(?:Modal|Dialog|Drawer)/i.test(baseName)) ||
+    (/(?:^|\/)(?:components|ui|common|shared)\//.test(relPath) && /^(?:BaseModal|AppModal|SharedModal|CommonModal|ModalShell|DialogShell|DrawerShell|ModalWrapper|ModalContainer|ModalPrimitive|Dialog|Drawer|Confirm.*Modal)\./i.test(baseName));
   const fileMentionsError = /\b(?:isError|error\b|onError|throwOnError|ErrorBoundary|QueryErrorState)\b/.test(content);
+  const isFrameworkWidgetSurface = /(?:\b(?:ag-grid|AgGridReact|ICellRendererParams|CustomCellRendererProps|ValueFormatterParams|reactflow|cytoscape|echarts|konva|d3)\b|@xyflow\/react|@antv\/(?:g6|x6))/.test(content) ||
+    /(?:CellRenderer|NodeRenderer|GraphNode|CanvasNode|FlowNode|CustomEdge|CustomNode)\.(?:[jt]sx?|vue|svelte)$/i.test(baseName);
 
   const structuralSignals = {
     entityRenderers: [],
@@ -105,7 +66,7 @@ export function scanFile(filePath, rootDir, profile, options = {}) {
     unobservedDynamicLayouts: []
   };
 
-  const entityCandidates = disabledRuleSet.has('CROSS_FILE_ENTITY_CARD_DRIFT') ? [] : extractEntityCandidates(lines, relPath);
+  const entityCandidates = (disabledRuleSet.has('CROSS_FILE_ENTITY_CARD_DRIFT') || isScopedIgnored(relPath, 'CROSS_FILE_ENTITY_CARD_DRIFT', profile)) ? [] : extractEntityCandidates(lines, relPath).filter((ec) => !hasInlineUxIgnore(lines, ec.startLine, 'CROSS_FILE_ENTITY_CARD_DRIFT'));
   const inMapLines = computeMapLoopLines(lines);
   for (const ec of entityCandidates) {
     if (!/(?:Floating|Global|Player)/i.test(ec.label)) {
@@ -113,14 +74,15 @@ export function scanFile(filePath, rootDir, profile, options = {}) {
     }
   }
 
-  const earlyReturnGroupByLine = computeTopLevelReturnGroups(lines);
+  const regionIdByLine = computeJsxRegionIdByLine(lines);
   const tags = extractOpeningTags(lines, inMapLines);
   const hits = [];
   let decorativeMicroBadgeCount = 0;
+  const opticalStats = { interactiveControlsTotal: 0, staticallyEvaluated: 0, exemptGhostOrMedia: 0, unresolvableRuntimeOrCssVar: 0 };
 
   const pushHit = (hit) => {
     if (disabledRuleSet.has(hit.rule)) return;
-    if (isScopedIgnored(relPath, hit.rule, scopedIgnores)) return;
+    if (isScopedIgnored(relPath, hit.rule, profile)) return;
     if (hasInlineUxIgnore(lines, hit.startLine, hit.rule)) return;
     hits.push(hit);
   };
@@ -130,118 +92,26 @@ export function scanFile(filePath, rootDir, profile, options = {}) {
 
   for (const tag of tags) {
     const { tagName, isPascal, isSelfClosing, startLine, endLine, rawTag, inlineInner, inMapLoop } = tag;
+    const pushTagHit = (hit) => pushHit({ tagName, ...hit });
     const expandedTag = expandTagWithClassMap(rawTag, localClassMap);
+    const ownClasses = extractOwnClassText(rawTag, localClassMap);
+    const semanticAttrs = (expandedTag.match(/\b(?:role|aria-[a-z-]+|type|variant|style)=\s*(?:["'][^"']*["']|\{[^{}]*\})|\bdisabled\b/g) || []).join(' ');
+    const ownStyleTag = `${ownClasses} ${semanticAttrs}`.trim();
     const flatSnippet = rawTag.replace(/\s+/g, ' ').trim().slice(0, 115);
     const disabledHere = isTagDisabled(expandedTag);
-    const baseUtilitiesOnly = stripVariantPrefixedUtilities(expandedTag);
+    const baseUtilitiesOnly = stripVariantPrefixedUtilities(ownClasses || expandedTag);
     const interactiveHere = isInteractiveTag(tag);
 
-    if (!isPascal && !/^(?:iframe|svg|style|link|meta)$/i.test(tagName)) {
-      const titleVal = extractTopLevelTitleLiteral(rawTag);
-      if (titleVal !== null && (options.strictTitles || isExplanatoryTitleString(titleVal))) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'high', batchable: false, rule: 'HTML_NATIVE_TITLE', snippet: flatSnippet, fixHint: HINTS.HTML_NATIVE_TITLE });
-      }
-    }
-
-    if ((tagName === 'div' || tagName === 'span') && /\b(?:onClick|@click)/.test(rawTag) && !/\b(?:role=|tabIndex|tabindex)\b/.test(rawTag) && !isExemptNonSemanticClick(rawTag)) {
-      pushHit({ startLine, endLine, stage: 1, severity: 'high', batchable: false, rule: 'NON_SEMANTIC_CLICK', snippet: flatSnippet, fixHint: HINTS.NON_SEMANTIC_CLICK });
-    }
-
-    if (/\bfixed\s+inset-0\b/.test(expandedTag)) {
-      const windowText = lines.slice(Math.max(0, startLine - 4), Math.min(lines.length, endLine + 15)).join('\n');
-      const hasDialogRole = /role=["'](?:dialog|alertdialog)["']|\baria-modal\b|<Modal\b|<Drawer\b|<a-modal\b|<a-drawer\b|<dialog\b|\baria-hidden=["']true["']/.test(windowText);
-      if (!hasDialogRole) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'high', batchable: false, rule: 'OVERLAY_MISSING_DIALOG_ROLE', snippet: flatSnippet, fixHint: HINTS.OVERLAY_MISSING_DIALOG_ROLE });
-      } else if (profile?.hasSharedModalComponent && !isDedicatedModalPrimitive && /role=["'](?:dialog|alertdialog)["']/.test(windowText)) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'low', batchable: false, rule: 'ADHOC_MODAL_BYPASS', snippet: flatSnippet, fixHint: HINTS.ADHOC_MODAL_BYPASS });
-      }
-    }
-
-    const isEdgeDrawer = /\binset-y-0\b|\btop-0\s+bottom-0\b|\bh-full\b|\bh-screen\b/.test(baseUtilitiesOnly) || /Drawer/i.test(baseName) || /Drawer/i.test(tagName);
-    if (!isEdgeDrawer && (/role=["'](?:dialog|alertdialog)["']|\baria-modal=["']true["']/.test(rawTag) || /^(?:Modal|a-modal|BaseModal|AppModal)$/.test(tagName))) {
-      const modalWin = lines.slice(Math.max(0, startLine - 25), Math.min(lines.length, endLine + 40)).join('\n');
-      const hasFullscreenFallbackPair = (/\bfullscreen\b/i.test(expandedTag) && PATTERNS.standardModalVhCapRe.test(expandedTag)) ||
-        (/\bfullscreen\b/i.test(content) && PATTERNS.standardModalVhCapRe.test(content) && !/\bmax-h-\[9[1-9]d?vh\]/.test(expandedTag));
-      const hasExcessVh = !hasFullscreenFallbackPair && PATTERNS.excessModalVhRe.test(expandedTag);
-      const hasHeightBound = hasFullscreenFallbackPair || /\bmax-h-|\bmaxHeight\b|\bcalc\(100d?vh|\bh-\[[^\]]*d?vh\]|\boverflow-y-auto\b|\boverflow-auto\b/.test(modalWin);
-      if (hasExcessVh) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: false, rule: 'MODAL_UNBOUNDED_HEIGHT', snippet: flatSnippet, fixHint: HINTS.MODAL_EXCESS_VH });
-      } else if (!hasHeightBound && !isPascal) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: false, rule: 'MODAL_UNBOUNDED_HEIGHT', snippet: flatSnippet, fixHint: HINTS.MODAL_MISSING_CAP });
-      }
-    }
-
-    if (SETS.layoutBoxTags.has(tagName)) {
-      const hasWideFixed = /\b(?:w-(?:72|80|96)|(?:min-)?w-\[(?:2[89]\d|[3-9]\d{2}|1\d{3})px\])\b/.test(baseUtilitiesOnly);
-      const hasResponsiveOrOverlay = /\b(?:sm|md|lg|xl|2xl):(?:w-|max-w-|block|flex|grid|static|hidden)\b|\bmax-w-full\b|\bw-full\b|\bfixed\b|\babsolute\b|role=["'](?:dialog|alertdialog)["']/.test(expandedTag);
-      if (hasWideFixed && !hasResponsiveOrOverlay) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: false, rule: 'RIGID_WIDE_PANEL', snippet: flatSnippet, fixHint: HINTS.RIGID_WIDE_PANEL });
-      }
-    }
-
-    if ((tagName === 'Spin' || tagName === 'a-spin') && !/\bdelay\b/.test(rawTag)) {
-      pushHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: true, rule: 'SPIN_MISSING_DELAY', snippet: flatSnippet, fixHint: HINTS.SPIN_MISSING_DELAY });
-    }
-
-    if (SETS.formControlTags.has(tagName) && /\btext-(?:xs|sm)\b/.test(expandedTag) && !/\b(?:md|sm|lg):text-(?:xs|sm)\b|\btext-base\b/.test(expandedTag)) {
-      pushHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: true, rule: 'MOBILE_SUB_16PX_INPUT', snippet: flatSnippet, fixHint: HINTS.MOBILE_SUB_16PX_INPUT });
-    }
-
-    if (SETS.textareaTags.has(tagName) || (tagName === 'el-input' && /type=["']textarea["']/.test(rawTag))) {
-      const locksHeightOrResize = /\bresize-none\b|\bh-(?:\d+|\[[^\]]+\])\b/.test(baseUtilitiesOnly);
-      const hasTagAutogrow = /\b(?:autoSize|autosize|field-sizing)\b/.test(expandedTag) || fileHasAutogrowHelper;
-      if (locksHeightOrResize && !hasTagAutogrow) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: false, rule: 'RIGID_TEXTAREA_NO_AUTOGROW', snippet: flatSnippet, fixHint: HINTS.RIGID_TEXTAREA_NO_AUTOGROW });
-      }
-    }
-
-    if (SETS.singlelineInputTags.has(tagName)) {
-      if (!PATTERNS.nonProseInputTypesRe.test(rawTag) && !PATTERNS.searchOrFilterInputRe.test(rawTag) && PATTERNS.longProseInputRe.test(rawTag)) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: false, rule: 'LONG_TEXT_IN_SINGLELINE_INPUT', snippet: flatSnippet, fixHint: HINTS.LONG_TEXT_IN_SINGLELINE_INPUT });
-      }
-    }
-
-    // LIST_IMAGE_MISSING_LAZY_DECODE: repeating list/card <img> without loading="lazy" or decoding="async"
-    if (tagName === 'img' && (inMapLoop || isRepeatingPerfSurface)) {
-      const isEagerPriority = /\bfetchPriority=["']high["']|\bloading=["']eager["']|\bpriority\b/i.test(rawTag);
-      const hasLazyAndAsync = /\bloading=["']lazy["']/.test(rawTag) && /\bdecoding=["']async["']/.test(rawTag);
-      if (!isEagerPriority && !hasLazyAndAsync) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: true, rule: 'LIST_IMAGE_MISSING_LAZY_DECODE', snippet: flatSnippet, fixHint: HINTS.LIST_IMAGE_MISSING_LAZY_DECODE });
-      }
-    }
-
-    // SUB_12PX: flag readable/interactive <12px; omit decorative counter spans from hotspots unless --include-low
-    const sub12Match = expandedTag.match(/\btext-\[(\d+)px\]/);
-    if (sub12Match) {
-      const px = Number(sub12Match[1]);
-      if (px < 12) {
-        const anc4 = lines.slice(Math.max(0, startLine - 4), Math.max(0, startLine - 1)).join('\n');
-        const nearButtonAnc = (anc4.lastIndexOf('<button') > anc4.lastIndexOf('</button')) || (anc4.lastIndexOf('<a ') > anc4.lastIndexOf('</a>'));
-        const isReadableOrInteractive = px <= 9 || SETS.readableTextTags.has(tagName) || interactiveHere || nearButtonAnc;
-        if (isReadableOrInteractive) {
-          pushHit({
-            startLine, endLine, stage: 2, severity: px <= 9 ? 'high' : 'medium', batchable: true,
-            rule: 'SUB_12PX_READABLE', snippet: flatSnippet,
-            fixHint: `Sub-12px (${px}px) on readable/interactive <${tagName}> harms legibility; raise to >=12px (text-xs/text-sm).`
-          });
-        } else {
-          decorativeMicroBadgeCount += 1;
-          if (options.includeLow) {
-            pushHit({
-              startLine, endLine, stage: 2, severity: 'low', batchable: false, rule: 'SUB_12PX_BADGE', snippet: flatSnippet,
-              fixHint: `Micro ${px}px badge on <${tagName}>; acceptable only for compact non-essential counters.`
-            });
-          }
-        }
-      }
-    }
-
-    if (/(?:font-size:\s*[\d.]+em\b|\btext-\[[\d.]+em\])/.test(expandedTag)) {
-      pushHit({ startLine, endLine, stage: 2, severity: 'medium', batchable: true, rule: 'EM_FONT_UNIT', snippet: flatSnippet, fixHint: HINTS.EM_FONT_UNIT });
-    }
+    const { insideFrameworkDom, decorativeMicroDelta } = evaluateStage1AndTypographyTagRules({
+      tag, content, lines, baseName, profile, options,
+      expandedTag, ownClasses, baseUtilitiesOnly, flatSnippet,
+      interactiveHere, fileHasAutogrowHelper, isRepeatingPerfSurface,
+      isDedicatedModalPrimitive, isFrameworkWidgetSurface, pushTagHit
+    });
+    decorativeMicroBadgeCount += decorativeMicroDelta;
 
     // LOOP_REPEATED_PRIMARY_CTA & MULTI_PRIMARY_CTA (35-line ancestor hover/edit window + top-level return branching)
-    if (SETS.buttonTags.has(tagName) && !disabledHere && isUnconditionalSolidPrimaryButton(expandedTag)) {
+    if (SETS.buttonTags.has(tagName) && !disabledHere && isUnconditionalSolidPrimaryButton(ownStyleTag)) {
       const ancWin35 = lines.slice(Math.max(0, startLine - 35), startLine).join('\n');
       const hasAncestorHoverReveal = (/\bopacity-0\b/.test(ancWin35) && /(?:group-hover|hover|focus-within):opacity-100/.test(ancWin35)) ||
         (/\bhidden\b/.test(ancWin35) && /(?:group-hover|hover|focus-within):(?:flex|inline-flex|block|inline-block|grid)/.test(ancWin35));
@@ -249,68 +119,77 @@ export function scanFile(filePath, rootDir, profile, options = {}) {
 
       if (inMapLoop || isRepeatingItemComponent) {
         if (!hasAncestorHoverReveal && !hasSingleItemEditGuard) {
-          pushHit({ startLine, endLine, stage: 2, severity: 'high', batchable: false, rule: 'LOOP_REPEATED_PRIMARY_CTA', snippet: flatSnippet, fixHint: HINTS.LOOP_REPEATED_PRIMARY_CTA });
+          pushTagHit({ startLine, endLine, stage: 2, severity: 'high', batchable: false, rule: 'LOOP_REPEATED_PRIMARY_CTA', snippet: flatSnippet, fixHint: HINTS.LOOP_REPEATED_PRIMARY_CTA });
         }
       } else if (!hasAncestorHoverReveal) {
-        const preCtx = lines.slice(Math.max(0, startLine - 8), startLine).join('\n');
+        const preCtx = lines.slice(Math.max(0, startLine - 6), startLine).join('\n');
         const condMatch = preCtx.match(/(\{[^{}\n]*(?:&&|\?)\s*\(?)\s*$/);
-        const branchKey = `${earlyReturnGroupByLine[startLine - 1]}:${condMatch ? startLine - 1 : 'main'}`;
+        const branchKey = `${regionIdByLine[startLine - 1]}:${condMatch ? startLine - 1 : 'region'}`;
         nonLoopPrimaryCtas.push({ startLine, endLine, snippet: flatSnippet, branchKey });
       }
     }
 
     if ((inMapLoop || isRepeatingPerfSurface) && !isSingletonOverlayFile && !/\bfixed\b/.test(baseUtilitiesOnly) && PATTERNS.expensiveLoopEffectRe.test(baseUtilitiesOnly)) {
-      pushHit({ startLine, endLine, stage: 2, severity: 'medium', batchable: true, rule: 'LOOP_EXPENSIVE_VISUAL_EFFECT', snippet: flatSnippet, fixHint: HINTS.LOOP_EXPENSIVE_VISUAL_EFFECT });
+      pushTagHit({ startLine, endLine, stage: 2, severity: 'medium', batchable: true, rule: 'LOOP_EXPENSIVE_VISUAL_EFFECT', snippet: flatSnippet, fixHint: HINTS.LOOP_EXPENSIVE_VISUAL_EFFECT });
     }
 
-    // Universal Optical Contrast & Compositing Engine (SURFACE_CAMOUFLAGE_CONTROL)
+    // Universal Optical Contrast & Compositing Engine + Honest Optical Coverage Accounting
     if (!disabledHere) {
-      const camo = checkSurfaceCamouflage(tag, baseUtilitiesOnly, expandedTag, lines, polarity, expandLineClasses, cssVars, interactiveHere);
+      const camo = insideFrameworkDom ? null : checkSurfaceCamouflage(tag, baseUtilitiesOnly, ownStyleTag, lines, polarity, expandLineClasses, cssVars, interactiveHere, forceDual);
       if (camo) {
-        pushHit({ startLine, endLine, stage: 2, severity: 'high', batchable: false, rule: 'SURFACE_CAMOUFLAGE_CONTROL', snippet: flatSnippet, fixHint: camo.fixHint });
+        pushTagHit({ startLine, endLine, stage: 2, severity: 'high', batchable: false, rule: 'SURFACE_CAMOUFLAGE_CONTROL', snippet: flatSnippet, fixHint: camo.fixHint });
+      }
+      if (interactiveHere && !insideFrameworkDom) {
+        opticalStats.interactiveControlsTotal += 1;
+        const antdFaintCamo = (!camo && interactiveHere && /\btoken\.colorFill(?:Quaternary|Tertiary)\b/.test(rawTag) && !/\btoken\.colorBorder\b/.test(rawTag));
+      if (antdFaintCamo) pushTagHit({ startLine, endLine, stage: 2, severity: 'high', batchable: false, rule: 'SURFACE_CAMOUFLAGE_CONTROL', snippet: flatSnippet, fixHint: 'Interactive control uses faint AntD token.colorFillQuaternary/Tertiary (~1.05-1.12:1) without token.colorBorder; step up to token.colorFillSecondary, token.colorBgElevated + token.colorBorder, or <Button>.' });
+      const covKind = classifyOpticalCoverageForControl(tag, ownStyleTag, polarity, cssVars, camo || antdFaintCamo, rawTag);
+        if (covKind === 'evaluated-pass' || covKind === 'evaluated-fail') opticalStats.staticallyEvaluated += 1;
+        else if (covKind === 'unresolvable-runtime-or-cssvar') opticalStats.unresolvableRuntimeOrCssVar += 1;
+        else opticalStats.exemptGhostOrMedia += 1;
       }
     }
 
+    const polBranches = splitThemePolarityBranches(ownClasses, polarity, forceDual);
+    let firedSemanticClash = false;
     if (!disabledHere) {
-      const hasFailing500White = /\bbg-(?:red|rose|amber|orange|yellow)-500(?![/-])\b/.test(baseUtilitiesOnly) && /\btext-white\b/.test(baseUtilitiesOnly);
-      const hasDarkSunkenSemanticText = polarity === 'dark' &&
-        /\btext-(?:red|rose|amber|emerald|blue|indigo)-(?:600|700|800)(?![/-])\b/.test(baseUtilitiesOnly) &&
-        !/\bbg-(?:red|rose|amber|emerald|blue|indigo|white)-(?:50|100|200)\b/.test(baseUtilitiesOnly);
-      if (hasFailing500White || hasDarkSunkenSemanticText) {
-        const recDanger = profile.tokenRules?.recommendedSecondaryDanger || 'tinted semantic surface';
-        pushHit({
-          startLine, endLine, stage: 2, severity: 'high', batchable: false, rule: 'SEMANTIC_COLOR_POLARITY_CLASH', snippet: flatSnippet,
-          fixHint: hasFailing500White
-            ? `Solid 500 semantic fill with text-white fails WCAG 4.5:1 and glares; use project destructive token, ${recDanger}, or >=600 solid fill inside confirm modals.`
-            : `Dark-shade semantic text on dark surface fails contrast; use ${recDanger}.`
-        });
+      for (const pb of polBranches) {
+        const pbBase = stripVariantPrefixedUtilities(pb.text);
+        const fail500 = /\bbg-(?:red|rose|amber|orange|yellow|emerald|green|teal|cyan|sky|lime)-500(?![/-])\b/.test(pbBase) && /\btext-white\b/.test(pbBase);
+        const darkSunken = pb.polarity === 'dark' && /\btext-(?:red|rose|amber|emerald|blue|indigo)-(?:600|700|800)(?![/-])\b/.test(pbBase) && !/\bbg-(?:red|rose|amber|emerald|blue|indigo|white)-(?:50|100|200)\b/.test(pbBase);
+        const lightPastelLeak = pb.polarity === 'light' && /\bbg-(?:red|rose|amber|emerald|teal|cyan|sky|blue|indigo|violet)-(?:400|500)\/(?:5|10|15|20|25|30)\b/.test(pbBase) && /\btext-(?:red|rose|amber|emerald|teal|cyan|sky|blue|indigo|violet)-(?:50|100|200|300)(?![/-])\b/.test(pbBase);
+        if (fail500 || darkSunken || lightPastelLeak) {
+          firedSemanticClash = true;
+          const recDanger = profile.tokenRules?.recommendedSecondaryDanger || 'polarity-matched semantic surface';
+          const msg = fail500
+            ? 'Solid -500 semantic fill with text-white fails WCAG 4.5:1 (<4.0:1); use -600/-700 fill (bg-red-600, bg-emerald-700) or dark text on light -50/-100 tint.'
+            : (lightPastelLeak
+                ? 'Dark-mode translucent tint + pastel -100..-300 text is nearly invisible (~1.3:1) in Daytime light mode; use bg-*-50 text-*-700|800 border-*-200 (dual: pair with dark:bg-*-500/15 dark:text-*-200).'
+                : `Dark-shade semantic text on dark branch fails contrast; use ${recDanger}.`);
+          pushTagHit({ startLine, endLine, stage: 2, severity: 'high', batchable: false, rule: 'SEMANTIC_COLOR_POLARITY_CLASH', snippet: flatSnippet, fixHint: msg });
+          break;
+        }
       }
     }
-
     if (/(?:InfoCircle|QuestionCircle|HelpCircle)/i.test(tagName) || /\bcursor-help\b/.test(expandedTag) || inlineInner === '?') jargonTriggerLines.push(startLine);
-
-    const isDecorativeIcon = isPascal && isSelfClosing && !interactiveHere && !SETS.formControlTags.has(tagName);
-    const isAriaHidden = /\baria-hidden=["']true["']/.test(rawTag);
-    const isSingleCharSeparator = inlineInner !== null && inlineInner.length === 1 && SETS.singleCharSeparators.has(inlineInner);
-    if (lowTextRe.test(expandedTag) && !disabledHere && !isDecorativeIcon && !isAriaHidden && !isSingleCharSeparator && !/\bdark:text-/.test(expandedTag)) {
-      pushHit({
-        startLine, endLine, stage: 2, severity: 'medium', batchable: true, rule: 'THEME_LOW_CONTRAST_TEXT', snippet: flatSnippet,
-        fixHint: `Low text/placeholder contrast on ${polarity} surface; calibrate to ${profile.tokenRules.recommendedTertiaryText}.`
+    if (!disabledHere && hasTailwind && !insideFrameworkDom) {
+      const { textFailure, borderFailure, degradedRequiresDom } = evaluateOpticalTextAndControlBorders({
+        tag, ownClasses, lines, polarity, expandLineClasses, cssVars, forceDual
       });
-    }
-
-    if (SETS.formControlTags.has(tagName) && lowBorderRe.test(expandedTag) && !disabledHere) {
-      pushHit({
-        startLine, endLine, stage: 2, severity: 'medium', batchable: true, rule: 'THEME_LOW_CONTRAST_CONTROL_BORDER', snippet: flatSnippet,
-        fixHint: `Form control border <3:1 on ${polarity} surface; calibrate to ${profile.tokenRules.recommendedControlBorder}.`
-      });
+      if (degradedRequiresDom && !interactiveHere) opticalStats.unresolvableRuntimeOrCssVar += 1;
+      if (textFailure && !firedSemanticClash) {
+        pushTagHit({ startLine, endLine, stage: 2, severity: 'medium', batchable: true, rule: 'THEME_LOW_CONTRAST_TEXT', snippet: flatSnippet, fixHint: textFailure.fixHint });
+      }
+      if (borderFailure) {
+        pushTagHit({ startLine, endLine, stage: 2, severity: 'medium', batchable: true, rule: 'THEME_LOW_CONTRAST_CONTROL_BORDER', snippet: flatSnippet, fixHint: borderFailure.fixHint });
+      }
     }
 
     if (/\bshadow-2xl\b/.test(expandedTag)) {
       const ctxText = lines.slice(Math.max(0, startLine - 6), Math.min(lines.length, endLine + 3)).join('\n');
       const isTopModalOrFloat = /role=["'](?:dialog|alertdialog)["']|\baria-modal\b|<Modal\b|<a-modal\b|<dialog\b/.test(ctxText) ||
         (/\bfixed\b/.test(expandedTag) && !/\b(?:menu|popover|tooltip|dropdown|toast)\b/i.test(expandedTag));
-      pushHit({
+      pushTagHit({
         startLine, endLine, stage: 2, severity: isTopModalOrFloat ? 'low' : 'medium', batchable: true,
         rule: isTopModalOrFloat ? 'MODAL_SHADOW_TOKEN_DRIFT' : 'EXCESS_ELEVATION_SHADOW', snippet: flatSnippet,
         fixHint: isTopModalOrFloat ? HINTS.MODAL_SHADOW_TOKEN_DRIFT : HINTS.EXCESS_ELEVATION_SHADOW
@@ -326,7 +205,7 @@ export function scanFile(filePath, rootDir, profile, options = {}) {
       const nearCtx = lines.slice(Math.max(0, startLine - 6), endLine).join('\n');
       const insideOverlay = /role=["'](?:dialog|alertdialog)["']|\baria-modal\b|\bfixed\b|<Modal\b|<Drawer\b|<a-modal\b|<a-drawer\b|<dialog\b/.test(nearCtx);
       if (hasNarrowMaxW && !hasWideOverride && !insideOverlay) {
-        pushHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: false, rule: 'COLLECTION_NARROW_MAX_WIDTH', snippet: flatSnippet, fixHint: HINTS.COLLECTION_NARROW_MAX_WIDTH });
+        pushTagHit({ startLine, endLine, stage: 1, severity: 'medium', batchable: false, rule: 'COLLECTION_NARROW_MAX_WIDTH', snippet: flatSnippet, fixHint: HINTS.COLLECTION_NARROW_MAX_WIDTH });
       }
     }
 
@@ -335,19 +214,20 @@ export function scanFile(filePath, rootDir, profile, options = {}) {
       const hasNarrowFixedW = /\bw-(?:10|11|12|14|16|20|24|\[(?:3\d|[4-9]\d)px\])\b/.test(baseUtilitiesOnly);
       const isIconGeometry = /\b(?:aspect-square|rounded-full|h-(?:8|9|10|11|12)\s+w-(?:8|9|10|11|12)|w-(?:8|9|10|11|12)\s+h-(?:8|9|10|11|12))\b/.test(baseUtilitiesOnly);
       if (visibleText.length >= 2 && hasNarrowFixedW && !isIconGeometry) {
-        pushHit({ startLine, endLine, stage: 2, severity: 'medium', batchable: false, rule: 'FIXED_WIDTH_TEXT_CONTROL', snippet: flatSnippet, fixHint: HINTS.FIXED_WIDTH_TEXT_CONTROL });
+        pushTagHit({ startLine, endLine, stage: 2, severity: 'medium', batchable: false, rule: 'FIXED_WIDTH_TEXT_CONTROL', snippet: flatSnippet, fixHint: HINTS.FIXED_WIDTH_TEXT_CONTROL });
       }
     }
 
     if ((SETS.readableTextTags.has(tagName) || tagName === 'span' || tagName === 'div') &&
         /\bleading-none\b/.test(baseUtilitiesOnly) && /\b(?:overflow-hidden|truncate|line-clamp-\d+)\b/.test(baseUtilitiesOnly)) {
-      pushHit({ startLine, endLine, stage: 2, severity: 'low', batchable: true, rule: 'CJK_TIGHT_LINE_HEIGHT', snippet: flatSnippet, fixHint: HINTS.CJK_TIGHT_LINE_HEIGHT });
+      pushTagHit({ startLine, endLine, stage: 2, severity: 'low', batchable: true, rule: 'CJK_TIGHT_LINE_HEIGHT', snippet: flatSnippet, fixHint: HINTS.CJK_TIGHT_LINE_HEIGHT });
     }
   }
 
-  const { fileHash, requiresSemanticAudit, semanticSurfaceTags, lineCapGuard } = runLineAndSurfaceProbes({
-    content, lines, relPath, baseName, profile,
-    fileHasResizeObserver, fileHasUrlSync, fileHasExitGuard, fileMentionsError,
+  runProjectConventionAndCustomRules({ content, lines, tags, relPath, profile, pushHit });
+  const { fileHash, requiresSemanticAudit, semanticSurfaceTags, programmaticTouchRisk, lineCapGuard } = runLineAndSurfaceProbes({
+    content, lines, relPath, baseName, profile, polarity,
+    fileHasResizeObserver, fileHasUrlSync, fileHasExitGuard, fileMentionsError, isFrameworkWidgetSurface,
     firstFormTagLine, editableFormControlCount,
     nonLoopPrimaryCtas, jargonTriggerLines, entityCandidates,
     structuralSignals, pushHit
@@ -358,13 +238,17 @@ export function scanFile(filePath, rootDir, profile, options = {}) {
     fileHash,
     lineCount: lines.length,
     decorativeMicroBadgeCount,
+    isFrameworkWidgetSurface,
+    opticalStats,
     requiresSemanticAudit,
     semanticSurfaceTags,
+    programmaticTouchRisk,
     lineCapGuard,
     surfacePolarity: polarity,
     rawHits: hits,
     entityCandidates,
     structuralSignals,
-    hotspots: coalesceHotspots(hits)
+    r6DegradedRequiresDom: opticalStats.unresolvableRuntimeOrCssVar > 0,
+    hotspots: coalesceHotspots(hits, lines)
   };
 }

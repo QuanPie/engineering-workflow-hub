@@ -1,273 +1,247 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { CATALOG, SETS } from './catalog.js';
+import { stripVariantPrefixedUtilities } from './jsx-class-expander.js';
+import { splitThemePolarityBranches, projectBranchForPolarity } from './region-and-custom-rules.js';
+import {
+  hexToRgb,
+  loadProjectCssVarColors,
+  compositeRgba,
+  relativeLuminance,
+  perceptualLStar,
+  contrastRatio,
+  extractColorToken,
+  extractGradientSurface,
+  hasUnresolvableBackgroundSignal
+} from './tailwind-palette-tokens.js';
 
-// Representative sRGB hex table for Tailwind v3/v4 palette shades (50..950)
-const SHADE_ANCHORS = {
-  neutral: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
-  gray:    { 50: '#f9fafb', 100: '#f3f4f6', 200: '#e5e7eb', 300: '#d1d5db', 400: '#9ca3af', 500: '#6b7280', 600: '#4b5563', 700: '#374151', 800: '#1f2937', 900: '#111827', 950: '#030712' },
-  zinc:    { 50: '#fafafa', 100: '#f4f4f5', 200: '#e4e4e7', 300: '#d4d4d8', 400: '#a1a1aa', 500: '#71717a', 600: '#52525b', 700: '#3f3f46', 800: '#27272a', 900: '#18181b', 950: '#09090b' },
-  red:     { 50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 300: '#fca5a5', 400: '#f87171', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', 800: '#991b1b', 900: '#7f1d1d', 950: '#450a0a' },
-  amber:   { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309', 800: '#92400e', 900: '#78350f', 950: '#451a03' },
-  emerald: { 50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7', 400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857', 800: '#065f46', 900: '#064e3b', 950: '#022c22' },
-  cyan:    { 50: '#ecfeff', 100: '#cffafe', 200: '#a5f3fc', 300: '#67e8f9', 400: '#22d3ee', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 800: '#155e75', 900: '#164e63', 950: '#083344' },
-  blue:    { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a', 950: '#172554' },
-  indigo:  { 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81', 950: '#1e1b4b' },
-  violet:  { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95', 950: '#2e1065' },
-  pink:    { 50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8', 300: '#f9a8d4', 400: '#f472b6', 500: '#ec4899', 600: '#db2777', 700: '#be185d', 800: '#9d174d', 900: '#831843', 950: '#500724' }
+export {
+  hexToRgb,
+  loadProjectCssVarColors,
+  compositeRgba,
+  relativeLuminance,
+  perceptualLStar,
+  contrastRatio,
+  extractColorToken,
+  extractGradientSurface,
+  hasUnresolvableBackgroundSignal
 };
 
-const FAMILY_TO_ANCHOR = {
-  slate: 'neutral', gray: 'gray', zinc: 'zinc', neutral: 'zinc', stone: 'zinc',
-  red: 'red', rose: 'red', orange: 'amber', amber: 'amber', yellow: 'amber',
-  lime: 'emerald', green: 'emerald', emerald: 'emerald', teal: 'emerald',
-  cyan: 'cyan', sky: 'blue', blue: 'blue', indigo: 'indigo',
-  violet: 'violet', purple: 'violet', fuchsia: 'pink', pink: 'pink'
-};
+const STACK_CONTAINER_NAMES = new Set([
+  'div', 'article', 'section', 'aside', 'main', 'nav', 'header', 'footer',
+  'form', 'li', 'td', 'th', 'ul', 'ol', 'span', 'a', 'button', 'Card', 'a-card', 'Modal', 'Drawer', 'Tag', 'Badge', 'Chip', 'Alert'
+]);
 
-export function hexToRgb(hex) {
-  const clean = hex.replace(/^#/, '').trim();
-  if (clean.length === 3) {
-    return [parseInt(clean[0] + clean[0], 16), parseInt(clean[1] + clean[1], 16), parseInt(clean[2] + clean[2], 16)];
-  }
-  if (clean.length >= 6) {
-    return [parseInt(clean.slice(0, 2), 16), parseInt(clean.slice(2, 4), 16), parseInt(clean.slice(4, 6), 16)];
-  }
-  return null;
-}
-
-function parseColorValueString(rawVal) {
-  const v = String(rawVal || '').trim();
-  if (v.startsWith('#')) {
-    const rgb = hexToRgb(v);
-    return rgb ? [...rgb, 1] : null;
-  }
-  const rgbM = v.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,/\s]+([\d.]+))?\s*\)/i);
-  if (rgbM) {
-    return [Number(rgbM[1]), Number(rgbM[2]), Number(rgbM[3]), rgbM[4] !== undefined ? Number(rgbM[4]) : 1];
-  }
-  // HSL space-separated shadcn tokens e.g. "222.2 84% 4.9%"
-  const hslM = v.match(/^([\d.]+)\s+([\d.]+)%\s+([\d.]+)%(?:\s*\/\s*([\d.]+)%?)?$/);
-  if (hslM) {
-    const h = Number(hslM[1]) / 360;
-    const s = Number(hslM[2]) / 100;
-    const l = Number(hslM[3]) / 100;
-    const a = hslM[4] !== undefined ? (hslM[4].includes('.') && Number(hslM[4]) <= 1 ? Number(hslM[4]) : Number(hslM[4]) / 100) : 1;
-    if (s === 0) { const c = Math.round(l * 255); return [c, c, c, a]; }
-    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-    const p = 2 * l - q;
-    const hue2rgb = (t) => {
-      let tt = t;
-      if (tt < 0) tt += 1;
-      if (tt > 1) tt -= 1;
-      if (tt < 1 / 6) return p + (q - p) * 6 * tt;
-      if (tt < 1 / 2) return q;
-      if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
-      return p;
-    };
-    return [Math.round(hue2rgb(h + 1 / 3) * 255), Math.round(hue2rgb(h) * 255), Math.round(hue2rgb(h - 1 / 3) * 255), a];
-  }
-  return null;
-}
-
-export function loadProjectCssVarColors(repoRoot, sourceRoots = ['.']) {
-  const vars = { light: {}, dark: {} };
-  const roots = sourceRoots && sourceRoots.length ? sourceRoots : ['.'];
-  for (const sr of roots) {
-    const dir = path.join(repoRoot, sr);
-    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
-    const stack = [dir];
-    let seen = 0;
-    while (stack.length > 0 && seen < 30) {
-      const cur = stack.pop();
-      let ents = [];
-      try { ents = fs.readdirSync(cur, { withFileTypes: true }); } catch { continue; }
-      for (const ent of ents) {
-        if (SETS.ignoreDirs.has(ent.name)) continue;
-        const full = path.join(cur, ent.name);
-        if (ent.isDirectory()) stack.push(full);
-        else if (ent.isFile() && ent.name.endsWith('.css')) {
-          seen += 1;
-          try {
-            const css = fs.readFileSync(full, 'utf8');
-            const blocks = css.match(/(?::root|\.dark|\[data-theme=["']dark["']\])\s*\{[^{}]*\}/g) || [];
-            for (const blk of blocks) {
-              const bucket = /\.dark|data-theme/.test(blk) ? vars.dark : vars.light;
-              const declRe = /--([A-Za-z0-9_-]+)\s*:\s*([^;\n}]+);/g;
-              let m;
-              while ((m = declRe.exec(blk)) !== null) {
-                const parsed = parseColorValueString(m[2]);
-                if (parsed) bucket[m[1]] = parsed;
-              }
-            }
-          } catch {}
+export function resolveParentSurfaceAndContext(lines, startLine, polarity, expandClassText, cssVars, startCol = 0) {
+  const defaultBg = polarity === 'dark' ? [15, 23, 42] : [255, 255, 255];
+  const defaultText = polarity === 'dark' ? [241, 245, 249] : [15, 23, 42];
+  const stack = [];
+  const scanFrom = Math.max(0, startLine - 160);
+  for (let li = scanFrom; li <= startLine - 1; li++) {
+    const line = li === startLine - 1 ? (lines[li] || '').slice(0, startCol) : lines[li];
+    if (!line.includes('<')) continue;
+    const withoutSelfClosing = line.replace(/<[A-Za-z][A-Za-z0-9._:-]*\b(?:[^>"'`]|"[^"]*"|'[^']*'|`[^`]*`)*?\/>/g, ' ');
+    for (const ev of withoutSelfClosing.matchAll(/<(\/?)([A-Za-z][A-Za-z0-9._:-]*)\b/g)) {
+      const isClose = ev[1] === '/';
+      const tName = ev[2];
+      if (!STACK_CONTAINER_NAMES.has(tName)) continue;
+      if (isClose) {
+        for (let s = stack.length - 1; s >= 0; s--) {
+          if (stack[s].tagName === tName) { stack.splice(s, 1); break; }
         }
+      } else {
+        let tagChunk = '', bDepth = 0, qCh = null, closed = false;
+        for (let k = li; k <= Math.min(startLine - 1, li + 8) && !closed; k++) {
+          const src = k === li ? withoutSelfClosing.slice(ev.index) : lines[k];
+          for (let ci = 0; ci < src.length; ci++) {
+            const c = src[ci];
+            if (qCh) { if (c === '\\') ci += 1; else if (c === qCh) qCh = null; continue; }
+            if (c === '"' || c === "'" || c === '`') qCh = c;
+            else if (c === '{') bDepth += 1;
+            else if (c === '}' && bDepth > 0) bDepth -= 1;
+            else if (c === '>' && bDepth === 0) { tagChunk += (tagChunk ? ' ' : '') + src.slice(0, ci + 1); closed = true; break; }
+          }
+          if (!closed) { if (qCh === '"' || qCh === "'") qCh = null; tagChunk += (tagChunk ? ' ' : '') + src; }
+        }
+        if (closed && !/\/\s*>$/.test(tagChunk)) stack.push({ tagName: tName, lineIdx: li, rawLine: tagChunk });
       }
     }
   }
-  return vars;
-}
 
-export function compositeRgba(fgRgba, bgRgb) {
-  const a = Math.max(0, Math.min(1, fgRgba[3] ?? 1));
-  return [
-    Math.round(fgRgba[0] * a + bgRgb[0] * (1 - a)),
-    Math.round(fgRgba[1] * a + bgRgb[1] * (1 - a)),
-    Math.round(fgRgba[2] * a + bgRgb[2] * (1 - a))
-  ];
-}
-
-export function relativeLuminance(rgb) {
-  const lin = rgb.map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-}
-
-export function contrastRatio(rgbA, rgbB) {
-  const l1 = relativeLuminance(rgbA);
-  const l2 = relativeLuminance(rgbB);
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
-
-export function extractColorToken(utilText, prefix, polarity, cssVars = null) {
-  // 1. Named Tailwind palette: bg-indigo-500/15, border-slate-600, ring-white/20
-  const palRe = new RegExp(`\\b${prefix}-(white|black|(?:slate|gray|zinc|neutral|stone|red|rose|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink)-(?:50|100|200|300|400|500|600|700|800|900|950))(?:\\/(\\d+))?\\b`);
-  const pm = utilText.match(palRe);
-  if (pm) {
-    const token = pm[1];
-    const alpha = pm[2] !== undefined ? Number(pm[2]) / 100 : 1;
-    if (token === 'white') return { label: `${prefix}-white${pm[2] ? '/' + pm[2] : ''}`, rgba: [255, 255, 255, alpha] };
-    if (token === 'black') return { label: `${prefix}-black${pm[2] ? '/' + pm[2] : ''}`, rgba: [0, 0, 0, alpha] };
-    const [fam, shade] = token.split('-');
-    const anchor = SHADE_ANCHORS[FAMILY_TO_ANCHOR[fam] || 'neutral'];
-    const hex = anchor ? anchor[Number(shade)] : null;
-    if (hex) {
-      const rgb = hexToRgb(hex);
-      return { label: `${prefix}-${token}${pm[2] ? '/' + pm[2] : ''}`, rgba: [...rgb, alpha] };
-    }
-  }
-  // 2. Arbitrary hex/rgb: bg-[#141824]/80 or bg-[rgba(15,23,42,0.9)]
-  const arbRe = new RegExp(`\\b${prefix}-\\[([^\\]]+)\\](?:\\/(\\d+))?`);
-  const am = utilText.match(arbRe);
-  if (am) {
-    const varMatch = am[1].match(/var\(--([A-Za-z0-9_-]+)\)/);
-    if (varMatch && cssVars) {
-      const found = (polarity === 'dark' ? cssVars.dark[varMatch[1]] : null) || cssVars.light[varMatch[1]];
-      if (found) {
-        const mult = am[2] !== undefined ? Number(am[2]) / 100 : 1;
-        return { label: `${prefix}-[var(--${varMatch[1]})]`, rgba: [found[0], found[1], found[2], (found[3] ?? 1) * mult] };
+  let currentBg = defaultBg;
+  let inheritedTextRgb = defaultText;
+  let insideFloatingOrCoverOverlay = false;
+  let hasUnresolvableAncestorBg = false;
+  for (const anc of stack) {
+    const rawExpanded = expandClassText(anc.rawLine, true);
+    const branchText = projectBranchForPolarity(rawExpanded, polarity).text;
+    if (startLine - anc.lineIdx <= 30 && (/\b(?:absolute|fixed)\b/.test(branchText) || /\bbg-\[url\(|backgroundImage/.test(anc.rawLine)) && !/role=["'](?:dialog|alertdialog)["']/.test(anc.rawLine)) {
+      const ctxWin = lines.slice(Math.max(0, anc.lineIdx - 10), Math.min(lines.length, startLine + 4)).join('\n');
+      if (!/role=["'](?:dialog|alertdialog)["']/.test(ctxWin) || /<(?:img|Image|video|picture)\b/i.test(ctxWin)) {
+        insideFloatingOrCoverOverlay = true;
       }
     }
-    const parsed = parseColorValueString(am[1]);
-    if (parsed) {
-      const mult = am[2] !== undefined ? Number(am[2]) / 100 : 1;
-      return { label: `${prefix}-[${am[1]}]`, rgba: [parsed[0], parsed[1], parsed[2], parsed[3] * mult] };
+    const bgTok = extractColorToken(branchText, 'bg', polarity, cssVars) || extractGradientSurface(branchText, polarity, cssVars);
+    if (bgTok && (bgTok.rgba[3] ?? 1) >= 0.12) {
+      currentBg = compositeRgba(bgTok.rgba, currentBg);
+    } else if (/\b(?:from|via)-black(?:\/(?:[7-9]\d|100))?\b/.test(branchText)) {
+      currentBg = [0, 0, 0];
+    } else if (hasUnresolvableBackgroundSignal(anc.rawLine, branchText, polarity, cssVars)) {
+      hasUnresolvableAncestorBg = true;
     }
+    const txtTok = extractColorToken(branchText, 'text', polarity, cssVars);
+    if (txtTok) inheritedTextRgb = compositeRgba(txtTok.rgba, currentBg);
   }
-  // 3. Semantic CSS variable alias classes: bg-secondary/40, bg-card, border-border, border-input
-  if (cssVars) {
-    const semRe = new RegExp(`\\b${prefix}-(background|card|popover|secondary|muted|accent|border|input)(?:\\/(\\d+))?\\b`);
-    const sm = utilText.match(semRe);
-    if (sm) {
-      const found = (polarity === 'dark' ? cssVars.dark[sm[1]] : null) || cssVars.light[sm[1]];
-      if (found) {
-        const mult = sm[2] !== undefined ? Number(sm[2]) / 100 : 1;
-        return { label: `${prefix}-${sm[1]}${sm[2] ? '/' + sm[2] : ''}`, rgba: [found[0], found[1], found[2], (found[3] ?? 1) * mult] };
-      }
-    }
-  }
-  return null;
+  return { parentRgb: currentBg, inheritedTextRgb, insideFloatingOrCoverOverlay, hasUnresolvableAncestorBg };
 }
 
-const CONTAINER_OPEN_RE = /<(?:div|article|section|aside|main|nav|header|footer|form|li|td|th|Card|a-card|Modal|Drawer)\b/g;
-const CONTAINER_CLOSE_RE = /<\/(?:div|article|section|aside|main|nav|header|footer|form|li|td|th|Card|a-card|Modal|Drawer)>/g;
-
-export function resolveParentSurfaceRgb(lines, startLine, polarity, expandClassText, cssVars) {
-  const defaultBg = polarity === 'dark' ? [15, 23, 42] : [255, 255, 255]; // slate-900 vs white
-  let closedSiblings = 0;
-  for (let li = startLine - 2; li >= Math.max(0, startLine - 80); li--) {
-    const line = lines[li];
-    const closes = (line.match(CONTAINER_CLOSE_RE) || []).length;
-    const opens = (line.match(CONTAINER_OPEN_RE) || []).length;
-    closedSiblings += closes;
-    if (opens > 0) {
-      if (closedSiblings >= opens) {
-        closedSiblings -= opens;
-        continue; // closed sibling container block; not an enclosing parent!
-      }
-      closedSiblings = 0;
-      const expanded = expandClassText(line);
-      const bgTok = extractColorToken(expanded, 'bg', polarity, cssVars);
-      if (bgTok && (bgTok.rgba[3] ?? 1) >= 0.7) {
-        return compositeRgba(bgTok.rgba, defaultBg);
-      }
-    }
+export function extractStyleBranches(expandedTag) {
+  if (!expandedTag.includes('?')) return [stripVariantPrefixedUtilities(expandedTag)];
+  const literalSegments = [];
+  let unconditionalBase = expandedTag;
+  const ternaryRe = /\?\s*(["'`])([^"'`]*?)\1\s*:\s*(["'`])([^"'`]*?)\3/g;
+  let m;
+  while ((m = ternaryRe.exec(expandedTag)) !== null) {
+    literalSegments.push([m[2], m[4]]);
+    unconditionalBase = unconditionalBase.replace(m[0], ' ');
   }
-  return defaultBg;
+  const cleanBase = stripVariantPrefixedUtilities(unconditionalBase);
+  if (literalSegments.length === 0) return [stripVariantPrefixedUtilities(expandedTag)];
+  const branches = [];
+  for (const [brA, brB] of literalSegments) {
+    branches.push(`${cleanBase} ${stripVariantPrefixedUtilities(brA)}`);
+    branches.push(`${cleanBase} ${stripVariantPrefixedUtilities(brB)}`);
+  }
+  return branches;
 }
 
-export function checkSurfaceCamouflage(tag, expandedBaseUtils, rawTag, lines, polarity, expandClassText, cssVars, isInteractive) {
-  const isSemanticBadge = SETS.semanticBadgeTags.has(tag.tagName);
-  if (!isInteractive && !isSemanticBadge) return null;
+function evaluateSingleBranch(branchUtils, parentRgb, parentIsDark, polarity, cssVars, isInteractive, isFormControl) {
+  if (/\b(?:disabled|cursor-not-allowed|opacity-40|opacity-50|bg-transparent)\b/.test(branchUtils)) return null;
 
-  // Exempt dialog/alertdialog container shells, tablist wrappers, and floating media-overlay scrims
-  if (/\brole=["'](?:dialog|alertdialog|tablist)["']|\baria-modal=["']true["']/.test(rawTag)) return null;
-  if (/\b(?:absolute|fixed)\b/.test(expandedBaseUtils)) return null;
-
-  // Exempt media thumbnail buttons (<button><img .../></button>) whose background is only image letterboxing
-  const innerLookahead = lines.slice(tag.startLine - 1, Math.min(lines.length, tag.endLine + 7)).join('\n');
-  if (/<(?:img|Image|video|picture)\b|\bobject-cover\b/i.test(innerLookahead)) return null;
-
-  // Ghost/transparent buttons without an explicit surface fill are intentional text/icon buttons
-  if (/\bbg-transparent\b/.test(expandedBaseUtils)) return null;
-  const bgTok = extractColorToken(expandedBaseUtils, 'bg', polarity, cssVars);
-  if (!bgTok) return null;
-
-  const parentRgb = resolveParentSurfaceRgb(lines, tag.startLine, polarity, expandClassText, cssVars);
-  const fillRgb = compositeRgba(bgTok.rgba, parentRgb);
-  const fillRatio = contrastRatio(fillRgb, parentRgb);
-
-  let borderRatio = 1.0;
-  let borderLabel = 'none';
-  if (/\bborder(?:-(?:[trblxy]|[0248]))?\b|\bborder-[a-z#\[]/.test(expandedBaseUtils)) {
-    const bTok = extractColorToken(expandedBaseUtils, 'border', polarity, cssVars);
-    if (bTok) {
-      borderRatio = contrastRatio(compositeRgba(bTok.rgba, parentRgb), parentRgb);
-      borderLabel = bTok.label;
-    }
-  }
-  if (/\bring(?:-[124])?\b|\bring-[a-z#\[]/.test(expandedBaseUtils)) {
-    const rTok = extractColorToken(expandedBaseUtils, 'ring', polarity, cssVars);
+  const bgTok = extractColorToken(branchUtils, 'bg', polarity, cssVars) || extractGradientSurface(branchUtils, polarity, cssVars);
+  let borderRatio = 1.0, borderLabel = 'none';
+  const hasBorderOrRing = /\bborder(?:-(?:[trblxy]|[0248]))?\b|\bborder-[a-z#\[]|\bring(?:-[124])?\b|\bring-[a-z#\[]/.test(branchUtils);
+  if (hasBorderOrRing) {
+    const bTok = extractColorToken(branchUtils, 'border', polarity, cssVars);
+    if (bTok) { borderRatio = contrastRatio(compositeRgba(bTok.rgba, parentRgb), parentRgb); borderLabel = bTok.label; }
+    const rTok = extractColorToken(branchUtils, 'ring', polarity, cssVars);
     if (rTok) {
       const rRatio = contrastRatio(compositeRgba(rTok.rgba, parentRgb), parentRgb);
-      if (rRatio > borderRatio) {
-        borderRatio = rRatio;
-        borderLabel = rTok.label;
+      if (rRatio > borderRatio) { borderRatio = rRatio; borderLabel = rTok.label; }
+    }
+  }
+  if (!bgTok) return null;
+
+  const cfg = CATALOG.opticalContrast;
+  const fillRgb = compositeRgba(bgTok.rgba, parentRgb);
+  const fillRatio = contrastRatio(fillRgb, parentRgb);
+  const deltaL = perceptualLStar(fillRgb) - perceptualLStar(parentRgb);
+
+  if (!isInteractive) {
+    if (fillRatio < cfg.badgeMinFillRatio && borderRatio < cfg.badgeMinBorderRatio) {
+      return { fillRatio, borderRatio, bgLabel: bgTok.label, borderLabel };
+    }
+    return null;
+  }
+
+  // Daytime / Light parent surface (!parentIsDark):
+  if (!parentIsDark) {
+    const hasLightTabBar = /\bborder-[btlr]-[24]\b/.test(branchUtils) && borderRatio >= 2.2;
+    if (hasLightTabBar) return null;
+    if (isFormControl) {
+      if (borderRatio < (cfg.lightInputMinBorderRatio || 2.20) && fillRatio < 1.25) {
+        return { fillRatio, borderRatio, bgLabel: bgTok.label, borderLabel, isLightInput: true };
+      }
+      return null;
+    }
+    const passesLightFill = fillRatio >= cfg.lightControlMinFillRatio && Math.abs(deltaL) >= (cfg.lightControlMinDeltaLStar || 7.5);
+    if (!passesLightFill && borderRatio < cfg.lightControlMinBorderRatio) {
+      return { fillRatio, borderRatio, bgLabel: bgTok.label, borderLabel };
+    }
+    return null;
+  }
+
+  if (isFormControl) {
+    if (fillRatio < cfg.darkButtonMinFillRatio && borderRatio < cfg.darkControlMinBorderRatio) {
+      return { fillRatio, borderRatio, bgLabel: bgTok.label, borderLabel };
+    }
+    return null;
+  }
+
+  const hasSingleSideIndicator = /\bborder-[btlr]-[24]\b/.test(branchUtils) && borderRatio >= 2.35;
+  const passesStrongFill = (fillRatio >= cfg.darkButtonMinFillRatio && Math.abs(deltaL) >= cfg.darkButtonMinDeltaLStar) ||
+    (fillRatio >= 1.33 && Math.abs(deltaL) >= 12.0 && borderRatio >= 2.1);
+  const passesNeutralStepWithCrispBorder = bgTok.isNeutral && bgTok.alpha >= 0.85 && deltaL >= cfg.darkNeutralStepMinDeltaLStar && borderRatio >= cfg.darkControlMinBorderRatio;
+  const isWhiteGlassControl = bgTok.label.startsWith('bg-white/') && (bgTok.alpha >= 0.15 || (bgTok.alpha >= 0.10 && borderRatio >= 1.65));
+
+  if (!hasSingleSideIndicator && !passesStrongFill && !passesNeutralStepWithCrispBorder && !isWhiteGlassControl) {
+    return { fillRatio, borderRatio, deltaL, bgLabel: bgTok.label, borderLabel };
+  }
+  return null;
+}
+
+export function checkSurfaceCamouflage(tag, _expandedBaseUtils, expandedTag, lines, polarity, expandClassText, cssVars, isInteractive, forceDual = false) {
+  const isSemanticBadge = SETS.semanticBadgeTags.has(tag.tagName);
+  if (!isInteractive && !isSemanticBadge) return null;
+  if (/\brole=["'](?:dialog|alertdialog|tablist)["']|\baria-modal=["']true["']/.test(expandedTag)) return null;
+  if (/\b(?:absolute|fixed)\b/.test(stripVariantPrefixedUtilities(expandedTag))) return null;
+
+  const closeToken = `</${tag.tagName}>`;
+  let innerText = '';
+  for (let li = tag.startLine - 1; li < Math.min(lines.length, tag.endLine + 7); li++) {
+    const ln = lines[li];
+    const closePos = ln.indexOf(closeToken);
+    if (closePos !== -1) { innerText += ln.slice(0, closePos + closeToken.length); break; }
+    innerText += ln + '\n';
+    if (tag.isSelfClosing) break;
+  }
+  if (/<(?:img|Image|video|picture)\b|\bobject-cover\b/i.test(innerText)) return null;
+
+  const cfg = CATALOG.opticalContrast;
+  const isFormControl = SETS.formControlTags.has(tag.tagName);
+  const polaritySlices = splitThemePolarityBranches(expandedTag, polarity, forceDual);
+  let worstFailure = null, worstPolarityIsDark = polarity === 'dark';
+  for (const pSlice of polaritySlices) {
+    const { parentRgb, insideFloatingOrCoverOverlay, hasUnresolvableAncestorBg } = resolveParentSurfaceAndContext(lines, tag.startLine, pSlice.polarity, expandClassText, cssVars, tag.startCol || 0);
+    if (insideFloatingOrCoverOverlay || hasUnresolvableAncestorBg || hasUnresolvableBackgroundSignal(tag.rawTag, pSlice.text, pSlice.polarity, cssVars)) return null;
+    const parentIsDark = relativeLuminance(parentRgb) <= cfg.darkSurfaceMaxLuminance;
+    for (const br of extractStyleBranches(pSlice.text)) {
+      const res = evaluateSingleBranch(br, parentRgb, parentIsDark, pSlice.polarity, cssVars, isInteractive, isFormControl);
+      if (res && (!worstFailure || res.fillRatio < worstFailure.fillRatio)) {
+        worstFailure = res;
+        worstPolarityIsDark = parentIsDark;
       }
     }
   }
 
-  const cfg = CATALOG.opticalContrast;
-  const parentIsDark = relativeLuminance(parentRgb) <= cfg.darkSurfaceMaxLuminance;
-  const minFill = !isInteractive ? cfg.badgeMinFillRatio : (parentIsDark ? cfg.darkControlMinFillRatio : cfg.lightControlMinFillRatio);
-  const minBorder = !isInteractive ? cfg.badgeMinBorderRatio : (parentIsDark ? cfg.darkControlMinBorderRatio : cfg.lightControlMinBorderRatio);
-
-  if (fillRatio < minFill && borderRatio < minBorder) {
-    const fStr = fillRatio.toFixed(2);
-    const bStr = borderRatio.toFixed(2);
-    const kind = isInteractive ? 'Interactive control' : 'Badge';
-    const advice = parentIsDark
+  if (worstFailure) {
+    const fStr = worstFailure.fillRatio.toFixed(2), bStr = worstFailure.borderRatio.toFixed(2);
+    const kind = isFormControl ? 'Form input' : (isInteractive ? 'Interactive control' : 'Badge');
+    const advice = worstPolarityIsDark
       ? (isInteractive
-          ? 'elevate interactive button/control surface (e.g. bg-slate-800/700 + border/ring-slate-500|600, or >= /30 tinted fill + /60 bright border; reserve <= /20 tints for non-clickable tags)'
-          : 'step up badge surface or add >= /30 visible border')
-      : 'add a visible >= 1.4:1 border (e.g. border-slate-300/400) or step fill shade away from parent card';
+          ? 'elevate filled button to >= 1.55:1 fill contrast (e.g. bg-slate-700 hover:bg-slate-600 text-slate-100, bg-indigo-500/50 border-indigo-400/60, or bg-slate-800 + border-slate-500|600)'
+          : 'step up dark badge surface or add >= /30 visible border')
+      : (worstFailure.isLightInput
+          ? 'Daytime input border is washed out; use crisp border-slate-400 (2.59:1) or border-slate-500 (4.76:1) with bg-white text-slate-900 (dual-theme: border-slate-400 dark:border-slate-600)'
+          : 'Daytime control blends into light surface; use bg-white text-slate-800 border border-slate-300|400 shadow-xs, bg-slate-200/80 text-slate-900 border border-slate-300, or solid -600 accent fill with text-white');
     return {
       fillRatio: Number(fStr),
       borderRatio: Number(bStr),
-      fixHint: `${kind} (${bgTok.label}, border=${borderLabel}) has low optical separation against parent surface (fill=${fStr}:1, border=${bStr}:1); ${advice}.`
+      fixHint: `${kind} (${worstFailure.bgLabel}, border=${worstFailure.borderLabel}) blends into ${worstPolarityIsDark ? 'dark' : 'daytime light'} surface (fill=${fStr}:1, border=${bStr}:1); ${advice}.`
     };
   }
   return null;
+}
+
+export function classifyOpticalCoverageForControl(tag, expandedTag, polarity, cssVars, camoFailure, rawTag = '') {
+  if (camoFailure) return 'evaluated-fail';
+  const src = `${expandedTag} ${rawTag}`;
+  const baseNoVariants = stripVariantPrefixedUtilities(expandedTag);
+  if (/\b(?:absolute|fixed|bg-transparent)\b/.test(baseNoVariants)) return 'exempt-ghost-or-media';
+  if (/^(?:Button|a-button|el-button)$/.test(tag.tagName) && !/\bbg-/.test(baseNoVariants) && !/\bstyle=\{\{[^}]*?background/.test(src)) {
+    return (/\btype=["'](?:text|link)["']|\bghost\b/.test(src)) ? 'exempt-ghost-or-media' : 'evaluated-pass';
+  }
+  if (/\btoken\.color(?:Primary|Error|Success|Warning|Info|Link|Text(?!Quaternary|Disabled|Tertiary)|Bg(?:Elevated|Container|Layout|Spotlight)|Fill(?:$|Secondary)|Border(?:$|Secondary))[A-Za-z]*\b|\btype=["']danger["']|\bstatus=["'](?:error|warning|success)["']/.test(src)) return 'evaluated-pass';
+  if (/\bvar\(--[A-Za-z0-9_-]+\)|\bstyle=\{\{[^}]*?(?:background|border|color)|\btoken\.color|\buseToken\b|\bbg-\$\{/.test(src)) {
+    return extractColorToken(baseNoVariants, 'bg', polarity, cssVars) ? 'evaluated-pass' : 'unresolvable-runtime-or-cssvar';
+  }
+  return extractColorToken(baseNoVariants, 'bg', polarity, cssVars) ? 'evaluated-pass' : 'exempt-ghost-or-media';
 }

@@ -1,198 +1,76 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
-import { execSync } from 'node:child_process';
 import { CATALOG, SKILL_VERSION, CURRENT_SCHEMA_VERSION, SETS } from './catalog.js';
-import {
-  inspectBaselineGuidelines,
-  syncBaselineHeaderVersionIfSafe,
-  readJsonSafe,
-  walkUiFiles
-} from './fs-and-baseline.js';
+import { readJsonSafe, walkUiFiles, findExecutableOnPath, inspectBaselineGuidelines } from './fs-and-baseline.js';
+import { inspectSharedWriteDescriptors, resolveSafeWorkspaceQualityGate } from './shared-write-mergers.js';
+import { inferProjectRolePreset } from './semantic-anchors-and-idioms.js';
 
 function hasCmd(cmd) {
-  try { execSync(`${cmd} --version`, { stdio: 'ignore', timeout: 1500 }); return true; } catch { return false; }
+  return Boolean(findExecutableOnPath(cmd));
 }
 
-function detectPackageManager(rootDir) {
-  if (fs.existsSync(path.join(rootDir, 'pnpm-lock.yaml'))) return 'pnpm';
-  if (fs.existsSync(path.join(rootDir, 'bun.lockb')) || fs.existsSync(path.join(rootDir, 'bun.lock'))) return 'bun';
-  if (fs.existsSync(path.join(rootDir, 'yarn.lock'))) return 'yarn';
-  return 'npm';
-}
+import {
+  formatWorkspaceScriptCommand, formatWorkspaceTscCommand, detectPackageManager, parsePnpmWorkspaceCatalog,
+  collectPackageJsons, detectComplexityCaps, hasLocalChromeBinary, detectBrowserHarness, computeConfigFingerprint
+} from './repo-discovery.js';
 
-function collectPackageJsons(rootDir) {
-  const pkgs = [];
-  const rootPkg = readJsonSafe(path.join(rootDir, 'package.json'));
-  if (rootPkg) pkgs.push({ dir: rootDir, pkg: rootPkg });
-  for (const sub of ['apps', 'packages', 'frontend', 'client', 'web']) {
-    const subDir = path.join(rootDir, sub);
-    if (!fs.existsSync(subDir) || !fs.statSync(subDir).isDirectory()) continue;
-    const directPkg = readJsonSafe(path.join(subDir, 'package.json'));
-    if (directPkg) pkgs.push({ dir: subDir, pkg: directPkg });
-    for (const child of fs.readdirSync(subDir, { withFileTypes: true })) {
-      if (child.isDirectory()) {
-        const cp = readJsonSafe(path.join(subDir, child.name, 'package.json'));
-        if (cp) pkgs.push({ dir: path.join(subDir, child.name), pkg: cp });
-      }
-    }
-  }
-  return pkgs;
-}
+export { computeConfigFingerprint };
 
-function collectAuditConfigFiles(rootDir) {
-  const found = [];
-  for (const relDir of ['.agents/skills', '.claude/skills', 'scripts', 'tools']) {
-    const dir = path.join(rootDir, relDir);
-    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
-    const stack = [dir];
-    while (stack.length > 0 && found.length < 40) {
-      const cur = stack.pop();
-      try {
-        for (const ent of fs.readdirSync(cur, { withFileTypes: true })) {
-          const full = path.join(cur, ent.name);
-          if (ent.isDirectory() && !SETS.ignoreDirs.has(ent.name) && ent.name !== 'ux-interaction-guardrails') {
-            if (/audit|lint|quality|check/i.test(ent.name) || cur !== dir) stack.push(full);
-          } else if (ent.isFile() && /\.(?:md|js|mjs|cjs|ts|py|json)$/i.test(ent.name) && /audit|lint|SKILL/i.test(full)) {
-            found.push(full);
-          }
-        }
-      } catch {}
-    }
-  }
-  for (const cfg of ['eslint.config.js', 'eslint.config.mjs', '.eslintrc.json', '.eslintrc.js', 'biome.json']) {
-    const p = path.join(rootDir, cfg);
-    if (fs.existsSync(p)) found.push(p);
-  }
-  return found;
-}
-
-function detectComplexityCaps(rootDir) {
-  let softCap = null;
-  let hardCap = null;
-  for (const file of collectAuditConfigFiles(rootDir)) {
-    let txt = '';
-    try { txt = fs.readFileSync(file, 'utf8'); } catch { continue; }
-    const warnHard = txt.match(/(\d{3,4})\s*(?:lines?)?\s*(?:warn|warning|soft)[^\n\r]{0,40}?(\d{3,4})\s*(?:lines?)?\s*(?:error|hard|max|fail)/i);
-    if (warnHard) {
-      softCap = Number(warnHard[1]);
-      hardCap = Number(warnHard[2]);
-      break;
-    }
-    const maxLines = txt.match(/max-lines["']?\s*[:,\[\s]+\s*(?:["'](?:warn|error)["']\s*,\s*)?(?:\{\s*max:\s*)?(\d{3,4})/);
-    if (maxLines) {
-      const val = Number(maxLines[1]);
-      softCap = softCap || Math.round(val * 0.8);
-      hardCap = hardCap || val;
-    }
-  }
-  return {
-    detectedFromConfig: Boolean(softCap || hardCap),
-    componentLinesSoftCap: softCap || 400,
-    componentLinesHardCap: hardCap || 700
-  };
-}
-
-function hasLocalChromeBinary() {
-  if (process.env.CHROME_BIN && fs.existsSync(process.env.CHROME_BIN)) return true;
-  const fixedPaths = [
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium',
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
-  ];
-  if (fixedPaths.some((p) => fs.existsSync(p))) return true;
-  for (const cmd of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'msedge']) {
-    try {
-      if (execSync(`command -v ${cmd}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 1000 }).trim()) return true;
-    } catch {}
-  }
-  return false;
-}
-
-export function computeConfigFingerprint(rootDir) {
-  const absRoot = path.resolve(rootDir);
-  const candidates = new Set([
-    'package.json', 'tsconfig.json', 'eslint.config.js', 'eslint.config.mjs',
-    '.eslintrc.json', '.eslintrc.js', 'biome.json', 'tailwind.config.js',
-    'tailwind.config.ts', 'docs/ux-guidelines.md', '.ux-guidelines.md'
-  ]);
-  for (const sub of ['apps', 'packages', 'frontend', 'client', 'web']) {
-    const sd = path.join(absRoot, sub);
-    if (!fs.existsSync(sd) || !fs.statSync(sd).isDirectory()) continue;
-    candidates.add(`${sub}/package.json`);
-    try {
-      for (const ch of fs.readdirSync(sd, { withFileTypes: true })) {
-        if (ch.isDirectory()) candidates.add(`${sub}/${ch.name}/package.json`);
-      }
-    } catch {}
-  }
-  for (const f of collectAuditConfigFiles(absRoot)) {
-    candidates.add(path.relative(absRoot, f).replace(/\\/g, '/'));
-  }
-  const entries = [];
-  for (const rel of [...candidates].sort()) {
-    const full = path.join(absRoot, rel);
-    try {
-      if (fs.existsSync(full) && fs.statSync(full).isFile()) {
-        const st = fs.statSync(full);
-        entries.push(`${rel}:${st.size}:${Math.floor(st.mtimeMs)}`);
-      }
-    } catch {}
-  }
-  return crypto.createHash('sha1').update(entries.join('|')).digest('hex').slice(0, 16);
-}
-
-export function probeEnvironment(rootDir, existingOverrides = null) {
+export function probeEnvironment(rootDir, existingOverrides = null, hintTargetDir = null) {
   const absRoot = path.resolve(rootDir);
   const runtimes = { node: hasCmd('node'), bun: hasCmd('bun'), rg: hasCmd('rg') };
   const pm = detectPackageManager(absRoot);
   const runPrefix = pm === 'npm' ? 'npm run' : pm;
-  const pkgs = collectPackageJsons(absRoot);
-  const allDeps = new Set();
-  const depVersions = {};
+  const wsCatalog = parsePnpmWorkspaceCatalog(absRoot);
+  const pkgs = collectPackageJsons(absRoot, hintTargetDir);
+  const allDeps = new Set(Object.keys(wsCatalog));
+  const depVersions = { ...wsCatalog };
   const qualityGates = [];
-  const gateKeys = ['verify', 'code-audit', 'audit:code', 'lint', 'typecheck', 'type-check', 'check'];
+  const gateKeys = ['verify', 'code-audit', 'audit:code', 'lint', 'lint:check', 'lint:ci', 'typecheck', 'type-check', 'check:types', 'check'];
   let hasBrowserE2E = false;
-
   for (const { dir, pkg } of pkgs) {
     for (const sec of ['dependencies', 'devDependencies', 'peerDependencies']) {
       if (!pkg[sec]) continue;
       for (const [d, ver] of Object.entries(pkg[sec])) {
         allDeps.add(d);
-        if (!depVersions[d] && typeof ver === 'string') depVersions[d] = ver;
+        if (typeof ver === 'string' && /\d/.test(ver) && !depVersions[d]) depVersions[d] = ver;
         if (/playwright|cypress|puppeteer|webdriverio/i.test(d)) hasBrowserE2E = true;
       }
     }
     if (pkg.scripts) {
-      const relDir = path.relative(absRoot, dir);
+      const relDir = path.relative(absRoot, dir).replace(/\\/g, '/');
       for (const gk of gateKeys) {
         if (pkg.scripts[gk]) {
-          const cmd = relDir ? `${pm} --prefix ${relDir} run ${gk}` : `${runPrefix} ${gk}`;
-          if (!qualityGates.includes(cmd)) qualityGates.push(cmd);
+          const safeGate = resolveSafeWorkspaceQualityGate(pm, relDir, gk, pkg.scripts);
+          if (safeGate?.cmd && !qualityGates.includes(safeGate.cmd)) qualityGates.push(safeGate.cmd);
         }
       }
       if (Object.keys(pkg.scripts).some((k) => /e2e|playwright|cypress/i.test(k))) hasBrowserE2E = true;
     }
+    const relDir = path.relative(absRoot, dir).replace(/\\/g, '/');
+    const hasEslintCfg = ['eslint.config.js', 'eslint.config.mjs', 'eslint.config.ts', '.eslintrc.js', '.eslintrc.cjs', '.eslintrc.json'].some((c) => fs.existsSync(path.join(dir, c)));
+    const hasLocalEslint = fs.existsSync(path.join(dir, 'node_modules', '.bin', 'eslint')) || fs.existsSync(path.join(absRoot, 'node_modules', '.bin', 'eslint'));
+    const hasLintGateForDir = qualityGates.some((g) => /\b(?:lint|eslint|biome)\b/.test(g) && (!relDir || g.includes(relDir)));
+    if (!hasLintGateForDir && hasEslintCfg && hasLocalEslint && !relDir) qualityGates.push('npx --no-install eslint .');
+    const hasBiomeCfg = ['biome.json', 'biome.jsonc'].some((c) => fs.existsSync(path.join(dir, c)));
+    const hasLocalBiome = fs.existsSync(path.join(dir, 'node_modules', '.bin', 'biome')) || fs.existsSync(path.join(absRoot, 'node_modules', '.bin', 'biome'));
+    if (!hasLintGateForDir && hasBiomeCfg && hasLocalBiome && !relDir) qualityGates.push('npx --no-install biome check .');
+    const hasTsConfigHere = fs.existsSync(path.join(dir, 'tsconfig.json'));
+    const hasTscGateForDir = qualityGates.some((g) => /\b(?:typecheck|type-check|tsc)\b/.test(g) && (!relDir || g.includes(relDir)));
+    if (hasTsConfigHere && !hasTscGateForDir) {
+      const tscCmd = formatWorkspaceTscCommand(pm, relDir);
+      if (!qualityGates.includes(tscCmd)) qualityGates.push(tscCmd);
+    }
   }
-
-  let framework = 'vanilla';
-  if (allDeps.has('react') || allDeps.has('next')) framework = 'react';
-  else if (allDeps.has('vue') || allDeps.has('nuxt')) framework = 'vue';
-  else if (allDeps.has('svelte')) framework = 'svelte';
-
-  const uiLibraries = [];
-  if (allDeps.has('tailwindcss') || fs.existsSync(path.join(absRoot, 'tailwind.config.js')) || fs.existsSync(path.join(absRoot, 'tailwind.config.ts'))) uiLibraries.push('tailwindcss');
-  for (const lib of ['antd', 'ant-design-vue', 'element-plus', 'naive-ui']) {
-    if (allDeps.has(lib)) uiLibraries.push(lib);
+  if (fs.existsSync(path.join(absRoot, 'tsconfig.json')) && !qualityGates.some((g) => /\b(?:typecheck|type-check|tsc)\b/.test(g))) {
+    qualityGates.push(formatWorkspaceTscCommand(pm, ''));
   }
-  if ([...allDeps].some((d) => d.startsWith('@radix-ui/'))) uiLibraries.push('radix-ui');
-  if (allDeps.has('@mui/material')) uiLibraries.push('mui');
-
   const candidateRoots = [];
   for (const { dir } of pkgs) {
     const srcDir = path.join(dir, 'src');
-    if (fs.existsSync(srcDir) && fs.statSync(srcDir).isDirectory()) candidateRoots.push(path.relative(absRoot, srcDir) || 'src');
+    if (fs.existsSync(srcDir) && fs.statSync(srcDir).isDirectory()) {
+      candidateRoots.push((path.relative(absRoot, srcDir) || 'src').replace(/\\/g, '/'));
+    }
   }
   if (candidateRoots.length === 0) {
     for (const fb of ['src', 'app', 'pages', 'components']) {
@@ -202,48 +80,109 @@ export function probeEnvironment(rootDir, existingOverrides = null) {
   const sourceRoots = [...new Set(candidateRoots)];
   const sampleFiles = [];
   for (const sr of (sourceRoots.length ? sourceRoots : ['.'])) sampleFiles.push(...walkUiFiles(path.join(absRoot, sr), 350));
+  if (sampleFiles.length === 0) sampleFiles.push(...walkUiFiles(absRoot, 350));
 
-  let darkHits = 0;
-  let lightHits = 0;
-  let dualHits = 0;
-  let routeLikeCount = 0;
-  let hasSharedModalComponent = uiLibraries.some((u) => ['antd', 'ant-design-vue', 'radix-ui', 'mui', 'element-plus', 'naive-ui'].includes(u));
+  // [#2] Source-Import & File-Extension Fallback Probing (guarantees 100% detection even with workspace catalogs or wrapper packages!)
+  let tailwindUtilityFileHits = 0;
+  let antdCssInJsHits = 0;
+  let cssModuleOrStyledHits = 0;
+  let darkHits = 0, lightHits = 0, dualHits = 0, dualFileHits = 0, routeLikeCount = 0, i18nFileHits = 0;
+  let hasSharedModalFile = false;
 
   for (const f of sampleFiles) {
     const rel = path.relative(absRoot, f).replace(/\\/g, '/');
+    if (/\.[jt]sx$/i.test(f)) allDeps.add('react');
+    else if (/\.vue$/i.test(f)) allDeps.add('vue');
+    else if (/\.svelte$/i.test(f)) allDeps.add('svelte');
     if (/(?:^|\/)(?:pages|routes|views|app)\//.test(rel) && !/components\//.test(rel)) routeLikeCount += 1;
-    if (/(?:^|\/)(?:components|ui|common|shared)\//.test(rel) && /(?:BaseModal|AppModal|SharedModal|Dialog|Confirm.*Modal)\./i.test(path.basename(f))) hasSharedModalComponent = true;
+    if (/(?:^|\/)(?:components|ui|common|shared)\//.test(rel) && /(?:BaseModal|AppModal|SharedModal|ModalShell|Dialog|Confirm.*Modal)\./i.test(path.basename(f))) hasSharedModalFile = true;
+
     const content = fs.readFileSync(f, 'utf8');
+    if (/from\s+["']react(?:\/|-dom)?["']/.test(content)) allDeps.add('react');
+    if (/from\s+["'](?:antd|@ant-design\/icons|antd-style)["']/.test(content)) allDeps.add('antd');
+    if (/from\s+["']react-router(?:-dom)?["']/.test(content)) allDeps.add('react-router-dom');
+    if (/from\s+["']@tanstack\/react-router["']/.test(content)) allDeps.add('@tanstack/react-router');
+    if (/from\s+["']@tanstack\/react-query["']/.test(content)) allDeps.add('@tanstack/react-query');
+    if (/from\s+["']ag-grid-(?:react|community|enterprise)["']/.test(content)) allDeps.add('ag-grid-react');
+    if (/from\s+["'](?:@xyflow\/react|reactflow)["']/.test(content)) allDeps.add('@xyflow/react');
+    if (/from\s+["']zustand["']/.test(content)) allDeps.add('zustand');
+    if (/from\s+["']ant-design-vue["']/.test(content)) allDeps.add('ant-design-vue');
+    if (/from\s+["']vue-router["']/.test(content)) allDeps.add('vue-router');
+
+    if (/\b(?:bg|text|border)-(?:slate|gray|zinc|neutral|indigo|blue|emerald|rose)-\d{2,3}\b/.test(content)) tailwindUtilityFileHits += 1;
+    if (/\b(?:useToken|createStyles|ConfigProvider|theme\.useToken)\b/.test(content)) antdCssInJsHits += 1;
+    if (/\.module\.(?:css|less|scss)|styled-components|@emotion\//.test(content)) cssModuleOrStyledHits += 1;
+
     darkHits += (content.match(/\bbg-(?:slate|zinc|neutral|gray|stone)-(?:800|900|950)\b|darkAlgorithm|color-scheme:\s*dark/g) || []).length;
-    lightHits += (content.match(/\bbg-(?:white|(?:slate|zinc|neutral|gray|stone)-50)\b/g) || []).length;
-    dualHits += (content.match(/\bdark:bg-/g) || []).length;
+    lightHits += (content.match(/\bbg-(?:white|(?:slate|zinc|neutral|gray|stone)-50)\b|defaultAlgorithm/g) || []).length;
+    const fDual = (content.match(/\bdark:(?:bg|text|border)-|\b(?:isDark(?:Mode|Theme)?|darkMode)\s*\?|(?:theme|colorMode)\s*===\s*["']dark["']/g) || []).length;
+    if (fDual > 0) { dualHits += fDual; dualFileHits += 1; }
+    if (/\b(?:useTranslation|useTranslations|useI18n|react-i18next|next-intl|vue-i18n|\$t\s*\()\b/.test(content)) i18nFileHits += 1;
   }
 
+  let framework = 'vanilla';
+  if (allDeps.has('react') || allDeps.has('next')) framework = 'react';
+  else if (allDeps.has('vue') || allDeps.has('nuxt')) framework = 'vue';
+  else if (allDeps.has('svelte')) framework = 'svelte';
+
+  const hasTwConfig = pkgs.some(({ dir }) => ['tailwind.config.js', 'tailwind.config.ts', 'tailwind.config.mjs'].some((c) => fs.existsSync(path.join(dir, c))));
+  const uiLibraries = [];
+  if (allDeps.has('tailwindcss') || hasTwConfig || tailwindUtilityFileHits >= 2) uiLibraries.push('tailwindcss');
+  for (const lib of ['antd', 'ant-design-vue', 'element-plus', 'naive-ui', 'ag-grid-react', '@xyflow/react']) {
+    if (allDeps.has(lib)) uiLibraries.push(lib);
+  }
+  if ([...allDeps].some((d) => d.startsWith('@radix-ui/'))) uiLibraries.push('radix-ui');
+  if (allDeps.has('@mui/material')) uiLibraries.push('mui');
+
+  const hasTailwind = uiLibraries.includes('tailwindcss');
+  let uiStylingSystem = 'vanilla-css';
+  if (hasTailwind && (antdCssInJsHits > 0 || uiLibraries.includes('antd'))) uiStylingSystem = 'hybrid-tailwind-antd';
+  else if (hasTailwind) uiStylingSystem = 'tailwind';
+  else if (uiLibraries.includes('antd') || antdCssInJsHits > 0) uiStylingSystem = 'antd-css-in-js';
+  else if (cssModuleOrStyledHits > 0) uiStylingSystem = 'css-modules-or-styled';
+
   let themePolarity = 'light';
-  if (dualHits >= 5) themePolarity = 'dual';
+  if (dualHits >= 5 && dualFileHits >= 2 && (dualFileHits / Math.max(1, sampleFiles.length)) >= 0.35) themePolarity = 'dual';
   else if (darkHits > lightHits * 1.2 && darkHits >= 1) themePolarity = 'dark';
-
-  const tokenRules = themePolarity === 'dark'
-    ? {
-        lowContrastTextRegex: '\\btext-(?:slate|gray|zinc|neutral)-(?:500|600)\\b',
-        recommendedTertiaryText: 'text-slate-400 (or >=4.5:1 light gray on dark surface)',
-        lowContrastControlBorderRegex: '\\bborder-(?:slate|gray|zinc|neutral)-(?:700|800|900)\\b',
-        recommendedControlBorder: 'border-slate-500 / border-slate-600 (>=3:1 against dark surface)',
-        recommendedSecondaryDanger: 'bg-rose-500/10 text-rose-300 border border-rose-500/30 hover:bg-rose-500/20 (or project destructive token)'
-      }
-    : {
-        lowContrastTextRegex: '\\btext-(?:slate|gray|zinc|neutral)-(?:300|400)\\b',
-        recommendedTertiaryText: 'text-slate-500 / text-slate-600 (>=4.5:1 against light surface)',
-        lowContrastControlBorderRegex: '\\bborder-(?:slate|gray|zinc|neutral)-(?:100|200)\\b',
-        recommendedControlBorder: 'border-slate-300 / border-slate-400 (>=3:1 against light surface)',
-        recommendedSecondaryDanger: 'text-red-600 hover:bg-red-50 (or project destructive token)'
-      };
-
-  const caps = detectComplexityCaps(absRoot);
-  const estViews = routeLikeCount || sampleFiles.length;
   const baselineInfo = inspectBaselineGuidelines(absRoot);
-  const disabledSet = new Set(existingOverrides?.disabledRules || []);
-  if (baselineInfo.desktopOnly) disabledSet.add('MOBILE_SUB_16PX_INPUT');
+  if (baselineInfo.declaredPolarity) themePolarity = baselineInfo.declaredPolarity;
+
+  const tokenRules = !hasTailwind && uiStylingSystem === 'antd-css-in-js'
+    ? {
+        stylingEngine: 'antd-css-in-js',
+        recommendedPrimaryAndBodyText: 'token.colorText (~88% alpha, 13.8:1 in Light & Dark)',
+        recommendedTertiaryText: 'token.colorTextSecondary (~65% alpha, >=5.7:1 in Light & Dark; NEVER colorTextTertiary ~3.35:1 or colorTextQuaternary on prose)',
+        recommendedControlBorder: 'token.colorBorder / <Button type="default"> (>=3:1 in DOM)',
+        recommendedSecondaryDanger: '<Button danger> or <Typography.Text type="danger">'
+      }
+    : (themePolarity === 'dark'
+      ? {
+          stylingEngine: uiStylingSystem,
+          recommendedPrimaryAndBodyText: 'text-slate-100 / text-slate-200 (>=13.5:1 on bg-slate-900)',
+          recommendedTertiaryText: 'text-slate-300 / text-slate-400 (>=6.9:1 on bg-slate-900)',
+          recommendedControlBorder: 'border-slate-500 / border-slate-600 (>=2.35-3.8:1 against dark surface)',
+          recommendedSecondaryButton: 'bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-500',
+          recommendedSecondaryDanger: 'bg-rose-500/20 text-rose-200 border border-rose-400/45 hover:bg-rose-500/30'
+        }
+      : (themePolarity === 'dual'
+        ? {
+            stylingEngine: uiStylingSystem,
+            recommendedPrimaryAndBodyText: 'text-slate-900 dark:text-slate-100 (primary 15.4:1) / text-slate-700 dark:text-slate-300 (secondary 10.0:1)',
+            recommendedTertiaryText: 'text-slate-600 dark:text-slate-400 (>=6.4:1 Daytime & >=6.9:1 Dark -- NEVER middle-gray text-slate-400/500 alone!)',
+            recommendedControlBorder: 'border-slate-400 dark:border-slate-600 (inputs >=2.59-3.0:1; NEVER border-slate-200/300 on Daytime inputs)',
+            recommendedSecondaryButton: 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-xs dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-600',
+            recommendedSemanticBadge: 'bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-200 dark:border-indigo-400/30',
+            recommendedSecondaryDanger: 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-400/45'
+          }
+        : {
+            stylingEngine: uiStylingSystem,
+            recommendedPrimaryAndBodyText: 'text-slate-900 (15.4:1) / text-slate-700 (secondary 10.0:1)',
+            recommendedTertiaryText: 'text-slate-600 (>=6.4:1 even on bg-slate-50/100 cards; avoid washed-out text-slate-400/500 on prose)',
+            recommendedControlBorder: 'border-slate-400 (2.59:1) or border-slate-500 (4.76:1, WCAG 1.4.11 >=3:1) on bg-white inputs (NEVER border-slate-100/200/300)',
+            recommendedSecondaryButton: 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-xs (or bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300)',
+            recommendedSemanticBadge: 'bg-indigo-50 text-indigo-700 border border-indigo-200 (deep -700/-800 text on -50/-100 tint)',
+            recommendedSecondaryDanger: 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 (or solid bg-red-600 text-white)'
+          }));
 
   const majorVersions = {};
   for (const k of CATALOG.trackedTechPackages) {
@@ -258,17 +197,21 @@ export function probeEnvironment(rootDir, existingOverrides = null) {
 
   const stateCandidates = ['@reduxjs/toolkit', '@tanstack/react-query', 'jotai', 'nuqs', 'pinia', 'redux', 'swr', 'zustand'];
   const stateAndDataLibs = stateCandidates.filter((s) => allDeps.has(s));
-  const usesCssVariableTokens = sampleFiles.slice(0, 40).some((f) => {
-    try { return /\b(?:bg-destructive|text-muted-foreground|border-input)\b|var\(--destructive\)/.test(fs.readFileSync(f, 'utf8')); } catch { return false; }
+  const usesCssVariableTokens = antdCssInJsHits > 0 || sampleFiles.slice(0, 40).some((f) => {
+    try { return /\b(?:bg-destructive|text-muted-foreground|border-input)\b|var\(--/.test(fs.readFileSync(f, 'utf8')); } catch { return false; }
   });
 
+  const caps = detectComplexityCaps(absRoot);
+  const disabledSet = new Set(existingOverrides?.disabledRules || []);
+  if (baselineInfo.desktopOnly) disabledSet.add('MOBILE_SUB_16PX_INPUT');
   const hasNativeCdp = hasLocalChromeBinary();
   const browserDriver = hasBrowserE2E ? 'playwright-or-puppeteer' : (hasNativeCdp ? 'native-chrome-cdp' : 'none');
+  const hasSharedModalComponent = hasSharedModalFile || uiLibraries.some((u) => ['antd', 'ant-design-vue', 'radix-ui', 'mui', 'element-plus', 'naive-ui'].includes(u));
 
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     skillVersion: SKILL_VERSION,
-    configFingerprint: computeConfigFingerprint(absRoot),
+    configFingerprint: computeConfigFingerprint(absRoot, hintTargetDir),
     recordedAt: new Date().toISOString(),
     runtimes,
     packageManager: pm,
@@ -278,16 +221,22 @@ export function probeEnvironment(rootDir, existingOverrides = null) {
     hasBrowserE2E: Boolean(hasBrowserE2E || hasNativeCdp),
     browserDriver,
     browserVerificationPolicy: 'skip-by-default',
+    browserHarness: detectBrowserHarness(absRoot, pkgs, pm, runPrefix),
+    workflowPreferences: { defaultExecutionMode: null, scanStrategy: 'ledger-incremental', browserVerificationPolicy: 'skip-by-default' },
     framework,
     uiLibraries,
-    techStack: { majorVersions, router: routerKind, stateAndDataLibs, usesCssVariableTokens },
+    techStack: { majorVersions, router: routerKind, stateAndDataLibs, uiStylingSystem, usesCssVariableTokens },
     hasSharedModalComponent,
     sourceRoots: sourceRoots.length ? sourceRoots : ['.'],
-    estimatedRouteViewCount: estViews,
-    navigationChromeMode: estViews <= 4 ? 'zero-chrome-compact' : 'multi-module',
+    estimatedRouteViewCount: routeLikeCount || sampleFiles.length,
+    navigationChromeMode: (routeLikeCount || sampleFiles.length) <= 4 ? 'zero-chrome-compact' : 'multi-module',
     desktopOnlyTouchExempt: baselineInfo.desktopOnly,
+    rolePreset: inferProjectRolePreset(sampleFiles),
     themePolarity,
     tokenRules,
+    sharedWriteDescriptors: inspectSharedWriteDescriptors(absRoot, sourceRoots.length ? sourceRoots : ['.']),
+    estimatedSourceFileCount: sampleFiles.length,
+    qualityGateTimeoutMs: Math.min(240000, Math.max(45000, 30000 + sampleFiles.length * 350)),
     qualityGates,
     capsDetectedFromConfig: caps.detectedFromConfig,
     componentLinesSoftCap: caps.componentLinesSoftCap,
@@ -298,44 +247,8 @@ export function probeEnvironment(rootDir, existingOverrides = null) {
       disabledRules: [...disabledSet],
       scopedIgnores: Array.isArray(existingOverrides?.scopedIgnores) ? existingOverrides.scopedIgnores : []
     },
+    conventionsConfig: { enforceI18n: Boolean(sampleFiles.length >= 2 && (i18nFileHits / sampleFiles.length) >= 0.4), enforceDualThemeTokens: Boolean(themePolarity === 'dual' && hasTailwind) },
+    customRules: [],
     projectConventions: []
   };
-}
-
-export function loadOrMigrateProfile(cfgPath, rootDir, options = {}) {
-  const allowWrite = Boolean(options.allowWrite);
-  if (allowWrite) syncBaselineHeaderVersionIfSafe(rootDir);
-  if (!fs.existsSync(cfgPath)) return probeEnvironment(rootDir);
-  const existing = readJsonSafe(cfgPath);
-  if (!existing) return probeEnvironment(rootDir);
-
-  const baselineInfo = inspectBaselineGuidelines(rootDir);
-  const disabledNow = new Set(existing?.ruleOverrides?.disabledRules || []);
-  const needsDesktopSync = baselineInfo.desktopOnly && !disabledNow.has('MOBILE_SUB_16PX_INPUT');
-  const configChanged = Boolean(existing.configFingerprint !== computeConfigFingerprint(rootDir));
-  const needsSchemaUpgrade =
-    (existing.schemaVersion || 1) < CURRENT_SCHEMA_VERSION ||
-    existing.skillVersion !== SKILL_VERSION ||
-    existing.preferredScannerScript !== 'scripts/ux-scan.js';
-
-  if (needsSchemaUpgrade || needsDesktopSync || configChanged) {
-    const refreshed = probeEnvironment(rootDir, existing.ruleOverrides || null);
-    if (existing.shardMaxFiles) refreshed.shardMaxFiles = existing.shardMaxFiles;
-    if (existing.browserVerificationPolicy) refreshed.browserVerificationPolicy = existing.browserVerificationPolicy;
-    if (Array.isArray(existing.projectConventions) && existing.projectConventions.length > 0) {
-      refreshed.projectConventions = existing.projectConventions;
-    }
-    if (!refreshed.capsDetectedFromConfig) {
-      if (existing.componentLinesSoftCap && refreshed.componentLinesSoftCap === 400) refreshed.componentLinesSoftCap = existing.componentLinesSoftCap;
-      if (existing.componentLinesHardCap && refreshed.componentLinesHardCap === 700) refreshed.componentLinesHardCap = existing.componentLinesHardCap;
-    }
-    if (allowWrite) {
-      try {
-        fs.mkdirSync(path.dirname(cfgPath), { recursive: true });
-        fs.writeFileSync(cfgPath, JSON.stringify(refreshed, null, 2) + '\n', 'utf8');
-      } catch {}
-    }
-    return refreshed;
-  }
-  return existing;
 }

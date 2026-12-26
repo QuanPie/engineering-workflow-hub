@@ -1,4 +1,4 @@
-import { SETS, HINTS } from './catalog.js';
+import { SETS, HINTS, isScopedIgnored, isSharedPrimitivePath } from './catalog.js';
 import { coalesceHotspots } from './jsx-parser.js';
 
 function scoreEntityBlockAnatomy(blockText, spanLines, itemVars) {
@@ -45,7 +45,7 @@ function scoreEntityBlockAnatomy(blockText, spanLines, itemVars) {
 }
 
 export function extractEntityCandidates(lines, relPath) {
-  if (/(?:^|\/)(?:ui|common|shared|primitives)\//.test(relPath)) return [];
+  if (isSharedPrimitivePath(relPath)) return [];
   const candidates = [];
   const coveredRanges = [];
 
@@ -125,12 +125,14 @@ export function extractEntityCandidates(lines, relPath) {
   return candidates;
 }
 
-export function applyCrossFileEntityClustering(scannedFiles) {
+export function applyCrossFileEntityClustering(scannedFiles, profile = null) {
   const allCands = [];
   const fileMap = new Map();
   for (const sf of scannedFiles) {
     fileMap.set(sf.file, sf);
-    for (const c of (sf.entityCandidates || [])) allCands.push(c);
+    if (!isScopedIgnored(sf.file, 'CROSS_FILE_ENTITY_CARD_DRIFT', profile)) {
+      for (const c of (sf.entityCandidates || [])) allCands.push(c);
+    }
   }
   if (allCands.length < 2) {
     for (const sf of scannedFiles) { delete sf.rawHits; delete sf.entityCandidates; }

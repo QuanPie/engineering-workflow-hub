@@ -1,26 +1,19 @@
-# Layer 3 (Adapter D2 - Optional, Default OFF): Lite Task-Flow Walkthrough
+# Standardized Browser Subagent Playbook (`--discover-url`, SPA Hydration Wait, Contention-Safe Jank & `--smoke-forms`)
 
-**Token Budget Rule**: Load and run this sub-category **ONLY** when the user explicitly opts into a task-flow walkthrough. Never run full first-person persona roleplay narratives by default.
+**Token Budget & Subagent Isolation Rule**: Load this playbook ONLY when the user opts into live browser testing or a walkthrough. NEVER run browser checks in the Lead/Main Agent!
 
-## Low-Token Static Step-Count Protocol
+## 1. Two-Tier Contention-Safe Subagent Dispatch Topology
 
-Instead of verbose human-perspective storytelling (which consumes heavy output tokens), evaluate **1 to 3 core user tasks** (matched to the active screen role/mode) using a compact step-count and friction audit:
+Running 4 headless Chrome instances simultaneously against one local dev server causes CPU contention that artificially inflates `maxLongTaskMs` / `worstFrameGapMs`. Always split browser subagents by role:
 
-1. **Select 1-3 Primary Tasks**: Pick only the highest-frequency workflows on the target screen (e.g., "Operator scans and commits inbound SKU", "Seller inspects order detail", "Admin deletes warehouse zone").
-2. **Count Concrete Interaction Units**: Trace the exact DOM/code path and count:
-   - Clicks / Taps / Keystrokes required
-   - Context switches (page reloads vs. in-place Drawer/Modal)
-   - Cognitive pauses (ambiguous button labels, missing loading/toast feedback, or unnecessary confirmation popups)
-3. **Report Only in Terse Table Format**: Do not narrate "As a user, I open the page and feel...". Output a compact table and list only actionable fixes.
+1. **Parallel DOM, Contrast, Parity & Form-Smoke Shards (`2-3` concurrent subagents)**:
+   - Pass `--discover-url --shard-id b-shard-dom-<k> --dom-only --skip-resize --skip-jank --routes <recommendedFormSmokeRoutes> --smoke-forms [--wait-selector <css>]`.
+   - Measures horizontal overflow, sibling overlap, modal clipping, rendered `getComputedStyle` CIE L* button contrast, runtime JS errors, and multi-route/secondary-tab form false-dirty smoke checks (`jankGateMode: "advisory-concurrent-shard"`).
+2. **Dedicated Solo Resize & Jank Subagent (`1` solo subagent, zero sibling Chrome contention)**:
+   - Pass `--discover-url --shard-id b-shard-perf --routes <primaryRoute> [--with-screenshots] [--wait-selector <css>]` (without `--skip-resize` or `--skip-jank`).
+   - Runs the 3-viewport live-resize sequence (`1440x900 -> 768x800 -> 1280x560`), authoritative LongTask/frame-gap jank gate, and stitches `contact-sheet.png` **after** all live-app probes finish.
 
-| Screen Mode / Task | Current Path & Step Count | Friction / Dead-End Found | Target Optimized Path |
-| :--- | :--- | :--- | :--- |
-| Portal: View read-only order log | 3 clicks + 2 full page loads (List -> Detail Route -> Back) | Full page jump resets table filter and scroll position | 1 click -> Open AntD `<Drawer>` with `?orderId=` URL param |
+## 2. SPA Network-Quiet Hydration & Secondary-Tab `--smoke-forms`
 
-## Severity Triage Tags
-
-Adapted from `Rob7850/usability-test-skill` and Nielsen 0-4 severity scales, tag findings strictly as:
-
-- **Blocker**: Task cannot be completed, dead-end screen with no exit/recovery, or unguarded catastrophic deletion.
-- **Major**: Extra page jumps, missing loading/error states, right-click-only hidden actions with no visible trigger, or confirmation fatigue on routine edits.
-- **Minor**: Suboptimal hit-box padding, missing keyboard shortcut hint, or inconsistent button verb labeling.
+- Every `goto` automatically waits up to `--wait-timeout <ms>` (default `8000ms` for cold Vite `React.lazy` module waterfalls) for `document.readyState === 'complete'`, in-flight `fetch`/XHR count (`window.__uxPendingNet === 0` for `>= 180ms`), active spinners (`.ant-spin-spinning`, `[aria-busy="true"]`) to clear, and optional `--wait-selector <css>` and meaningful non-empty DOM content before measuring or screenshotting. If `[aria-busy="true"]`, skeleton placeholders, or empty `Suspense fallback={null}` roots persist past timeout, `ux-browser-check.js` emits `verdict: "HYDRATION_TIMEOUT"` (exit code `2`) instead of a false `PASS` / `0ms` LongTask.
+- Always pass `browserVerificationPlan.recommendedFormSmokeRoutes` to `--routes`; if root `/` has `0` modal triggers, `--smoke-forms` also auto-clicks up to 3 inactive in-page tabs (`[role="tab"]`, `.ant-tabs-tab`) to test secondary-tab forms/modals.
