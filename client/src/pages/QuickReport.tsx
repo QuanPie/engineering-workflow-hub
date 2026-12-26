@@ -340,7 +340,7 @@ export default function QuickReport() {
           setMsg(null);
           void (async () => {
             try {
-              const resized = await resizeImageForAi(targetPhoto.originalFile, 1024, 0.82);
+              const resized = await resizeImageForAi(targetPhoto.originalFile);
               const res = await analyzePhotoWithAi({
                 image_base64: resized.base64,
                 mime_type: resized.mimeType,

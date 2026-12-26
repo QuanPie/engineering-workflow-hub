@@ -5,7 +5,13 @@ export interface ResizedImagePayload {
   height: number;
 }
 
-export async function resizeImageForAi(file: File, maxDim = 1024, quality = 0.82): Promise<ResizedImagePayload> {
+const TARGET_MAX_BASE64_LEN = 260_000;
+
+export async function resizeImageForAi(
+  file: File,
+  maxDim = 768,
+  quality = 0.75,
+): Promise<ResizedImagePayload> {
   const objectUrl = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -25,8 +31,12 @@ export async function resizeImageForAi(file: File, maxDim = 1024, quality = 0.82
     if (!ctx) throw new Error("無法初始化 Canvas");
     ctx.drawImage(img, 0, 0, width, height);
 
-    const dataUrl = canvas.toDataURL("image/jpeg", quality);
-    const base64 = dataUrl.split(",")[1] ?? "";
+    let dataUrl = canvas.toDataURL("image/jpeg", quality);
+    let base64 = dataUrl.split(",")[1] ?? "";
+    if (base64.length > TARGET_MAX_BASE64_LEN) {
+      dataUrl = canvas.toDataURL("image/jpeg", 0.62);
+      base64 = dataUrl.split(",")[1] ?? "";
+    }
     return { base64, mimeType: "image/jpeg", width, height };
   } finally {
     URL.revokeObjectURL(objectUrl);

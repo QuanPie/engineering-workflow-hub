@@ -74,5 +74,26 @@ test("micro-ai: RBAC, MIME/size validation, and strict taxonomy allowlist", asyn
       env: { ...process.env, DATABASE_PATH: databasePath, UPLOAD_DIR: uploadDir, NODE_ENV: "test" },
     });
     assert.match(stdout, /TAXONOMY_OK/);
+
+    // 6. Server-side image compression before AI Vision call (2000x1500 PNG -> <= 768x768 JPEG)
+    const compressScript = `
+      import assert from 'node:assert/strict';
+      import sharp from 'sharp';
+      import { compressImageForAi, AI_IMAGE_MAX_DIM } from './src/lib/imageCompress.ts';
+      const bigPng = await sharp({
+        create: { width: 2000, height: 1500, channels: 3, background: { r: 120, g: 160, b: 200 } },
+      }).png().toBuffer();
+      const out = await compressImageForAi(bigPng, 'image/png');
+      assert.equal(out.mimeType, 'image/jpeg');
+      assert.ok(out.bytes < bigPng.length, 'expected compressed JPEG smaller than input PNG');
+      const meta = await sharp(Buffer.from(out.base64, 'base64')).metadata();
+      assert.ok((meta.width ?? 0) <= AI_IMAGE_MAX_DIM && (meta.height ?? 0) <= AI_IMAGE_MAX_DIM);
+      console.log('COMPRESS_OK');
+    `;
+    const compRes = await execFileAsync(process.execPath, ["--import", "tsx", "-e", compressScript], {
+      cwd: process.cwd(),
+      env: { ...process.env, DATABASE_PATH: databasePath, UPLOAD_DIR: uploadDir, NODE_ENV: "test" },
+    });
+    assert.match(compRes.stdout, /COMPRESS_OK/);
   });
 });

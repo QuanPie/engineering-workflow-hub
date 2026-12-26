@@ -7,6 +7,7 @@ import { UPLOAD_DIR } from "../config.js";
 import { db } from "../db.js";
 import { AppError } from "../lib/appError.js";
 import { wrapSiteRules, wrapUntrustedData } from "../lib/aiSafety.js";
+import { compressImageForAi } from "../lib/imageCompress.js";
 import { getActiveTaxonomy, validatePriorityValue, validateTaxonomyValue } from "../lib/taxonomy.js";
 import { assertCanViewCase, type CaseAccessSubject } from "../services/accessPolicy.js";
 import { getSiteRulesText, isVisionEnabled } from "../services/digestSchedulerService.js";
@@ -123,12 +124,13 @@ router.post("/analyze-photo", requireActor, (req, res, next) => {
         ? `請分析此現場照片並參考以下備註：\n${wrapUntrustedData("user_note", note, 800)}`
         : "請分析此現場照片並輸出缺失 JSON。";
 
+      const compressed = await compressImageForAi(imageBuf, detectedMime);
       const result = await completeSingleShot({
         actorId: req.actorInfo!.actor,
         feature: "photo_prefill",
         systemPrompt,
         userPrompt,
-        image: { mimeType: detectedMime, base64: imageBuf.toString("base64") },
+        image: { mimeType: compressed.mimeType, base64: compressed.base64 },
         jsonMode: true,
         signal: ac.signal,
       });
@@ -192,7 +194,8 @@ router.post("/suggest-case-fields", requireActor, requireRoles("admin", "pm"), a
             const buf = readFileSync(absPath);
             const detected = detectImageMime(buf);
             if (buf.length <= MAX_IMAGE_BYTES && detected && ALLOWED_MIME.has(detected)) {
-              image = { mimeType: detected, base64: buf.toString("base64") };
+              const compressed = await compressImageForAi(buf, detected);
+              image = { mimeType: compressed.mimeType, base64: compressed.base64 };
             }
           }
         } catch { /* skip missing photo gracefully */ }
