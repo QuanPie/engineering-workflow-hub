@@ -21,3 +21,7 @@ server/data/*.db-wal
 server/data/*.db-shm
 server/data/uploads/
 server/data/backups/
+
+# Tooling & design scratch outputs
+.ux/
+.stitch/designs/
