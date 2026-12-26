@@ -127,6 +127,12 @@ export function MobileBottomNav({
               <span className="material-symbols-outlined text-[20px] text-primary">engineering</span>
               <span>承包商管理與維護</span>
             </Link>
+            {role === "admin" && (
+              <Link to="/admin/keys" onClick={() => setAdminMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                <span className="material-symbols-outlined text-[20px] text-primary">key</span>
+                <span>金鑰設定</span>
+              </Link>
+            )}
       </Dialog>
 
       <Dialog
@@ -164,6 +170,10 @@ export function MobileBottomNav({
                 <Link to="/admin/permissions" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
                   <span className="material-symbols-outlined text-[20px] text-primary">admin_panel_settings</span>
                   <span>頁面與操作權限</span>
+                </Link>
+                <Link to="/admin/keys" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+                  <span className="material-symbols-outlined text-[20px] text-primary">key</span>
+                  <span>金鑰設定</span>
                 </Link>
                 <Link to="/admin/areas" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
                   <span className="material-symbols-outlined text-[20px] text-primary">science</span>

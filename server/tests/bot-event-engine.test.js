@@ -287,6 +287,14 @@ test("bot event engine: bind, instant push with inapp-only fallback, digest, rep
       ]));
       assert.ok(sentTg.some((r) => r.url.endsWith('/sendMessage') && r.body.text.includes('已完成綁定') && r.body.text.includes('支援操作')));
 
+      // 11. Admin unbind sends cancellation notice BEFORE deleting user_channels row
+      const { adminUnbindUserChannel } = await import('./src/services/botBindingAdminService.ts');
+      sentTg.length = 0;
+      const unbindRes = await adminUnbindUserChannel('admin', 'pm', 'telegram');
+      assert.equal(unbindRes.notified, true);
+      assert.ok(sentTg.some((r) => r.url.endsWith('/sendMessage') && r.body.text.includes('已取消綁定')));
+      assert.equal(db.prepare("SELECT address FROM user_channels WHERE user_id = 'pm' AND channel = 'telegram'").get(), undefined);
+
       console.log('BOT_ENGINE_OK');
     `;
 
@@ -295,5 +303,264 @@ test("bot event engine: bind, instant push with inapp-only fallback, digest, rep
       env: { ...process.env, NODE_ENV: "test", DATABASE_PATH: databasePath, UPLOAD_DIR: uploadDir },
     });
     assert.ok(stdout.includes("BOT_ENGINE_OK"));
+  });
+});
+
+test("bot admin APIs: overview, issue bind-code, unbind, test-push, and RBAC", async (t) => {
+  await withServer(t, async ({ request, login, auth, db }) => {
+    const admin = await login("admin");
+    const pm = await login("pm");
+    const eng1 = await login("eng_1");
+
+    // 1. RBAC: overview requires admin
+    assert.equal((await request("/api/notifications/admin/bindings-overview", { headers: auth(eng1) })).status, 403);
+    assert.equal((await request("/api/notifications/admin/bindings-overview", { headers: auth(pm) })).status, 403);
+
+    const overviewRes = await request("/api/notifications/admin/bindings-overview", { headers: auth(admin) });
+    assert.equal(overviewRes.status, 200);
+    const overview = (await overviewRes.json()).data;
+    assert.equal(typeof overview.channels_status.telegram.configured, "boolean");
+    assert.equal(typeof overview.channels_status.line.configured, "boolean");
+    assert.equal(typeof overview.summary.bound_users, "number");
+    assert.ok(Array.isArray(overview.group_bindings));
+
+    // 2. Admin can issue bind code for eng_1; non-admin gets 403; nonexistent gets 404
+    assert.equal(
+      (await request("/api/notifications/admin/users/eng_1/bind-code", { method: "POST", headers: auth(pm) })).status,
+      403,
+    );
+    assert.equal(
+      (await request("/api/notifications/admin/users/no_such_user/bind-code", { method: "POST", headers: auth(admin) })).status,
+      404,
+    );
+    const issueRes = await request("/api/notifications/admin/users/eng_1/bind-code", {
+      method: "POST",
+      headers: auth(admin),
+    });
+    assert.equal(issueRes.status, 201);
+    const issueData = (await issueRes.json()).data;
+    assert.match(issueData.code, /^\d{6}$/);
+    const issueAudit = db
+      .prepare("SELECT action, actor_id FROM audit_logs WHERE entity_type = 'user_channel' AND entity_id = 'eng_1' AND action = 'bind_code_issue_admin'")
+      .get();
+    assert.equal(issueAudit?.actor_id, "admin");
+
+    // 3. Test push returns 422 when unbound
+    const unboundPushRes = await request("/api/notifications/admin/test-push", {
+      method: "POST",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({ user_id: "eng_1", platform: "telegram" }),
+    });
+    assert.equal(unboundPushRes.status, 422);
+
+    // Seed Telegram binding for eng_1
+    db.prepare(
+      `INSERT INTO user_channels (user_id, channel, address, digest_frequency, created_at, updated_at)
+       VALUES ('eng_1', 'telegram', '555000111', 'daily', '2026-12-01 00:00:00', '2026-12-01 00:00:00')`,
+    ).run();
+
+    // Test push when bound but adapter unconfigured in test env
+    const pushRes = await request("/api/notifications/admin/test-push", {
+      method: "POST",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({ user_id: "eng_1", platform: "telegram" }),
+    });
+    assert.equal(pushRes.status, 200);
+    const pushData = (await pushRes.json()).data;
+    assert.equal(pushData.ok, false);
+    assert.ok(typeof pushData.error === "string" && pushData.error.length > 0);
+
+    // 4. Admin can unbind eng_1 telegram; audit row written; second delete returns 404
+    const unbindRes = await request("/api/notifications/admin/user-channels/eng_1/telegram", {
+      method: "DELETE",
+      headers: auth(admin),
+    });
+    assert.equal(unbindRes.status, 200);
+    const unbindBody = (await unbindRes.json()).data;
+    assert.equal(typeof unbindBody.notified, "boolean");
+    const unbindAudit = db
+      .prepare("SELECT action, actor_id, old_value FROM audit_logs WHERE entity_type = 'user_channel' AND entity_id = 'eng_1' AND action = 'channel_unbind_admin'")
+      .get();
+    assert.equal(unbindAudit?.actor_id, "admin");
+    assert.equal(unbindAudit?.old_value, "telegram");
+
+    const secondUnbindRes = await request("/api/notifications/admin/user-channels/eng_1/telegram", {
+      method: "DELETE",
+      headers: auth(admin),
+    });
+    assert.equal(secondUnbindRes.status, 404);
+  });
+});
+
+test("bot settings APIs: RBAC, mask secrets, runtime sync, clear, and audit without leaking secrets", async (t) => {
+  await withServer(t, async ({ request, login, auth, db }) => {
+    const admin = await login("admin");
+    const pm = await login("pm");
+    const eng1 = await login("eng_1");
+
+    // 1. RBAC: admin only
+    assert.equal((await request("/api/notifications/admin/bot-settings", { headers: auth(eng1) })).status, 403);
+    assert.equal((await request("/api/notifications/admin/bot-settings", { headers: auth(pm) })).status, 403);
+    assert.equal(
+      (await request("/api/notifications/admin/bot-settings", {
+        method: "PUT",
+        headers: auth(pm, JSON_HDR),
+        body: JSON.stringify({ telegram_bot_token: "123456:SECRET_SHOULD_FAIL" }),
+      })).status,
+      403,
+    );
+
+    // 2. Save Telegram token and verify masked response (raw secret never returned)
+    const rawToken = "123456789:ABCDEFGH_SECRET_TOKEN_XYZ";
+    const putRes = await request("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({ telegram_bot_token: rawToken }),
+    });
+    assert.equal(putRes.status, 200);
+    const savedText = await putRes.text();
+    assert.ok(!savedText.includes(rawToken), "raw token must not leak in response");
+    const saved = JSON.parse(savedText).data;
+    assert.equal(saved.telegram.configured, true);
+    assert.equal(saved.telegram.bot_token.source, "db");
+    assert.equal(saved.telegram.bot_token.masked_value, "1234****_XYZ");
+
+    // 3. user-channels reflects updated channels_status live
+    const ucRes = await request("/api/notifications/user-channels", { headers: auth(eng1) });
+    assert.equal(ucRes.status, 200);
+    const ucBody = await ucRes.json();
+    assert.equal(ucBody.channels_status.telegram.configured, true);
+
+    // 4. Audit log records update without secret value
+    const auditRow = db
+      .prepare("SELECT actor_id, new_value, old_value, reason FROM audit_logs WHERE entity_type = 'system_setting' AND entity_id = 'telegram_bot_token' ORDER BY created_at DESC LIMIT 1")
+      .get();
+    assert.equal(auditRow?.actor_id, "admin");
+    assert.equal(auditRow?.new_value, "updated");
+    assert.ok(!String(auditRow?.new_value ?? "").includes(rawToken));
+    assert.ok(!String(auditRow?.reason ?? "").includes(rawToken));
+
+    // 5. Clear removes DB setting
+    const clearRes = await request("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({ clear_telegram: true }),
+    });
+    assert.equal(clearRes.status, 200);
+    const cleared = (await clearRes.json()).data;
+    assert.equal(cleared.telegram.bot_token.source === "db", false);
+
+    // 6. Mainstream AI keys: save, mask, audit without leaking raw secrets, and clear
+    const rawOpenAi = "sk-proj-SUPER_SECRET_OPENAI_9999";
+    const rawGemini = "AIzaSySUPER_SECRET_GEMINI_8888";
+    const rawClaude = "sk-ant-SUPER_SECRET_CLAUDE_7777";
+    const aiPutRes = await request("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({
+        openai_api_key: rawOpenAi,
+        openai_model: "gpt-4o-mini",
+        gemini_api_key: rawGemini,
+        anthropic_api_key: rawClaude,
+      }),
+    });
+    assert.equal(aiPutRes.status, 200);
+    const aiText = await aiPutRes.text();
+    assert.ok(!aiText.includes(rawOpenAi) && !aiText.includes(rawGemini) && !aiText.includes(rawClaude));
+    const aiSaved = JSON.parse(aiText).data.ai;
+    assert.equal(aiSaved.openai.configured, true);
+    assert.equal(aiSaved.openai.model, "gpt-4o-mini");
+    assert.equal(aiSaved.gemini.configured, true);
+    assert.equal(aiSaved.anthropic.configured, true);
+    assert.equal(aiSaved.openai.source, "db");
+
+    const aiClearRes = await request("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({ clear_openai: true, clear_gemini: true, clear_anthropic: true }),
+    });
+    assert.equal(aiClearRes.status, 200);
+    const aiCleared = (await aiClearRes.json()).data.ai;
+    assert.equal(aiCleared.openai.source === "db", false);
+    assert.equal(aiCleared.gemini.source === "db", false);
+    assert.equal(aiCleared.anthropic.source === "db", false);
+
+    // 7. Ollama: base URL + optional API key (masked), clear
+    const rawOllamaKey = "ollama_SUPER_SECRET_KEY_5555";
+    const ollamaPutRes = await request("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({
+        ollama_base_url: "http://localhost:11434/",
+        ollama_api_key: rawOllamaKey,
+        ollama_model: "qwen2.5:7b",
+      }),
+    });
+    assert.equal(ollamaPutRes.status, 200);
+    const ollamaText = await ollamaPutRes.text();
+    assert.ok(!ollamaText.includes(rawOllamaKey));
+    const ollamaSaved = JSON.parse(ollamaText).data.ai.ollama;
+    assert.equal(ollamaSaved.configured, true);
+    assert.equal(ollamaSaved.base_url.value, "http://localhost:11434");
+    assert.equal(ollamaSaved.api_key.source, "db");
+    assert.equal(ollamaSaved.model, "qwen2.5:7b");
+
+    const ollamaClearRes = await request("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({ clear_ollama: true }),
+    });
+    assert.equal(ollamaClearRes.status, 200);
+    assert.equal((await ollamaClearRes.json()).data.ai.ollama.base_url.source === "db", false);
+
+    // 8. Universal AI providers: OpenRouter + Custom OpenAI-Compatible
+    const rawOrKey = "sk-or-v1-SUPER_SECRET_OR_1234";
+    const rawCustomKey = "custom_SUPER_SECRET_KEY_6789";
+    const univPutRes = await request("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({
+        openrouter_api_key: rawOrKey,
+        custom_ai_base_url: "https://opencode.example.com/v1/",
+        custom_ai_api_key: rawCustomKey,
+        custom_ai_model: "deepseek-chat",
+      }),
+    });
+    assert.equal(univPutRes.status, 200);
+    const univText = await univPutRes.text();
+    assert.ok(!univText.includes(rawOrKey) && !univText.includes(rawCustomKey));
+    const univAi = JSON.parse(univText).data.ai;
+    assert.equal(univAi.openrouter.configured, true);
+    assert.equal(univAi.custom.configured, true);
+    assert.equal(univAi.custom.base_url.value, "https://opencode.example.com/v1");
+    assert.equal(univAi.custom.model, "deepseek-chat");
+
+    // 9. Cached Bot profile surfaces in bot-settings and user-channels, cleared when key is cleared
+    await request("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({ telegram_bot_token: rawToken }),
+    });
+    db.prepare(
+      `INSERT INTO system_settings (key, value, updated_by, updated_at)
+       VALUES ('telegram_bot_profile', ?, NULL, '2026-12-26 13:00:00')
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    ).run(JSON.stringify({ name: "工程回報助手", username: "eng_workflow_bot" }));
+
+    const profileSettings = (await (await request("/api/notifications/admin/bot-settings", { headers: auth(admin) })).json()).data;
+    assert.equal(profileSettings.telegram.bot_profile.username, "eng_workflow_bot");
+    const profileUc = (await (await request("/api/notifications/user-channels", { headers: auth(eng1) })).json()).channels_status;
+    assert.equal(profileUc.telegram.bot_username, "eng_workflow_bot");
+    assert.equal(profileUc.telegram.bot_name, "工程回報助手");
+
+    await request("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      headers: auth(admin, JSON_HDR),
+      body: JSON.stringify({ clear_telegram: true, clear_openrouter: true, clear_custom: true }),
+    });
+    const afterClear = (await (await request("/api/notifications/admin/bot-settings", { headers: auth(admin) })).json()).data;
+    assert.equal(afterClear.telegram.bot_profile, null);
+    assert.equal(afterClear.ai.openrouter.source === "db", false);
+    assert.equal(afterClear.ai.custom.base_url.source === "db", false);
   });
 });

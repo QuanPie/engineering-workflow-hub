@@ -532,3 +532,10 @@ CREATE TABLE IF NOT EXISTS bot_message_contexts (
   PRIMARY KEY (platform, chat_id, message_id)
 );
 CREATE INDEX IF NOT EXISTS idx_bot_message_contexts_chat ON bot_message_contexts(platform, chat_id, expires_at);
+
+CREATE TABLE IF NOT EXISTS system_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_by TEXT REFERENCES users(id),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

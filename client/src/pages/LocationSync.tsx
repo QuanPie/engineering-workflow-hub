@@ -10,6 +10,11 @@ import { EntityIdBadge } from "../components/entity/EntityIdBadge";
 import { EntityRow } from "../components/entity/EntityRow";
 import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
+import { SortableTh } from "../components/SortableTh";
+import { sortRows, useTableSort } from "../hooks/useTableSort";
+
+type UnmappedSortKey = "case_no" | "location_detail" | "description";
+type LocationSortKey = "drawing_code" | "name" | "aliases" | "location_type";
 
 export default function LocationSync() {
   const [locations, setLocations] = useState<LocationItem[]>([]);
@@ -57,6 +62,8 @@ export default function LocationSync() {
   const deferredBindModalQuery = useDeferredValue(bindModalQuery);
   const deferredSearch = useDeferredValue(search);
   const [bindingCaseId, setBindingCaseId] = useState<string | null>(null);
+  const unmappedSort = useTableSort<UnmappedSortKey>();
+  const locSort = useTableSort<LocationSortKey>();
 
 
   const loadAll = async () => {
@@ -228,6 +235,27 @@ export default function LocationSync() {
     return locations.filter((l) => matchesFuzzyQuery(deferredSearch, [l.drawing_code, l.name, l.aliases]));
   }, [locations, deferredSearch]);
 
+  const sortedUnmappedCases = useMemo(() => {
+    return sortRows(unmappedCases, unmappedSort.sortKey, unmappedSort.sortDir, (c, key) => {
+      switch (key) {
+        case "case_no": return c.case_no ?? "";
+        case "location_detail": return c.location_detail ?? "";
+        case "description": return c.description ?? "";
+      }
+    });
+  }, [unmappedCases, unmappedSort.sortKey, unmappedSort.sortDir]);
+
+  const sortedLocations = useMemo(() => {
+    return sortRows(filteredLocations, locSort.sortKey, locSort.sortDir, (l, key) => {
+      switch (key) {
+        case "drawing_code": return l.drawing_code ?? "";
+        case "name": return l.name ?? "";
+        case "aliases": return l.aliases ?? "";
+        case "location_type": return l.location_type ?? "";
+      }
+    });
+  }, [filteredLocations, locSort.sortKey, locSort.sortDir]);
+
   return (
     <div className="space-y-6 pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -272,7 +300,7 @@ export default function LocationSync() {
         onClose={() => setToast(null)}
       />
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 dark:bg-[#2C1C1E] dark:border-[#4A2E32] dark:text-[#DB9292] rounded-lg px-4 py-2.5 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-700 bg-danger-bg border-danger-border text-danger rounded-lg px-4 py-2.5 text-sm">
           {error}
         </div>
       )}
@@ -344,7 +372,7 @@ export default function LocationSync() {
 
       {/* 2. 尚未綁定正式區域的案件（待 PM 補綁） */}
       <div className="bg-surface border border-border rounded-[10px] shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-amber-50/60 dark:bg-[#2B2217]">
+        <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-warning-bg">
           <div>
             <h2 className="text-sm font-bold text-ink">
               待補綁正式區域的案件（{unmappedCases.length} 件）
@@ -363,21 +391,21 @@ export default function LocationSync() {
             <table className="w-full text-left border-collapse text-sm">
               <thead className="sticky top-0 bg-surface-muted border-b border-border text-xs font-semibold text-ink-muted">
                 <tr>
-                  <th className="py-2.5 px-4 whitespace-nowrap">案號</th>
-                  <th className="py-2.5 px-4">現場位置描述</th>
-                  <th className="py-2.5 px-4">缺失描述</th>
+                  <SortableTh sortKey="case_no" activeKey={unmappedSort.sortKey} sortDir={unmappedSort.sortDir} onToggle={unmappedSort.toggleSort} label="案號" className="py-2.5 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="location_detail" activeKey={unmappedSort.sortKey} sortDir={unmappedSort.sortDir} onToggle={unmappedSort.toggleSort} label="現場位置描述" className="py-2.5 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="description" activeKey={unmappedSort.sortKey} sortDir={unmappedSort.sortDir} onToggle={unmappedSort.toggleSort} label="缺失描述" className="py-2.5 px-4 whitespace-nowrap" />
                   <th className="py-2.5 px-4 min-w-[260px]">綁定正式區域</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {unmappedCases.map((c) => (
+                {sortedUnmappedCases.map((c) => (
                   <tr key={c.id} className="hover:bg-surface-muted/40">
                     <td className="py-2.5 px-4 font-mono whitespace-nowrap">
                       <Link to={`/cases/${c.id}`} className="hover:underline">
                         <EntityIdBadge>{c.case_no}</EntityIdBadge>
                       </Link>
                     </td>
-                    <td className="py-2.5 px-4 text-amber-800 dark:text-[#D8B47C] text-xs font-medium">
+                    <td className="py-2.5 px-4 text-warning text-xs font-medium">
                       {c.location_detail || "（未填位置）"}
                     </td>
                     <td className="py-2.5 px-4 text-ink max-w-[240px] truncate" title={c.description}>
@@ -422,15 +450,15 @@ export default function LocationSync() {
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 bg-surface-muted border-b border-border text-xs font-semibold text-ink-muted">
               <tr>
-                <th className="py-3 px-4">區域編號</th>
-                <th className="py-3 px-4">區域名稱</th>
-                <th className="py-3 px-4 min-w-[220px]">別稱（模糊搜尋用）</th>
-                <th className="py-3 px-4">類型</th>
+                <SortableTh sortKey="drawing_code" activeKey={locSort.sortKey} sortDir={locSort.sortDir} onToggle={locSort.toggleSort} label="區域編號" className="py-3 px-4 whitespace-nowrap" />
+                <SortableTh sortKey="name" activeKey={locSort.sortKey} sortDir={locSort.sortDir} onToggle={locSort.toggleSort} label="區域名稱" className="py-3 px-4 whitespace-nowrap" />
+                <SortableTh sortKey="aliases" activeKey={locSort.sortKey} sortDir={locSort.sortDir} onToggle={locSort.toggleSort} label="別稱（模糊搜尋用）" className="py-3 px-4 min-w-[220px] whitespace-nowrap" />
+                <SortableTh sortKey="location_type" activeKey={locSort.sortKey} sortDir={locSort.sortDir} onToggle={locSort.toggleSort} label="類型" className="py-3 px-4 whitespace-nowrap" />
                 <th className="py-3 px-4 text-right whitespace-nowrap">操作</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-sm">
-              {filteredLocations.map((r) => (
+              {sortedLocations.map((r) => (
                 <tr key={r.id} className="hover:bg-surface-muted/40">
                   <td className="py-2.5 px-4 font-mono-num font-semibold text-primary whitespace-nowrap">
                     {r.drawing_code || "—"}
@@ -454,7 +482,7 @@ export default function LocationSync() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(r)}
-                        className="px-2.5 py-1 rounded border border-red-200 dark:border-[#4A2E32] bg-surface hover:bg-red-50 dark:hover:bg-[#382426] text-xs text-red-600 dark:text-[#DB9292] transition-colors"
+                        className="px-2.5 py-1 rounded border border-danger-border bg-surface hover:bg-danger-bg text-xs text-danger transition-colors"
                       >
                         刪除
                       </button>
@@ -487,7 +515,7 @@ export default function LocationSync() {
               <h3 id="bind-location-title" className="text-base font-bold text-ink">
                 綁定正式區域 — #{bindModalCase.case_no}
               </h3>
-              <p className="text-xs text-amber-800 dark:text-[#D8B47C] mt-0.5">
+              <p className="text-xs text-warning mt-0.5">
                 現場描述：{bindModalCase.location_detail || "（未填位置）"}
               </p>
             </div>

@@ -23,6 +23,7 @@ import { registerChannelAdapter } from "./services/channelAdapter.js";
 import { createTelegramAdapter, startTelegramPolling, stopTelegramPolling } from "./services/telegramAdapter.js";
 import { createLineAdapter } from "./services/lineAdapter.js";
 import { processIncomingBotEvents } from "./services/botCommandService.js";
+import { refreshBotProfilesIfMissing, syncBotEnvFromDb } from "./services/botSettingsService.js";
 
 const telegramAdapter = createTelegramAdapter();
 const lineAdapter = createLineAdapter();
@@ -30,6 +31,7 @@ registerChannelAdapter(telegramAdapter);
 registerChannelAdapter(lineAdapter);
 
 export function createApp(): Express {
+  syncBotEnvFromDb();
   const app = express();
   app.disable("x-powered-by");
   app.use(securityHeaders);
@@ -132,6 +134,7 @@ if (process.env.SKIP_SERVER_LISTEN !== "1" && process.env.NODE_ENV !== "test") {
   const server = app.listen(port, () => {
     console.log(`[api] listening on http://localhost:${port}`);
     startTelegramPolling(telegramAdapter, processIncomingBotEvents);
+    void refreshBotProfilesIfMissing();
   });
   const shutdown = (signal: string) => {
     console.log(`[api] received ${signal}, shutting down gracefully`);

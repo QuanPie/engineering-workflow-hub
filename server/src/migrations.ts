@@ -202,6 +202,20 @@ export const MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: "012_system_settings",
+    description: "Add system_settings table for admin-managed Bot credentials",
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS system_settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL,
+          updated_by TEXT REFERENCES users(id),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+      `);
+    },
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

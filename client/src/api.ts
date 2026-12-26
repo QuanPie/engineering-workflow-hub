@@ -505,3 +505,243 @@ export const createChannelBindCode = async () =>
       { method: "POST" },
     )
   ).data;
+
+export type BotPlatform = "telegram" | "line";
+
+export interface AdminGroupBindingRow {
+  id: string;
+  platform: BotPlatform;
+  group_chat_id: string;
+  group_type: "internal" | "external";
+  contractor_id: string | null;
+  contractor_name: string | null;
+  default_actor_id: string | null;
+  default_actor_name: string | null;
+  active: number;
+  created_by: string;
+  created_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BotChannelsStatus {
+  telegram: { configured: boolean; bot_name?: string | null; bot_username?: string | null };
+  line: { configured: boolean; bot_name?: string | null; basic_id?: string | null };
+}
+
+export interface AdminBindingsOverview {
+  channels_status: BotChannelsStatus;
+  summary: {
+    bound_users: number;
+    telegram_bound: number;
+    line_bound: number;
+    active_groups: number;
+    total_groups: number;
+  };
+  group_bindings: AdminGroupBindingRow[];
+}
+
+export interface GroupBindingUpsertInput {
+  platform: BotPlatform;
+  group_chat_id: string;
+  group_type: "internal" | "external";
+  contractor_id?: string | null;
+  default_actor_id?: string | null;
+  active?: boolean;
+}
+
+export const listUserChannels = async (userId: string) =>
+  (
+    await api<{ data: UserChannelItem[] }>(
+      `/api/notifications/user-channels?user_id=${encodeURIComponent(userId)}`,
+    )
+  ).data;
+
+export const listUserChannelsWithStatus = (userId?: string) =>
+  api<{
+    data: UserChannelItem[];
+    channels_status?: AdminBindingsOverview["channels_status"];
+  }>(
+    userId
+      ? `/api/notifications/user-channels?user_id=${encodeURIComponent(userId)}`
+      : "/api/notifications/user-channels",
+  );
+
+export const getAdminBindingsOverview = async () =>
+  (await api<{ data: AdminBindingsOverview }>("/api/notifications/admin/bindings-overview")).data;
+
+export const adminIssueUserBindCode = async (userId: string) =>
+  (
+    await api<{ data: { code: string; expires_at: string; cooldown_sec?: number } }>(
+      `/api/notifications/admin/users/${encodeURIComponent(userId)}/bind-code`,
+      { method: "POST" },
+    )
+  ).data;
+
+export const adminUnbindUserChannel = (userId: string, platform: BotPlatform) =>
+  api<{ data: { ok: boolean; user_id: string; platform: BotPlatform } }>(
+    `/api/notifications/admin/user-channels/${encodeURIComponent(userId)}/${platform}`,
+    { method: "DELETE" },
+  );
+
+export const adminTestBotPush = async (userId: string, platform: BotPlatform) =>
+  (
+    await api<{ data: { ok: boolean; externalMessageId?: string; error?: string } }>(
+      "/api/notifications/admin/test-push",
+      {
+        method: "POST",
+        body: JSON.stringify({ user_id: userId, platform }),
+      },
+    )
+  ).data;
+
+export const upsertGroupBinding = async (body: GroupBindingUpsertInput) =>
+  (
+    await api<{ data: AdminGroupBindingRow }>("/api/notifications/group-bindings", {
+      method: "POST",
+      body: JSON.stringify(body),
+    })
+  ).data;
+
+export const deleteGroupBinding = (id: string) =>
+  api<{ data: { ok: boolean; id: string } }>(
+    `/api/notifications/group-bindings/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+
+export type KeyProvider = BotPlatform | "openai" | "gemini" | "anthropic" | "ollama" | "openrouter" | "custom";
+
+export interface BotSecretFieldStatus {
+  configured: boolean;
+  source: "db" | "env" | "none";
+  masked_value: string | null;
+  updated_at: string | null;
+  updated_by_name: string | null;
+}
+
+export interface BotUrlFieldStatus {
+  configured: boolean;
+  source: "db" | "env" | "none";
+  value: string | null;
+  updated_at: string | null;
+  updated_by_name: string | null;
+}
+
+export interface AiKeyProviderStatus extends BotSecretFieldStatus {
+  model: string | null;
+}
+
+export interface AdminBotSettingsData {
+  telegram: {
+    configured: boolean;
+    bot_token: BotSecretFieldStatus;
+    bot_profile: { name: string | null; username: string | null } | null;
+  };
+  line: {
+    configured: boolean;
+    channel_access_token: BotSecretFieldStatus;
+    channel_secret: BotSecretFieldStatus;
+    bot_profile: { name: string | null; basic_id: string | null } | null;
+  };
+  ai: {
+    openai: AiKeyProviderStatus;
+    gemini: AiKeyProviderStatus;
+    anthropic: AiKeyProviderStatus;
+    ollama: {
+      configured: boolean;
+      base_url: BotUrlFieldStatus;
+      api_key: BotSecretFieldStatus;
+      model: string | null;
+    };
+    openrouter: AiKeyProviderStatus;
+    custom: {
+      configured: boolean;
+      base_url: BotUrlFieldStatus;
+      api_key: BotSecretFieldStatus;
+      model: string | null;
+    };
+  };
+}
+
+export interface AdminBotSettingsUpdateInput {
+  telegram_bot_token?: string;
+  line_channel_access_token?: string;
+  line_channel_secret?: string;
+  openai_api_key?: string;
+  openai_model?: string;
+  gemini_api_key?: string;
+  gemini_model?: string;
+  anthropic_api_key?: string;
+  anthropic_model?: string;
+  ollama_base_url?: string;
+  ollama_api_key?: string;
+  ollama_model?: string;
+  openrouter_api_key?: string;
+  openrouter_model?: string;
+  custom_ai_base_url?: string;
+  custom_ai_api_key?: string;
+  custom_ai_model?: string;
+  clear_telegram?: boolean;
+  clear_line?: boolean;
+  clear_openai?: boolean;
+  clear_gemini?: boolean;
+  clear_anthropic?: boolean;
+  clear_ollama?: boolean;
+  clear_openrouter?: boolean;
+  clear_custom?: boolean;
+}
+
+export interface BotConnectionTestResult {
+  ok: boolean;
+  bot_name?: string;
+  bot_username?: string;
+  basic_id?: string;
+  detail?: string;
+  models?: string[];
+  error?: string;
+}
+
+export const fetchAdminAiModels = async (body: {
+  provider: Exclude<KeyProvider, BotPlatform>;
+  base_url?: string;
+  api_key?: string;
+}) =>
+  (
+    await api<{ data: { ok: boolean; models: string[]; error?: string } }>(
+      "/api/notifications/admin/bot-settings/models",
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    )
+  ).data;
+
+export const fetchAdminOllamaModels = async (body?: { base_url?: string; api_key?: string }) =>
+  (
+    await api<{ data: { ok: boolean; models: string[]; error?: string } }>(
+      "/api/notifications/admin/bot-settings/ollama-models",
+      {
+        method: "POST",
+        body: JSON.stringify(body ?? {}),
+      },
+    )
+  ).data;
+
+export const getAdminBotSettings = async () =>
+  (await api<{ data: AdminBotSettingsData }>("/api/notifications/admin/bot-settings")).data;
+
+export const updateAdminBotSettings = async (body: AdminBotSettingsUpdateInput) =>
+  (
+    await api<{ data: AdminBotSettingsData }>("/api/notifications/admin/bot-settings", {
+      method: "PUT",
+      body: JSON.stringify(body),
+    })
+  ).data;
+
+export const testAdminBotSettings = async (platform: KeyProvider) =>
+  (
+    await api<{ data: BotConnectionTestResult }>("/api/notifications/admin/bot-settings/test", {
+      method: "POST",
+      body: JSON.stringify({ platform }),
+    })
+  ).data;

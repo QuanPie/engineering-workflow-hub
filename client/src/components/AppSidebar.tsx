@@ -104,6 +104,7 @@ export function Sidebar({
                       { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
                       { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
                       { to: "/admin/feedback", label: "意見回報紀錄", icon: "feedback" },
+                      { to: "/admin/keys", label: "金鑰設定", icon: "key" },
                     ]
                   : [
                       { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },

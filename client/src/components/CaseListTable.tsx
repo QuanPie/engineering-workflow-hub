@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { Case, HandoverSummary } from "../types";
 import { STATUS_META, type CaseSortKey, type SortDir } from "../hooks/useCaseList";
 import { formatTradeLabel, getWaitingVerificationDays, isCaseOverdue } from "../constants/caseStatuses";
+import { SortableTh } from "./SortableTh";
 
 interface CaseListTableProps {
   paged: Case[];
@@ -31,30 +32,16 @@ export function CaseListTable({
   handoverId, handovers, addingToHandover, onOpenAddToHandover, onOpenRemoveFromHandover, onExportWeeklyPdf, exportingPdf = false, onClearSelection,
   sortKey, sortDir, onToggleSort,
 }: CaseListTableProps) {
-  const renderSortHeader = (key: CaseSortKey, label: string, extraClass = "") => {
-    const active = sortKey === key;
-    const ariaSort = active ? (sortDir === "asc" ? "ascending" : "descending") : "none";
-    const icon = active ? (sortDir === "asc" ? "keyboard_arrow_up" : "keyboard_arrow_down") : "unfold_more";
-    return (
-      <th aria-sort={ariaSort} className={`py-3 px-2 xl:px-3 whitespace-nowrap ${extraClass}`}>
-        <button
-          type="button"
-          onClick={() => onToggleSort(key)}
-          className={`inline-flex items-center gap-0.5 font-semibold transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded ${
-            active ? "text-primary" : "text-ink-muted"
-          }`}
-        >
-          <span>{label}</span>
-          <span
-            className={`material-symbols-outlined text-[13px] leading-none ${active ? "text-primary" : "text-slate-300"}`}
-            aria-hidden="true"
-          >
-            {icon}
-          </span>
-        </button>
-      </th>
-    );
-  };
+  const renderSortHeader = (key: CaseSortKey, label: string, extraClass = "") => (
+    <SortableTh
+      sortKey={key}
+      activeKey={sortKey}
+      sortDir={sortDir}
+      onToggle={onToggleSort}
+      label={label}
+      className={`py-3 px-2 xl:px-3 whitespace-nowrap ${extraClass}`}
+    />
+  );
 
   return (
     <>

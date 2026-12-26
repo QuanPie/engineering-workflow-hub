@@ -10,6 +10,17 @@ import { Dialog } from "../components/Dialog";
 import { StitchSelect } from "../components/StitchSelect";
 import { CaseAuditLog } from "../components/CaseAuditLog";
 import { ChannelBindingPanel } from "../components/ChannelBindingPanel";
+import { SortableTh } from "../components/SortableTh";
+import { sortRows, useTableSort } from "../hooks/useTableSort";
+
+type PortalSortKey = "case_no" | "description" | "status" | "reported_at";
+
+const EXTERNAL_STATUS_LABEL: Record<string, string> = {
+  pending_dispatch: "待派工",
+  in_progress: "處理中",
+  closed: "已結案",
+  voided: "已作廢",
+};
 
 function mapExternalStatus(status: string): string {
   if (status === "externally_closed") return "closed";
@@ -30,6 +41,7 @@ export default function ThirdPartyPortal() {
   const [previewPhoto, setPreviewPhoto] = useState<{ id: string; caption?: string } | null>(null);
   const [bindingOpen, setBindingOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const { sortKey, sortDir, toggleSort } = useTableSort<PortalSortKey>();
 
 
   const openDetail = async (id: string) => {
@@ -75,6 +87,18 @@ export default function ThirdPartyPortal() {
     return true;
   });
 
+  const sortedCases = sortRows(filteredCases, sortKey, sortDir, (c, key) => {
+    switch (key) {
+      case "case_no": return c.case_no ?? "";
+      case "description": return c.description ?? "";
+      case "status": {
+        const ext = mapExternalStatus(c.status);
+        return EXTERNAL_STATUS_LABEL[ext] ?? ext;
+      }
+      case "reported_at": return c.reported_at ? String(c.reported_at).slice(0, 10) : "";
+    }
+  });
+
   return (
     <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
       {/* 頂部身分與受限提示 */}
@@ -82,7 +106,7 @@ export default function ThirdPartyPortal() {
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-2xl font-bold text-ink">{t("portal.title")}</h1>
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-[#2B2217] dark:text-[#D8B47C] dark:border-[#473824]">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 bg-warning-bg text-warning border-warning-border">
               {t("portal.roleBadge")}
             </span>
           </div>
@@ -132,7 +156,7 @@ export default function ThirdPartyPortal() {
         </div>
         <div className="bg-surface rounded-xl border border-border p-4">
           <div className="text-xs font-semibold text-ink-muted">已點交結案</div>
-          <div className="text-2xl font-bold font-mono-num text-emerald-700 dark:text-[#86C3A1] mt-1">
+          <div className="text-2xl font-bold font-mono-num text-success mt-1">
             {closedCount}
           </div>
         </div>
@@ -194,14 +218,14 @@ export default function ThirdPartyPortal() {
             <table className="w-full text-sm text-left">
               <thead className="bg-surface-muted/60 border-b border-border text-xs text-ink-muted">
                 <tr>
-                  <th className="px-4 py-3">案號</th>
-                  <th className="px-4 py-3">缺失描述</th>
-                  <th className="px-4 py-3">對外進度狀態</th>
-                  <th className="px-4 py-3">通報時間</th>
+                  <SortableTh sortKey="case_no" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="案號" className="px-4 py-3 whitespace-nowrap" />
+                  <SortableTh sortKey="description" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="缺失描述" className="px-4 py-3 whitespace-nowrap" />
+                  <SortableTh sortKey="status" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="對外進度狀態" className="px-4 py-3 whitespace-nowrap" />
+                  <SortableTh sortKey="reported_at" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="通報時間" className="px-4 py-3 whitespace-nowrap" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
-                {filteredCases.map((c) => (
+                {sortedCases.map((c) => (
                   <tr
                     key={c.id}
                     onClick={() => openDetail(c.id)}

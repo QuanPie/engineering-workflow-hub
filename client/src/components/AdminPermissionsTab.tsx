@@ -10,6 +10,11 @@ import {
 } from "../constants/adminSettings";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { StitchSelect } from "./StitchSelect";
+import { SortableTh } from "./SortableTh";
+import { sortRows, useTableSort } from "../hooks/useTableSort";
+
+type MatrixSortKey = "page" | "action" | RoleType;
+type OverrideSortKey = "page" | "action" | "base" | "effective";
 
 interface AdminPermissionsTabProps {
   users: UserRecord[];
@@ -35,9 +40,29 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
   const [editingOverride, setEditingOverride] = useState(false);
   const [draftOverride, setDraftOverride] = useState<Record<string, boolean> | null>(null);
   const [confirmResetPerm, setConfirmResetPerm] = useState(false);
+  const matrixSort = useTableSort<MatrixSortKey>();
+  const overrideSort = useTableSort<OverrideSortKey>();
 
   const targetUser = users.find((u) => u.id === selectedUserId) ?? users[0];
   const currentOverrides = targetUser ? userOverrides[targetUser.id] ?? {} : {};
+  const activeOverrideMap = editingOverride ? (draftOverride ?? {}) : currentOverrides;
+
+  const sortedMatrix = sortRows(permissions, matrixSort.sortKey, matrixSort.sortDir, (row, key) => {
+    if (key === "page") return row.page;
+    if (key === "action") return row.action;
+    return row.roles[key] ? 1 : 0;
+  });
+
+  const sortedOverrideRows = targetUser
+    ? sortRows(permissions, overrideSort.sortKey, overrideSort.sortDir, (row, key) => {
+        if (key === "page") return row.page;
+        if (key === "action") return row.action;
+        const baseAllowed = row.roles[targetUser.role];
+        if (key === "base") return baseAllowed ? 1 : 0;
+        const hasOverride = Object.prototype.hasOwnProperty.call(activeOverrideMap, row.id);
+        return (hasOverride ? activeOverrideMap[row.id] : baseAllowed) ? 1 : 0;
+      })
+    : [];
 
   return (
     <div className="space-y-4">
@@ -65,15 +90,15 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
         <table className="w-full text-sm text-left">
           <thead className="bg-surface-muted text-ink-muted text-xs border-b border-border">
             <tr>
-              <th className="px-4 py-3 font-semibold whitespace-nowrap">頁面 / 路由</th>
-              <th className="px-4 py-3 font-semibold min-w-[220px]">操作權限項目</th>
+              <SortableTh sortKey="page" activeKey={matrixSort.sortKey} sortDir={matrixSort.sortDir} onToggle={matrixSort.toggleSort} label="頁面 / 路由" className="px-4 py-3 font-semibold whitespace-nowrap" />
+              <SortableTh sortKey="action" activeKey={matrixSort.sortKey} sortDir={matrixSort.sortDir} onToggle={matrixSort.toggleSort} label="操作權限項目" className="px-4 py-3 font-semibold min-w-[220px] whitespace-nowrap" />
               {(["管理員", "工程主管", "工程師", "第三方"] as RoleType[]).map((r) => (
-                <th key={r} className="px-4 py-3 font-semibold text-center whitespace-nowrap">{r}</th>
+                <SortableTh key={r} sortKey={r} activeKey={matrixSort.sortKey} sortDir={matrixSort.sortDir} onToggle={matrixSort.toggleSort} label={r} align="center" className="px-4 py-3 font-semibold text-center whitespace-nowrap" />
               ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50">
-            {permissions.map((row) => (
+            {sortedMatrix.map((row) => (
               <tr key={row.id} className="hover:bg-surface-muted/40">
                 <td className="px-4 py-3 font-semibold text-ink whitespace-nowrap">{row.page}</td>
                 <td className="px-4 py-3 text-xs text-ink-muted">{row.action}</td>
@@ -169,16 +194,16 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
             <table className="w-full text-sm text-left">
               <thead className="bg-canvas text-ink-muted text-xs border-b border-border">
                 <tr>
-                  <th className="px-4 py-2.5 font-semibold">頁面 / 路由</th>
-                  <th className="px-4 py-2.5 font-semibold">操作權限項目</th>
-                  <th className="px-4 py-2.5 font-semibold text-center whitespace-nowrap">角色預設 ({targetUser.role})</th>
-                  <th className="px-4 py-2.5 font-semibold text-center whitespace-nowrap">此帳號實際權限</th>
+                  <SortableTh sortKey="page" activeKey={overrideSort.sortKey} sortDir={overrideSort.sortDir} onToggle={overrideSort.toggleSort} label="頁面 / 路由" className="px-4 py-2.5 font-semibold whitespace-nowrap" />
+                  <SortableTh sortKey="action" activeKey={overrideSort.sortKey} sortDir={overrideSort.sortDir} onToggle={overrideSort.toggleSort} label="操作權限項目" className="px-4 py-2.5 font-semibold whitespace-nowrap" />
+                  <SortableTh sortKey="base" activeKey={overrideSort.sortKey} sortDir={overrideSort.sortDir} onToggle={overrideSort.toggleSort} label={`角色預設 (${targetUser.role})`} align="center" className="px-4 py-2.5 font-semibold text-center whitespace-nowrap" />
+                  <SortableTh sortKey="effective" activeKey={overrideSort.sortKey} sortDir={overrideSort.sortDir} onToggle={overrideSort.toggleSort} label="此帳號實際權限" align="center" className="px-4 py-2.5 font-semibold text-center whitespace-nowrap" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
-                {permissions.map((row) => {
+                {sortedOverrideRows.map((row) => {
                   const baseAllowed = row.roles[targetUser.role];
-                  const activeMap = editingOverride ? (draftOverride ?? {}) : currentOverrides;
+                  const activeMap = activeOverrideMap;
                   const hasOverride = Object.prototype.hasOwnProperty.call(activeMap, row.id);
                   const effective = hasOverride ? activeMap[row.id] : baseAllowed;
                   return (

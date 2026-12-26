@@ -9,6 +9,20 @@ import { issueChannelBindCode, runDailyDigestForActor } from "../services/eventE
 import { getChannelAdapter } from "../services/channelAdapter.js";
 import { verifyLineSignature } from "../services/lineAdapter.js";
 import { processIncomingBotEvents } from "../services/botCommandService.js";
+import {
+  adminIssueBindCodeForUser,
+  adminSendTestPush,
+  adminUnbindUserChannel,
+  getAdminBindingsOverview,
+} from "../services/botBindingAdminService.js";
+import {
+  fetchOllamaModels,
+  fetchProviderModels,
+  getAdminBotSettings,
+  getBotChannelsStatus,
+  testBotSettingsConnection,
+  updateAdminBotSettings,
+} from "../services/botSettingsService.js";
 
 function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -105,7 +119,10 @@ router.get("/user-channels", requireActor, (req, res) => {
   const rows = db
     .prepare("SELECT * FROM user_channels WHERE user_id = ? ORDER BY created_at")
     .all(userId) as Array<Record<string, unknown>>;
-  res.json({ data: rows });
+  res.json({
+    data: rows,
+    channels_status: getBotChannelsStatus(),
+  });
 });
 
 // POST /api/user-channels
@@ -208,12 +225,141 @@ router.post("/group-bindings", requireActor, requireRoles("admin", "pm"), (req, 
   }
 });
 
+// GET /api/notifications/admin/bindings-overview
+router.get("/admin/bindings-overview", requireActor, requireRoles("admin"), (_req, res) => {
+  res.json({ data: getAdminBindingsOverview() });
+});
+
+// POST /api/notifications/admin/users/:userId/bind-code
+router.post("/admin/users/:userId/bind-code", requireActor, requireRoles("admin"), (req, res, next) => {
+  try {
+    const info = req.actorInfo ?? actorFromRequest(req)!;
+    const data = adminIssueBindCodeForUser(info.actor, String(req.params.userId));
+    res.status(201).json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/notifications/admin/user-channels/:userId/:platform
+router.delete("/admin/user-channels/:userId/:platform", requireActor, requireRoles("admin"), async (req, res, next) => {
+  try {
+    const info = req.actorInfo ?? actorFromRequest(req)!;
+    const data = await adminUnbindUserChannel(info.actor, String(req.params.userId), req.params.platform);
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/notifications/admin/test-push
+router.post("/admin/test-push", requireActor, requireRoles("admin"), async (req, res, next) => {
+  try {
+    const info = req.actorInfo ?? actorFromRequest(req)!;
+    const p = (req.body ?? {}) as Record<string, unknown>;
+    const userId = typeof p.user_id === "string" ? p.user_id.trim() : "";
+    if (!userId) {
+      throw new AppError(422, "validation_failed", "user_id 必填");
+    }
+    const data = await adminSendTestPush(info.actor, userId, p.platform);
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/notifications/admin/bot-settings
+router.get("/admin/bot-settings", requireActor, requireRoles("admin"), (_req, res) => {
+  res.json({ data: getAdminBotSettings() });
+});
+
+// PUT /api/notifications/admin/bot-settings
+router.put("/admin/bot-settings", requireActor, requireRoles("admin"), (req, res, next) => {
+  try {
+    const info = req.actorInfo ?? actorFromRequest(req)!;
+    const p = (req.body ?? {}) as Record<string, unknown>;
+    const data = updateAdminBotSettings(info.actor, {
+      telegram_bot_token: typeof p.telegram_bot_token === "string" ? p.telegram_bot_token : undefined,
+      line_channel_access_token: typeof p.line_channel_access_token === "string" ? p.line_channel_access_token : undefined,
+      line_channel_secret: typeof p.line_channel_secret === "string" ? p.line_channel_secret : undefined,
+      openai_api_key: typeof p.openai_api_key === "string" ? p.openai_api_key : undefined,
+      openai_model: typeof p.openai_model === "string" ? p.openai_model : undefined,
+      gemini_api_key: typeof p.gemini_api_key === "string" ? p.gemini_api_key : undefined,
+      gemini_model: typeof p.gemini_model === "string" ? p.gemini_model : undefined,
+      anthropic_api_key: typeof p.anthropic_api_key === "string" ? p.anthropic_api_key : undefined,
+      anthropic_model: typeof p.anthropic_model === "string" ? p.anthropic_model : undefined,
+      ollama_base_url: typeof p.ollama_base_url === "string" ? p.ollama_base_url : undefined,
+      ollama_api_key: typeof p.ollama_api_key === "string" ? p.ollama_api_key : undefined,
+      ollama_model: typeof p.ollama_model === "string" ? p.ollama_model : undefined,
+      openrouter_api_key: typeof p.openrouter_api_key === "string" ? p.openrouter_api_key : undefined,
+      openrouter_model: typeof p.openrouter_model === "string" ? p.openrouter_model : undefined,
+      custom_ai_base_url: typeof p.custom_ai_base_url === "string" ? p.custom_ai_base_url : undefined,
+      custom_ai_api_key: typeof p.custom_ai_api_key === "string" ? p.custom_ai_api_key : undefined,
+      custom_ai_model: typeof p.custom_ai_model === "string" ? p.custom_ai_model : undefined,
+      clear_telegram: Boolean(p.clear_telegram),
+      clear_line: Boolean(p.clear_line),
+      clear_openai: Boolean(p.clear_openai),
+      clear_gemini: Boolean(p.clear_gemini),
+      clear_anthropic: Boolean(p.clear_anthropic),
+      clear_ollama: Boolean(p.clear_ollama),
+      clear_openrouter: Boolean(p.clear_openrouter),
+      clear_custom: Boolean(p.clear_custom),
+    });
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/notifications/admin/bot-settings/test
+router.post("/admin/bot-settings/test", requireActor, requireRoles("admin"), async (req, res, next) => {
+  try {
+    const data = await testBotSettingsConnection((req.body ?? {}).platform);
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/notifications/admin/bot-settings/models
+router.post("/admin/bot-settings/models", requireActor, requireRoles("admin"), async (req, res, next) => {
+  try {
+    const p = (req.body ?? {}) as Record<string, unknown>;
+    const data = await fetchProviderModels(p.provider, {
+      base_url: typeof p.base_url === "string" ? p.base_url : undefined,
+      api_key: typeof p.api_key === "string" ? p.api_key : undefined,
+    });
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/notifications/admin/bot-settings/ollama-models
+router.post("/admin/bot-settings/ollama-models", requireActor, requireRoles("admin"), async (req, res, next) => {
+  try {
+    const p = (req.body ?? {}) as Record<string, unknown>;
+    const data = await fetchOllamaModels(
+      typeof p.base_url === "string" ? p.base_url : undefined,
+      typeof p.api_key === "string" ? p.api_key : undefined,
+    );
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // DELETE /api/notifications/group-bindings/:id
 router.delete("/group-bindings/:id", requireActor, requireRoles("admin", "pm"), (req, res) => {
-  const result = db.prepare("DELETE FROM group_bindings WHERE id = ?").run(req.params.id);
-  if (result.changes === 0) {
+  const info = req.actorInfo ?? actorFromRequest(req)!;
+  const existing = db
+    .prepare("SELECT id, group_type, group_chat_id FROM group_bindings WHERE id = ?")
+    .get(req.params.id) as { id: string; group_type: string; group_chat_id: string } | undefined;
+  if (!existing) {
     return res.status(404).json({ error: "not_found", message: "群組綁定不存在" });
   }
+  db.prepare("DELETE FROM group_bindings WHERE id = ?").run(req.params.id);
+  audit(info.actor, "group_binding", existing.id, "group_binding_delete", existing.group_type, null, existing.group_chat_id);
   res.json({ data: { ok: true, id: req.params.id } });
 });
 

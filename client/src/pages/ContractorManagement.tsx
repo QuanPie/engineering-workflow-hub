@@ -9,6 +9,10 @@ import {
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { WorkTypeMultiSelect } from "../components/WorkTypeMultiSelect";
 import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
+import { SortableTh } from "../components/SortableTh";
+import { sortRows, useTableSort } from "../hooks/useTableSort";
+
+type ContractorSortKey = "name" | "contact_name" | "contact_phone" | "work_types";
 
 export default function ContractorManagement() {
   const [items, setItems] = useState<ContractorItem[]>([]);
@@ -28,6 +32,7 @@ export default function ContractorManagement() {
   const [editWorkTypes, setEditWorkTypes] = useState<string[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<ContractorItem | null>(null);
   const deferredKeyword = useDeferredValue(keyword);
+  const { sortKey, sortDir, toggleSort } = useTableSort<ContractorSortKey>();
 
   const editingItem = editingId ? items.find((i) => i.id === editingId) : null;
   const isEditDirty = Boolean(
@@ -145,6 +150,15 @@ export default function ContractorManagement() {
     );
   });
 
+  const sortedFiltered = sortRows(filtered, sortKey, sortDir, (item, key) => {
+    switch (key) {
+      case "name": return item.name ?? "";
+      case "contact_name": return item.contact_name ?? "";
+      case "contact_phone": return item.contact_phone ?? "";
+      case "work_types": return (item.work_types ?? []).join("、");
+    }
+  });
+
   return (
     <div className="space-y-5">
       <div>
@@ -155,7 +169,7 @@ export default function ContractorManagement() {
       </div>
 
       {error && (
-        <div className="px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 dark:bg-[#2C1C1E] dark:border-[#4A2E32] dark:text-[#DB9292]">
+        <div className="px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 bg-danger-bg border-danger-border text-danger">
           {error}
         </div>
       )}
@@ -244,15 +258,15 @@ export default function ContractorManagement() {
             <table className="w-full text-sm text-left">
               <thead className="bg-surface-muted/60 border-b border-border text-xs text-ink-muted">
                 <tr>
-                  <th className="px-4 py-3">承包商名稱</th>
-                  <th className="px-4 py-3 w-32">負責人</th>
-                  <th className="px-4 py-3 w-40">聯繫方式</th>
-                  <th className="px-4 py-3">工種</th>
+                  <SortableTh sortKey="name" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="承包商名稱" className="px-4 py-3 whitespace-nowrap" />
+                  <SortableTh sortKey="contact_name" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="負責人" className="px-4 py-3 w-32 whitespace-nowrap" />
+                  <SortableTh sortKey="contact_phone" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="聯繫方式" className="px-4 py-3 w-40 whitespace-nowrap" />
+                  <SortableTh sortKey="work_types" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="工種" className="px-4 py-3 whitespace-nowrap" />
                   <th className="px-4 py-3 w-40 text-right">操作</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
-                {filtered.map((item) => {
+                {sortedFiltered.map((item) => {
                   const isEditing = editingId === item.id;
                   return (
                     <tr key={item.id} className="hover:bg-surface-muted/40">
@@ -348,7 +362,7 @@ export default function ContractorManagement() {
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(item)}
-                              className="px-3 py-1.5 rounded-md text-xs font-semibold border border-red-300 dark:border-[#4A2E32] text-danger hover:bg-red-50 dark:hover:bg-[#382426] cursor-pointer"
+                              className="px-3 py-1.5 rounded-md text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg cursor-pointer"
                             >
                               刪除
                             </button>

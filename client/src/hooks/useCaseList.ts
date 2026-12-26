@@ -5,6 +5,9 @@ import type { Case, HandoverSummary } from "../types";
 import { matchesFuzzyQuery } from "../utils/fuzzySearch";
 import { taipeiToday } from "../utils/date";
 import { isCaseOverdue } from "../constants/caseStatuses";
+import { sortRows, useTableSort, type SortDir } from "./useTableSort";
+
+export type { SortDir };
 
 export const STATUS_META: Record<string, { label: string; icon: string; badge: string }> = {
   pending_triage: { label: "待確認", icon: "hourglass_top", badge: "bg-surface-muted text-ink-muted border border-border" },
@@ -30,17 +33,6 @@ export type CaseSortKey =
   | "due_date"
   | "handover_names"
   | "visibility";
-
-export type SortDir = "asc" | "desc";
-
-const PRIORITY_RANK: Record<string, number> = {
-  low: 1,
-  "低": 1,
-  general: 2,
-  "一般": 2,
-  urgent: 3,
-  "急": 3,
-};
 
 export const PAGE_SIZE = 25;
 export const UNASSIGNED_CONTRACTOR = "__unassigned__";
@@ -76,18 +68,7 @@ export function useCaseList() {
   const [targetHandoverId, setTargetHandoverId] = useState("");
   const [addingToHandover, setAddingToHandover] = useState(false);
   const [contractorNameMap, setContractorNameMap] = useState<Record<string, string>>({});
-  const [sortKey, setSortKey] = useState<CaseSortKey | null>(null);
-  const [sortDir, setSortDir] = useState<SortDir>("asc");
-
-  const toggleSort = (key: CaseSortKey) => {
-    if (sortKey === key) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDir("asc");
-    }
-    setPage(1);
-  };
+  const { sortKey, sortDir, toggleSort } = useTableSort<CaseSortKey>(() => setPage(1));
 
   useEffect(() => {
     setStatus(searchParams.get("status") ?? "");
@@ -286,10 +267,16 @@ export function useCaseList() {
   }, [keyword, status, trade, symptom, contractor, priority, engineer, emergencyOnly, overdueOnly, blockedOnly, unclassifiedOnly, handoverId, hideExternallyClosed]);
 
   const sorted = useMemo(() => {
-    if (!sortKey) return filtered;
-    const dir = sortDir === "asc" ? 1 : -1;
-    const getVal = (c: Case): string | number => {
-      switch (sortKey) {
+    const PRIORITY_RANK: Record<string, number> = {
+      low: 1,
+      "低": 1,
+      general: 2,
+      "一般": 2,
+      urgent: 3,
+      "急": 3,
+    };
+    return sortRows(filtered, sortKey, sortDir, (c, key) => {
+      switch (key) {
         case "case_no": return c.case_no ?? "";
         case "primary_location_name": return c.primary_location_name ?? "";
         case "description": return c.description ?? "";
@@ -305,16 +292,6 @@ export function useCaseList() {
         case "handover_names": return (c.handover_names ?? []).join("、");
         case "visibility": return c.visibility ?? "";
       }
-    };
-    return [...filtered].sort((a, b) => {
-      const av = getVal(a);
-      const bv = getVal(b);
-      if (typeof av === "number" && typeof bv === "number") return (av - bv) * dir;
-      const sa = String(av);
-      const sb = String(bv);
-      if (!sa && sb) return 1;
-      if (sa && !sb) return -1;
-      return sa.localeCompare(sb, "zh-Hant") * dir;
     });
   }, [filtered, sortKey, sortDir, contractorNameMap]);
 

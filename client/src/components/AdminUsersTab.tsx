@@ -1,20 +1,37 @@
 import React, { useState } from "react";
-import { createUser, updateUser } from "../api";
+import { createUser, updateUser, type AdminBindingsOverview } from "../api";
 import { PROFILE_OPTIONS, ROLE_TO_API, type RoleType, type UiProfile, type UserRecord } from "../constants/adminSettings";
+import { BotPlatformIcon } from "./BotPlatformIcon";
+import { ChannelBindingPanel } from "./ChannelBindingPanel";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
+import { SortableTh } from "./SortableTh";
+import { sortRows, useTableSort } from "../hooks/useTableSort";
+
+type UserSortKey = "name" | "account" | "role" | "org" | "active" | "boundChannels";
 
 interface AdminUsersTabProps {
   users: UserRecord[];
   userError: string | null;
   setUserError: (v: string | null) => void;
   runUserAction: (action: () => Promise<unknown>, successMsg?: string) => Promise<boolean>;
+  channelsStatus?: AdminBindingsOverview["channels_status"];
+  onBindingChanged?: (msg?: string) => void;
 }
 
-export function AdminUsersTab({ users, userError, setUserError, runUserAction }: AdminUsersTabProps) {
+export function AdminUsersTab({
+  users,
+  userError,
+  setUserError,
+  runUserAction,
+  channelsStatus,
+  onBindingChanged,
+}: AdminUsersTabProps) {
   const [roleFilter, setRoleFilter] = useState<string>("全部");
+  const [bindFilter, setBindFilter] = useState<"all" | "bound" | "unbound">("all");
+  const [editTab, setEditTab] = useState<"profile" | "bot">("profile");
   const [newName, setNewName] = useState("");
   const [newAccount, setNewAccount] = useState("");
   const [newRole, setNewRole] = useState<RoleType>("工程師");
@@ -29,11 +46,28 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
   const [editUserOrg, setEditUserOrg] = useState("");
   const [editUserProfile, setEditUserProfile] = useState<UiProfile>("default");
   const [editUserPassword, setEditUserPassword] = useState("");
+  const { sortKey, sortDir, toggleSort } = useTableSort<UserSortKey>();
 
   useDirtyExitGuard(Boolean(newName.trim() || newAccount.trim() || newPassword.trim()));
 
 
-  const filteredUsers = roleFilter === "全部" ? users : users.filter((u) => u.role === roleFilter);
+  const filteredUsers = users.filter((u) => {
+    if (roleFilter !== "全部" && u.role !== roleFilter) return false;
+    if (bindFilter === "bound" && u.boundChannels.length === 0) return false;
+    if (bindFilter === "unbound" && u.boundChannels.length > 0) return false;
+    return true;
+  });
+
+  const sortedUsers = sortRows(filteredUsers, sortKey, sortDir, (u, key) => {
+    switch (key) {
+      case "name": return u.name;
+      case "account": return u.account;
+      case "role": return u.role;
+      case "org": return u.org;
+      case "active": return u.active ? 1 : 0;
+      case "boundChannels": return u.boundChannels.join(",");
+    }
+  });
 
   const addUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,21 +128,39 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
         )}
         <button type="submit" disabled={!newName.trim() || !newAccount.trim() || newPassword.length < 6} className="min-h-[44px] rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 disabled:opacity-40">＋ 新增帳號</button>
       </form>
-      {userError && <div className="rounded-lg border border-red-300 dark:border-[#4A2E32] bg-red-50 dark:bg-[#2C1C1E] text-danger text-sm px-3 py-2">{userError}</div>}
+      {userError && <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-sm px-3 py-2">{userError}</div>}
 
       <div className="bg-surface rounded-xl border border-border overflow-hidden">
         <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas">
-          <div className="flex flex-wrap gap-1.5">
-            {["全部", "管理員", "工程主管", "工程師", "第三方", "乙方承攬商"].map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRoleFilter(r)}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold border ${roleFilter === r ? "bg-primary text-white border-primary" : "bg-surface text-ink-muted border-border hover:bg-surface-muted"}`}
-              >
-                {r}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {["全部", "管理員", "工程主管", "工程師", "第三方", "乙方承攬商"].map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRoleFilter(r)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold border ${roleFilter === r ? "bg-primary text-white border-primary" : "bg-surface text-ink-muted border-border hover:bg-surface-muted"}`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5 pl-2 border-l border-border">
+              {([
+                { value: "all", label: "全部綁定" },
+                { value: "bound", label: "已綁定 Bot" },
+                { value: "unbound", label: "未綁定" },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setBindFilter(opt.value)}
+                  className={`px-2.5 py-1.5 rounded-md text-xs font-semibold border ${bindFilter === opt.value ? "bg-emerald-700 dark:bg-[#2E7D56] text-white border-emerald-700 dark:border-[#2E7D56]" : "bg-surface text-ink-muted border-border hover:bg-surface-muted"}`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
           <span className="text-xs text-ink-muted">帳號不提供真刪除，僅支援「停用／啟用」（保留稽核軌跡）</span>
         </div>
@@ -117,16 +169,17 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
           <table className="w-full text-sm text-left">
             <thead className="bg-surface-muted/60 border-b border-border text-xs text-ink-muted">
               <tr>
-                <th className="px-4 py-3">姓名</th>
-                <th className="px-4 py-3">登入帳號</th>
-                <th className="px-4 py-3">角色</th>
-                <th className="px-4 py-3">所屬單位</th>
-                <th className="px-4 py-3">狀態</th>
+                <SortableTh sortKey="name" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="姓名" className="px-4 py-3 whitespace-nowrap" />
+                <SortableTh sortKey="account" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="登入帳號" className="px-4 py-3 whitespace-nowrap" />
+                <SortableTh sortKey="role" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="角色" className="px-4 py-3 whitespace-nowrap" />
+                <SortableTh sortKey="org" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="所屬單位" className="px-4 py-3 whitespace-nowrap" />
+                <SortableTh sortKey="active" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="狀態" className="px-4 py-3 whitespace-nowrap" />
+                <SortableTh sortKey="boundChannels" activeKey={sortKey} sortDir={sortDir} onToggle={toggleSort} label="Bot 綁定" className="px-4 py-3 whitespace-nowrap" />
                 <th className="px-4 py-3 text-right">操作</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/50">
-              {filteredUsers.map((u) => (
+              {sortedUsers.map((u) => (
                 <tr key={u.id} className="hover:bg-surface-muted/40">
                   <td className="px-4 py-3 font-semibold text-ink">{u.name}</td>
                   <td className="px-4 py-3 font-mono-num text-ink-muted">{u.account}</td>
@@ -136,19 +189,44 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                   </td>
                   <td className="px-4 py-3 text-ink-muted">{u.org}</td>
                   <td className="px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${u.active ? "bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-[#172720] dark:text-[#86C3A1] dark:border-[#284436]" : "bg-neutral-100 text-neutral-600 border border-neutral-300 dark:bg-neutral-800/80 dark:text-neutral-300 dark:border-neutral-600"}`}>
-                        {u.active ? "✓ 啟用中" : "✕ 已停用"}
-                      </span>
-                      {u.boundChannels.map((ch) => (
-                        <span
-                          key={ch}
-                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium bg-primary-light text-primary border border-primary/20 whitespace-nowrap"
-                        >
-                          {ch === "telegram" ? "Telegram" : ch === "line" ? "LINE" : ch}
-                        </span>
-                      ))}
-                    </div>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border whitespace-nowrap ${
+                        u.active
+                          ? "bg-success-bg text-success border-success/25"
+                          : "bg-surface-muted text-ink-muted border-border"
+                      }`}
+                    >
+                      {u.active ? "啟用中" : "已停用"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    {u.boundChannels.length === 0 ? (
+                      <span className="text-xs text-ink-muted">—</span>
+                    ) : (
+                      <div className="flex items-center gap-1.5">
+                        {u.boundChannels.map((ch) => {
+                          const isTg = ch === "telegram";
+                          const isLine = ch === "line";
+                          const label = isTg ? "已綁定 Telegram" : isLine ? "已綁定 LINE" : `已綁定 ${ch}`;
+                          return (
+                            <span
+                              key={ch}
+                              title={label}
+                              aria-label={label}
+                              className="inline-flex items-center justify-center shrink-0"
+                            >
+                              {isTg || isLine ? (
+                                <BotPlatformIcon platform={isTg ? "telegram" : "line"} size={20} />
+                              ) : (
+                                <span className="material-symbols-outlined text-[18px] text-primary">
+                                  notifications
+                                </span>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
@@ -157,7 +235,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                         onClick={() => {
                           setEditUserTarget(u); setEditUserName(u.name); setEditUserAccount(u.account);
                           setEditUserRole(u.role); setEditUserOrg(u.org); setEditUserProfile(u.uiProfile);
-                          setUserError(null); setEditUserPassword("");
+                          setUserError(null); setEditUserPassword(""); setEditTab("profile");
                         }}
                         className="px-3 py-1.5 rounded-md text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink whitespace-nowrap"
                       >
@@ -166,7 +244,7 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
                       <button
                         type="button"
                         onClick={() => setToggleTarget(u)}
-                        className={`px-3 py-1.5 rounded-md text-xs font-semibold border whitespace-nowrap ${u.active ? "border-red-300 dark:border-[#4A2E32] text-danger hover:bg-red-50 dark:hover:bg-[#382426]" : "border-emerald-300 dark:border-[#284436] text-emerald-800 dark:text-[#86C3A1] hover:bg-emerald-50 dark:hover:bg-[#1F342A]"}`}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold border whitespace-nowrap ${u.active ? "border-danger-border text-danger hover:bg-danger-bg" : "border-success-border text-success hover:bg-success-bg"}`}
                       >
                         {u.active ? "停用帳號" : "重新啟用"}
                       </button>
@@ -205,56 +283,121 @@ export function AdminUsersTab({ users, userError, setUserError, runUserAction }:
               editUserPassword.trim()),
         )}
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg"
+        panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
       >
         {({ requestClose }) => editUserTarget && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!editUserName.trim() || !editUserAccount.trim()) return;
-              void runUserAction(
-                () => updateUser(editUserTarget.id, { display_name: editUserName.trim(), org: editUserOrg.trim(), role: ROLE_TO_API[editUserRole], ui_profile: editUserRole === "第三方" ? editUserProfile : "default", ...(editUserPassword ? { password: editUserPassword } : {}) }),
-                editUserPassword ? `已更新「${editUserName.trim()}」帳號資訊並重設密碼` : `已更新「${editUserName.trim()}」帳號資訊`,
-              ).then((ok) => { if (ok) setEditUserTarget(null); });
-            }}
-            className="space-y-4"
-          >
-            <h3 className="text-lg font-bold text-ink">編輯帳號 — {editUserTarget.name}</h3>
-            <div className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">姓名 *</label>
-                <input type="text" required value={editUserName} onChange={(e) => setEditUserName(e.target.value)} className="w-full h-10 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 text-base md:text-sm" />
+          <>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <h3 className="text-lg font-bold text-ink">編輯帳號 — {editUserTarget.name}</h3>
+                <span className="px-2 py-0.5 rounded bg-surface-muted text-xs font-mono-num text-ink-muted">
+                  {editUserTarget.account}
+                </span>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border whitespace-nowrap ${
+                    editUserTarget.active
+                      ? "bg-success-bg text-success border-success/25"
+                      : "bg-surface-muted text-ink-muted border-border"
+                  }`}
+                >
+                  {editUserTarget.active ? "啟用中" : "已停用"}
+                </span>
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">登入帳號 *</label>
-                <input type="text" required readOnly value={editUserAccount} onChange={(e) => setEditUserAccount(e.target.value)} className="w-full h-10 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface-muted/50 text-ink px-3 text-base md:text-sm font-mono-num" />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">角色</label>
-                  <StitchSelect ariaLabel="編輯角色" value={editUserRole} onChange={(v) => setEditUserRole(v as RoleType)} options={[{ value: "管理員", label: "管理員" }, { value: "工程主管", label: "工程主管" }, { value: "工程師", label: "工程師" }, { value: "第三方", label: "第三方" }, { value: "乙方承攬商", label: "乙方承攬商" }]} />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">所屬單位</label>
-                  <input type="text" value={editUserOrg} onChange={(e) => setEditUserOrg(e.target.value)} className="w-full h-10 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 text-base md:text-sm" />
-                </div>
-              </div>
-              {editUserRole === "第三方" && (
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1">第三方介面</label>
-                  <StitchSelect ariaLabel="編輯第三方介面" value={editUserProfile === "default" ? "restricted" : editUserProfile} onChange={(v) => setEditUserProfile(v as UiProfile)} options={PROFILE_OPTIONS} />
-                </div>
-              )}
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">重設密碼（選填，留空則不變更）</label>
-                <input type="password" value={editUserPassword} onChange={(e) => setEditUserPassword(e.target.value)} placeholder="輸入新密碼以重設..." className="w-full h-10 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 text-base md:text-sm" />
-              </div>
+              <button type="button" onClick={requestClose} aria-label="關閉" className="text-ink-muted hover:text-ink shrink-0">
+                <span className="material-symbols-outlined">close</span>
+              </button>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={requestClose} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold">儲存變更</button>
+
+            <div className="flex items-center gap-1 border-b border-border">
+              <button
+                type="button"
+                onClick={() => setEditTab("profile")}
+                className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
+                  editTab === "profile"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-ink-muted hover:text-ink"
+                }`}
+              >
+                基本資料
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditTab("bot")}
+                className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
+                  editTab === "bot"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-ink-muted hover:text-ink"
+                }`}
+              >
+                Bot 通知綁定
+              </button>
             </div>
-          </form>
+
+            {editTab === "profile" ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!editUserName.trim() || !editUserAccount.trim()) return;
+                  void runUserAction(
+                    () => updateUser(editUserTarget.id, { display_name: editUserName.trim(), org: editUserOrg.trim(), role: ROLE_TO_API[editUserRole], ui_profile: editUserRole === "第三方" ? editUserProfile : "default", ...(editUserPassword ? { password: editUserPassword } : {}) }),
+                    editUserPassword ? `已更新「${editUserName.trim()}」帳號資訊並重設密碼` : `已更新「${editUserName.trim()}」帳號資訊`,
+                  ).then((ok) => { if (ok) setEditUserTarget(null); });
+                }}
+                className="space-y-4"
+              >
+                <div className="space-y-3 text-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-ink mb-1">姓名 *</label>
+                      <input type="text" required value={editUserName} onChange={(e) => setEditUserName(e.target.value)} className="w-full h-10 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 text-base md:text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-ink mb-1">登入帳號 *</label>
+                      <input type="text" required readOnly value={editUserAccount} onChange={(e) => setEditUserAccount(e.target.value)} className="w-full h-10 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface-muted/50 text-ink px-3 text-base md:text-sm font-mono-num" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-ink mb-1">角色</label>
+                      <StitchSelect ariaLabel="編輯角色" value={editUserRole} onChange={(v) => setEditUserRole(v as RoleType)} options={[{ value: "管理員", label: "管理員" }, { value: "工程主管", label: "工程主管" }, { value: "工程師", label: "工程師" }, { value: "第三方", label: "第三方" }, { value: "乙方承攬商", label: "乙方承攬商" }]} />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-ink mb-1">所屬單位</label>
+                      <input type="text" value={editUserOrg} onChange={(e) => setEditUserOrg(e.target.value)} className="w-full h-10 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 text-base md:text-sm" />
+                    </div>
+                  </div>
+                  {editUserRole === "第三方" && (
+                    <div>
+                      <label className="block text-xs font-semibold text-ink mb-1">第三方介面</label>
+                      <StitchSelect ariaLabel="編輯第三方介面" value={editUserProfile === "default" ? "restricted" : editUserProfile} onChange={(v) => setEditUserProfile(v as UiProfile)} options={PROFILE_OPTIONS} />
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1">重設密碼（選填，留空則不變更）</label>
+                    <input type="password" value={editUserPassword} onChange={(e) => setEditUserPassword(e.target.value)} placeholder="輸入新密碼以重設..." className="w-full h-10 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 text-base md:text-sm" />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button type="button" onClick={requestClose} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
+                  <button type="submit" className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold">儲存變更</button>
+                </div>
+              </form>
+            ) : (
+              <div className="space-y-4">
+                <ChannelBindingPanel
+                  mode="admin"
+                  userId={editUserTarget.id}
+                  userName={editUserTarget.name}
+                  userActive={editUserTarget.active}
+                  channelsStatus={channelsStatus}
+                  onChanged={(msg) => onBindingChanged?.(msg)}
+                />
+                <div className="flex justify-end pt-1">
+                  <button type="button" onClick={requestClose} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted">關閉</button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </Dialog>
     </div>

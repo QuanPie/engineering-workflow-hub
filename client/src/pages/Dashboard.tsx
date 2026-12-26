@@ -8,6 +8,10 @@ import { FloorplanOverview, type FloorplanZone } from "../components/FloorplanOv
 import { StatusBadge } from "../components/StatusBadge";
 import { useI18n } from "../i18n";
 import { isInternalSelfCloseCase } from "../constants/caseStatuses";
+import { SortableTh } from "../components/SortableTh";
+import { sortRows, useTableSort } from "../hooks/useTableSort";
+
+type EmergencySortKey = "case_no" | "description" | "status" | "due_date" | "engineer";
 
 const STATUS_LABEL: Record<string, string> = {
   pending_triage: "待確認",
@@ -42,6 +46,7 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [activePipeline, setActivePipeline] = useState<string | null>(null);
   const pipelineResultRef = useRef<HTMLElement | null>(null);
+  const { sortKey: emSortKey, sortDir: emSortDir, toggleSort: toggleEmSort } = useTableSort<EmergencySortKey>();
 
   useEffect(() => {
     if (activePipeline) {
@@ -205,7 +210,15 @@ export default function Dashboard() {
   }
 
   const { open, lists, engineer_load, pending_me, emergencies: emMeta, overdue: overdueMeta, handovers } = stats;
-  const emergencies = lists.emergencies ?? [];
+  const emergencies = sortRows(lists.emergencies ?? [], emSortKey, emSortDir, (c, key) => {
+    switch (key) {
+      case "case_no": return c.case_no ?? "";
+      case "description": return c.description ?? "";
+      case "status": return STATUS_LABEL[c.status] ?? c.status ?? "";
+      case "due_date": return c.due_date ? String(c.due_date).slice(0, 10) : "";
+      case "engineer": return c.responsible_engineer_name || c.responsible_engineer_id || "";
+    }
+  });
   const today = stats.today;
 
   const pendingCards = [
@@ -635,11 +648,11 @@ export default function Dashboard() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-surface-muted/60 border-b border-border text-xs font-semibold text-ink-muted">
-                  <th className="py-2.5 px-4">案件編號</th>
-                  <th className="py-2.5 px-4">缺失描述</th>
-                  <th className="py-2.5 px-4">狀態</th>
-                  <th className="py-2.5 px-4">預計改善日</th>
-                  <th className="py-2.5 px-4">負責工程師</th>
+                  <SortableTh sortKey="case_no" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="案件編號" className="py-2.5 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="description" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="缺失描述" className="py-2.5 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="status" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="狀態" className="py-2.5 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="due_date" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="預計改善日" className="py-2.5 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="engineer" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="負責工程師" className="py-2.5 px-4 whitespace-nowrap" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm">
