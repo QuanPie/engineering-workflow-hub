@@ -446,7 +446,7 @@ export default function LocationSync() {
             className="w-64 min-h-[36px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
           />
         </div>
-        <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
+        <div className="overflow-x-auto max-h-[1000px] overflow-y-auto">
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 bg-surface-muted border-b border-border text-xs font-semibold text-ink-muted">
               <tr>
