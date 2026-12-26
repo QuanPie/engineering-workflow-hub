@@ -47,8 +47,8 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
   const currentPage = Math.floor(offset / limit) + 1;
 
   return (
-    <section className="bg-surface border border-border rounded-2xl overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-canvas">
+    <section className="bg-surface border border-border rounded-2xl min-h-[420px] flex flex-col">
+      <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-canvas rounded-t-2xl">
         <div>
           <h2 className="text-sm font-bold text-ink">AI 與 MCP 呼叫稽核紀錄（ai_call_logs）</h2>
           <p className="text-xs text-ink-muted">共 {total} 筆紀錄；僅保存參數雜湊與位元組數，不保存金鑰與原始照片。</p>
@@ -102,7 +102,7 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto flex-1">
         <table className="w-full text-xs text-left">
           <thead className="bg-surface-muted/60 border-b border-border text-ink-muted">
             <tr>
@@ -148,7 +148,7 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
         </table>
       </div>
 
-      <div className="px-5 py-2.5 border-t border-border flex items-center justify-between text-xs text-ink-muted">
+      <div className="px-5 py-2.5 border-t border-border flex items-center justify-between text-xs text-ink-muted rounded-b-2xl">
         <span>第 {currentPage} / {totalPages} 頁</span>
         <div className="flex items-center gap-2">
           <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))} className="px-2.5 py-1 rounded border border-border bg-surface text-ink disabled:opacity-40">上一頁</button>

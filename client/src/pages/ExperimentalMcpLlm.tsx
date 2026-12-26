@@ -216,8 +216,8 @@ export default function ExperimentalMcpLlm() {
       </section>
 
       {/* Governed Read-Only Tool Tester */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-surface border border-border rounded-2xl p-5 space-y-3">
+      <section className="bg-surface border border-border rounded-2xl grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
+        <div className="p-5 space-y-3">
           <h2 className="text-base font-bold text-ink">8 項唯讀工具 &amp; 3 組 Prompts</h2>
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
             {(catalog?.tools ?? []).map((tool) => (
@@ -244,7 +244,7 @@ export default function ExperimentalMcpLlm() {
           </div>
         </div>
 
-        <div className="bg-surface border border-border rounded-2xl p-5 space-y-3 flex flex-col">
+        <div className="p-5 space-y-3 flex flex-col">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold font-mono-num text-ink">試跑：{selectedTool}</h2>
             <button type="button" disabled={runningTool} onClick={() => void handleRunTool()} className="px-3.5 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover disabled:opacity-50">
@@ -265,7 +265,7 @@ export default function ExperimentalMcpLlm() {
               {toolMeta.truncated && <span className="px-1.5 py-0.5 rounded bg-warning-bg text-warning font-semibold">truncated</span>}
             </div>
           )}
-          <pre className="flex-1 min-h-[160px] max-h-72 overflow-auto rounded-lg border border-border bg-canvas p-3 text-[11px] font-mono-num text-ink">
+          <pre className="flex-1 min-h-[240px] max-h-[420px] overflow-auto rounded-lg border border-border bg-canvas p-3 text-[11px] font-mono-num text-ink">
             {toolOutput ?? "點擊「執行唯讀測試」檢視結果（會以目前登入者權限執行並寫入稽核紀錄）。"}
           </pre>
         </div>
