@@ -106,73 +106,102 @@ const MODE_OPTIONS: { value: ThemeMode; icon: string; labelKey: string }[] = [
 ];
 
 const TONE_OPTIONS: { value: DarkTone; dotClass: string; labelKey: string }[] = [
-  { value: "slate", dotClass: "bg-[#131C2E] border-blue-400/60", labelKey: "theme.toneSlate" },
-  { value: "zinc", dotClass: "bg-[#141417] border-zinc-400/60", labelKey: "theme.toneZinc" },
+  { value: "slate", dotClass: "bg-[#1E293B] border-blue-400/70", labelKey: "theme.toneSlate" },
+  { value: "zinc", dotClass: "bg-[#27272A] border-zinc-400/70", labelKey: "theme.toneZinc" },
 ];
 
 export function ThemeSwitcher({ variant = "sidebar" }: { variant?: "sidebar" | "sheet" }) {
   const { mode, darkTone, resolvedTheme, setMode, setDarkTone } = useTheme();
   const { t } = useI18n();
   const isSheet = variant === "sheet";
-  const headerIcon = mode === "system" ? "contrast" : resolvedTheme === "dark" ? "dark_mode" : "light_mode";
 
   return (
-    <div className={isSheet ? "px-3 py-2.5 rounded-xl bg-surface-muted/50 border border-border/70 space-y-2" : "px-3 py-2 rounded-lg bg-surface-muted/40 border border-border/60 space-y-2"}>
-      <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
-        <span className={`material-symbols-outlined ${isSheet ? "text-[18px] text-primary" : "text-[16px]"}`}>{headerIcon}</span>
-        <span>{t("theme.label")}</span>
+    <div
+      className={
+        isSheet
+          ? "min-h-[48px] px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 text-ink"
+          : "h-9 px-3 rounded-lg flex items-center justify-between gap-2 text-ink-muted"
+      }
+    >
+      <div className={`flex items-center shrink-0 ${isSheet ? "gap-3 text-ink" : "gap-2 text-ink-muted"}`}>
+        <span
+          className={`material-symbols-outlined ${isSheet ? "text-[20px] text-primary" : "text-[18px]"}`}
+        >
+          palette
+        </span>
+        <span className={isSheet ? "text-sm font-medium" : "text-xs font-medium"}>
+          {t("theme.label")}
+        </span>
       </div>
-      <div role="group" aria-label={t("theme.label")} className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-canvas border border-border">
-        {MODE_OPTIONS.map((opt) => {
-          const active = mode === opt.value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setMode(opt.value)}
-              className={`flex items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
-                isSheet ? "min-h-[36px] px-2" : "min-h-[30px] px-1.5"
-              } ${
-                active
-                  ? "bg-primary text-white shadow-xs"
-                  : "text-ink-muted hover:text-ink hover:bg-surface-muted"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[14px] leading-none shrink-0">{opt.icon}</span>
-              <span className="truncate">{t(opt.labelKey)}</span>
-            </button>
-          );
-        })}
-      </div>
-      {resolvedTheme === "dark" && (
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <span className="text-xs text-ink-muted shrink-0">{t("theme.darkTone")}</span>
-          <div role="group" aria-label={t("theme.darkTone")} className="flex items-center gap-1">
+
+      <div className="flex items-center gap-1.5 shrink-0">
+        {resolvedTheme === "dark" && (
+          <div
+            role="group"
+            aria-label={t("theme.darkTone")}
+            className="inline-flex items-center gap-1.5 pr-1.5 border-r border-border"
+          >
             {TONE_OPTIONS.map((opt) => {
               const active = darkTone === opt.value;
+              const label = t(opt.labelKey);
               return (
                 <button
                   key={opt.value}
                   type="button"
+                  title={label}
+                  aria-label={`${t("theme.darkTone")}：${label}`}
                   aria-pressed={active}
                   onClick={() => setDarkTone(opt.value)}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
-                    isSheet ? "min-h-[32px]" : "min-h-[26px]"
-                  } ${
+                  className={`rounded-full border transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    isSheet ? "w-5 h-5" : "w-4 h-4"
+                  } ${opt.dotClass} ${
                     active
-                      ? "bg-primary-light border-primary/60 text-primary font-semibold"
-                      : "bg-surface border-border text-ink-muted hover:text-ink hover:bg-surface-muted"
+                      ? "ring-2 ring-primary ring-offset-1 ring-offset-surface scale-105"
+                      : "opacity-75 hover:opacity-100"
                   }`}
-                >
-                  <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border shrink-0 ${opt.dotClass}`} />
-                  <span className="truncate">{t(opt.labelKey)}</span>
-                </button>
+                />
               );
             })}
           </div>
+        )}
+
+        <div
+          role="group"
+          aria-label={t("theme.label")}
+          className={`inline-flex items-center rounded-lg border border-border bg-surface-muted/70 ${
+            isSheet ? "p-1 gap-0.5" : "p-0.5 gap-0.5"
+          }`}
+        >
+          {MODE_OPTIONS.map((opt) => {
+            const active = mode === opt.value;
+            const label = t(opt.labelKey);
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                title={label}
+                aria-label={label}
+                aria-pressed={active}
+                onClick={() => setMode(opt.value)}
+                className={`flex items-center justify-center rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  isSheet ? "w-9 h-8" : "w-7 h-6"
+                } ${
+                  active
+                    ? "bg-surface text-primary dark:bg-primary dark:text-white shadow-xs"
+                    : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                <span
+                  className={`material-symbols-outlined leading-none ${isSheet ? "text-[18px]" : "text-[16px]"}`}
+                  style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                >
+                  {opt.icon}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      )}
+      </div>
     </div>
   );
 }
