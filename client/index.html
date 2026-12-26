@@ -12,12 +12,9 @@
       try {
         var m = localStorage.getItem("eng_theme_mode");
         var mode = m === "light" || m === "dark" || m === "system" ? m : "system";
-        var t = localStorage.getItem("eng_dark_tone");
-        var tone = t === "zinc" || t === "slate" ? t : "slate";
         var isDark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         var root = document.documentElement;
         root.classList.toggle("dark", isDark);
-        root.dataset.darkTone = tone;
         root.style.colorScheme = isDark ? "dark" : "light";
       } catch (e) {}
     </script>

@@ -23,14 +23,14 @@
   color-scheme: dark;
   --color-primary: #2563EB;
   --color-primary-hover: #1D4ED8;
-  --color-primary-light: #172554;
+  --color-primary-light: #172038;
   --color-primary-text: #60A5FA;
-  --color-canvas: #0B1120;
-  --color-surface: #131C2E;
-  --color-surface-muted: #1E293B;
-  --color-ink: #F1F5F9;
-  --color-ink-muted: #94A3B8;
-  --color-border: #334155;
+  --color-canvas: #09090B;
+  --color-surface: #141417;
+  --color-surface-muted: #202024;
+  --color-ink: #FAFAFA;
+  --color-ink-muted: #A1A1AA;
+  --color-border: #32323A;
   --color-danger: #DC2626;
   --color-danger-bg: #3F1518;
   --color-danger-text: #F87171;
@@ -40,16 +40,6 @@
   --color-success: #16A34A;
   --color-success-bg: #0D3321;
   --color-success-text: #4ADE80;
-}
-
-.dark[data-dark-tone="zinc"] {
-  --color-canvas: #09090B;
-  --color-surface: #141417;
-  --color-surface-muted: #202024;
-  --color-ink: #FAFAFA;
-  --color-ink-muted: #A1A1AA;
-  --color-border: #32323A;
-  --color-primary-light: #172038;
 }
 
 @layer utilities {
