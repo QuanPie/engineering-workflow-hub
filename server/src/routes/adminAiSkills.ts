@@ -6,6 +6,7 @@ import {
   createSkill,
   listSkillsWithBudget,
   resetBuiltinSkill,
+  restoreSkill,
   updateSkill,
   type CreateAiSkillInput,
   type UpdateAiSkillInput,
@@ -20,7 +21,8 @@ router.get("/", requireActor, requireRoles("admin"), (req, res, next) => {
     const scope = typeof req.query.scope === "string" ? req.query.scope : undefined;
     const trade_id = typeof req.query.trade_id === "string" ? req.query.trade_id : undefined;
     const enabled = typeof req.query.enabled === "string" ? req.query.enabled : undefined;
-    res.json({ data: listSkillsWithBudget({ scope, trade_id, enabled }) });
+    const archived = typeof req.query.archived === "string" ? req.query.archived : undefined;
+    res.json({ data: listSkillsWithBudget({ scope, trade_id, enabled, archived }) });
   } catch (err) {
     next(err);
   }
@@ -47,6 +49,15 @@ router.patch("/:id", requireActor, requireRoles("admin"), (req, res, next) => {
 router.post("/:id/reset", requireActor, requireRoles("admin"), (req, res, next) => {
   try {
     const skill = resetBuiltinSkill(req.actorInfo!.actor, String(req.params.id));
+    res.json({ data: skill });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/:id/restore", requireActor, requireRoles("admin"), (req, res, next) => {
+  try {
+    const skill = restoreSkill(req.actorInfo!.actor, String(req.params.id));
     res.json({ data: skill });
   } catch (err) {
     next(err);

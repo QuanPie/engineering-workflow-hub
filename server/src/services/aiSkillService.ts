@@ -195,10 +195,12 @@ function computeScopeBudgets(): {
   return { budgets, includedByScope };
 }
 
-export function listSkillsWithBudget(filters: { scope?: string; trade_id?: string; enabled?: string } = {}) {
+export function listSkillsWithBudget(filters: { scope?: string; trade_id?: string; enabled?: string; archived?: string } = {}) {
   const { budgets, includedByScope } = computeScopeBudgets();
 
-  const conds: string[] = ["archived_at IS NULL"];
+  const archivedOnly =
+    filters.archived === "only" || filters.archived === "true" || filters.archived === "1";
+  const conds: string[] = [archivedOnly ? "archived_at IS NOT NULL" : "archived_at IS NULL"];
   const params: Array<string | number> = [];
 
   if (filters.scope && VALID_AI_SKILL_SCOPES.includes(filters.scope as AiSkillScope)) {
@@ -213,10 +215,12 @@ export function listSkillsWithBudget(filters: { scope?: string; trade_id?: strin
       params.push(filters.trade_id);
     }
   }
-  if (filters.enabled === "true" || filters.enabled === "1") {
-    conds.push("enabled = 1");
-  } else if (filters.enabled === "false" || filters.enabled === "0") {
-    conds.push("enabled = 0");
+  if (!archivedOnly) {
+    if (filters.enabled === "true" || filters.enabled === "1") {
+      conds.push("enabled = 1");
+    } else if (filters.enabled === "false" || filters.enabled === "0") {
+      conds.push("enabled = 0");
+    }
   }
 
   const rows = db
@@ -225,13 +229,14 @@ export function listSkillsWithBudget(filters: { scope?: string; trade_id?: strin
               is_builtin, builtin_key, updated_by, created_at, updated_at, archived_at
        FROM ai_skills
        WHERE ${conds.join(" AND ")}
-       ORDER BY priority DESC, updated_at DESC, id ASC`,
+       ORDER BY ${archivedOnly ? "archived_at DESC, " : ""}priority DESC, updated_at DESC, id ASC`,
     )
     .all(...params) as unknown as AiSkillRow[];
 
   const skills = rows.map((row) => {
-    const included =
-      row.enabled === 1 && row.trade_id === null
+    const included = archivedOnly
+      ? false
+      : row.enabled === 1 && row.trade_id === null
         ? includedByScope[row.scope].has(row.id)
         : true;
     return toListItem(row, included);
@@ -473,4 +478,22 @@ export function archiveSkill(actorId: string, id: string): { ok: true; id: strin
   });
 
   return { ok: true, id };
+}
+
+export function restoreSkill(actorId: string, id: string): AiSkillListItem {
+  const existing = db.prepare("SELECT * FROM ai_skills WHERE id = ? AND archived_at IS NOT NULL").get(id) as AiSkillRow | undefined;
+  if (!existing) throw new AppError(404, "not_found", "找不到已封存的 AI 技能");
+  const now = ts();
+
+  withTx(() => {
+    db.prepare("UPDATE ai_skills SET archived_at = NULL, enabled = 0, updated_by = ?, updated_at = ? WHERE id = ?").run(
+      actorId,
+      now,
+      id,
+    );
+    audit(actorId, "ai_skill", id, "restored", JSON.stringify(existing), JSON.stringify({ archived_at: null, enabled: 0 }), null);
+  });
+
+  const restored = db.prepare("SELECT * FROM ai_skills WHERE id = ?").get(id) as unknown as AiSkillRow;
+  return toListItem(restored, true);
 }

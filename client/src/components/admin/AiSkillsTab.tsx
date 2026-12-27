@@ -3,6 +3,7 @@ import {
   archiveAiSkill,
   listAiSkills,
   resetBuiltinAiSkill,
+  restoreAiSkill,
   updateAiSkill,
   type AiSkillItem,
   type AiSkillScope,
@@ -35,6 +36,7 @@ export function AiSkillsTab({ onToast }: Props) {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingSkill, setEditingSkill] = useState<AiSkillItem | null>(null);
   const [confirmArchive, setConfirmArchive] = useState<AiSkillItem | null>(null);
+  const [confirmRestore, setConfirmRestore] = useState<AiSkillItem | null>(null);
   const [confirmReset, setConfirmReset] = useState<AiSkillItem | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -42,11 +44,15 @@ export function AiSkillsTab({ onToast }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const res = await listAiSkills({
-        scope: scopeFilter || undefined,
-        trade_id: tradeFilter || undefined,
-        enabled: enabledFilter || undefined,
-      });
+      const res = await listAiSkills(
+        enabledFilter === "archived"
+          ? { scope: scopeFilter || undefined, trade_id: tradeFilter || undefined, archived: "only" }
+          : {
+              scope: scopeFilter || undefined,
+              trade_id: tradeFilter || undefined,
+              enabled: enabledFilter || undefined,
+            },
+      );
       setData(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : "載入 AI 技能庫失敗");
@@ -87,6 +93,26 @@ export function AiSkillsTab({ onToast }: Props) {
       await load();
     } catch (err) {
       onToast({ tone: "error", title: "封存失敗", message: err instanceof Error ? err.message : "未知錯誤" });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleRestoreConfirmed = async () => {
+    if (!confirmRestore) return;
+    const target = confirmRestore;
+    setConfirmRestore(null);
+    setBusyId(target.id);
+    try {
+      await restoreAiSkill(target.id);
+      onToast({
+        tone: "success",
+        title: "已還原技能",
+        message: `已還原「${target.name}」（預設為已停用，確認後可重新啟用）。`,
+      });
+      await load();
+    } catch (err) {
+      onToast({ tone: "error", title: "還原失敗", message: err instanceof Error ? err.message : "未知錯誤" });
     } finally {
       setBusyId(null);
     }
@@ -172,7 +198,7 @@ export function AiSkillsTab({ onToast }: Props) {
                 ]}
               />
             </div>
-            <div className="w-28">
+            <div className="w-32">
               <StitchSelect
                 ariaLabel="篩選狀態"
                 value={enabledFilter}
@@ -181,6 +207,7 @@ export function AiSkillsTab({ onToast }: Props) {
                   { value: "", label: "所有狀態" },
                   { value: "true", label: "啟用中" },
                   { value: "false", label: "已停用" },
+                  { value: "archived", label: "已封存" },
                 ]}
               />
             </div>
@@ -209,7 +236,8 @@ export function AiSkillsTab({ onToast }: Props) {
         ) : (
           <div className="space-y-2.5">
             {skills.map((skill) => {
-              const excluded = skill.enabled && !skill.included_in_budget;
+              const isArchived = Boolean(skill.archived_at);
+              const excluded = !isArchived && skill.enabled && !skill.included_in_budget;
               return (
                 <div
                   key={skill.id}
@@ -218,70 +246,91 @@ export function AiSkillsTab({ onToast }: Props) {
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-ink">{skill.name}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-muted text-ink-muted">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-muted text-ink-muted">
                         {SCOPE_LABELS[skill.scope]}
                       </span>
                       {skill.trade_id && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-light text-primary">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-light text-primary">
                           工種：{skill.trade_id}
                         </span>
                       )}
                       {skill.is_builtin && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface border border-border text-ink-muted">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface border border-border text-ink-muted">
                           系統預設
                         </span>
                       )}
+                      {isArchived && (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-muted border border-border text-ink-muted">
+                          已封存
+                        </span>
+                      )}
                       {excluded && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-warning-bg text-warning">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning">
                           超出預算，目前不會注入
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-ink-muted">{skill.description}</p>
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono-num text-ink-muted">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-mono-num text-ink-muted">
                       <span>優先權：{skill.priority}</span>
                       <span>字數：{skill.content.length}</span>
+                      {skill.archived_at && (
+                        <span>封存於：{skill.archived_at.slice(0, 10)}</span>
+                      )}
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      disabled={busyId === skill.id}
-                      onClick={() => void handleToggleEnabled(skill)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
-                        skill.enabled
-                          ? "bg-success-bg border-success-border text-success hover:opacity-85"
-                          : "bg-surface border-border text-ink-muted hover:text-ink hover:bg-surface-muted"
-                      }`}
-                    >
-                      {skill.enabled ? "啟用中" : "已停用"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setEditingSkill(skill); setEditorOpen(true); }}
-                      className="px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
-                    >
-                      編輯
-                    </button>
-                    {skill.is_builtin ? (
+                    {isArchived ? (
                       <button
                         type="button"
                         disabled={busyId === skill.id}
-                        onClick={() => setConfirmReset(skill)}
-                        className="px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted hover:text-ink transition-colors"
+                        onClick={() => setConfirmRestore(skill)}
+                        className="px-2.5 py-1 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-xs font-semibold text-primary transition-colors disabled:opacity-50"
                       >
-                        還原預設
+                        還原
                       </button>
                     ) : (
-                      <button
-                        type="button"
-                        disabled={busyId === skill.id}
-                        onClick={() => setConfirmArchive(skill)}
-                        className="px-2.5 py-1 rounded-lg border border-danger-border bg-surface hover:bg-danger-bg text-xs font-semibold text-danger transition-colors"
-                      >
-                        封存
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          disabled={busyId === skill.id}
+                          onClick={() => void handleToggleEnabled(skill)}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                            skill.enabled
+                              ? "bg-success-bg border-success-border text-success hover:opacity-85"
+                              : "bg-surface border-border text-ink-muted hover:text-ink hover:bg-surface-muted"
+                          }`}
+                        >
+                          {skill.enabled ? "啟用中" : "已停用"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setEditingSkill(skill); setEditorOpen(true); }}
+                          className="px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
+                        >
+                          編輯
+                        </button>
+                        {skill.is_builtin ? (
+                          <button
+                            type="button"
+                            disabled={busyId === skill.id}
+                            onClick={() => setConfirmReset(skill)}
+                            className="px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted hover:text-ink transition-colors"
+                          >
+                            還原預設
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busyId === skill.id}
+                            onClick={() => setConfirmArchive(skill)}
+                            className="px-2.5 py-1 rounded-lg border border-danger-border bg-surface hover:bg-danger-bg text-xs font-semibold text-danger transition-colors"
+                          >
+                            封存
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
@@ -310,6 +359,15 @@ export function AiSkillsTab({ onToast }: Props) {
         danger
         onCancel={() => setConfirmArchive(null)}
         onConfirm={() => void handleArchiveConfirmed()}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmRestore)}
+        title="還原已封存技能"
+        description={`確定要還原「${confirmRestore?.name ?? ""}」嗎？還原後將預設為「已停用」，確認內容後可再手動啟用。`}
+        confirmLabel="確認還原"
+        onCancel={() => setConfirmRestore(null)}
+        onConfirm={() => void handleRestoreConfirmed()}
       />
 
       <ConfirmDialog
