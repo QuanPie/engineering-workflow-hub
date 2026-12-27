@@ -405,6 +405,15 @@ export const UI_PHRASES: Record<string, Pair> = {
   "待簽核派工": ["Pending Dispatch", "Chờ phân công"],
   "新通報建案，待主管簽核進入追蹤": ["New reports awaiting manager dispatch", "Báo cáo mới chờ quản lý phân công"],
   "件": ["cases", "vụ"],
+  // Profile Modal (Bot Binding & MCP Connections)
+  "產生綁定碼": ["Generate Code", "Tạo mã liên kết"],
+  "系統未啟用": ["Not Enabled", "Chưa kích hoạt"],
+  "前往設定": ["Configure", "Cài đặt"],
+  "啟用中": ["Active", "Đang hoạt động"],
+  "尚未建立 MCP 連線憑證": ["No MCP tokens yet", "Chưa có mã kết nối MCP"],
+  "前往設定與安裝": ["Configure & Install", "Cài đặt & Kết nối"],
+  "我的 MCP 連線": ["My MCP Connections", "Kết nối MCP của tôi"],
+  "解除綁定": ["Unbind", "Hủy liên kết"],
 };
 
 // Prefix patterns for dynamic UI strings like "位置：..." or "預計改善日：..."

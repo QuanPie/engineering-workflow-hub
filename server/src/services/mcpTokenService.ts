@@ -142,8 +142,8 @@ export function createMcpToken(
     throw new AppError(422, "validation_failed", "禁止建立永不過期的 MCP Token");
   }
   const rawDays = input.expires_in_days === undefined ? 90 : input.expires_in_days;
-  if (typeof rawDays !== "number" || !Number.isInteger(rawDays) || rawDays < 1 || rawDays > 180) {
-    throw new AppError(422, "validation_failed", "expires_in_days 須為 1–180 的整數");
+  if (typeof rawDays !== "number" || !Number.isInteger(rawDays) || rawDays < 1 || rawDays > 365) {
+    throw new AppError(422, "validation_failed", "expires_in_days 須為 1–365 的整數");
   }
 
   let scopes = ["read"];

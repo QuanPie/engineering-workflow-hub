@@ -101,7 +101,7 @@ test("mcp B2.0: internal-only gate, IDOR fix, role-scoped catalog, lifecycle cap
     assert.equal(engPatRes.status, 201);
     const engPat = (await engPatRes.json()).data;
 
-    // PAT expiry validation: null and > 180 rejected
+    // PAT expiry validation: null and > 365 rejected
     const nullExp = await request("/api/mcp/tokens", {
       method: "POST",
       headers: auth(pm, { "content-type": "application/json" }),
@@ -111,7 +111,7 @@ test("mcp B2.0: internal-only gate, IDOR fix, role-scoped catalog, lifecycle cap
     const tooLongExp = await request("/api/mcp/tokens", {
       method: "POST",
       headers: auth(pm, { "content-type": "application/json" }),
-      body: JSON.stringify({ name: "Too Long", expires_in_days: 181 }),
+      body: JSON.stringify({ name: "Too Long", expires_in_days: 366 }),
     });
     assert.equal(tooLongExp.status, 422);
 

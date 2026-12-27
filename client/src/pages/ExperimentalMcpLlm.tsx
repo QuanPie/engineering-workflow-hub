@@ -16,9 +16,17 @@ import { McpAuditLogTable } from "../components/ai/McpAuditLogTable";
 import { buildMcpAgentInstallPrompt, McpClientSnippets } from "../components/ai/McpClientSnippets";
 import { McpProposalsPanel } from "../components/ai/McpProposalsPanel";
 import { RefreshButton } from "../components/RefreshButton";
+import { StitchSelect } from "../components/StitchSelect";
 import { useI18n } from "../i18n";
 
 const TOKEN_PAGE_SIZE = 3;
+const TOKEN_EXPIRY_OPTIONS = [
+  { value: "7", label: "一週（7 天）" },
+  { value: "30", label: "一個月（30 天）" },
+  { value: "90", label: "三個月（90 天）" },
+  { value: "180", label: "半年（180 天）" },
+  { value: "365", label: "一年（365 天）" },
+];
 
 export default function ExperimentalMcpLlm() {
   const { t } = useI18n();
@@ -34,6 +42,7 @@ export default function ExperimentalMcpLlm() {
   const [toast, setToast] = useState<{ tone: "success" | "error"; title: string; message: string } | null>(null);
 
   const [newTokenName, setNewTokenName] = useState("");
+  const [expiresInDays, setExpiresInDays] = useState("90");
   const [allowWriteDrafts, setAllowWriteDrafts] = useState(false);
   const [createdPlaintext, setCreatedPlaintext] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -124,7 +133,7 @@ export default function ExperimentalMcpLlm() {
     try {
       const res = await createMcpToken({
         name: newTokenName.trim(),
-        expires_in_days: 90,
+        expires_in_days: Number(expiresInDays),
         scopes: allowWriteDrafts ? ["read", "write:drafts"] : ["read"],
       });
       setCreatedPlaintext(res.token);
@@ -238,12 +247,20 @@ export default function ExperimentalMcpLlm() {
                   />
                   <span>允許建立建議草稿 (write:drafts)</span>
                 </label>
+                <StitchSelect
+                  ariaLabel="權杖有效期限"
+                  value={expiresInDays}
+                  onChange={setExpiresInDays}
+                  className="w-36"
+                  buttonClassName="h-9 px-2.5 text-xs"
+                  options={TOKEN_EXPIRY_OPTIONS}
+                />
                 <input
                   type="text"
                   value={newTokenName}
                   onChange={(e) => setNewTokenName(e.target.value)}
                   placeholder="輸入裝置名稱（如 Claude Desktop）"
-                  className="h-9 rounded-lg border border-border bg-canvas px-3 text-xs text-ink w-56"
+                  className="h-9 rounded-lg border border-border bg-canvas px-3 text-base md:text-xs text-ink w-56"
                 />
                 <button type="submit" disabled={!newTokenName.trim() || creating} className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-40">
                   {creating ? "建立中..." : "建立 Token"}
