@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   analyzePhotoWithAi,
   fetchEvidenceOriginalBlob,
@@ -45,6 +45,7 @@ export function PhotoWhiteboardModal({
   const [aiBusy, setAiBusy] = useState(false);
   const [aiHint, setAiHint] = useState<string | null>(null);
   const [confirmAiOverwrite, setConfirmAiOverwrite] = useState(false);
+  const initialMetaRef = useRef<{ location: string; summary: string } | null>(null);
   const canUseAi = getRole() !== "contractor";
 
   const lockedMeta: Omit<BoardMetadata, "location" | "summary"> = {
@@ -58,6 +59,7 @@ export function PhotoWhiteboardModal({
 
   useEffect(() => {
     if (!evidence) {
+      initialMetaRef.current = null;
       setOrigBlob(null);
       setOrigUrl(null);
       setAnnotatedDataUrl(null);
@@ -67,13 +69,16 @@ export function PhotoWhiteboardModal({
     }
     let active = true;
     let createdUrl: string | null = null;
+    const initLocation = evidence.board_metadata?.location?.trim() || defaultLocation;
+    const initSummary = evidence.board_metadata?.summary?.trim() || evidence.caption?.trim() || "";
+    initialMetaRef.current = { location: initLocation, summary: initSummary };
     setLoading(true);
     setLoadError(null);
     setAiHint(null);
     setConfirmAiOverwrite(false);
     setAnnotatedDataUrl(null);
-    setLocation(evidence.board_metadata?.location?.trim() || defaultLocation);
-    setSummary(evidence.board_metadata?.summary?.trim() || evidence.caption?.trim() || "");
+    setLocation(initLocation);
+    setSummary(initSummary);
 
     fetchEvidenceOriginalBlob(evidence.id)
       .then((blob) => {
@@ -174,102 +179,123 @@ export function PhotoWhiteboardModal({
     }
   };
 
+  const isDirty =
+    Boolean(evidence && initialMetaRef.current) &&
+    !saving &&
+    (location !== initialMetaRef.current!.location ||
+      summary !== initialMetaRef.current!.summary ||
+      Boolean(annotatedDataUrl));
+
   return (
     <>
       <Dialog
         open={Boolean(evidence)}
         onClose={onClose}
-        closeOnEscape={!annotating && !confirmAiOverwrite}
-        panelClassName="w-full max-w-xl bg-surface rounded-2xl shadow-lg max-h-[90dvh] flex flex-col overflow-hidden"
+        dirty={isDirty}
+        dirtyConfirmMessage="電子小白板有尚未儲存的修改（含 AI 生成內容或圖片標註），確定要放棄並關閉嗎？"
+        closeOnBackdropClick={!saving && !aiBusy}
+        closeOnEscape={!annotating && !confirmAiOverwrite && !saving && !aiBusy}
+        ariaLabelledBy="photo-whiteboard-title"
+        panelClassName="w-full max-w-xl bg-surface rounded-2xl shadow-lg max-h-[88dvh] flex flex-col overflow-hidden"
       >
-        <div className="shrink-0 px-5 pt-5 pb-3 border-b border-border flex items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-ink">{t("whiteboard.title")}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-surface-muted text-ink-muted inline-flex items-center justify-center"
-          >
-            <span className="material-symbols-outlined">close</span>
-          </button>
-        </div>
+        {({ requestClose }) => (
+          <>
+            <div className="shrink-0 px-5 pt-5 pb-3 border-b border-border flex items-center justify-between gap-2">
+              <h3 id="photo-whiteboard-title" className="text-base font-bold text-ink">{t("whiteboard.title")}</h3>
+              <button
+                type="button"
+                aria-label="關閉"
+                disabled={saving || aiBusy}
+                onClick={requestClose}
+                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-surface-muted text-ink-muted inline-flex items-center justify-center disabled:opacity-40"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
-          {loading ? (
-            <div className="py-12 text-center text-sm text-ink-muted">載入原始底圖中...</div>
-          ) : loadError && !previewUrl ? (
-            <div className="rounded-lg border border-danger/40 bg-danger/10 text-danger text-sm px-3 py-2">{loadError}</div>
-          ) : (
-            <>
-              {previewUrl && (
-                <div className="rounded-xl border border-border overflow-hidden bg-surface-muted">
-                  <img src={previewUrl} alt={t("whiteboard.title")} className="w-full max-h-[45dvh] object-contain mx-auto" />
-                </div>
-              )}
-              {origUrl && (
-                <div className="flex flex-wrap items-center justify-end gap-2">
-                  {canUseAi && (
-                    <button
-                      type="button"
-                      disabled={loading || saving || aiBusy}
-                      aria-busy={aiBusy}
-                      onClick={handleAiClick}
-                      className="min-h-[40px] px-3 rounded-lg border border-primary/40 bg-primary-light/60 hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-60"
-                    >
-                      <span className={`material-symbols-outlined !text-[16px] ${aiBusy ? "animate-spin" : ""}`}>
-                        {aiBusy ? "progress_activity" : "auto_awesome"}
-                      </span>
-                      <span className={aiBusy ? "animate-pulse" : undefined}>{aiBusy ? "AI 生成中..." : "AI 生成說明"}</span>
-                    </button>
+            <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
+              {loading ? (
+                <div className="py-12 text-center text-sm text-ink-muted">載入原始底圖中...</div>
+              ) : loadError && !previewUrl ? (
+                <div className="rounded-lg border border-danger/40 bg-danger/10 text-danger text-sm px-3 py-2">{loadError}</div>
+              ) : (
+                <>
+                  {previewUrl && (
+                    <div className="rounded-xl border border-border overflow-hidden bg-surface-muted">
+                      <img src={previewUrl} alt={t("whiteboard.title")} className="w-full max-h-[45dvh] object-contain mx-auto" />
+                    </div>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setAnnotating(true)}
-                    className="min-h-[40px] px-3 rounded-lg border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1"
-                  >
-                    <span className="material-symbols-outlined !text-[16px]">edit</span>
-                    <span>重新標註底圖</span>
-                  </button>
-                </div>
+                  {origUrl && (
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {canUseAi && (
+                        <button
+                          type="button"
+                          disabled={loading || saving || aiBusy}
+                          aria-busy={aiBusy}
+                          onClick={handleAiClick}
+                          className="min-h-[40px] px-3 rounded-lg border border-primary/40 bg-primary-light/60 hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-60"
+                        >
+                          <span className={`material-symbols-outlined !text-[16px] ${aiBusy ? "animate-spin" : ""}`}>
+                            {aiBusy ? "progress_activity" : "auto_awesome"}
+                          </span>
+                          <span className={aiBusy ? "animate-pulse" : undefined}>{aiBusy ? "AI 生成中..." : "AI 生成說明"}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={saving || aiBusy}
+                        onClick={() => setAnnotating(true)}
+                        className="min-h-[40px] px-3 rounded-lg border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                      >
+                        <span className="material-symbols-outlined !text-[16px]">edit</span>
+                        <span>重新標註底圖</span>
+                      </button>
+                    </div>
+                  )}
+                  {aiHint && (
+                    <div className="rounded-lg border border-primary/30 bg-primary-light/40 text-ink text-xs px-3 py-2">
+                      {aiHint}
+                    </div>
+                  )}
+                  <WhiteboardMetadataFields
+                    projectName={lockedMeta.projectName}
+                    reporter={lockedMeta.reporter}
+                    capturedAt={lockedMeta.capturedAt}
+                    capturedAtSource={lockedMeta.capturedAtSource}
+                    location={location}
+                    onLocationChange={setLocation}
+                    summary={summary}
+                    onSummaryChange={setSummary}
+                  />
+                  {loadError && (
+                    <div className="rounded-lg border border-danger/40 bg-danger/10 text-danger text-xs px-3 py-2">{loadError}</div>
+                  )}
+                </>
               )}
-              {aiHint && (
-                <div className="rounded-lg border border-primary/30 bg-primary-light/40 text-ink text-xs px-3 py-2">
-                  {aiHint}
-                </div>
-              )}
-              <WhiteboardMetadataFields
-                projectName={lockedMeta.projectName}
-                reporter={lockedMeta.reporter}
-                capturedAt={lockedMeta.capturedAt}
-                capturedAtSource={lockedMeta.capturedAtSource}
-                location={location}
-                onLocationChange={setLocation}
-                summary={summary}
-                onSummaryChange={setSummary}
-              />
-              {loadError && (
-                <div className="rounded-lg border border-danger/40 bg-danger/10 text-danger text-xs px-3 py-2">{loadError}</div>
-              )}
-            </>
-          )}
-        </div>
+            </div>
 
-        <div className="shrink-0 px-5 py-4 border-t border-border flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[44px] px-4 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
-          >
-            取消
-          </button>
-          <button
-            type="button"
-            disabled={loading || saving || (!origBlob && !annotatedDataUrl)}
-            onClick={() => void handleSave()}
-            className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40"
-          >
-            {saving ? t("whiteboard.saving") : "儲存小白板"}
-          </button>
-        </div>
+            <div className="shrink-0 px-5 py-4 border-t border-border flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={saving || aiBusy}
+                onClick={requestClose}
+                className="min-h-[44px] px-4 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                disabled={loading || saving || aiBusy || (!origBlob && !annotatedDataUrl)}
+                aria-busy={saving}
+                onClick={() => void handleSave()}
+                className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
+              >
+                {saving && <span className="material-symbols-outlined !text-[16px] animate-spin">progress_activity</span>}
+                <span>{saving ? t("whiteboard.saving") : "儲存小白板"}</span>
+              </button>
+            </div>
+          </>
+        )}
       </Dialog>
 
       <ConfirmDialog
