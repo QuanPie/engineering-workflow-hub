@@ -102,6 +102,7 @@ export function CaseEditProcessingModal({
           <button
             type="button"
             onClick={requestClose}
+            aria-label="關閉"
             className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
           >
             <span className="material-symbols-outlined">close</span>

@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useEffect, useRef, type FormEvent } from "react";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -27,14 +27,34 @@ export function CaseReturnModal({
   onClose,
   onSubmit,
 }: CaseReturnModalProps) {
+  const initialRef = useRef({ reworkReason: "", returnNote: "" });
+
+  useEffect(() => {
+    if (open) {
+      initialRef.current = { reworkReason, returnNote };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const isDirty =
+    open &&
+    !busy &&
+    (reworkReason !== initialRef.current.reworkReason ||
+      returnNote !== initialRef.current.returnNote);
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg"
+      dirty={isDirty}
+      closeOnBackdropClick={!busy}
+      closeOnEscape={!busy}
+      ariaLabelledBy="case-return-title"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg"
     >
+      {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4">
-        <h3 className="text-lg font-bold text-ink">
+        <h3 id="case-return-title" className="text-lg font-bold text-ink">
           退回 Case <span className="font-mono-num text-primary">{caseNo}</span>
         </h3>
         <div className="space-y-3 text-sm">
@@ -54,14 +74,14 @@ export function CaseReturnModal({
               value={returnNote}
               onChange={(e) => onReturnNoteChange(e.target.value)}
               placeholder="請說明需重新改善或補件的具體原因..."
-              className="w-full border border-border rounded-lg p-3 bg-surface text-ink"
+              className="w-full resize-y border border-border rounded-lg p-3 bg-surface text-base md:text-sm text-ink"
             />
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
@@ -69,12 +89,13 @@ export function CaseReturnModal({
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-2 rounded-lg bg-danger hover:opacity-90 text-white text-sm font-semibold"
+            className="px-4 py-2 rounded-lg bg-danger hover:opacity-90 text-white text-sm font-semibold disabled:opacity-50"
           >
-            確認退回
+            {busy ? "退回中..." : "確認退回"}
           </button>
         </div>
       </form>
+      )}
     </Dialog>
   );
 }

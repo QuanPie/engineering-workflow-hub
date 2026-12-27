@@ -29,6 +29,7 @@ export function HandoverCreateModal({
   const [candidateLoading, setCandidateLoading] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) {
@@ -39,6 +40,7 @@ export function HandoverCreateModal({
       setSelectedCandidateIds([]);
       setConfirming(false);
       setCreating(false);
+      setLocalError(null);
     }
   }, [open]);
 
@@ -74,6 +76,7 @@ export function HandoverCreateModal({
 
   const handleSubmit = async () => {
     setCreating(true);
+    setLocalError(null);
     try {
       await createHandover({
         name: resolvedHandoverName,
@@ -84,21 +87,38 @@ export function HandoverCreateModal({
       await onCreated(`已建立點交批次「${resolvedHandoverName}」`);
       onClose();
     } catch (err) {
-      onError(String((err as Error)?.message ?? err));
+      const msg = String((err as Error)?.message ?? err);
+      setLocalError(msg);
+      onError(msg);
     } finally {
       setCreating(false);
     }
   };
 
+  const isDirty =
+    Boolean(name.trim() || plannedDate || selectedLocationIds.length > 0 || confirming) &&
+    !creating;
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+      dirty={isDirty}
+      closeOnBackdropClick={!creating}
+      closeOnEscape={!creating}
+      ariaLabelledBy="handover-create-title"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
     >
-      <h3 className="text-lg font-bold text-ink">
-        {confirming ? "確認建立點交批次" : "新增點交批次"}
-      </h3>
+      {({ requestClose }) => (
+        <>
+          <h3 id="handover-create-title" className="text-lg font-bold text-ink">
+            {confirming ? "確認建立點交批次" : "新增點交批次"}
+          </h3>
+          {localError && (
+            <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+              {localError}
+            </div>
+          )}
       {!confirming ? (
         <div className="space-y-3 text-sm">
           <div>
@@ -166,7 +186,7 @@ export function HandoverCreateModal({
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
             >
               取消
@@ -233,6 +253,8 @@ export function HandoverCreateModal({
             </button>
           </div>
         </div>
+      )}
+        </>
       )}
     </Dialog>
   );

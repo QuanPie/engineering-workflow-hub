@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   deleteGroupBinding,
   listContractors,
@@ -44,6 +44,14 @@ export function AdminGroupBindingsTab({
   const [contractorId, setContractorId] = useState("");
   const [defaultActorId, setDefaultActorId] = useState("");
   const [active, setActive] = useState(true);
+  const [modalError, setModalError] = useState<string | null>(null);
+  const initialModalRef = useRef({
+    groupChatId: "",
+    groupType: "internal" as "internal" | "external",
+    contractorId: "",
+    defaultActorId: "",
+    active: true,
+  });
 
   const [deleteTarget, setDeleteTarget] = useState<AdminGroupBindingRow | null>(null);
   const { sortKey, sortDir, toggleSort } = useTableSort<GroupSortKey>();
@@ -63,6 +71,14 @@ export function AdminGroupBindingsTab({
     setDefaultActorId("");
     setActive(true);
     setError(null);
+    setModalError(null);
+    initialModalRef.current = {
+      groupChatId: "",
+      groupType: "internal",
+      contractorId: "",
+      defaultActorId: "",
+      active: true,
+    };
     setModalOpen(true);
   };
 
@@ -75,18 +91,36 @@ export function AdminGroupBindingsTab({
     setDefaultActorId(row.default_actor_id ?? "");
     setActive(row.active === 1);
     setError(null);
+    setModalError(null);
+    initialModalRef.current = {
+      groupChatId: row.group_chat_id,
+      groupType: row.group_type,
+      contractorId: row.contractor_id ?? "",
+      defaultActorId: row.default_actor_id ?? "",
+      active: row.active === 1,
+    };
     setModalOpen(true);
   };
+
+  const isModalDirty =
+    modalOpen &&
+    !saving &&
+    (groupChatId !== initialModalRef.current.groupChatId ||
+      groupType !== initialModalRef.current.groupType ||
+      contractorId !== initialModalRef.current.contractorId ||
+      defaultActorId !== initialModalRef.current.defaultActorId ||
+      active !== initialModalRef.current.active);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const trimmedId = groupChatId.trim();
     if (!trimmedId) {
-      setError("請輸入群組 Chat ID");
+      setModalError("請輸入群組 Chat ID");
       return;
     }
     setSaving(true);
     setError(null);
+    setModalError(null);
     try {
       await upsertGroupBinding({
         platform,
@@ -100,7 +134,7 @@ export function AdminGroupBindingsTab({
       setModalOpen(false);
       onToast(editing ? `已更新群組綁定「${trimmedId}」` : `已新增群組綁定「${trimmedId}」`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "儲存群組綁定失敗");
+      setModalError(err instanceof Error ? err.message : "儲存群組綁定失敗");
     } finally {
       setSaving(false);
     }
@@ -294,14 +328,23 @@ export function AdminGroupBindingsTab({
       <Dialog
         open={modalOpen}
         onClose={() => setModalOpen(false)}
+        dirty={isModalDirty}
+        closeOnBackdropClick={!saving}
+        closeOnEscape={!saving}
         ariaLabel={editing ? "編輯群組綁定" : "新增群組綁定"}
         backdropClassName="bg-black/40 backdrop-blur-sm"
         panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg"
       >
+        {({ requestClose }) => (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <h3 className="text-lg font-bold text-ink">
             {editing ? "編輯群組綁定" : "新增群組綁定"}
           </h3>
+          {modalError && (
+            <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+              {modalError}
+            </div>
+          )}
 
           <div className="space-y-3 text-sm">
             <div>
@@ -379,10 +422,11 @@ export function AdminGroupBindingsTab({
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
+            <button type="button" onClick={requestClose} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
             <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50">{saving ? "儲存中..." : "儲存"}</button>
           </div>
         </form>
+        )}
       </Dialog>
 
       <ConfirmDialog

@@ -124,7 +124,7 @@ export function CasePdfExportModal({
               onClick={() => setMode(m)}
               className={`h-9 px-3 rounded-lg border text-xs font-semibold transition-colors ${
                 mode === m
-                  ? "bg-primary text-white border-primary"
+                  ? "bg-primary-light text-primary border-primary"
                   : "bg-surface text-ink-muted border-border hover:bg-surface-muted"
               }`}
             >
@@ -133,7 +133,7 @@ export function CasePdfExportModal({
           ))}
         </div>
         {mode === "closure" && (
-          <p className="text-[11px] text-ink-muted">{t("pdf.closureSignOffHint")}</p>
+          <p className="text-xs text-ink-muted">{t("pdf.closureSignOffHint")}</p>
         )}
       </div>
 

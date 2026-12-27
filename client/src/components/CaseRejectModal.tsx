@@ -24,11 +24,16 @@ export function CaseRejectModal({
     <Dialog
       open={Boolean(rejectMode)}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg"
+      dirty={Boolean(rejectReason.trim()) && !busy}
+      closeOnBackdropClick={!busy}
+      closeOnEscape={!busy}
+      ariaLabelledBy="case-reject-title"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg"
     >
-      {rejectMode && (
+      {({ requestClose }) =>
+      rejectMode && (
       <form onSubmit={onSubmit} className="space-y-4">
-        <h3 className={`text-lg font-bold ${rejectMode === "void" ? "text-danger" : "text-warning"}`}>
+        <h3 id="case-reject-title" className={`text-lg font-bold ${rejectMode === "void" ? "text-danger" : "text-warning"}`}>
           {rejectMode === "void" ? `確認作廢案件 — ${caseNo}` : `退回通報補件 — ${caseNo}`}
         </h3>
         <p className="text-xs text-ink-muted">
@@ -50,13 +55,13 @@ export function CaseRejectModal({
                 ? "例：誤報、非本工程契約範圍、重複誤建"
                 : "例：現場照片模糊無法辨識位置，請重拍"
             }
-            className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:border-primary focus:outline-none"
+            className="w-full resize-y border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:border-primary focus:outline-none"
           />
         </div>
         <div className="flex justify-end gap-2 pt-1">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
@@ -68,7 +73,7 @@ export function CaseRejectModal({
               rejectMode === "void" ? "bg-danger hover:opacity-90" : "bg-warning hover:opacity-90"
             }`}
           >
-            {rejectMode === "void" ? "確認作廢" : "確認退回"}
+            {busy ? "處理中..." : rejectMode === "void" ? "確認作廢" : "確認退回"}
           </button>
         </div>
       </form>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   approveMcpProposal,
   getMcpProposal,
@@ -51,17 +51,47 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
   const [reviewNote, setReviewNote] = useState("");
 
+  const initialEditorRef = useRef({
+    editDesc: "",
+    editPriority: "general",
+    editDueDate: "",
+    editBody: "",
+    selectedIndices: "[]",
+  });
+
   const syncEditor = (p: McpProposalRow) => {
     const payload = p.payload ?? {};
-    setEditDesc(typeof payload.description === "string" ? payload.description : "");
-    setEditPriority(typeof payload.priority === "string" ? payload.priority : "general");
-    setEditDueDate(typeof payload.due_date === "string" ? payload.due_date : "");
-    setEditBody(typeof payload.body === "string" ? payload.body : "");
+    const desc = typeof payload.description === "string" ? payload.description : "";
+    const priority = typeof payload.priority === "string" ? payload.priority : "general";
+    const dueDate = typeof payload.due_date === "string" ? payload.due_date : "";
+    const body = typeof payload.body === "string" ? payload.body : "";
     const items = Array.isArray(payload.items) ? payload.items : [];
-    setSelectedIndices(items.map((_, i) => i));
+    const indices = items.map((_, i) => i);
+    setEditDesc(desc);
+    setEditPriority(priority);
+    setEditDueDate(dueDate);
+    setEditBody(body);
+    setSelectedIndices(indices);
     setReviewNote("");
     setError(null);
+    initialEditorRef.current = {
+      editDesc: desc,
+      editPriority: priority,
+      editDueDate: dueDate,
+      editBody: body,
+      selectedIndices: JSON.stringify(indices),
+    };
   };
+
+  const isProposalDirty =
+    Boolean(active && active.status === "pending") &&
+    !busy &&
+    (editDesc !== initialEditorRef.current.editDesc ||
+      editPriority !== initialEditorRef.current.editPriority ||
+      editDueDate !== initialEditorRef.current.editDueDate ||
+      editBody !== initialEditorRef.current.editBody ||
+      JSON.stringify(selectedIndices) !== initialEditorRef.current.selectedIndices ||
+      Boolean(reviewNote.trim()));
 
   const loadList = useCallback(async () => {
     setLoading(true);
@@ -214,25 +244,29 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
       <Dialog
         open={Boolean(active)}
         onClose={() => setActive(null)}
+        dirty={isProposalDirty}
+        closeOnBackdropClick={!busy}
+        closeOnEscape={!busy}
         ariaLabelledBy="mcp-proposal-dialog-title"
         panelClassName="w-full max-w-2xl rounded-2xl bg-surface border border-border p-5 shadow-xl space-y-4 max-h-[85dvh] overflow-y-auto"
       >
-        {active && (
+        {({ requestClose }) =>
+        active && (
           <>
             <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_STYLE[active.status]}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${STATUS_STYLE[active.status]}`}>
                     {STATUS_LABELS[active.status]}
                   </span>
                   <span className="text-xs font-semibold text-ink-muted">{TYPE_LABELS[active.proposal_type]}</span>
                 </div>
                 <h3 id="mcp-proposal-dialog-title" className="text-base font-bold text-ink mt-1">{active.title}</h3>
-                <div className="text-[11px] font-mono-num text-ink-muted mt-0.5">
+                <div className="text-xs font-mono-num text-ink-muted mt-0.5">
                   ID: {active.id} ・ 建立者: {active.created_by_name || active.created_by_user_id} ・ 到期: {active.expires_at.slice(0, 10)}
                 </div>
               </div>
-              <button type="button" onClick={() => setActive(null)} aria-label="關閉" className="text-ink-muted hover:text-ink">
+              <button type="button" onClick={requestClose} aria-label="關閉" className="text-ink-muted hover:text-ink">
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
@@ -245,12 +279,12 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
               <div className="space-y-3 text-xs">
                 <div>
                   <label className="block font-semibold text-ink mb-1">缺失描述</label>
-                  <textarea rows={3} value={editDesc} disabled={active.status !== "pending"} onChange={(e) => setEditDesc(e.target.value)} className="w-full rounded-lg border border-border bg-canvas p-2.5 text-ink" />
+                  <textarea rows={3} value={editDesc} disabled={active.status !== "pending"} onChange={(e) => setEditDesc(e.target.value)} className="w-full resize-y rounded-lg border border-border bg-canvas p-2.5 text-base md:text-sm text-ink" />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-semibold text-ink mb-1">優先級</label>
-                    <select value={editPriority} disabled={active.status !== "pending"} onChange={(e) => setEditPriority(e.target.value)} className="w-full h-9 rounded-lg border border-border bg-canvas px-2.5 text-ink">
+                    <select value={editPriority} disabled={active.status !== "pending"} onChange={(e) => setEditPriority(e.target.value)} className="w-full h-9 rounded-lg border border-border bg-canvas px-2.5 text-base md:text-sm text-ink">
                       <option value="urgent">urgent</option>
                       <option value="general">general</option>
                       <option value="low">low</option>
@@ -258,7 +292,7 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
                   </div>
                   <div>
                     <label className="block font-semibold text-ink mb-1">預計到期日</label>
-                    <input type="date" value={editDueDate} disabled={active.status !== "pending"} onChange={(e) => setEditDueDate(e.target.value)} className="w-full h-9 rounded-lg border border-border bg-canvas px-2.5 text-ink font-mono-num" />
+                    <input type="date" value={editDueDate} disabled={active.status !== "pending"} onChange={(e) => setEditDueDate(e.target.value)} className="w-full h-9 rounded-lg border border-border bg-canvas px-2.5 text-base md:text-sm text-ink font-mono-num" />
                   </div>
                 </div>
               </div>
@@ -299,25 +333,25 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
             {active.proposal_type === "internal_note" && (
               <div className="space-y-1.5 text-xs">
                 <label className="block font-semibold text-ink">內部備註內容（強制 visibility = internal）</label>
-                <textarea rows={4} value={editBody} disabled={active.status !== "pending"} onChange={(e) => setEditBody(e.target.value)} className="w-full rounded-lg border border-border bg-canvas p-2.5 text-ink" />
+                <textarea rows={4} value={editBody} disabled={active.status !== "pending"} onChange={(e) => setEditBody(e.target.value)} className="w-full resize-y rounded-lg border border-border bg-canvas p-2.5 text-base md:text-sm text-ink" />
               </div>
             )}
 
             {active.status === "pending" && (
               <div className="space-y-1.5 text-xs">
                 <label className="block font-semibold text-ink">審核備註（選填）</label>
-                <input type="text" value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} placeholder="填寫核准或駁回說明" className="w-full h-9 rounded-lg border border-border bg-canvas px-2.5 text-ink" />
+                <input type="text" value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} placeholder="填寫核准或駁回說明" className="w-full h-9 rounded-lg border border-border bg-canvas px-2.5 text-base md:text-sm text-ink" />
               </div>
             )}
 
             {active.applied_result && (
-              <pre className="rounded-lg border border-border bg-canvas p-2.5 text-[11px] font-mono-num text-ink overflow-auto">
+              <pre className="rounded-lg border border-border bg-canvas p-2.5 text-xs font-mono-num text-ink overflow-auto">
                 {JSON.stringify(active.applied_result, null, 2)}
               </pre>
             )}
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-              <button type="button" onClick={() => setActive(null)} className="h-9 px-3.5 rounded-lg border border-border bg-surface text-xs font-semibold text-ink hover:bg-surface-muted">
+              <button type="button" onClick={requestClose} className="h-9 px-3.5 rounded-lg border border-border bg-surface text-xs font-semibold text-ink hover:bg-surface-muted">
                 關閉
               </button>
               {active.status === "pending" && (

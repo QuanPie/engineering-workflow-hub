@@ -158,7 +158,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
                 value={name}
                 onChange={(e) => { setName(e.target.value); markDirty(); }}
                 placeholder="例：油漆瑕疵拍照判讀原則"
-                className="w-full h-10 rounded-lg border border-border bg-canvas text-ink px-3 text-sm"
+                className="w-full h-10 rounded-lg border border-border bg-canvas text-ink px-3 text-base md:text-sm"
               />
             </div>
             <div className="space-y-1">
@@ -180,7 +180,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
               value={description}
               onChange={(e) => { setDescription(e.target.value); markDirty(); }}
               placeholder="簡述何時應該套用此技能（外部 AI 也會先讀取此目錄）"
-              className="w-full h-10 rounded-lg border border-border bg-canvas text-ink px-3 text-sm"
+              className="w-full h-10 rounded-lg border border-border bg-canvas text-ink px-3 text-base md:text-sm"
             />
           </div>
 
@@ -205,7 +205,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
                 max={999}
                 value={priority}
                 onChange={(e) => { setPriority(e.target.value); markDirty(); }}
-                className="w-full h-10 rounded-lg border border-border bg-canvas text-ink px-3 text-sm font-mono-num"
+                className="w-full h-10 rounded-lg border border-border bg-canvas text-ink px-3 text-base md:text-sm font-mono-num"
               />
             </div>
             <div className="flex items-end h-full pb-2">
@@ -238,7 +238,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
               value={content}
               onChange={(e) => { setContent(e.target.value); markDirty(); }}
               placeholder="- 描述判斷條件與例外狀況&#10;- 說明常見誤判案例與標準用語"
-              className="w-full rounded-lg border border-border bg-canvas text-ink p-3 text-sm leading-relaxed"
+              className="w-full resize-y rounded-lg border border-border bg-canvas text-ink p-3 text-base md:text-sm leading-relaxed"
             />
           </div>
 

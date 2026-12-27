@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Dialog } from "./Dialog";
 import { EvidenceImage } from "./EvidenceImage";
 import type { EvidenceItem } from "../types";
@@ -23,15 +24,34 @@ export function CasePhotoActionModal({
   onClose,
   onConfirm,
 }: CasePhotoActionModalProps) {
+  const initialRef = useRef({ mode: "unlink" as "unlink" | "void", reason: "" });
+
+  useEffect(() => {
+    if (target) {
+      initialRef.current = { mode, reason };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
+
+  const isDirty =
+    Boolean(target) &&
+    !busy &&
+    (mode !== initialRef.current.mode || reason !== initialRef.current.reason);
+
   return (
     <Dialog
       open={Boolean(target)}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+      dirty={isDirty}
+      closeOnBackdropClick={!busy}
+      closeOnEscape={!busy}
+      ariaLabelledBy="case-photo-action-title"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
     >
-      {target && (
+      {({ requestClose }) =>
+      target && (
         <>
-        <h3 className="text-lg font-bold text-ink">移除或作廢照片</h3>
+        <h3 id="case-photo-action-title" className="text-lg font-bold text-ink">移除或作廢照片</h3>
         <div className="flex items-center gap-3 p-2.5 rounded-lg bg-canvas border border-border">
           <EvidenceImage
             evidenceId={target.id}
@@ -102,7 +122,7 @@ export function CasePhotoActionModal({
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
@@ -115,7 +135,7 @@ export function CasePhotoActionModal({
               mode === "void" ? "bg-danger hover:opacity-90" : "bg-primary hover:bg-primary-hover"
             }`}
           >
-            {mode === "void" ? "確認作廢" : "確認移除"}
+            {busy ? "處理中..." : mode === "void" ? "確認作廢" : "確認移除"}
           </button>
         </div>
         </>

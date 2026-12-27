@@ -252,6 +252,7 @@ export default function ThirdPartyPortal() {
       {/* 載入中提示 */}
       <Dialog
         open={detailLoading}
+        ariaLabel="載入案件詳情中"
         backdropClassName="bg-black/30"
         closeOnBackdropClick={false}
         closeOnEscape={false}
@@ -265,8 +266,9 @@ export default function ThirdPartyPortal() {
         open={Boolean(selectedCase)}
         onClose={() => setSelectedCase(null)}
         closeOnEscape={!previewPhoto}
+        ariaLabel="案件詳情"
         backdropClassName="bg-black/45 backdrop-blur-sm"
-        panelClassName="w-full max-w-2xl max-h-[85vh] bg-surface/95 border border-border backdrop-blur-md rounded-2xl shadow-lg flex flex-col overflow-hidden"
+        panelClassName="w-full max-w-2xl max-h-[85dvh] bg-surface border border-border rounded-2xl shadow-lg flex flex-col overflow-hidden"
       >
         {selectedCase && (
           <>
@@ -406,7 +408,7 @@ export default function ThirdPartyPortal() {
                         key={u.id}
                         className="px-3 py-2 rounded-lg border border-border/60 bg-canvas text-xs space-y-1"
                       >
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                        <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
                           <span className="font-semibold text-ink">
                             {u.entered_by_name || u.actor_name || u.entered_by || "系統"}
                           </span>
@@ -433,7 +435,7 @@ export default function ThirdPartyPortal() {
         onClose={() => setPreviewPhoto(null)}
         zIndexClass="z-[60]"
         backdropClassName="bg-black/75 backdrop-blur-sm"
-        panelClassName="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center gap-3"
+        panelClassName="relative max-w-4xl w-full max-h-[88dvh] flex flex-col items-center gap-3"
         ariaLabel="現場照片預覽"
       >
         {previewPhoto && (

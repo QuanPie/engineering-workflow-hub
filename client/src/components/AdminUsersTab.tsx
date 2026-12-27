@@ -46,6 +46,8 @@ export function AdminUsersTab({
   const [editUserOrg, setEditUserOrg] = useState("");
   const [editUserProfile, setEditUserProfile] = useState<UiProfile>("default");
   const [editUserPassword, setEditUserPassword] = useState("");
+  const [editUserBusy, setEditUserBusy] = useState(false);
+  const [editUserError, setEditUserError] = useState<string | null>(null);
   const { sortKey, sortDir, toggleSort } = useTableSort<UserSortKey>();
 
   useDirtyExitGuard(Boolean(newName.trim() || newAccount.trim() || newPassword.trim()));
@@ -235,7 +237,7 @@ export function AdminUsersTab({
                         onClick={() => {
                           setEditUserTarget(u); setEditUserName(u.name); setEditUserAccount(u.account);
                           setEditUserRole(u.role); setEditUserOrg(u.org); setEditUserProfile(u.uiProfile);
-                          setUserError(null); setEditUserPassword(""); setEditTab("profile");
+                          setUserError(null); setEditUserError(null); setEditUserPassword(""); setEditTab("profile");
                         }}
                         className="px-3 py-1.5 rounded-md text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink whitespace-nowrap"
                       >
@@ -276,12 +278,16 @@ export function AdminUsersTab({
         onClose={() => setEditUserTarget(null)}
         dirty={Boolean(
           editUserTarget &&
+            !editUserBusy &&
             (editUserName !== editUserTarget.name ||
               editUserOrg !== editUserTarget.org ||
               editUserRole !== editUserTarget.role ||
               editUserProfile !== editUserTarget.uiProfile ||
               editUserPassword.trim()),
         )}
+        closeOnBackdropClick={!editUserBusy}
+        closeOnEscape={!editUserBusy}
+        ariaLabelledBy="admin-edit-user-title"
         backdropClassName="bg-black/40 backdrop-blur-sm"
         panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
       >
@@ -289,7 +295,7 @@ export function AdminUsersTab({
           <>
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <h3 className="text-lg font-bold text-ink">編輯帳號 — {editUserTarget.name}</h3>
+                <h3 id="admin-edit-user-title" className="text-lg font-bold text-ink">編輯帳號 — {editUserTarget.name}</h3>
                 <span className="px-2 py-0.5 rounded bg-surface-muted text-xs font-mono-num text-ink-muted">
                   {editUserTarget.account}
                 </span>
@@ -338,13 +344,25 @@ export function AdminUsersTab({
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!editUserName.trim() || !editUserAccount.trim()) return;
+                  setEditUserBusy(true);
+                  setEditUserError(null);
                   void runUserAction(
                     () => updateUser(editUserTarget.id, { display_name: editUserName.trim(), org: editUserOrg.trim(), role: ROLE_TO_API[editUserRole], ui_profile: editUserRole === "第三方" ? editUserProfile : "default", ...(editUserPassword ? { password: editUserPassword } : {}) }),
                     editUserPassword ? `已更新「${editUserName.trim()}」帳號資訊並重設密碼` : `已更新「${editUserName.trim()}」帳號資訊`,
-                  ).then((ok) => { if (ok) setEditUserTarget(null); });
+                  )
+                    .then((ok) => {
+                      if (ok) setEditUserTarget(null);
+                      else setEditUserError("更新帳號失敗，請確認欄位內容後再試");
+                    })
+                    .finally(() => setEditUserBusy(false));
                 }}
                 className="space-y-4"
               >
+                {editUserError && (
+                  <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+                    {editUserError}
+                  </div>
+                )}
                 <div className="space-y-3 text-sm">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -378,8 +396,8 @@ export function AdminUsersTab({
                   </div>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={requestClose} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
-                  <button type="submit" className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold">儲存變更</button>
+                  <button type="button" disabled={editUserBusy} onClick={requestClose} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-50">取消</button>
+                  <button type="submit" disabled={editUserBusy} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50">{editUserBusy ? "儲存中..." : "儲存變更"}</button>
                 </div>
               </form>
             ) : (

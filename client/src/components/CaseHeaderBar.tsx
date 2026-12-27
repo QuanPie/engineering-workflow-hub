@@ -188,66 +188,78 @@ export function CaseHeaderBar({
         }}
       />
 
-      <Dialog open={correctOpen} onClose={() => setCorrectOpen(false)} dirty={Boolean(correctReason.trim()) && !busy}>
-        <h3 className="text-base font-bold text-ink mb-3">更正已完成點交</h3>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!c.completed_handover_id) return;
-            const trimmed = correctReason.trim();
-            if (!trimmed) {
-              onError("請填寫更正原因");
-              return;
-            }
-            onBusyChange(true);
-            onError(null);
-            try {
-              await correctHandoverCase(c.completed_handover_id, c.id, trimmed);
-              setCorrectOpen(false);
-              onMessage("已更正點交紀錄並將案件退回「內部結案」");
-              await onReload();
-            } catch (err) {
-              onError(err instanceof Error ? err.message : "更正點交失敗");
-            } finally {
-              onBusyChange(false);
-            }
-          }}
-          className="space-y-4"
-        >
-          <p className="text-xs text-ink-muted leading-relaxed">
-            此操作將保留原始點交紀錄，並新增一筆更正紀錄，將案件 <span className="font-mono-num font-semibold text-ink">{c.case_no}</span> 退回「內部結案（待外部點交）」。
-          </p>
-          <div>
-            <label className="block text-xs font-semibold text-ink mb-1.5">
-              更正原因 <span className="text-danger">*</span>
-            </label>
-            <textarea
-              value={correctReason}
-              onChange={(e) => setCorrectReason(e.target.value)}
-              rows={3}
-              required
-              placeholder="請說明更正原因（必填）"
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
-            />
-          </div>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setCorrectOpen(false)}
-              disabled={busy}
-              className="h-9 px-3 rounded-lg border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted"
+      <Dialog
+        open={correctOpen}
+        onClose={() => setCorrectOpen(false)}
+        dirty={Boolean(correctReason.trim()) && !busy}
+        closeOnBackdropClick={!busy}
+        closeOnEscape={!busy}
+        ariaLabelledBy="case-correct-handover-title"
+        panelClassName="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-xl"
+      >
+        {({ requestClose }) => (
+          <>
+            <h3 id="case-correct-handover-title" className="text-base font-bold text-ink mb-3">更正已完成點交</h3>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!c.completed_handover_id) return;
+                const trimmed = correctReason.trim();
+                if (!trimmed) {
+                  onError("請填寫更正原因");
+                  return;
+                }
+                onBusyChange(true);
+                onError(null);
+                try {
+                  await correctHandoverCase(c.completed_handover_id, c.id, trimmed);
+                  setCorrectOpen(false);
+                  onMessage("已更正點交紀錄並將案件退回「內部結案」");
+                  await onReload();
+                } catch (err) {
+                  onError(err instanceof Error ? err.message : "更正點交失敗");
+                } finally {
+                  onBusyChange(false);
+                }
+              }}
+              className="space-y-4"
             >
-              取消
-            </button>
-            <button
-              type="submit"
-              disabled={busy || !correctReason.trim()}
-              className="h-9 px-4 rounded-lg bg-warning text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50"
-            >
-              確認更正退回
-            </button>
-          </div>
-        </form>
+              <p className="text-xs text-ink-muted leading-relaxed">
+                此操作將保留原始點交紀錄，並新增一筆更正紀錄，將案件 <span className="font-mono-num font-semibold text-ink">{c.case_no}</span> 退回「內部結案（待外部點交）」。
+              </p>
+              <div>
+                <label className="block text-xs font-semibold text-ink mb-1.5">
+                  更正原因 <span className="text-danger">*</span>
+                </label>
+                <textarea
+                  value={correctReason}
+                  onChange={(e) => setCorrectReason(e.target.value)}
+                  rows={3}
+                  required
+                  placeholder="請說明更正原因（必填）"
+                  className="w-full resize-y rounded-lg border border-border bg-surface px-3 py-2 text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={requestClose}
+                  disabled={busy}
+                  className="h-9 px-3 rounded-lg border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted disabled:opacity-50"
+                >
+                  取消
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy || !correctReason.trim()}
+                  className="h-9 px-4 rounded-lg bg-warning text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50"
+                >
+                  {busy ? "處理中..." : "確認更正退回"}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
       </Dialog>
     </div>
   );

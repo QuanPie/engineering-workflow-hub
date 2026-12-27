@@ -34,6 +34,7 @@ export function HandoverEditModal({
   const [signerDropdownOpen, setSignerDropdownOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,6 +51,7 @@ export function HandoverEditModal({
     setEditLocationIds(handover.location_ids ?? []);
     setSignerDropdownOpen(false);
     setConfirmOpen(false);
+    setLocalError(null);
   }, [handover]);
 
   useEffect(() => {
@@ -150,6 +152,7 @@ export function HandoverEditModal({
   const executeSave = async () => {
     if (!handover) return;
     setBusy(true);
+    setLocalError(null);
     try {
       await Promise.all([
         updateHandover(handover.id, {
@@ -164,7 +167,9 @@ export function HandoverEditModal({
       onClose();
       await onUpdated(`已更新點交批次「${editName.trim()}」`);
     } catch (err) {
-      onError(String((err as Error)?.message ?? err));
+      const msg = String((err as Error)?.message ?? err);
+      setLocalError(msg);
+      onError(msg);
     } finally {
       setBusy(false);
     }
@@ -175,20 +180,30 @@ export function HandoverEditModal({
       <Dialog
         open={handover !== null}
         onClose={onClose}
+        dirty={isDirty && !busy}
+        closeOnBackdropClick={!busy}
+        closeOnEscape={!busy}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-md max-h-[88vh] overflow-y-auto bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
       >
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base sm:text-lg font-bold text-ink">編輯點交批次</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="關閉"
-            className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
-          >
-            <span className="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </div>
+        {({ requestClose }) => (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-ink">編輯點交批次</h3>
+              <button
+                type="button"
+                onClick={requestClose}
+                aria-label="關閉"
+                className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+            {localError && (
+              <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+                {localError}
+              </div>
+            )}
 
         <div className="space-y-3 text-sm">
           <div>
@@ -348,7 +363,7 @@ export function HandoverEditModal({
           <button
             type="button"
             disabled={busy}
-            onClick={onClose}
+            onClick={requestClose}
             className="h-9 px-3.5 rounded-lg border border-border text-xs font-medium text-ink hover:bg-surface-muted disabled:opacity-50"
           >
             取消
@@ -359,9 +374,11 @@ export function HandoverEditModal({
             onClick={() => setConfirmOpen(true)}
             className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            儲存變更
+            {busy ? "儲存中..." : "儲存變更"}
           </button>
         </div>
+          </>
+        )}
       </Dialog>
 
       <ConfirmDialog

@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useEffect, useRef, type FormEvent } from "react";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -47,11 +47,44 @@ export function CaseHandoverModal({
   onClose,
   onSubmit,
 }: CaseHandoverModalProps) {
+  const initialRef = useRef({
+    handoverSigner: "",
+    handoverDate: "",
+    handoverOnBehalf: "",
+    handoverFailReason: "",
+    handoverNote: "",
+  });
+
+  useEffect(() => {
+    if (handoverMode) {
+      initialRef.current = {
+        handoverSigner,
+        handoverDate,
+        handoverOnBehalf,
+        handoverFailReason,
+        handoverNote,
+      };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handoverMode]);
+
+  const isDirty =
+    Boolean(handoverMode) &&
+    !busy &&
+    (handoverSigner !== initialRef.current.handoverSigner ||
+      handoverDate !== initialRef.current.handoverDate ||
+      handoverOnBehalf !== initialRef.current.handoverOnBehalf ||
+      handoverFailReason !== initialRef.current.handoverFailReason ||
+      handoverNote !== initialRef.current.handoverNote);
+
   return (
     <Dialog
       open={Boolean(handoverMode)}
       onClose={onClose}
-      dirty={Boolean(handoverOnBehalf.trim() || handoverNote.trim()) && !busy}
+      dirty={isDirty}
+      closeOnBackdropClick={!busy}
+      closeOnEscape={!busy}
+      ariaLabelledBy="case-handover-title"
       panelClassName="w-full max-w-md bg-surface rounded-2xl p-6 shadow-lg"
     >
       {({ requestClose }) => handoverMode && (
@@ -59,7 +92,7 @@ export function CaseHandoverModal({
         onSubmit={onSubmit}
         className="space-y-4"
       >
-        <h3 className={`text-lg font-bold ${handoverMode === "fail" ? "text-danger" : "text-ink"}`}>
+        <h3 id="case-handover-title" className={`text-lg font-bold ${handoverMode === "fail" ? "text-danger" : "text-ink"}`}>
           {handoverMode === "pass"
             ? `點交通過（外部結案）— ${caseNo}`
             : `點交未過（外部退回重工）— ${caseNo}`}
