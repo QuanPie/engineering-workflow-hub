@@ -179,9 +179,12 @@ function executeToolLogic(
     const rows = db
       .prepare(
         `SELECT c.id, c.case_no, c.status, c.priority, c.is_emergency, c.trade_id, c.symptom_id,
-                c.due_date, c.responsible_engineer_id, c.contractor_party_id,
-                c.location_detail, c.description, c.updated_at
+                c.due_date, c.responsible_engineer_id, u_eng.display_name AS responsible_engineer_name,
+                c.entered_by, u_ent.display_name AS entered_by_name,
+                c.contractor_party_id, c.location_detail, c.description, c.updated_at
          FROM cases c
+         LEFT JOIN users u_ent ON u_ent.id = c.entered_by
+         LEFT JOIN users u_eng ON u_eng.id = c.responsible_engineer_id
          WHERE ${conds.join(" AND ")}
          ORDER BY c.is_emergency DESC, c.updated_at DESC
          LIMIT ? OFFSET ?`,
@@ -197,7 +200,15 @@ function executeToolLogic(
   if (toolName === "get_case_detail") {
     const caseId = String(args.case_id ?? "").trim();
     if (!caseId) throw new AppError(422, "validation_failed", "case_id required");
-    const c = db.prepare("SELECT * FROM cases WHERE id = ? OR case_no = ?").get(caseId, caseId) as
+    const c = db
+      .prepare(
+        `SELECT c.*, u_ent.display_name AS entered_by_name, u_eng.display_name AS responsible_engineer_name
+         FROM cases c
+         LEFT JOIN users u_ent ON u_ent.id = c.entered_by
+         LEFT JOIN users u_eng ON u_eng.id = c.responsible_engineer_id
+         WHERE c.id = ? OR c.case_no = ?`,
+      )
+      .get(caseId, caseId) as
       | (CaseAccessSubject & Record<string, unknown>)
       | undefined;
     if (!c) throw new AppError(404, "not_found", "找不到指定案件");

@@ -201,6 +201,12 @@ export function CaseInfoCard({
               <span className="font-semibold text-ink">{c.cause_id ?? "—"}</span>
             </div>
             <div>
+              <span className="text-xs text-ink-muted block">建立人</span>
+              <span className="font-semibold text-ink">
+                {c.entered_by_name || c.entered_by || (c.source_batch_id ? "批次匯入" : "—")}
+              </span>
+            </div>
+            <div>
               <span className="text-xs text-ink-muted block">提出方</span>
               <span className="font-semibold text-ink">{c.reporter_party_id ?? "我方"}</span>
             </div>
