@@ -196,7 +196,7 @@ export function PhotoUploadModal({
                   <span className="material-symbols-outlined !text-[18px]">photo_camera</span>
                   <span>{t("photo.takeCamera")}</span>
                 </button>
-                <button type="button" onClick={() => inputRef.current?.click()} className="min-h-[48px] rounded-xl border border-primary/40 bg-primary-light text-primary text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+                <button type="button" onClick={() => inputRef.current?.click()} className="min-h-[48px] rounded-xl border border-primary/40 bg-primary-light hover:bg-primary-light/80 hover:border-primary/70 text-primary text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
                   <span className="material-symbols-outlined !text-[18px]">photo_library</span>
                   <span>{t("photo.pickGallery")}</span>
                 </button>

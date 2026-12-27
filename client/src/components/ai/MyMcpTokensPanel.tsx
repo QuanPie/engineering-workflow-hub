@@ -12,6 +12,7 @@ export function MyMcpTokensPanel() {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [tokens, setTokens] = useState<McpTokenItem[]>([]);
   const [name, setName] = useState("");
+  const [allowWriteDrafts, setAllowWriteDrafts] = useState(false);
   const [busy, setBusy] = useState(false);
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +44,14 @@ export function MyMcpTokensPanel() {
     setBusy(true);
     setError(null);
     try {
-      const res = await createMcpToken({ name: name.trim(), expires_in_days: 90 });
+      const res = await createMcpToken({
+        name: name.trim(),
+        expires_in_days: 90,
+        scopes: allowWriteDrafts ? ["read", "write:drafts"] : ["read"],
+      });
       setCreatedToken(res.token);
       setName("");
+      setAllowWriteDrafts(false);
       setShowSnippets(true);
       setTokens(await listMcpTokens());
     } catch (err) {
@@ -89,21 +95,32 @@ export function MyMcpTokensPanel() {
         </div>
       )}
 
-      <form onSubmit={(e) => void handleCreate(e)} className="flex items-center gap-2">
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="裝置名稱（如 Claude Desktop）"
-          className="flex-1 min-w-0 h-8 rounded-lg border border-border bg-canvas px-2.5 text-xs text-ink"
-        />
-        <button
-          type="submit"
-          disabled={!name.trim() || busy}
-          className="h-8 px-3 rounded-lg bg-primary text-white text-xs font-semibold disabled:opacity-40 shrink-0"
-        >
-          {busy ? "建立中..." : "建立"}
-        </button>
+      <form onSubmit={(e) => void handleCreate(e)} className="space-y-1.5">
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="裝置名稱（如 Claude Desktop）"
+            className="flex-1 min-w-0 h-8 rounded-lg border border-border bg-canvas px-2.5 text-xs text-ink"
+          />
+          <button
+            type="submit"
+            disabled={!name.trim() || busy}
+            className="h-8 px-3 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-40 shrink-0"
+          >
+            {busy ? "建立中..." : "建立"}
+          </button>
+        </div>
+        <label className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={allowWriteDrafts}
+            onChange={(e) => setAllowWriteDrafts(e.target.checked)}
+            className="h-3.5 w-3.5 rounded border-border accent-primary"
+          />
+          <span>允許建立建議草稿 (write:drafts)</span>
+        </label>
       </form>
 
       {createdToken && (

@@ -111,7 +111,7 @@ export function QuickReportPhotosSection({
               key={idx}
               onClick={() => onSelectActivePhoto(idx)}
               className={`relative rounded-xl overflow-hidden border bg-surface cursor-pointer transition ${
-                idx === resolvedIdx ? "border-primary ring-2 ring-primary/20" : "border-border"
+                idx === resolvedIdx ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-primary/60"
               }`}
             >
               <img

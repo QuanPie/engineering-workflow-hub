@@ -556,6 +556,7 @@ CREATE TABLE IF NOT EXISTS ai_call_logs (
   prompt_tokens INTEGER,
   completion_tokens INTEGER,
   error_message TEXT,
+  token_id TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_ai_call_logs_created ON ai_call_logs(created_at DESC);
@@ -564,11 +565,61 @@ CREATE INDEX IF NOT EXISTS idx_ai_call_logs_actor_feature ON ai_call_logs(actor_
 CREATE TABLE IF NOT EXISTS mcp_api_tokens (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),
+  tenant_id TEXT NOT NULL DEFAULT 't_demo',
   name TEXT NOT NULL,
   token_hash TEXT NOT NULL UNIQUE,
+  scopes_json TEXT NOT NULL DEFAULT '["read"]',
   last_used_at TEXT,
   expires_at TEXT,
   revoked_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_mcp_api_tokens_user ON mcp_api_tokens(user_id, revoked_at);
+
+CREATE TABLE IF NOT EXISTS mcp_action_proposals (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL DEFAULT 't_demo',
+  proposal_type TEXT NOT NULL CHECK (proposal_type IN ('case_draft', 'dispatch_plan', 'internal_note')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'expired')),
+  created_by_user_id TEXT NOT NULL REFERENCES users(id),
+  created_by_token_id TEXT REFERENCES mcp_api_tokens(id),
+  target_case_id TEXT REFERENCES cases(id),
+  title TEXT NOT NULL,
+  summary_text TEXT NOT NULL DEFAULT '',
+  payload_json TEXT NOT NULL,
+  idempotency_key TEXT NOT NULL,
+  reviewed_by TEXT REFERENCES users(id),
+  reviewed_at TEXT,
+  review_note TEXT,
+  applied_result_json TEXT,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_mcp_proposals_status_exp ON mcp_action_proposals(status, expires_at);
+CREATE INDEX IF NOT EXISTS idx_mcp_proposals_user_status ON mcp_action_proposals(created_by_user_id, status);
+
+CREATE TABLE IF NOT EXISTS ai_skills (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL DEFAULT 't_demo',
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  scope TEXT NOT NULL CHECK (scope IN ('all', 'photo_prefill', 'case_field_assist', 'mcp')),
+  trade_id TEXT NULL,
+  content TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  priority INTEGER NOT NULL DEFAULT 100,
+  is_builtin INTEGER NOT NULL DEFAULT 0,
+  builtin_key TEXT NULL,
+  updated_by TEXT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  archived_at TEXT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_skills_scope_enabled
+  ON ai_skills (tenant_id, scope, enabled, priority DESC);
+CREATE INDEX IF NOT EXISTS idx_ai_skills_trade
+  ON ai_skills (tenant_id, trade_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_skills_builtin_key
+  ON ai_skills (tenant_id, builtin_key)
+  WHERE builtin_key IS NOT NULL;

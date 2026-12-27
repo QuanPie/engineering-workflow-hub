@@ -84,7 +84,7 @@ export function CaseBlockerModal({
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-2 rounded-lg bg-warning text-white text-sm font-semibold"
+            className="px-4 py-2 rounded-lg bg-warning hover:opacity-90 text-white text-sm font-semibold transition-opacity disabled:opacity-50"
           >
             確認登記
           </button>

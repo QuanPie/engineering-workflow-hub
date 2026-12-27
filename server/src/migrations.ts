@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { ALL_CASE_STATUSES_SQL } from "./lib/caseStatuses.js";
+import { BUILTIN_AI_SKILLS } from "./services/builtinAiSkills.js";
 
 export interface Migration {
   version: string;
@@ -314,6 +315,118 @@ export const MIGRATIONS: Migration[] = [
           created_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
         CREATE INDEX IF NOT EXISTS idx_mcp_api_tokens_user ON mcp_api_tokens(user_id, revoked_at);
+      `);
+    },
+  },
+  {
+    version: "014_phase_b2_mcp",
+    description: "Phase B2.0: add scopes_json/tenant_id to mcp_api_tokens and token_id to ai_call_logs",
+    up: (db) => {
+      addColumnIfMissing(db, "mcp_api_tokens", "scopes_json", `TEXT NOT NULL DEFAULT '["read"]'`);
+      addColumnIfMissing(db, "mcp_api_tokens", "tenant_id", "TEXT NOT NULL DEFAULT 't_demo'");
+      addColumnIfMissing(db, "ai_call_logs", "token_id", "TEXT");
+      db.exec("CREATE INDEX IF NOT EXISTS idx_ai_call_logs_token ON ai_call_logs(token_id, created_at DESC);");
+    },
+  },
+  {
+    version: "015_ai_skills_and_feature_routes",
+    description: "Add ai_skills table, seed built-in default skills, and migrate legacy ai_site_rules_text",
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS ai_skills (
+          id TEXT PRIMARY KEY,
+          tenant_id TEXT NOT NULL DEFAULT 't_demo',
+          name TEXT NOT NULL,
+          description TEXT NOT NULL DEFAULT '',
+          scope TEXT NOT NULL CHECK (scope IN ('all', 'photo_prefill', 'case_field_assist', 'mcp')),
+          trade_id TEXT NULL,
+          content TEXT NOT NULL,
+          enabled INTEGER NOT NULL DEFAULT 1,
+          priority INTEGER NOT NULL DEFAULT 100,
+          is_builtin INTEGER NOT NULL DEFAULT 0,
+          builtin_key TEXT NULL,
+          updated_by TEXT NULL REFERENCES users(id),
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          archived_at TEXT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_ai_skills_scope_enabled
+          ON ai_skills (tenant_id, scope, enabled, priority DESC);
+        CREATE INDEX IF NOT EXISTS idx_ai_skills_trade
+          ON ai_skills (tenant_id, trade_id);
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_skills_builtin_key
+          ON ai_skills (tenant_id, builtin_key)
+          WHERE builtin_key IS NOT NULL;
+      `);
+
+      const now = new Date().toISOString();
+      const existsBuiltin = db.prepare("SELECT 1 FROM ai_skills WHERE tenant_id = ? AND builtin_key = ?");
+      const insertSkill = db.prepare(
+        `INSERT INTO ai_skills (
+          id, tenant_id, name, description, scope, trade_id, content,
+          enabled, priority, is_builtin, builtin_key, updated_by, created_at, updated_at, archived_at
+        ) VALUES (?, 't_demo', ?, ?, ?, ?, ?, 1, ?, ?, ?, NULL, ?, ?, NULL)`,
+      );
+
+      for (const s of BUILTIN_AI_SKILLS) {
+        const found = existsBuiltin.get("t_demo", s.builtin_key);
+        if (!found) {
+          insertSkill.run(s.id, s.name, s.description, s.scope, s.trade_id, s.content, s.priority, 1, s.builtin_key, now, now);
+        }
+      }
+
+      const legacyRow = db
+        .prepare("SELECT value FROM system_settings WHERE key = 'ai_site_rules_text'")
+        .get() as { value: string } | undefined;
+      const legacyText = legacyRow?.value?.trim() ?? "";
+      if (legacyText) {
+        const existingLegacy = db.prepare("SELECT 1 FROM ai_skills WHERE id = ?").get("aisk_legacy_site_rules");
+        if (!existingLegacy) {
+          insertSkill.run(
+            "aisk_legacy_site_rules",
+            "全域工地規則（遷移）",
+            "由舊版全域工地規則自動遷移",
+            "all",
+            null,
+            legacyText.slice(0, 1500),
+            200,
+            0,
+            null,
+            now,
+            now,
+          );
+        }
+        db.prepare("UPDATE system_settings SET value = '', updated_at = ? WHERE key = 'ai_site_rules_text'").run(now);
+      }
+    },
+  },
+  {
+    version: "016_phase_b2_2_mcp_proposals",
+    description: "Phase B2.2: add mcp_action_proposals staging table for governed write proposals",
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS mcp_action_proposals (
+          id TEXT PRIMARY KEY,
+          tenant_id TEXT NOT NULL DEFAULT 't_demo',
+          proposal_type TEXT NOT NULL CHECK (proposal_type IN ('case_draft', 'dispatch_plan', 'internal_note')),
+          status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'expired')),
+          created_by_user_id TEXT NOT NULL REFERENCES users(id),
+          created_by_token_id TEXT REFERENCES mcp_api_tokens(id),
+          target_case_id TEXT REFERENCES cases(id),
+          title TEXT NOT NULL,
+          summary_text TEXT NOT NULL DEFAULT '',
+          payload_json TEXT NOT NULL,
+          idempotency_key TEXT NOT NULL,
+          reviewed_by TEXT REFERENCES users(id),
+          reviewed_at TEXT,
+          review_note TEXT,
+          applied_result_json TEXT,
+          expires_at TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_mcp_proposals_status_exp ON mcp_action_proposals(status, expires_at);
+        CREATE INDEX IF NOT EXISTS idx_mcp_proposals_user_status ON mcp_action_proposals(created_by_user_id, status);
       `);
     },
   },

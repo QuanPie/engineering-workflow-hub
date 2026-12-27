@@ -6,14 +6,27 @@ import { isRetryableUpstreamStatus, sanitizeErrorMessage } from "../lib/aiSafety
 import type { AiModelProvider } from "./botSettingsService.js";
 
 export type AiCallFeature = "photo_prefill" | "case_field_assist" | "mcp_tool" | "sandbox";
+export type RoutableAiFeature = "photo_prefill" | "case_field_assist";
+export const ROUTABLE_AI_FEATURES: readonly RoutableAiFeature[] = ["photo_prefill", "case_field_assist"];
 export type AiCallStatus = "ok" | "error" | "blocked" | "aborted";
 
+export interface FeatureRouteOverride {
+  provider?: AiModelProvider | "";
+  model?: string;
+}
+
+export type AiFeatureRoutes = Partial<Record<RoutableAiFeature, FeatureRouteOverride>>;
+
 const ALL_PROVIDERS: AiModelProvider[] = ["openai", "gemini", "anthropic", "openrouter", "ollama", "custom"];
-const LOCAL_PROVIDERS = new Set<AiModelProvider>(["ollama", "custom"]);
+export const LOCAL_PROVIDERS = new Set<AiModelProvider>(["ollama", "custom"]);
+
+// Minimal 16x16 solid blue PNG used for photo_prefill Vision connectivity checks
+const TEST_VISION_PNG_BASE64 =
+  "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAGElEQVQokWOQ8+8iCTGMavAfDSW54Zo0AOUn9wGlFueQAAAAAElFTkSuQmCC";
 
 const DEFAULT_MODELS: Record<AiModelProvider, string> = {
   openai: "gpt-4o-mini",
-  gemini: "gemini-2.0-flash",
+  gemini: "gemini-3.5-flash-lite",
   anthropic: "claude-3-5-haiku-latest",
   openrouter: "openai/gpt-4o-mini",
   ollama: "llama3.2",
@@ -34,6 +47,7 @@ export interface AiCallLogInput {
   promptTokens?: number | null;
   completionTokens?: number | null;
   errorMessage?: string | null;
+  tokenId?: string | null;
 }
 
 export function logAiCall(entry: AiCallLogInput): void {
@@ -42,8 +56,8 @@ export function logAiCall(entry: AiCallLogInput): void {
       `INSERT INTO ai_call_logs (
         id, tenant_id, actor_id, feature, provider, model, tool_name, args_hash,
         result_bytes, truncated, status, latency_ms, prompt_tokens, completion_tokens,
-        error_message, created_at
-      ) VALUES (?, 't_demo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        error_message, token_id, created_at
+      ) VALUES (?, 't_demo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       `acl_${randomUUID().replace(/-/g, "").slice(0, 16)}`,
       entry.actorId,
@@ -59,6 +73,7 @@ export function logAiCall(entry: AiCallLogInput): void {
       entry.promptTokens ?? null,
       entry.completionTokens ?? null,
       entry.errorMessage ? sanitizeErrorMessage(entry.errorMessage) : null,
+      entry.tokenId ?? null,
       ts(),
     );
   } catch (err) {
@@ -77,7 +92,7 @@ export function isLocalOnlyEnabled(): boolean {
   return readSetting("ai_local_only") === "true";
 }
 
-function isProviderConfigured(p: AiModelProvider): boolean {
+export function isProviderConfigured(p: AiModelProvider): boolean {
   switch (p) {
     case "openai": return Boolean(process.env.OPENAI_API_KEY?.trim());
     case "gemini": return Boolean(process.env.GEMINI_API_KEY?.trim());
@@ -86,6 +101,88 @@ function isProviderConfigured(p: AiModelProvider): boolean {
     case "ollama": return Boolean(process.env.OLLAMA_BASE_URL?.trim());
     case "custom": return Boolean(process.env.CUSTOM_AI_BASE_URL?.trim());
   }
+}
+
+export function readFeatureRoutes(): AiFeatureRoutes {
+  const raw = readSetting("ai_feature_routes_json");
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: AiFeatureRoutes = {};
+    for (const f of ROUTABLE_AI_FEATURES) {
+      const entry = (parsed as Record<string, unknown>)[f];
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+      const e = entry as { provider?: unknown; model?: unknown };
+      const p = typeof e.provider === "string" ? e.provider.trim() : "";
+      const m = typeof e.model === "string" ? e.model.trim() : "";
+      const validProvider = p && ALL_PROVIDERS.includes(p as AiModelProvider) ? (p as AiModelProvider) : "";
+      if (validProvider || m) {
+        out[f] = {
+          ...(validProvider ? { provider: validProvider } : {}),
+          ...(m ? { model: m } : {}),
+        };
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export interface ResolvedAiRoute {
+  provider: AiModelProvider;
+  model: string;
+  source: "override" | "feature_route" | "global" | "default";
+}
+
+export function resolveRoute(
+  feature: AiCallFeature,
+  explicitOverride?: { provider?: AiModelProvider; model?: string },
+): ResolvedAiRoute {
+  if (explicitOverride?.provider) {
+    return {
+      provider: explicitOverride.provider,
+      model: resolveModel(explicitOverride.provider, explicitOverride.model),
+      source: "override",
+    };
+  }
+
+  if (feature === "photo_prefill" || feature === "case_field_assist") {
+    const routes = readFeatureRoutes();
+    const entry = routes[feature];
+    if (entry?.provider) {
+      return {
+        provider: entry.provider,
+        model: resolveModel(entry.provider, entry.model || explicitOverride?.model),
+        source: "feature_route",
+      };
+    }
+    if (entry?.model) {
+      const globalProvider = resolveActiveProvider();
+      return {
+        provider: globalProvider,
+        model: entry.model,
+        source: "feature_route",
+      };
+    }
+  }
+
+  const configuredGlobal = readSetting("ai_active_provider") as AiModelProvider | "";
+  if (configuredGlobal && ALL_PROVIDERS.includes(configuredGlobal)) {
+    return {
+      provider: configuredGlobal,
+      model: resolveModel(configuredGlobal, explicitOverride?.model),
+      source: "global",
+    };
+  }
+
+  const fallbackProvider = resolveActiveProvider();
+  return {
+    provider: fallbackProvider,
+    model: resolveModel(fallbackProvider, explicitOverride?.model),
+    source: "default",
+  };
 }
 
 function resolveModel(provider: AiModelProvider, override?: string): string {
@@ -127,6 +224,7 @@ export interface SingleShotInput {
   jsonMode?: boolean;
   providerOverride?: AiModelProvider;
   modelOverride?: string;
+  truncated?: boolean;
   signal?: AbortSignal;
 }
 
@@ -306,8 +404,12 @@ async function callProviderOnce(
 
 export async function completeSingleShot(input: SingleShotInput): Promise<SingleShotResult> {
   const startMs = Date.now();
-  const provider = resolveActiveProvider(input.providerOverride);
-  const model = resolveModel(provider, input.modelOverride);
+  const route = resolveRoute(input.feature, {
+    provider: input.providerOverride,
+    model: input.modelOverride,
+  });
+  const provider = route.provider;
+  const model = route.model;
 
   if (isLocalOnlyEnabled() && !LOCAL_PROVIDERS.has(provider)) {
     logAiCall({
@@ -315,11 +417,27 @@ export async function completeSingleShot(input: SingleShotInput): Promise<Single
       feature: input.feature,
       provider,
       model,
+      truncated: Boolean(input.truncated),
       status: "blocked",
       latencyMs: Date.now() - startMs,
       errorMessage: "local_only_blocked",
     });
     throw new AppError(403, "local_only_blocked", "地端隔離模式已啟用，禁止呼叫雲端 AI 模型");
+  }
+
+  if ((route.source === "feature_route" || route.source === "override" || route.source === "global") && !isProviderConfigured(provider)) {
+    const msg = `供應商 ${provider.toUpperCase()} 尚未設定 API 金鑰或端點，請先至金鑰設定補齊`;
+    logAiCall({
+      actorId: input.actorId,
+      feature: input.feature,
+      provider,
+      model,
+      truncated: Boolean(input.truncated),
+      status: "error",
+      latencyMs: Date.now() - startMs,
+      errorMessage: `ai_provider_not_configured: ${provider}`,
+    });
+    throw new AppError(400, "ai_provider_not_configured", msg);
   }
 
   const timeoutMs = provider === "ollama" ? 25_000 : 15_000;
@@ -348,6 +466,7 @@ export async function completeSingleShot(input: SingleShotInput): Promise<Single
         feature: input.feature,
         provider,
         model,
+        truncated: Boolean(input.truncated),
         status: "ok",
         latencyMs,
         resultBytes: Buffer.byteLength(result.text, "utf8"),
@@ -389,4 +508,31 @@ export async function completeSingleShot(input: SingleShotInput): Promise<Single
   });
   if (lastErr instanceof AppError) throw lastErr;
   throw new AppError(502, "ai_upstream_error", `AI 模型呼叫失敗：${errMsg}`);
+}
+
+export async function testFeatureRoute(
+  actorId: string,
+  input: { feature: RoutableAiFeature; provider?: AiModelProvider | ""; model?: string },
+): Promise<{ ok: true; provider: AiModelProvider; model: string; latency_ms: number }> {
+  const explicitProvider = input.provider ? input.provider : undefined;
+  const explicitModel = input.model?.trim() || undefined;
+  const resolved = resolveRoute(input.feature, { provider: explicitProvider, model: explicitModel });
+
+  const isVision = input.feature === "photo_prefill";
+  const result = await completeSingleShot({
+    actorId,
+    feature: "sandbox",
+    systemPrompt: "Reply with OK only.",
+    userPrompt: isVision ? "Confirm you can see this image and reply OK." : "Reply OK.",
+    ...(isVision ? { image: { mimeType: "image/png", base64: TEST_VISION_PNG_BASE64 } } : {}),
+    providerOverride: resolved.provider,
+    modelOverride: resolved.model,
+  });
+
+  return {
+    ok: true,
+    provider: result.provider,
+    model: result.model,
+    latency_ms: result.latencyMs,
+  };
 }

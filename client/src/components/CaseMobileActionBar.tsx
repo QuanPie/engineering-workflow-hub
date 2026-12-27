@@ -52,14 +52,14 @@ export function CaseMobileActionBar({
         <button
           type="button"
           onClick={onOpenReturn}
-          className="flex-1 h-11 rounded-lg border border-danger text-danger bg-danger-bg/40 text-sm font-semibold"
+          className="flex-1 h-11 rounded-lg border border-danger text-danger bg-danger-bg/40 hover:bg-danger-bg/80 text-sm font-semibold transition-colors"
         >
           退回重工
         </button>
         <button
           type="button"
           onClick={onOpenInternalClose}
-          className="flex-1 h-11 rounded-lg bg-success text-white text-sm font-semibold"
+          className="flex-1 h-11 rounded-lg bg-success hover:opacity-90 text-white text-sm font-semibold transition-opacity"
         >
           內部結案
         </button>
@@ -71,14 +71,14 @@ export function CaseMobileActionBar({
         <button
           type="button"
           onClick={() => onOpenHandover("fail")}
-          className="flex-1 h-11 rounded-lg border border-danger text-danger bg-danger-bg/40 text-sm font-semibold"
+          className="flex-1 h-11 rounded-lg border border-danger text-danger bg-danger-bg/40 hover:bg-danger-bg/80 text-sm font-semibold transition-colors"
         >
           點交未過
         </button>
         <button
           type="button"
           onClick={() => onOpenHandover("pass")}
-          className="flex-1 h-11 rounded-lg bg-primary text-white text-sm font-semibold"
+          className="flex-1 h-11 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors"
         >
           點交通過
         </button>
@@ -112,7 +112,7 @@ export function CaseMobileActionBar({
           disabled={activeBlockers.length > 0}
           title={activeBlockers.length > 0 ? "卡關中無法提交驗證，請先結束卡關" : undefined}
           onClick={onNavigateSubmit}
-          className="flex-1 h-11 rounded-lg bg-primary text-white text-sm font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex-1 h-11 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <span className="material-symbols-outlined !text-[18px]">task_alt</span>
           <span>提交驗證</span>

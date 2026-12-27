@@ -160,7 +160,7 @@ export function CaseEditProblemModal({
               disabled={aiBusy || busy}
               aria-busy={aiBusy}
               onClick={() => void handleAiSuggest()}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/40 bg-primary-light text-primary text-xs font-semibold shrink-0 disabled:opacity-60"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 hover:border-primary/70 text-primary text-xs font-semibold shrink-0 transition-colors disabled:opacity-60"
             >
               <span className={`material-symbols-outlined !text-[15px] ${aiBusy ? "animate-spin" : ""}`}>
                 {aiBusy ? "progress_activity" : "auto_awesome"}

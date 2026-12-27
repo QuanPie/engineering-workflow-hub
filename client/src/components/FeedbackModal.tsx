@@ -147,7 +147,7 @@ export function FeedbackModal({
         {msg && (
           <div className="bg-success-bg border border-success/30 text-success rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2">
             <span>{msg}</span>
-            <button type="button" onClick={() => setMsg(null)} className="underline shrink-0">
+            <button type="button" onClick={() => setMsg(null)} className="underline shrink-0 hover:opacity-75 transition-opacity">
               關閉
             </button>
           </div>
@@ -155,7 +155,7 @@ export function FeedbackModal({
         {err && (
           <div className="bg-danger-bg border border-danger/30 text-danger rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2">
             <span>{err}</span>
-            <button type="button" onClick={() => setErr(null)} className="underline shrink-0">
+            <button type="button" onClick={() => setErr(null)} className="underline shrink-0 hover:opacity-75 transition-opacity">
               關閉
             </button>
           </div>
