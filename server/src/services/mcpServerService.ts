@@ -15,6 +15,12 @@ import { isRoleAllowedMcp } from "./digestSchedulerService.js";
 import { findSimilarCases, getDispatchClusters } from "./dispatchClusterService.js";
 import { logAiCall } from "./llmRouterService.js";
 import { loadCaseDetailForMcp, MAX_MCP_OUTPUT_BYTES } from "./mcpCaseCardService.js";
+import {
+  executeProposalTool,
+  getMcpProposalCatalogItems,
+  registerMcpProposalTools,
+  WRITE_PROPOSAL_TOOL_NAMES,
+} from "./mcpProposalService.js";
 import type { McpAuthContext } from "./mcpTokenService.js";
 
 export {
@@ -437,10 +443,17 @@ export function runMcpToolPreview(
     if (!isRoleAllowedMcp(actorInfo)) {
       throw new AppError(403, "mcp_role_disabled", "目前角色未開放使用 MCP 連線");
     }
-    if (opts?.scopes && !opts.scopes.has("read")) {
+    const isWriteTool = WRITE_PROPOSAL_TOOL_NAMES.has(toolName);
+    if (isWriteTool) {
+      if (opts?.scopes && !opts.scopes.has("write:drafts")) {
+        throw new AppError(403, "insufficient_scope", "此 Token 缺少 write:drafts 權限範圍");
+      }
+    } else if (opts?.scopes && !opts.scopes.has("read")) {
       throw new AppError(403, "insufficient_scope", "此 Token 缺少 read 權限範圍");
     }
-    const res = executeToolLogic(actorInfo, toolName, args);
+    const res = isWriteTool
+      ? executeProposalTool(actorInfo, opts?.tokenId ?? null, toolName, args)
+      : executeToolLogic(actorInfo, toolName, args);
     const latencyMs = Date.now() - startMs;
     logAiCall({
       actorId: actorInfo.actor,
@@ -508,21 +521,14 @@ export function getMcpCatalog(actorInfo?: ActorInfo, scopes?: Set<string>) {
         { name: "target_floor", description: "目標樓層（選填）", required: false },
       ],
     },
-    {
-      name: "spatial_dispatch_plan",
-      description: "依樓層／區域與巡檢動線規劃派工，並檢查工程師負荷",
-      arguments: [{ name: "floor_or_area", description: "樓層或區域名稱", required: true }],
-    },
-    {
-      name: "duplicate_and_risk_audit",
-      description: "檢查高信心重複案件（>=85）與急迫點交卡關風險",
-      arguments: [],
-      managerOnly: true,
-    },
+    { name: "spatial_dispatch_plan", description: "依樓層／區域與巡檢動線規劃派工，並檢查工程師負荷", arguments: [{ name: "floor_or_area", description: "樓層或區域名稱", required: true }] },
+    { name: "duplicate_and_risk_audit", description: "檢查高信心重複案件（>=85）與急迫點交卡關風險", arguments: [], managerOnly: true },
   ];
+  const readTools = canRead ? allTools.filter((t) => !t.managerOnly || isMgr).map(({ managerOnly: _m, ...rest }) => rest) : [];
+  const writeTools = getMcpProposalCatalogItems(actorInfo, scopes);
   return {
     endpoint: "/api/mcp",
-    tools: canRead ? allTools.filter((t) => !t.managerOnly || isMgr).map(({ managerOnly: _m, ...rest }) => rest) : [],
+    tools: [...readTools, ...writeTools],
     prompts: allPrompts.filter((p) => !p.managerOnly || isMgr).map(({ managerOnly: _m, ...rest }) => rest),
   };
 }
@@ -669,6 +675,10 @@ function buildMcpServerForActor(actorInfo: ActorInfo, scopes: Set<string>, token
       }),
     );
   }
+
+  registerMcpProposalTools(server, actorInfo, scopes, tokenId, (name, rawArgs) =>
+    runMcpToolPreview(actorInfo, name, rawArgs, { tokenId, scopes }),
+  );
 
   return server;
 }

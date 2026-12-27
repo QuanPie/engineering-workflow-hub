@@ -14,6 +14,7 @@ import { AlertToast } from "../components/AlertToast";
 import { Dialog } from "../components/Dialog";
 import { McpAuditLogTable } from "../components/ai/McpAuditLogTable";
 import { buildMcpAgentInstallPrompt, McpClientSnippets } from "../components/ai/McpClientSnippets";
+import { McpProposalsPanel } from "../components/ai/McpProposalsPanel";
 import { RefreshButton } from "../components/RefreshButton";
 import { useI18n } from "../i18n";
 
@@ -33,6 +34,7 @@ export default function ExperimentalMcpLlm() {
   const [toast, setToast] = useState<{ tone: "success" | "error"; title: string; message: string } | null>(null);
 
   const [newTokenName, setNewTokenName] = useState("");
+  const [allowWriteDrafts, setAllowWriteDrafts] = useState(false);
   const [createdPlaintext, setCreatedPlaintext] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -120,9 +122,14 @@ export default function ExperimentalMcpLlm() {
     if (!newTokenName.trim() || creating) return;
     setCreating(true);
     try {
-      const res = await createMcpToken({ name: newTokenName.trim(), expires_in_days: 90 });
+      const res = await createMcpToken({
+        name: newTokenName.trim(),
+        expires_in_days: 90,
+        scopes: allowWriteDrafts ? ["read", "write:drafts"] : ["read"],
+      });
       setCreatedPlaintext(res.token);
       setNewTokenName("");
+      setAllowWriteDrafts(false);
       await loadTokens(0, includeRevoked);
       setToast({ tone: "success", title: "已建立 MCP Token", message: "明文僅顯示這一次，請妥善保存。" });
     } catch (err) {
@@ -221,7 +228,16 @@ export default function ExperimentalMcpLlm() {
                 />
                 <span>顯示已撤銷紀錄</span>
               </label>
-              <form onSubmit={(e) => void handleCreateToken(e)} className="flex items-center gap-2">
+              <form onSubmit={(e) => void handleCreateToken(e)} className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={allowWriteDrafts}
+                    onChange={(e) => setAllowWriteDrafts(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-border accent-primary"
+                  />
+                  <span>允許建立建議草稿 (write:drafts)</span>
+                </label>
                 <input
                   type="text"
                   value={newTokenName}
@@ -401,6 +417,8 @@ export default function ExperimentalMcpLlm() {
           </pre>
         </div>
       </section>
+
+      <McpProposalsPanel onToast={setToast} />
 
       <McpAuditLogTable refreshKey={auditRefresh} />
 

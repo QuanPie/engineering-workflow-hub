@@ -887,12 +887,65 @@ export const listMcpTokensPage = async (params?: {
 export const listMcpTokens = async () =>
   (await listMcpTokensPage({ limit: 20, offset: 0, include_revoked: false })).data;
 
-export const createMcpToken = async (body: { name: string; expires_in_days?: number }) =>
+export const createMcpToken = async (body: { name: string; expires_in_days?: number; scopes?: string[] }) =>
   (
     await api<{ data: { token: string; meta: McpTokenItem } }>("/api/mcp/tokens", {
       method: "POST",
       body: JSON.stringify(body),
     })
+  ).data;
+
+export interface McpProposalRow {
+  id: string;
+  tenant_id: string;
+  proposal_type: "case_draft" | "dispatch_plan" | "internal_note";
+  status: "pending" | "approved" | "rejected" | "expired";
+  created_by_user_id: string;
+  created_by_name?: string | null;
+  created_by_token_id?: string | null;
+  target_case_id?: string | null;
+  target_case_no?: string | null;
+  title: string;
+  summary_text: string;
+  payload: Record<string, unknown>;
+  idempotency_key: string;
+  reviewed_by?: string | null;
+  reviewed_by_name?: string | null;
+  reviewed_at?: string | null;
+  review_note?: string | null;
+  applied_result?: Record<string, unknown> | null;
+  expires_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const listMcpProposals = async (params?: { status?: string; proposal_type?: string; limit?: number; offset?: number }) => {
+  const sp = new URLSearchParams();
+  if (params?.status) sp.set("status", params.status);
+  if (params?.proposal_type) sp.set("proposal_type", params.proposal_type);
+  if (params?.limit !== undefined) sp.set("limit", String(params.limit));
+  if (params?.offset !== undefined) sp.set("offset", String(params.offset));
+  const qs = sp.toString();
+  return api<{ data: McpProposalRow[]; total: number; limit: number; offset: number }>(`/api/mcp/proposals${qs ? `?${qs}` : ""}`);
+};
+
+export const getMcpProposal = async (id: string) =>
+  (await api<{ data: McpProposalRow }>(`/api/mcp/proposals/${encodeURIComponent(id)}`)).data;
+
+export const approveMcpProposal = async (id: string, overrides: Record<string, unknown> = {}) =>
+  (
+    await api<{ data: { id: string; status: "approved"; applied_result: Record<string, unknown> } }>(
+      `/api/mcp/proposals/${encodeURIComponent(id)}/approve`,
+      { method: "POST", body: JSON.stringify(overrides) },
+    )
+  ).data;
+
+export const rejectMcpProposal = async (id: string, reviewNote?: string) =>
+  (
+    await api<{ data: { id: string; status: "rejected" } }>(
+      `/api/mcp/proposals/${encodeURIComponent(id)}/reject`,
+      { method: "POST", body: JSON.stringify({ review_note: reviewNote }) },
+    )
   ).data;
 
 export const revokeMcpToken = (id: string) =>

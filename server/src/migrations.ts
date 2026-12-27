@@ -400,6 +400,36 @@ export const MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    version: "016_phase_b2_2_mcp_proposals",
+    description: "Phase B2.2: add mcp_action_proposals staging table for governed write proposals",
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS mcp_action_proposals (
+          id TEXT PRIMARY KEY,
+          tenant_id TEXT NOT NULL DEFAULT 't_demo',
+          proposal_type TEXT NOT NULL CHECK (proposal_type IN ('case_draft', 'dispatch_plan', 'internal_note')),
+          status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'expired')),
+          created_by_user_id TEXT NOT NULL REFERENCES users(id),
+          created_by_token_id TEXT REFERENCES mcp_api_tokens(id),
+          target_case_id TEXT REFERENCES cases(id),
+          title TEXT NOT NULL,
+          summary_text TEXT NOT NULL DEFAULT '',
+          payload_json TEXT NOT NULL,
+          idempotency_key TEXT NOT NULL,
+          reviewed_by TEXT REFERENCES users(id),
+          reviewed_at TEXT,
+          review_note TEXT,
+          applied_result_json TEXT,
+          expires_at TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_mcp_proposals_status_exp ON mcp_action_proposals(status, expires_at);
+        CREATE INDEX IF NOT EXISTS idx_mcp_proposals_user_status ON mcp_action_proposals(created_by_user_id, status);
+      `);
+    },
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

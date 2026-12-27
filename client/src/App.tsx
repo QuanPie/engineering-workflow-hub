@@ -33,6 +33,7 @@ const FloorplanOverview = lazy(() => import("./pages/FloorplanOverview"));
 const LocationSync = lazy(() => import("./pages/LocationSync"));
 const AdminFeedback = lazy(() => import("./pages/AdminFeedback"));
 const ExperimentalMcpLlm = lazy(() => import("./pages/ExperimentalMcpLlm"));
+const McpProposalPage = lazy(() => import("./pages/McpProposalPage"));
 
 const PageFallback = <div className="p-8 text-center text-sm text-ink-muted">載入中...</div>;
 
@@ -172,6 +173,7 @@ export default function App() {
               <Route path="/admin/bot-settings" element={<Navigate to="/admin/keys" replace />} />
               <Route path="/report" element={<RequireRole role={role} allowed={["pm", "admin", "engineer"]}><QuickReport /></RequireRole>} />
               <Route path="/admin/experimental/mcp-llm" element={<RequireRole role={role} allowed={["admin"]}><ExperimentalMcpLlm /></RequireRole>} />
+              <Route path="/mcp/proposals/:id" element={<RequireRole role={role} allowed={["admin", "pm", "engineer"]} internalOnly><McpProposalPage /></RequireRole>} />
               <Route path="*" element={<Navigate to={homeForRole(role)} replace />} />
             </Routes>
           </Suspense>

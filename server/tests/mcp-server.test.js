@@ -142,9 +142,9 @@ test("mcp B2.0: internal-only gate, IDOR fix, role-scoped catalog, lifecycle cap
     assert.equal(engPromptsBody.result.prompts.length, 2);
     assert.ok(!engPromptsBody.result.prompts.some((p) => p.name === "duplicate_and_risk_audit"));
 
-    // Engineer console catalog also role-filtered
+    // Engineer console catalog (no token scope restriction) returns 9 read + 2 write proposal tools = 11
     const engCatalog = (await (await request("/api/mcp/tools", { headers: auth(eng1) })).json()).data;
-    assert.equal(engCatalog.tools.length, 9);
+    assert.equal(engCatalog.tools.length, 11);
     assert.equal(engCatalog.prompts.length, 2);
 
     // Create private case owned by eng_2 and oversized cases for 24 KB cap
@@ -441,5 +441,188 @@ test("mcp B2.1: card-granular get_case_detail, list_contractors, list_active_blo
       env: { ...process.env, DATABASE_PATH: databasePath, UPLOAD_DIR: uploadDir, NODE_ENV: "test" },
     });
     assert.match(stdout, /RATE_LIMIT_OK/);
+  });
+});
+
+test("mcp B2.2: governed write proposals, idempotency, transactional HITL approve/reject, and expiry", async (t) => {
+  await withServer(t, async ({ request, login, auth, createCase, db }) => {
+    const admin = await login("admin");
+    const pm = await login("pm");
+    const eng1 = await login("eng_1");
+
+    await request("/api/admin/automation-settings", {
+      method: "PUT",
+      headers: auth(admin, { "content-type": "application/json" }),
+      body: JSON.stringify({ mcp_allowed_roles: ["admin", "pm", "engineer"] }),
+    });
+
+    const pmReadPat = (
+      await (
+        await request("/api/mcp/tokens", {
+          method: "POST",
+          headers: auth(pm, { "content-type": "application/json" }),
+          body: JSON.stringify({ name: "PM ReadOnly", scopes: ["read"] }),
+        })
+      ).json()
+    ).data;
+    const pmWritePat = (
+      await (
+        await request("/api/mcp/tokens", {
+          method: "POST",
+          headers: auth(pm, { "content-type": "application/json" }),
+          body: JSON.stringify({ name: "PM Write", scopes: ["read", "write:drafts"] }),
+        })
+      ).json()
+    ).data;
+    const engWritePat = (
+      await (
+        await request("/api/mcp/tokens", {
+          method: "POST",
+          headers: auth(eng1, { "content-type": "application/json" }),
+          body: JSON.stringify({ name: "Eng Write", scopes: ["read", "write:drafts"] }),
+        })
+      ).json()
+    ).data;
+
+    // 1. Scope-filtered tools/list
+    const pmReadTools = (await parseMcpBody(await mcpRpc(request, pmReadPat.token, "tools/list"))).result.tools;
+    assert.equal(pmReadTools.length, 10);
+    assert.ok(!pmReadTools.some((t) => t.name === "propose_case_draft"));
+
+    const pmWriteTools = (await parseMcpBody(await mcpRpc(request, pmWritePat.token, "tools/list"))).result.tools;
+    assert.equal(pmWriteTools.length, 13);
+    const proposeTool = pmWriteTools.find((t) => t.name === "propose_case_draft");
+    assert.equal(proposeTool.annotations.readOnlyHint, false);
+    assert.equal(proposeTool.annotations.destructiveHint, false);
+    assert.equal(proposeTool.annotations.idempotentHint, true);
+
+    const engWriteTools = (await parseMcpBody(await mcpRpc(request, engWritePat.token, "tools/list"))).result.tools;
+    assert.equal(engWriteTools.length, 11);
+    assert.ok(!engWriteTools.some((t) => t.name === "propose_dispatch_plan"));
+
+    // Read-only PAT calling write tool directly must be blocked
+    const deniedWrite = await parseMcpBody(
+      await mcpRpc(request, pmReadPat.token, "tools/call", {
+        name: "propose_case_draft",
+        arguments: { idempotency_key: "idem_denied_1", description: "Should fail" },
+      }),
+    );
+    assert.equal(deniedWrite.result.isError, true);
+
+    // 2. propose_case_draft + idempotency dedupe + approve creates real case + audit_logs
+    const draft1 = JSON.parse(
+      (await parseMcpBody(
+        await mcpRpc(request, pmWritePat.token, "tools/call", {
+          name: "propose_case_draft",
+          arguments: { idempotency_key: "idem_draft_001", description: "3F 空調滴水", trade_id: "空調", priority: "urgent" },
+        }),
+      )).result.content[0].text,
+    );
+    const draft2 = JSON.parse(
+      (await parseMcpBody(
+        await mcpRpc(request, pmWritePat.token, "tools/call", {
+          name: "propose_case_draft",
+          arguments: { idempotency_key: "idem_draft_001", description: "3F 空調滴水", trade_id: "空調", priority: "urgent" },
+        }),
+      )).result.content[0].text,
+    );
+    assert.equal(draft1.status, "pending");
+    assert.equal(draft1.proposal_id, draft2.proposal_id);
+    assert.equal(db.prepare("SELECT COUNT(*) AS cnt FROM mcp_action_proposals WHERE proposal_type = 'case_draft'").get().cnt, 1);
+
+    const approveDraft = await request(`/api/mcp/proposals/${draft1.proposal_id}/approve`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({ description: "3F 空調滴水（審核修訂）" }),
+    });
+    assert.equal(approveDraft.status, 200);
+    const approvedDraftData = (await approveDraft.json()).data;
+    assert.equal(approvedDraftData.status, "approved");
+    const createdCase = db.prepare("SELECT description FROM cases WHERE id = ?").get(approvedDraftData.applied_result.case_id);
+    assert.equal(createdCase.description, "3F 空調滴水（審核修訂）");
+    const auditRow = db.prepare("SELECT reason FROM audit_logs WHERE entity_type = 'mcp_action_proposal' AND entity_id = ? AND action = 'approved'").get(draft1.proposal_id);
+    assert.match(auditRow.reason, new RegExp(`approved_mcp_proposal:${draft1.proposal_id}`));
+
+    // 3. propose_dispatch_plan atomic approve & reject leaves formal tables untouched
+    createCase("b22-disp-1", "eng_1", "new");
+    createCase("b22-disp-2", "eng_1", "new");
+    const dp = JSON.parse(
+      (await parseMcpBody(
+        await mcpRpc(request, pmWritePat.token, "tools/call", {
+          name: "propose_dispatch_plan",
+          arguments: {
+            idempotency_key: "idem_dp_0001",
+            title: "明日派工計畫",
+            items: [{ case_id: "b22-disp-1", responsible_engineer_id: "eng_2", due_date: "2026-12-30" }],
+          },
+        }),
+      )).result.content[0].text,
+    );
+    const approveDp = await request(`/api/mcp/proposals/${dp.proposal_id}/approve`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({}),
+    });
+    assert.equal(approveDp.status, 200);
+    assert.equal(db.prepare("SELECT status, responsible_engineer_id FROM cases WHERE id = 'b22-disp-1'").get().responsible_engineer_id, "eng_2");
+
+    const dpRej = JSON.parse(
+      (await parseMcpBody(
+        await mcpRpc(request, pmWritePat.token, "tools/call", {
+          name: "propose_dispatch_plan",
+          arguments: {
+            idempotency_key: "idem_dp_0002",
+            title: "將駁回的派工",
+            items: [{ case_id: "b22-disp-2", responsible_engineer_id: "eng_2" }],
+          },
+        }),
+      )).result.content[0].text,
+    );
+    assert.equal(
+      (await request(`/api/mcp/proposals/${dpRej.proposal_id}/reject`, {
+        method: "POST",
+        headers: auth(pm, { "content-type": "application/json" }),
+        body: JSON.stringify({ review_note: "暫緩" }),
+      })).status,
+      200,
+    );
+    assert.equal(db.prepare("SELECT status, responsible_engineer_id FROM cases WHERE id = 'b22-disp-2'").get().status, "new");
+
+    // 4. propose_internal_note forces visibility = 'internal'
+    const noteProp = JSON.parse(
+      (await parseMcpBody(
+        await mcpRpc(request, pmWritePat.token, "tools/call", {
+          name: "propose_internal_note",
+          arguments: { idempotency_key: "idem_note_001", case_id: "b22-disp-1", body: "內部追蹤備註" },
+        }),
+      )).result.content[0].text,
+    );
+    const approveNote = await request(`/api/mcp/proposals/${noteProp.proposal_id}/approve`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({}),
+    });
+    assert.equal(approveNote.status, 200);
+    const updRow = db.prepare("SELECT visibility, body FROM case_updates WHERE case_id = 'b22-disp-1' ORDER BY created_at DESC LIMIT 1").get();
+    assert.equal(updRow.visibility, "internal");
+    assert.equal(updRow.body, "內部追蹤備註");
+
+    // 5. Expired proposal cannot be approved (409 proposal_expired)
+    const expProp = JSON.parse(
+      (await parseMcpBody(
+        await mcpRpc(request, pmWritePat.token, "tools/call", {
+          name: "propose_internal_note",
+          arguments: { idempotency_key: "idem_exp_0001", case_id: "b22-disp-1", body: "已過期備註" },
+        }),
+      )).result.content[0].text,
+    );
+    db.prepare("UPDATE mcp_action_proposals SET expires_at = '2020-01-01T00:00:00.000Z' WHERE id = ?").run(expProp.proposal_id);
+    const expRes = await request(`/api/mcp/proposals/${expProp.proposal_id}/approve`, {
+      method: "POST",
+      headers: auth(pm, { "content-type": "application/json" }),
+      body: JSON.stringify({}),
+    });
+    assert.equal(expRes.status, 409);
+    assert.equal((await expRes.json()).error, "proposal_expired");
   });
 });

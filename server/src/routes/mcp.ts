@@ -4,6 +4,12 @@ import { AppError } from "../lib/appError.js";
 import { checkMcpTokenRateLimit, getClientIp, isIpAuthBlocked, recordIpAuthFailure } from "../lib/mcpRateLimit.js";
 import { isRoleAllowedMcp } from "../services/digestSchedulerService.js";
 import {
+  approveMcpProposal,
+  getMcpProposalDetail,
+  listMcpProposals,
+  rejectMcpProposal,
+} from "../services/mcpProposalService.js";
+import {
   authenticateMcpBearer,
   createMcpToken,
   getAiCallLogSummary,
@@ -149,4 +155,56 @@ router.get("/audit-logs", requireActor, requireRoles("admin"), (req, res) => {
     offset: req.query.offset ? Number(req.query.offset) : 0,
   });
   res.json(result);
+});
+
+router.get("/proposals", requireActor, (req, res, next) => {
+  try {
+    if (!isRoleAllowedMcp(req.actorInfo!)) {
+      throw new AppError(403, "mcp_role_disabled", "目前角色未開放使用 MCP 提案");
+    }
+    const result = listMcpProposals(req.actorInfo!, {
+      status: typeof req.query.status === "string" ? req.query.status : undefined,
+      proposal_type: typeof req.query.proposal_type === "string" ? req.query.proposal_type : undefined,
+      limit: req.query.limit ? Number(req.query.limit) : 25,
+      offset: req.query.offset ? Number(req.query.offset) : 0,
+    });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/proposals/:id", requireActor, (req, res, next) => {
+  try {
+    if (!isRoleAllowedMcp(req.actorInfo!)) {
+      throw new AppError(403, "mcp_role_disabled", "目前角色未開放使用 MCP 提案");
+    }
+    res.json({ data: getMcpProposalDetail(req.actorInfo!, String(req.params.id)) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/proposals/:id/approve", requireActor, (req, res, next) => {
+  try {
+    if (!isRoleAllowedMcp(req.actorInfo!)) {
+      throw new AppError(403, "mcp_role_disabled", "目前角色未開放使用 MCP 提案");
+    }
+    const overrides = (req.body ?? {}) as Record<string, unknown>;
+    res.json({ data: approveMcpProposal(req.actorInfo!, String(req.params.id), overrides) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/proposals/:id/reject", requireActor, (req, res, next) => {
+  try {
+    if (!isRoleAllowedMcp(req.actorInfo!)) {
+      throw new AppError(403, "mcp_role_disabled", "目前角色未開放使用 MCP 提案");
+    }
+    const reviewNote = typeof req.body?.review_note === "string" ? req.body.review_note : undefined;
+    res.json({ data: rejectMcpProposal(req.actorInfo!, String(req.params.id), reviewNote) });
+  } catch (err) {
+    next(err);
+  }
 });
