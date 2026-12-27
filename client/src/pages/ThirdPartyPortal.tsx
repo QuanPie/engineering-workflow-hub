@@ -408,7 +408,7 @@ export default function ThirdPartyPortal() {
                       >
                         <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
                           <span className="font-semibold text-ink">
-                            {u.entered_by ?? u.actor_name ?? "系統"}
+                            {u.entered_by_name || u.actor_name || u.entered_by || "系統"}
                           </span>
                           <span className="font-mono-num whitespace-nowrap">
                             {u.created_at ? String(u.created_at).slice(0, 16).replace("T", " ") : "—"}

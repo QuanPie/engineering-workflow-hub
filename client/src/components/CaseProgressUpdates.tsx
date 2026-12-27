@@ -22,7 +22,7 @@ export function CaseProgressUpdates({
     <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-3">
       <h2 className="text-base font-semibold text-ink flex items-center gap-2">
         <span className="material-symbols-outlined text-primary text-[20px]">chat</span>
-        <span>進度紀錄（一句話回報）</span>
+        <span>進度紀錄與留言板</span>
       </h2>
       {canEditFieldWork ? (
         <form onSubmit={onSubmit} className="flex gap-2">
@@ -51,7 +51,7 @@ export function CaseProgressUpdates({
           <li key={u.id} className="py-2.5 flex items-baseline justify-between gap-3">
             <span className="text-ink">{u.body}</span>
             <span className="text-xs font-mono-num text-ink-muted shrink-0">
-              {u.entered_by} · {String(u.created_at).slice(0, 16)}
+              {u.entered_by_name || u.entered_by || "系統"} · {String(u.created_at).slice(0, 16)}
             </span>
           </li>
         ))}

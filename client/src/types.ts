@@ -134,6 +134,7 @@ export interface CaseUpdateItem {
   content?: string;
   visibility?: string;
   entered_by?: string | null;
+  entered_by_name?: string | null;
   created_by?: string | null;
   actor_name?: string | null;
   created_at: string;

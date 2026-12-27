@@ -528,6 +528,7 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
       [
         c.responsible_engineer_id,
         c.entered_by,
+        ...updates.map((u) => u.entered_by),
         ...parsedEvidences.map((x) => x.row.uploaded_by),
         ...parsedEvidences.map((x) => x.bm?.reporter),
       ].filter((v): v is string => Boolean(v)),
@@ -554,7 +555,10 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
     entered_by_name,
     primary_location_name,
     locations,
-    updates,
+    updates: updates.map((u) => ({
+      ...u,
+      entered_by_name: u.entered_by ? (detailUserMap.get(u.entered_by) ?? null) : null,
+    })),
     blockers,
     decisions,
     history,
