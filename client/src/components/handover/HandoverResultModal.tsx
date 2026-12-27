@@ -59,11 +59,12 @@ export function HandoverResultModal({ handoverId, onClose, onSuccess }: Handover
     <Dialog
       open={Boolean(handoverId)}
       onClose={onClose}
-      panelClassName="w-full max-w-2xl max-h-[88vh] flex flex-col bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
+      ariaLabelledBy="handover-result-title"
+      panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-lg font-bold text-ink">點交結果 — {batchName}</h3>
+          <h3 id="handover-result-title" className="text-lg font-bold text-ink">點交結果 — {batchName}</h3>
           <p className="text-xs text-ink-muted mt-0.5">請點擊案件進入明細頁進行點交。</p>
         </div>
         <button

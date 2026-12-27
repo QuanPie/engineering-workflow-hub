@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useEffect, useRef, type FormEvent } from "react";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -31,11 +31,33 @@ export function CaseBlockerModal({
   onClose,
   onSubmit,
 }: CaseBlockerModalProps) {
+  const initialRef = useRef({
+    blockerReason: "",
+    blockerDate: "",
+    blockerNote: "",
+  });
+
+  useEffect(() => {
+    if (open) {
+      initialRef.current = { blockerReason, blockerDate, blockerNote };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const isDirty =
+    open &&
+    !busy &&
+    (blockerReason !== initialRef.current.blockerReason ||
+      blockerDate !== initialRef.current.blockerDate ||
+      blockerNote !== initialRef.current.blockerNote);
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      dirty={Boolean(blockerDate || blockerNote.trim()) && !busy}
+      dirty={isDirty}
+      closeOnBackdropClick={!busy}
+      closeOnEscape={!busy}
       ariaLabelledBy="case-blocker-title"
       panelClassName="w-full max-w-md bg-surface rounded-2xl p-6 shadow-lg"
     >
@@ -69,7 +91,7 @@ export function CaseBlockerModal({
               value={blockerNote}
               onChange={(e) => onBlockerNoteChange(e.target.value)}
               placeholder="說明卡關狀況..."
-              className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm field-sizing-content min-h-[4.5rem]"
+              className="w-full resize-y border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm field-sizing-content min-h-[4.5rem]"
             />
           </div>
         </div>

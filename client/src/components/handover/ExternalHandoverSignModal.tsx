@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { completeHandoverBatch, getHandover, saveHandoverDraft } from "../../api";
 import { REWORK_REASONS, STATUS_LABEL, STATUS_STYLE } from "../../constants/caseDetail";
 import type { HandoverCaseRow, HandoverResultInput } from "../../types";
@@ -30,6 +30,7 @@ export function ExternalHandoverSignModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmCompleteOpen, setConfirmCompleteOpen] = useState(false);
+  const initialDraftsJsonRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!handoverId) {
@@ -52,10 +53,17 @@ export function ExternalHandoverSignModal({
           };
         }
         setDrafts(initial);
+        initialDraftsJsonRef.current = JSON.stringify(initial);
       })
       .catch((e) => setError(String((e as Error)?.message ?? e)))
       .finally(() => setLoading(false));
   }, [handoverId]);
+
+  const isDirty =
+    Boolean(handoverId) &&
+    initialDraftsJsonRef.current !== null &&
+    JSON.stringify(drafts) !== initialDraftsJsonRef.current &&
+    !busy;
 
   const inScopeCases = cases.filter((c) => c.in_scope === 1);
   const editableCases = inScopeCases.filter((c) => c.case_status === "internally_closed");
@@ -111,9 +119,14 @@ export function ExternalHandoverSignModal({
       <Dialog
         open={Boolean(handoverId)}
         onClose={onClose}
+        dirty={isDirty}
+        closeOnBackdropClick={!busy}
+        closeOnEscape={!busy}
         ariaLabel="點交簽核"
-        panelClassName="w-full max-w-2xl max-h-[88vh] flex flex-col bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
       >
+        {({ requestClose }) => (
+          <>
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-lg font-bold text-ink">點交簽核 — {batchName}</h3>
@@ -123,7 +136,7 @@ export function ExternalHandoverSignModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="關閉"
             className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
           >
@@ -224,7 +237,7 @@ export function ExternalHandoverSignModal({
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="h-9 px-4 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             關閉
@@ -246,6 +259,8 @@ export function ExternalHandoverSignModal({
             {busy ? "提交中..." : "提交點交結果"}
           </button>
         </div>
+          </>
+        )}
       </Dialog>
 
       <ConfirmDialog

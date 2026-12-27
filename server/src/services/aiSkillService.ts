@@ -3,13 +3,21 @@ import { db, withTx } from "../db.js";
 import { audit, ts } from "../lib/activity.js";
 import { AppError } from "../lib/appError.js";
 import { getActiveTaxonomy, validateTaxonomyValue } from "../lib/taxonomy.js";
+import { estimateTokens } from "../lib/tokenEstimate.js";
 import { BUILTIN_AI_SKILLS_BY_KEY, type AiSkillScope } from "./builtinAiSkills.js";
 
 export type { AiSkillScope } from "./builtinAiSkills.js";
 
 export const VALID_AI_SKILL_SCOPES: readonly AiSkillScope[] = ["all", "photo_prefill", "case_field_assist", "mcp"];
-export const SKILL_MAX_CHARS = 1500;
+export const SKILL_MAX_TOKENS = 2250;
+export const SKILL_MAX_CHARS = 12000;
 export const SCOPE_BUDGETS: Record<AiSkillScope, number> = {
+  all: 3000,
+  photo_prefill: 3000,
+  case_field_assist: 3000,
+  mcp: 6000,
+};
+export const SCOPE_TOKEN_BUDGETS: Record<AiSkillScope, number> = {
   all: 3000,
   photo_prefill: 3000,
   case_field_assist: 3000,
@@ -38,11 +46,14 @@ export interface AiSkillListItem extends Omit<AiSkillRow, "enabled" | "is_builti
   enabled: boolean;
   is_builtin: boolean;
   included_in_budget: boolean;
+  estimated_tokens: number;
 }
 
 export interface ScopeBudgetSummary {
   usedChars: number;
   budgetChars: number;
+  usedTokens: number;
+  budgetTokens: number;
   overflowCount: number;
 }
 
@@ -53,6 +64,8 @@ export interface ResolvedSkillsResult {
   truncated: boolean;
   usedChars: number;
   budgetChars: number;
+  usedTokens: number;
+  budgetTokens: number;
 }
 
 export interface CreateAiSkillInput {
@@ -85,6 +98,7 @@ function toListItem(row: AiSkillRow, includedInBudget: boolean): AiSkillListItem
     enabled: Boolean(row.enabled),
     is_builtin: Boolean(row.is_builtin),
     included_in_budget: includedInBudget,
+    estimated_tokens: estimateTokens(row.content),
   };
 }
 
@@ -118,6 +132,7 @@ function validatePriority(raw: unknown, fallback = 100): number {
 
 export function resolveSiteSkills(scope: AiSkillScope, tradeId?: string | null): ResolvedSkillsResult {
   const budgetChars = SCOPE_BUDGETS[scope];
+  const budgetTokens = SCOPE_TOKEN_BUDGETS[scope];
   const trimmedTrade = tradeId?.trim() || null;
 
   const rows = (
@@ -150,12 +165,15 @@ export function resolveSiteSkills(scope: AiSkillScope, tradeId?: string | null):
   const appliedSkillIds: string[] = [];
   const excludedSkillIds: string[] = [];
   let usedChars = 0;
+  let usedTokens = 0;
   let truncated = false;
 
   for (const row of rows) {
     const section = formatSkillSection(row.name, row.content);
     const sep = sections.length > 0 ? 2 : 0;
-    if (usedChars + sep + section.length > budgetChars) {
+    const sectionTokens = estimateTokens(section);
+    const sepTokens = sections.length > 0 ? 1 : 0;
+    if (usedTokens + sepTokens + sectionTokens > budgetTokens) {
       truncated = true;
       excludedSkillIds.push(row.id);
       continue;
@@ -163,6 +181,7 @@ export function resolveSiteSkills(scope: AiSkillScope, tradeId?: string | null):
     sections.push(section);
     appliedSkillIds.push(row.id);
     usedChars += sep + section.length;
+    usedTokens += sepTokens + sectionTokens;
   }
 
   return {
@@ -172,6 +191,8 @@ export function resolveSiteSkills(scope: AiSkillScope, tradeId?: string | null):
     truncated,
     usedChars,
     budgetChars,
+    usedTokens,
+    budgetTokens,
   };
 }
 
@@ -187,6 +208,8 @@ function computeScopeBudgets(): {
     budgets[scope] = {
       usedChars: res.usedChars,
       budgetChars: res.budgetChars,
+      usedTokens: res.usedTokens,
+      budgetTokens: res.budgetTokens,
       overflowCount: res.excludedSkillIds.length,
     };
     includedByScope[scope] = new Set(res.appliedSkillIds);
@@ -195,10 +218,12 @@ function computeScopeBudgets(): {
   return { budgets, includedByScope };
 }
 
-export function listSkillsWithBudget(filters: { scope?: string; trade_id?: string; enabled?: string } = {}) {
+export function listSkillsWithBudget(filters: { scope?: string; trade_id?: string; enabled?: string; archived?: string } = {}) {
   const { budgets, includedByScope } = computeScopeBudgets();
 
-  const conds: string[] = ["archived_at IS NULL"];
+  const archivedOnly =
+    filters.archived === "only" || filters.archived === "true" || filters.archived === "1";
+  const conds: string[] = [archivedOnly ? "archived_at IS NOT NULL" : "archived_at IS NULL"];
   const params: Array<string | number> = [];
 
   if (filters.scope && VALID_AI_SKILL_SCOPES.includes(filters.scope as AiSkillScope)) {
@@ -213,10 +238,12 @@ export function listSkillsWithBudget(filters: { scope?: string; trade_id?: strin
       params.push(filters.trade_id);
     }
   }
-  if (filters.enabled === "true" || filters.enabled === "1") {
-    conds.push("enabled = 1");
-  } else if (filters.enabled === "false" || filters.enabled === "0") {
-    conds.push("enabled = 0");
+  if (!archivedOnly) {
+    if (filters.enabled === "true" || filters.enabled === "1") {
+      conds.push("enabled = 1");
+    } else if (filters.enabled === "false" || filters.enabled === "0") {
+      conds.push("enabled = 0");
+    }
   }
 
   const rows = db
@@ -225,13 +252,14 @@ export function listSkillsWithBudget(filters: { scope?: string; trade_id?: strin
               is_builtin, builtin_key, updated_by, created_at, updated_at, archived_at
        FROM ai_skills
        WHERE ${conds.join(" AND ")}
-       ORDER BY priority DESC, updated_at DESC, id ASC`,
+       ORDER BY ${archivedOnly ? "archived_at DESC, " : ""}priority DESC, updated_at DESC, id ASC`,
     )
     .all(...params) as unknown as AiSkillRow[];
 
   const skills = rows.map((row) => {
-    const included =
-      row.enabled === 1 && row.trade_id === null
+    const included = archivedOnly
+      ? false
+      : row.enabled === 1 && row.trade_id === null
         ? includedByScope[row.scope].has(row.id)
         : true;
     return toListItem(row, included);
@@ -311,6 +339,7 @@ export function listSkillsForMcp(args: {
   }
 
   const budgetChars = SCOPE_BUDGETS.mcp;
+  const budgetTokens = SCOPE_TOKEN_BUDGETS.mcp;
   const rows = db
     .prepare(
       `SELECT id, name, description, scope, trade_id, priority, is_builtin, content
@@ -338,18 +367,22 @@ export function listSkillsForMcp(args: {
     priority: number;
     is_builtin: boolean;
     content: string;
+    estimated_tokens: number;
   }> = [];
   let usedChars = 0;
+  let usedTokens = 0;
   let truncated = false;
 
   for (const r of rows) {
     const len = r.content.length;
-    if (usedChars + len > budgetChars) {
+    const tokens = estimateTokens(r.content);
+    if (usedTokens + tokens > budgetTokens) {
       truncated = true;
       break;
     }
     usedChars += len;
-    selected.push({ ...r, is_builtin: Boolean(r.is_builtin) });
+    usedTokens += tokens;
+    selected.push({ ...r, is_builtin: Boolean(r.is_builtin), estimated_tokens: tokens });
   }
 
   return {
@@ -361,6 +394,8 @@ export function listSkillsForMcp(args: {
     truncated,
     used_chars: usedChars,
     budget_chars: budgetChars,
+    used_tokens: usedTokens,
+    budget_tokens: budgetTokens,
     skills: selected,
   };
 }
@@ -373,8 +408,15 @@ export function createSkill(actorId: string, input: CreateAiSkillInput): AiSkill
   const scope = assertValidScope(String(input.scope ?? ""));
   const tradeId = validateOptionalTradeId(input.trade_id);
   const content = String(input.content ?? "").trim();
-  if (!content || content.length > SKILL_MAX_CHARS) {
-    throw new AppError(422, "validation_failed", `技能內容須為 1–${SKILL_MAX_CHARS} 字元`);
+  if (!content) {
+    throw new AppError(422, "validation_failed", "請填寫技能內容");
+  }
+  const contentTokens = estimateTokens(content);
+  if (contentTokens > SKILL_MAX_TOKENS) {
+    throw new AppError(422, "validation_failed", `技能內容上限約 ${SKILL_MAX_TOKENS} tokens（目前約 ${contentTokens} tokens）`);
+  }
+  if (content.length > SKILL_MAX_CHARS) {
+    throw new AppError(422, "validation_failed", `技能內容長度超過系統安全上限（${SKILL_MAX_CHARS} 字元）`);
   }
   const priority = validatePriority(input.priority, 100);
   const enabled = input.enabled === undefined ? 1 : input.enabled ? 1 : 0;
@@ -407,8 +449,15 @@ export function updateSkill(actorId: string, id: string, input: UpdateAiSkillInp
   const scope = input.scope !== undefined ? assertValidScope(String(input.scope)) : existing.scope;
   const tradeId = input.trade_id !== undefined ? validateOptionalTradeId(input.trade_id) : existing.trade_id;
   const content = input.content !== undefined ? String(input.content).trim() : existing.content;
-  if (!content || content.length > SKILL_MAX_CHARS) {
-    throw new AppError(422, "validation_failed", `技能內容須為 1–${SKILL_MAX_CHARS} 字元`);
+  if (!content) {
+    throw new AppError(422, "validation_failed", "請填寫技能內容");
+  }
+  const contentTokens = estimateTokens(content);
+  if (contentTokens > SKILL_MAX_TOKENS) {
+    throw new AppError(422, "validation_failed", `技能內容上限約 ${SKILL_MAX_TOKENS} tokens（目前約 ${contentTokens} tokens）`);
+  }
+  if (content.length > SKILL_MAX_CHARS) {
+    throw new AppError(422, "validation_failed", `技能內容長度超過系統安全上限（${SKILL_MAX_CHARS} 字元）`);
   }
   const priority = input.priority !== undefined ? validatePriority(input.priority, existing.priority) : existing.priority;
   const enabled = input.enabled !== undefined ? (input.enabled ? 1 : 0) : existing.enabled;
@@ -470,6 +519,42 @@ export function archiveSkill(actorId: string, id: string): { ok: true; id: strin
       id,
     );
     audit(actorId, "ai_skill", id, "archived", JSON.stringify(existing), JSON.stringify({ archived_at: now }), null);
+  });
+
+  return { ok: true, id };
+}
+
+export function restoreSkill(actorId: string, id: string): AiSkillListItem {
+  const existing = db.prepare("SELECT * FROM ai_skills WHERE id = ? AND archived_at IS NOT NULL").get(id) as AiSkillRow | undefined;
+  if (!existing) throw new AppError(404, "not_found", "找不到已封存的 AI 技能");
+  const now = ts();
+
+  withTx(() => {
+    db.prepare("UPDATE ai_skills SET archived_at = NULL, enabled = 0, updated_by = ?, updated_at = ? WHERE id = ?").run(
+      actorId,
+      now,
+      id,
+    );
+    audit(actorId, "ai_skill", id, "restored", JSON.stringify(existing), JSON.stringify({ archived_at: null, enabled: 0 }), null);
+  });
+
+  const restored = db.prepare("SELECT * FROM ai_skills WHERE id = ?").get(id) as unknown as AiSkillRow;
+  return toListItem(restored, true);
+}
+
+export function permanentlyDeleteSkill(actorId: string, id: string): { ok: true; id: string } {
+  const existing = db.prepare("SELECT * FROM ai_skills WHERE id = ?").get(id) as AiSkillRow | undefined;
+  if (!existing) throw new AppError(404, "not_found", "找不到指定的 AI 技能");
+  if (existing.is_builtin) {
+    throw new AppError(400, "cannot_delete_builtin", "系統預設技能不可刪除");
+  }
+  if (!existing.archived_at) {
+    throw new AppError(400, "must_archive_first", "請先封存此技能後再執行永久刪除");
+  }
+
+  withTx(() => {
+    db.prepare("DELETE FROM ai_skills WHERE id = ? AND archived_at IS NOT NULL AND is_builtin = 0").run(id);
+    audit(actorId, "ai_skill", id, "deleted_permanently", JSON.stringify(existing), null, null);
   });
 
   return { ok: true, id };

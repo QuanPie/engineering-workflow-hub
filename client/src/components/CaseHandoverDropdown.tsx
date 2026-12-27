@@ -156,9 +156,14 @@ export function CaseHandoverDropdown({
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
+        dirty={isDirty && !busy}
+        closeOnBackdropClick={!busy}
+        closeOnEscape={!busy}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-sm bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border rounded-2xl p-5 shadow-lg space-y-4"
       >
+        {({ requestClose }) => (
+          <>
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-bold text-ink">編輯點交批次</h3>
           <ArrowLink
@@ -196,7 +201,7 @@ export function CaseHandoverDropdown({
           <button
             type="button"
             disabled={busy}
-            onClick={() => setOpen(false)}
+            onClick={requestClose}
             className="h-9 px-3.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink disabled:opacity-50"
           >
             退出
@@ -210,16 +215,21 @@ export function CaseHandoverDropdown({
             {busy ? "更新中..." : "更新"}
           </button>
         </div>
+          </>
+        )}
       </Dialog>
 
       <Dialog
         open={confirmOpen}
         onClose={() => {
+          if (busy) return;
           setConfirmOpen(false);
           setOpen(false);
         }}
+        closeOnBackdropClick={!busy}
+        closeOnEscape={!busy}
         ariaLabel="確認更新點交批次"
-        panelClassName="w-full max-w-sm bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border rounded-2xl p-5 shadow-lg space-y-4"
       >
         <h3 className="text-base font-bold text-ink">確認更新點交批次</h3>
         <p className="text-sm text-ink-muted">

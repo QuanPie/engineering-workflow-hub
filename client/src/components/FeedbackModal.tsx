@@ -213,7 +213,7 @@ export function FeedbackModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="請描述發生步驟、預期行為或改善建議..."
-                  className="w-full border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary field-sizing-content min-h-[5.5rem]"
+                  className="w-full resize-y border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary field-sizing-content min-h-[5.5rem]"
                 />
               </div>
 

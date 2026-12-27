@@ -121,7 +121,7 @@ router.post("/analyze-photo", requireActor, (req, res, next) => {
       const tax = getActiveTaxonomy();
       const tradeHint = validateTaxonomyValue("trade", rawTradeId, tax);
       const skills = resolveSiteSkills("photo_prefill", tradeHint);
-      const siteRulesBlock = wrapSiteRules(skills.text, skills.budgetChars);
+      const siteRulesBlock = wrapSiteRules(skills.text, Math.max(skills.text.length, skills.budgetChars));
       const systemPrompt = [
         "你是營建工程現場缺失辨識助手。請根據照片與選填備註，回傳嚴格 JSON 物件：",
         '{"description":"簡明缺失描述（台灣繁體中文與台灣工程用語）","trade_id":"工種或null","symptom_id":"現象或null","priority":"urgent|general|low|null"}',
@@ -225,7 +225,7 @@ router.post("/suggest-case-fields", requireActor, requireRoles("admin", "pm"), a
 
     const tax = getActiveTaxonomy();
     const skills = resolveSiteSkills("case_field_assist", c.trade_id);
-    const siteRulesBlock = wrapSiteRules(skills.text, skills.budgetChars);
+    const siteRulesBlock = wrapSiteRules(skills.text, Math.max(skills.text.length, skills.budgetChars));
     const systemPrompt = [
       "你是營建工程案件審查輔助助手。請針對單一案件提出分類與改善方法草稿，回傳嚴格 JSON：",
       '{"trade_id":"工種或null","symptom_id":"現象或null","priority":"urgent|general|low|null","improvement_method_draft":"改善方法建議草稿（台灣繁體中文與台灣工程用語）","rationale":"簡短判斷理由（台灣繁體中文與台灣工程用語）"}',

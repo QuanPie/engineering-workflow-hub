@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -32,13 +33,34 @@ export function CaseEditLocationModal({
   onClose,
   onSave,
 }: CaseEditLocationModalProps) {
+  const initialRef = useRef({ editLocationId: "", editLocationDetail: "" });
+
+  useEffect(() => {
+    if (open) {
+      initialRef.current = { editLocationId, editLocationDetail };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const isDirty =
+    open &&
+    !busy &&
+    (editLocationId !== initialRef.current.editLocationId ||
+      editLocationDetail !== initialRef.current.editLocationDetail);
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+      dirty={isDirty}
+      closeOnBackdropClick={!busy}
+      closeOnEscape={!busy}
+      ariaLabelledBy="case-edit-location-title"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
     >
-        <h3 className="text-lg font-bold text-ink">編輯位置與區域 — {caseNo}</h3>
+      {({ requestClose }) => (
+        <>
+        <h3 id="case-edit-location-title" className="text-lg font-bold text-ink">編輯位置與區域 — {caseNo}</h3>
         <div className="space-y-3 text-sm">
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">主要區域</label>
@@ -72,7 +94,7 @@ export function CaseEditLocationModal({
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
@@ -83,9 +105,11 @@ export function CaseEditLocationModal({
             onClick={onSave}
             className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
           >
-            儲存
+            {busy ? "儲存中..." : "儲存"}
           </button>
         </div>
+        </>
+      )}
     </Dialog>
   );
 }

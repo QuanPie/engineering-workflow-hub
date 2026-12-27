@@ -32,28 +32,28 @@ export function WhiteboardMetadataFields({
           <span className="material-symbols-outlined !text-[15px] text-primary">fact_check</span>
           <span>{t("whiteboard.title")}</span>
         </span>
-        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary-light text-primary border border-primary/25">
+        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-primary-light text-primary border border-primary/25">
           {capturedAtSource === "exif" ? t("whiteboard.sourceExif") : t("whiteboard.sourceUpload")}
         </span>
       </div>
 
       <div className={`grid ${compact ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-3"} gap-2 text-xs`}>
         <div className="rounded-lg border border-border/80 bg-surface-muted px-2.5 py-1.5">
-          <div className="text-[11px] text-ink-muted flex items-center gap-1">
+          <div className="text-xs text-ink-muted flex items-center gap-1">
             <span className="material-symbols-outlined !text-[12px]">lock</span>
             <span>{t("whiteboard.project")}</span>
           </div>
           <div className="font-semibold text-ink truncate mt-0.5">{projectName || "—"}</div>
         </div>
         <div className="rounded-lg border border-border/80 bg-surface-muted px-2.5 py-1.5">
-          <div className="text-[11px] text-ink-muted flex items-center gap-1">
+          <div className="text-xs text-ink-muted flex items-center gap-1">
             <span className="material-symbols-outlined !text-[12px]">lock</span>
             <span>{t("whiteboard.reporter")}</span>
           </div>
           <div className="font-semibold font-mono-num text-ink truncate mt-0.5">{reporter || "—"}</div>
         </div>
         <div className="rounded-lg border border-border/80 bg-surface-muted px-2.5 py-1.5 col-span-2 sm:col-span-1">
-          <div className="text-[11px] text-ink-muted flex items-center gap-1">
+          <div className="text-xs text-ink-muted flex items-center gap-1">
             <span className="material-symbols-outlined !text-[12px]">lock</span>
             <span>{t("whiteboard.capturedAt")}</span>
           </div>
@@ -61,7 +61,7 @@ export function WhiteboardMetadataFields({
         </div>
       </div>
 
-      <p className="text-[11px] text-ink-muted">{t("whiteboard.lockedHint")}</p>
+      <p className="text-xs text-ink-muted">{t("whiteboard.lockedHint")}</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>

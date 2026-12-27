@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useEffect, useRef, type FormEvent } from "react";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -29,11 +29,28 @@ export function CaseInternalCloseModal({
   onClose,
   onSubmit,
 }: CaseInternalCloseModalProps) {
+  const initialRef = useRef({ closeCause: "", closeReason: "" });
+
+  useEffect(() => {
+    if (open) {
+      initialRef.current = { closeCause, closeReason };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const isDirty =
+    open &&
+    !busy &&
+    (closeCause !== initialRef.current.closeCause ||
+      closeReason !== initialRef.current.closeReason);
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      dirty={Boolean(closeReason.trim()) && !busy}
+      dirty={isDirty}
+      closeOnBackdropClick={!busy}
+      closeOnEscape={!busy}
       ariaLabelledBy="case-internal-close-title"
       panelClassName="w-full max-w-md bg-surface rounded-2xl p-6 shadow-lg"
     >

@@ -46,14 +46,18 @@ export function MyTaskModals({
       <Dialog
         open={Boolean(blockerTarget)}
         onClose={() => setBlockerTarget(null)}
+        dirty={Boolean(blockerForm.expected_resume_date || blockerForm.note.trim()) && !busy}
+        closeOnBackdropClick={!busy}
+        closeOnEscape={!busy}
+        ariaLabelledBy="my-task-blocker-title"
         variant="drawer-right"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="h-full w-full max-w-md bg-surface/95 border-l border-border backdrop-blur-md shadow-lg p-5 overflow-y-auto space-y-4"
+        panelClassName="h-full w-full max-w-md bg-surface border-l border-border shadow-lg p-5 overflow-y-auto space-y-4"
       >
-        {blockerTarget && (
+        {({ requestClose }) => blockerTarget && (
           <>
             <div className="pb-2 border-b border-border/60">
-              <h2 className="font-bold text-lg text-ink">登記卡關 — #{blockerTarget.case_no}</h2>
+              <h2 id="my-task-blocker-title" className="font-bold text-lg text-ink">登記卡關 — #{blockerTarget.case_no}</h2>
             </div>
             <div>
               <label className="block text-xs font-medium text-ink-muted mb-1.5">卡關原因（必填）</label>
@@ -98,13 +102,13 @@ export function MyTaskModals({
 
             <div>
               <label className="block text-xs font-medium text-ink-muted mb-1">備註</label>
-              <input placeholder="例如：等鋁窗進料" value={blockerForm.note} onChange={(e) => setBlockerForm({ ...blockerForm, note: e.target.value })} className="w-full min-h-[44px] border border-slate-400 dark:border-slate-500 bg-surface text-ink rounded-lg px-3 text-base md:text-sm" />
+              <textarea rows={2} placeholder="例如：等鋁窗進料" value={blockerForm.note} onChange={(e) => setBlockerForm({ ...blockerForm, note: e.target.value })} className="w-full resize-y border border-slate-400 dark:border-slate-500 bg-surface text-ink rounded-lg px-3 py-2 text-base md:text-sm" />
             </div>
 
             <div className="text-xs text-ink-muted bg-surface-muted rounded-lg p-3">卡關不是狀態，Case 仍為處理中。非承攬商造成的卡關，會在延遲統計中扣除。</div>
 
             <div className="flex gap-2 justify-end pt-2">
-              <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={() => setBlockerTarget(null)}>取消</button>
+              <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={requestClose}>取消</button>
               <button type="button" disabled={busy} className="min-h-[44px] px-4 py-2 bg-blocker hover:opacity-90 text-white rounded-lg text-sm font-semibold disabled:opacity-50" onClick={submitBlocker}>{busy ? "登記中..." : "登記卡關"}</button>
             </div>
           </>
@@ -114,13 +118,17 @@ export function MyTaskModals({
       <Dialog
         open={Boolean(uploadTarget)}
         onClose={() => setUploadTarget(null)}
+        dirty={Boolean(uploadFile || uploadCaption.trim()) && !busy}
+        closeOnBackdropClick={!busy}
+        closeOnEscape={!busy}
+        ariaLabelledBy="my-task-upload-title"
         variant="responsive-bottom"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-surface/95 border border-border backdrop-blur-md w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-lg"
+        panelClassName="bg-surface border border-border w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-lg"
       >
-        {uploadTarget && (
+        {({ requestClose }) => uploadTarget && (
           <>
-            <h2 className="font-bold text-lg text-ink">上傳照片 — #{uploadTarget.case_no}</h2>
+            <h2 id="my-task-upload-title" className="font-bold text-lg text-ink">上傳照片 — #{uploadTarget.case_no}</h2>
             <div>
               <label className="block text-xs font-medium text-ink-muted mb-1">照片階段</label>
               <StitchSelect
@@ -136,7 +144,7 @@ export function MyTaskModals({
               <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { setUploadFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
               <input ref={galleryInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { setUploadFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => cameraInputRef.current?.click()} className="min-h-[48px] rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+                <button type="button" onClick={() => cameraInputRef.current?.click()} className="min-h-[48px] rounded-xl border border-primary/40 bg-primary-light hover:bg-primary-light/80 hover:border-primary/70 text-primary text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
                   <span className="material-symbols-outlined !text-[18px]">photo_camera</span>
                   <span>{t("photo.takeCamera")}</span>
                 </button>
@@ -152,7 +160,7 @@ export function MyTaskModals({
               <input placeholder="例如：填縫完工近照" value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)} className="w-full min-h-[44px] border border-slate-400 dark:border-slate-500 bg-surface text-ink rounded-lg px-3 text-base md:text-sm" />
             </div>
             <div className="flex gap-2 justify-end pt-1">
-              <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={() => setUploadTarget(null)}>取消</button>
+              <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={requestClose}>取消</button>
               <button type="button" disabled={busy || !uploadFile} className="min-h-[44px] px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg text-sm font-semibold disabled:opacity-50" onClick={submitPhoto}>{busy ? "上傳中..." : "上傳"}</button>
             </div>
           </>

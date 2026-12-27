@@ -168,11 +168,15 @@ export function PhotoUploadModal({
       <Dialog
         open={open}
         onClose={onClose}
-        closeOnEscape={!annotating}
+        closeOnBackdropClick={!busy}
+        closeOnEscape={!annotating && !busy}
         dirty={Boolean(file || caption.trim()) && !busy}
-        panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+        ariaLabelledBy="photo-upload-modal-title"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
       >
-          <h3 className="text-lg font-bold text-ink">上傳照片 — {caseNo}</h3>
+        {({ requestClose }) => (
+          <>
+          <h3 id="photo-upload-modal-title" className="text-lg font-bold text-ink">上傳照片 — {caseNo}</h3>
           <div className="space-y-3 text-sm">
             <div>
               <label className="block text-xs font-semibold text-ink mb-1">照片階段</label>
@@ -192,7 +196,7 @@ export function PhotoUploadModal({
               <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void handleSelectFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
               <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void handleSelectFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => cameraRef.current?.click()} className="min-h-[48px] rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+                <button type="button" onClick={() => cameraRef.current?.click()} className="min-h-[48px] rounded-xl border border-primary/40 bg-primary-light hover:bg-primary-light/80 hover:border-primary/70 text-primary text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
                   <span className="material-symbols-outlined !text-[18px]">photo_camera</span>
                   <span>{t("photo.takeCamera")}</span>
                 </button>
@@ -242,7 +246,7 @@ export function PhotoUploadModal({
             )}
           </div>
           {!isOnline && (
-            <p role="status" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 bg-warning-bg border-warning-border text-warning rounded-lg px-3 py-2">
+            <p role="status" className="text-xs bg-warning-bg border border-warning-border text-warning rounded-lg px-3 py-2">
               目前無網路連線，點擊上傳將自動暫存至本機離線草稿箱。
             </p>
           )}
@@ -254,7 +258,7 @@ export function PhotoUploadModal({
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
             >
               取消
@@ -284,6 +288,8 @@ export function PhotoUploadModal({
                   : "上傳照片"}
             </button>
           </div>
+          </>
+        )}
       </Dialog>
 
       {annotating && previewUrl && (

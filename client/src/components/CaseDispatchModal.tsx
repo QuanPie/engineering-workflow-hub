@@ -158,12 +158,13 @@ export function CaseDispatchModal({
       onClose={onClose}
       closeOnEscape={!aiOverwriteFields}
       dirty={dirty && !busy}
+      ariaLabelledBy="case-dispatch-title"
       panelClassName="w-full max-w-md bg-surface rounded-2xl shadow-lg max-h-[85dvh] flex flex-col overflow-hidden"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">
         <div className="shrink-0 px-6 pt-6 pb-3 flex items-center justify-between gap-2">
-          <h3 className="text-lg font-bold text-ink">
+          <h3 id="case-dispatch-title" className="text-lg font-bold text-ink">
             {status === "processing"
               ? `變更派工設定 — ${caseNo}`
               : `工程主管確認簽核進入追蹤 — ${caseNo}`}

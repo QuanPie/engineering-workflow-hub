@@ -141,8 +141,18 @@ export function CaseListModals(p: CaseListModalsProps) {
 
   return (
     <>
-      <Dialog open={p.showAddToHandover} onClose={() => p.setShowAddToHandover(false)} panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4">
-        <h3 className="text-lg font-bold text-ink">加入點交批次（已選 {p.selectedIds.size} 筆）</h3>
+      <Dialog
+        open={p.showAddToHandover}
+        onClose={() => p.setShowAddToHandover(false)}
+        dirty={Boolean(p.targetHandoverId) && !p.addingToHandover}
+        closeOnBackdropClick={!p.addingToHandover}
+        closeOnEscape={!p.addingToHandover}
+        ariaLabelledBy="case-list-add-handover-title"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
+      >
+        {({ requestClose }) => (
+        <>
+        <h3 id="case-list-add-handover-title" className="text-lg font-bold text-ink">加入點交批次（已選 {p.selectedIds.size} 筆）</h3>
         <div className="space-y-3 text-sm">
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">選擇點交批次</label>
@@ -174,7 +184,7 @@ export function CaseListModals(p: CaseListModalsProps) {
             })()}
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => p.setShowAddToHandover(false)} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
+            <button type="button" onClick={requestClose} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
             <button
               type="button"
               disabled={p.addingToHandover || !p.targetHandoverId}
@@ -185,13 +195,17 @@ export function CaseListModals(p: CaseListModalsProps) {
             </button>
           </div>
         </div>
+        </>
+        )}
       </Dialog>
 
       <Dialog
         open={confirmAddOpen}
-        onClose={() => setConfirmAddOpen(false)}
+        onClose={() => { if (!p.addingToHandover) setConfirmAddOpen(false); }}
+        closeOnBackdropClick={!p.addingToHandover}
+        closeOnEscape={!p.addingToHandover}
         ariaLabel="確認加入點交批次"
-        panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
       >
         <h3 className="text-base font-bold text-ink">確認加入點交批次</h3>
         <p className="text-sm text-ink-muted">
@@ -252,8 +266,15 @@ export function CaseListModals(p: CaseListModalsProps) {
         </div>
       </Dialog>
 
-      <Dialog open={Boolean(p.showRemoveFromHandover && p.handoverId)} onClose={() => p.setShowRemoveFromHandover(false)} panelClassName="w-full max-w-md bg-surface/95 border border-border backdrop-blur-md rounded-2xl p-6 shadow-lg space-y-4">
-        <h3 className="text-lg font-bold text-danger">確認移出點交批次</h3>
+      <Dialog
+        open={Boolean(p.showRemoveFromHandover && p.handoverId)}
+        onClose={() => { if (!p.addingToHandover) p.setShowRemoveFromHandover(false); }}
+        closeOnBackdropClick={!p.addingToHandover}
+        closeOnEscape={!p.addingToHandover}
+        ariaLabelledBy="case-list-remove-handover-title"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
+      >
+        <h3 id="case-list-remove-handover-title" className="text-lg font-bold text-danger">確認移出點交批次</h3>
         <p className="text-sm text-ink">
           確定要將選取的 <span className="font-mono-num font-bold">{p.selectedIds.size}</span> 筆案件從「
           <span className="font-semibold">{p.handovers.find((h) => h.id === p.handoverId)?.name ?? p.handoverId}</span>」移出嗎？此操作將保留軟移除紀錄並寫入稽核軌跡。

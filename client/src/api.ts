@@ -1062,11 +1062,14 @@ export interface AiSkillItem {
   updated_at: string;
   archived_at: string | null;
   included_in_budget: boolean;
+  estimated_tokens: number;
 }
 
 export interface AiSkillBudgetSummary {
   usedChars: number;
   budgetChars: number;
+  usedTokens: number;
+  budgetTokens: number;
   overflowCount: number;
 }
 
@@ -1093,11 +1096,12 @@ export interface TestAiRouteResult {
   latency_ms: number;
 }
 
-export const listAiSkills = async (params?: { scope?: string; trade_id?: string; enabled?: string }) => {
+export const listAiSkills = async (params?: { scope?: string; trade_id?: string; enabled?: string; archived?: string }) => {
   const sp = new URLSearchParams();
   if (params?.scope) sp.set("scope", params.scope);
   if (params?.trade_id) sp.set("trade_id", params.trade_id);
   if (params?.enabled) sp.set("enabled", params.enabled);
+  if (params?.archived) sp.set("archived", params.archived);
   const qs = sp.toString();
   return (await api<{ data: AiSkillsListResponse }>(`/api/admin/ai-skills${qs ? `?${qs}` : ""}`)).data;
 };
@@ -1128,6 +1132,20 @@ export const resetBuiltinAiSkill = async (id: string) =>
 export const archiveAiSkill = async (id: string) =>
   (
     await api<{ data: { ok: true; id: string } }>(`/api/admin/ai-skills/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    })
+  ).data;
+
+export const restoreAiSkill = async (id: string) =>
+  (
+    await api<{ data: AiSkillItem }>(`/api/admin/ai-skills/${encodeURIComponent(id)}/restore`, {
+      method: "POST",
+    })
+  ).data;
+
+export const deleteAiSkillPermanently = async (id: string) =>
+  (
+    await api<{ data: { ok: true; id: string } }>(`/api/admin/ai-skills/${encodeURIComponent(id)}/permanent`, {
       method: "DELETE",
     })
   ).data;

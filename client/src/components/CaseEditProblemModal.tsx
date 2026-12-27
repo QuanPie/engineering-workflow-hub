@@ -186,7 +186,7 @@ export function CaseEditProblemModal({
               rows={2}
               value={editDesc}
               onChange={(e) => onEditDescChange(e.target.value)}
-              className="w-full border border-border rounded-lg p-2.5 bg-surface text-ink text-base md:text-sm"
+              className="w-full resize-y border border-border rounded-lg p-2.5 bg-surface text-ink text-base md:text-sm"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
