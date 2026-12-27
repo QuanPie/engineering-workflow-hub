@@ -68,56 +68,68 @@ export function CasePhotosSection({
                   items.map((ev: EvidenceItem) => (
                     <EntityCard
                       key={ev.id}
-                      gap="tight"
                       padding="none"
+                      className="overflow-hidden !space-y-0"
                       mediaSlot={
                         <EvidenceImage
                           evidenceId={ev.id}
                           cacheKey={ev.file_hash}
                           alt={ev.caption ?? ph}
                           onClick={() => onSelectLightbox(ev)}
-                          className="w-full h-32 object-cover rounded-lg cursor-zoom-in hover:opacity-95 transition-opacity"
+                          className="w-full h-36 object-cover cursor-zoom-in hover:opacity-95 transition-opacity block"
                         />
                       }
-                      metaSlot={
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="text-ink-muted truncate">{ev.caption || "無說明"}</span>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {canUploadPhoto ? (
-                              <button
-                                type="button"
-                                title="設為代表照片"
-                                onClick={() => onToggleRepresentative(ev)}
-                                className={ev.is_representative ? "text-warning font-bold" : "text-ink-muted"}
+                      actionSlot={
+                        canUploadPhoto ? (
+                          <div className="grid grid-cols-3 divide-x divide-border/60 border-t border-border/60 bg-surface-muted/40">
+                            <button
+                              type="button"
+                              title={ev.is_representative ? "取消代表照片" : "設為代表照片"}
+                              aria-label={ev.is_representative ? "取消代表照片" : "設為代表照片"}
+                              onClick={() => onToggleRepresentative(ev)}
+                              className={`h-9 inline-flex items-center justify-center transition-colors ${
+                                ev.is_representative
+                                  ? "text-warning hover:bg-surface-muted"
+                                  : "text-ink-muted hover:text-warning hover:bg-surface-muted"
+                              }`}
+                            >
+                              <span
+                                className="material-symbols-outlined !text-[18px]"
+                                style={{ fontVariationSettings: ev.is_representative ? "'FILL' 1" : "'FILL' 0" }}
                               >
-                                {ev.is_representative ? "★" : "☆"}
-                              </button>
-                            ) : ev.is_representative ? (
-                              <span className="text-warning font-bold" title="代表照片">★</span>
-                            ) : null}
-                            {canUploadPhoto && (
-                              <button
-                                type="button"
-                                title={t("whiteboard.title")}
-                                onClick={() => setWhiteboardTarget(ev)}
-                                className="text-primary hover:text-primary-hover px-1 py-0.5 rounded inline-flex items-center gap-0.5 transition-colors"
-                              >
-                                <span className="material-symbols-outlined text-[15px]">edit_note</span>
-                                <span className="text-[11px]">{t("whiteboard.editBtn")}</span>
-                              </button>
-                            )}
-                            {canUploadPhoto && (
-                              <button
-                                type="button"
-                                title="移除或作廢照片"
-                                onClick={() => onRequestPhotoAction(ev)}
-                                className="text-ink-muted hover:text-danger p-0.5 rounded transition-colors"
-                              >
-                                <span className="material-symbols-outlined text-[16px]">delete</span>
-                              </button>
-                            )}
+                                star
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              title={t("whiteboard.title")}
+                              aria-label={t("whiteboard.title")}
+                              onClick={() => setWhiteboardTarget(ev)}
+                              className="h-9 inline-flex items-center justify-center text-ink-muted hover:text-primary hover:bg-surface-muted transition-colors"
+                            >
+                              <span className="material-symbols-outlined !text-[18px]">edit_note</span>
+                            </button>
+                            <button
+                              type="button"
+                              title="移除或作廢照片"
+                              aria-label="移除或作廢照片"
+                              onClick={() => onRequestPhotoAction(ev)}
+                              className="h-9 inline-flex items-center justify-center text-ink-muted hover:text-danger hover:bg-danger-bg transition-colors"
+                            >
+                              <span className="material-symbols-outlined !text-[18px]">delete</span>
+                            </button>
                           </div>
-                        </div>
+                        ) : ev.is_representative ? (
+                          <div className="px-2.5 py-1.5 border-t border-border/60 bg-surface-muted/40 flex items-center justify-center gap-1 text-[11px] font-semibold text-warning">
+                            <span
+                              className="material-symbols-outlined !text-[14px]"
+                              style={{ fontVariationSettings: "'FILL' 1" }}
+                            >
+                              star
+                            </span>
+                            <span>代表照片</span>
+                          </div>
+                        ) : undefined
                       }
                     />
                   ))

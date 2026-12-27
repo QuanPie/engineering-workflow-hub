@@ -29,6 +29,7 @@ export function CaseLightboxModal({ photo, phaseLabel, onClose }: CaseLightboxMo
         </button>
         <EvidenceImage
           evidenceId={photo.id}
+          cacheKey={photo.file_hash}
           alt={photo.caption ?? photo.phase}
           className="max-h-[75vh] w-auto rounded-lg shadow-lg object-contain bg-black"
         />

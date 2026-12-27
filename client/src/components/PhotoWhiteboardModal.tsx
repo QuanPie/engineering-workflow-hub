@@ -63,8 +63,8 @@ export function PhotoWhiteboardModal({
     setLoading(true);
     setLoadError(null);
     setAnnotatedDataUrl(null);
-    setLocation(evidence.board_metadata?.location ?? defaultLocation);
-    setSummary(evidence.board_metadata?.summary ?? evidence.caption ?? "");
+    setLocation(evidence.board_metadata?.location?.trim() || defaultLocation);
+    setSummary(evidence.board_metadata?.summary?.trim() || evidence.caption?.trim() || "");
 
     fetchEvidenceOriginalBlob(evidence.id)
       .then((blob) => {
@@ -213,6 +213,12 @@ export function PhotoWhiteboardModal({
         <PhotoAnnotator
           open={true}
           imageUrl={origUrl}
+          initialData={{
+            annotations: [],
+            boardLocation: location,
+            boardSummary: summary,
+            includeMetaOverlay: true,
+          }}
           defaultLocationCode={location}
           onCancel={() => setAnnotating(false)}
           onSave={(data) => {
