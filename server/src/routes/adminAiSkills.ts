@@ -5,6 +5,7 @@ import {
   archiveSkill,
   createSkill,
   listSkillsWithBudget,
+  permanentlyDeleteSkill,
   resetBuiltinSkill,
   restoreSkill,
   updateSkill,
@@ -59,6 +60,14 @@ router.post("/:id/restore", requireActor, requireRoles("admin"), (req, res, next
   try {
     const skill = restoreSkill(req.actorInfo!.actor, String(req.params.id));
     res.json({ data: skill });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/:id/permanent", requireActor, requireRoles("admin"), (req, res, next) => {
+  try {
+    res.json({ data: permanentlyDeleteSkill(req.actorInfo!.actor, String(req.params.id)) });
   } catch (err) {
     next(err);
   }

@@ -497,3 +497,21 @@ export function restoreSkill(actorId: string, id: string): AiSkillListItem {
   const restored = db.prepare("SELECT * FROM ai_skills WHERE id = ?").get(id) as unknown as AiSkillRow;
   return toListItem(restored, true);
 }
+
+export function permanentlyDeleteSkill(actorId: string, id: string): { ok: true; id: string } {
+  const existing = db.prepare("SELECT * FROM ai_skills WHERE id = ?").get(id) as AiSkillRow | undefined;
+  if (!existing) throw new AppError(404, "not_found", "找不到指定的 AI 技能");
+  if (existing.is_builtin) {
+    throw new AppError(400, "cannot_delete_builtin", "系統預設技能不可刪除");
+  }
+  if (!existing.archived_at) {
+    throw new AppError(400, "must_archive_first", "請先封存此技能後再執行永久刪除");
+  }
+
+  withTx(() => {
+    db.prepare("DELETE FROM ai_skills WHERE id = ? AND archived_at IS NOT NULL AND is_builtin = 0").run(id);
+    audit(actorId, "ai_skill", id, "deleted_permanently", JSON.stringify(existing), null, null);
+  });
+
+  return { ok: true, id };
+}

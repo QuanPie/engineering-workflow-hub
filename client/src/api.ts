@@ -1140,6 +1140,13 @@ export const restoreAiSkill = async (id: string) =>
     })
   ).data;
 
+export const deleteAiSkillPermanently = async (id: string) =>
+  (
+    await api<{ data: { ok: true; id: string } }>(`/api/admin/ai-skills/${encodeURIComponent(id)}/permanent`, {
+      method: "DELETE",
+    })
+  ).data;
+
 export const testAiFeatureRoute = (body: {
   feature: RoutableAiFeature;
   provider?: AiModelProvider | "";

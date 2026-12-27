@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   archiveAiSkill,
+  deleteAiSkillPermanently,
   listAiSkills,
   resetBuiltinAiSkill,
   restoreAiSkill,
@@ -37,6 +38,7 @@ export function AiSkillsTab({ onToast }: Props) {
   const [editingSkill, setEditingSkill] = useState<AiSkillItem | null>(null);
   const [confirmArchive, setConfirmArchive] = useState<AiSkillItem | null>(null);
   const [confirmRestore, setConfirmRestore] = useState<AiSkillItem | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<AiSkillItem | null>(null);
   const [confirmReset, setConfirmReset] = useState<AiSkillItem | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -113,6 +115,26 @@ export function AiSkillsTab({ onToast }: Props) {
       await load();
     } catch (err) {
       onToast({ tone: "error", title: "還原失敗", message: err instanceof Error ? err.message : "未知錯誤" });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handlePermanentDeleteConfirmed = async () => {
+    if (!confirmDelete) return;
+    const target = confirmDelete;
+    setConfirmDelete(null);
+    setBusyId(target.id);
+    try {
+      await deleteAiSkillPermanently(target.id);
+      onToast({
+        tone: "success",
+        title: "已永久刪除技能",
+        message: `已永久刪除「${target.name}」（稽核快照仍保留）。`,
+      });
+      await load();
+    } catch (err) {
+      onToast({ tone: "error", title: "永久刪除失敗", message: err instanceof Error ? err.message : "未知錯誤" });
     } finally {
       setBusyId(null);
     }
@@ -282,14 +304,26 @@ export function AiSkillsTab({ onToast }: Props) {
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {isArchived ? (
-                      <button
-                        type="button"
-                        disabled={busyId === skill.id}
-                        onClick={() => setConfirmRestore(skill)}
-                        className="px-2.5 py-1 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-xs font-semibold text-primary transition-colors disabled:opacity-50"
-                      >
-                        還原
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          disabled={busyId === skill.id}
+                          onClick={() => setConfirmRestore(skill)}
+                          className="px-2.5 py-1 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-xs font-semibold text-primary transition-colors disabled:opacity-50"
+                        >
+                          還原
+                        </button>
+                        {!skill.is_builtin && (
+                          <button
+                            type="button"
+                            disabled={busyId === skill.id}
+                            onClick={() => setConfirmDelete(skill)}
+                            className="px-2.5 py-1 rounded-lg border border-danger-border bg-surface hover:bg-danger-bg text-xs font-semibold text-danger transition-colors disabled:opacity-50"
+                          >
+                            永久刪除
+                          </button>
+                        )}
+                      </>
                     ) : (
                       <>
                         <button
@@ -368,6 +402,16 @@ export function AiSkillsTab({ onToast }: Props) {
         confirmLabel="確認還原"
         onCancel={() => setConfirmRestore(null)}
         onConfirm={() => void handleRestoreConfirmed()}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmDelete)}
+        title="永久刪除技能"
+        description={`確定要永久刪除「${confirmDelete?.name ?? ""}」嗎？此操作無法還原（僅會保留稽核紀錄快照）。`}
+        confirmLabel="確認永久刪除"
+        danger
+        onCancel={() => setConfirmDelete(null)}
+        onConfirm={() => void handlePermanentDeleteConfirmed()}
       />
 
       <ConfirmDialog
