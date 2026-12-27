@@ -3,6 +3,7 @@ import { analyzePhotoWithAi, attachCaseLocation, createCase, getActor, getProjec
 import { resizeImageForAi } from "../utils/imageResize";
 import type { LocationItem } from "../types";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PhotoAnnotator } from "../components/PhotoAnnotator";
 import { QuickReportLocationSection } from "../components/QuickReportLocationSection";
 import { QuickReportPhotosSection, type QuickReportPhotoItem } from "../components/QuickReportPhotosSection";
@@ -47,6 +48,7 @@ export default function QuickReport() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
+  const [aiOverwriteFields, setAiOverwriteFields] = useState<string[] | null>(null);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
@@ -336,9 +338,18 @@ export default function QuickReport() {
         onAnalyzeWithAi={() => {
           const targetPhoto = photos[activePhotoIdx] ?? photos[0];
           if (!targetPhoto || aiBusy) return;
-          setAiBusy(true);
-          setMsg(null);
+          const filled = [
+            description.trim() ? "缺失描述" : null,
+            trade ? "工種" : null,
+            symptom ? "現象" : null,
+          ].filter((v): v is string => Boolean(v));
+          if (filled.length > 0) {
+            setAiOverwriteFields(filled);
+            return;
+          }
           void (async () => {
+            setAiBusy(true);
+            setMsg(null);
             try {
               const resized = await resizeImageForAi(targetPhoto.originalFile);
               const res = await analyzePhotoWithAi({
@@ -529,6 +540,46 @@ export default function QuickReport() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(aiOverwriteFields)}
+        title="覆蓋現有欄位內容？"
+        description={`以下欄位已有內容：${(aiOverwriteFields ?? []).join("、")}。重新呼叫 AI 分析會消耗 Token 並覆蓋現有內容，確定要繼續嗎？`}
+        confirmLabel="呼叫 AI 並覆蓋"
+        cancelLabel="取消"
+        onCancel={() => setAiOverwriteFields(null)}
+        onConfirm={() => {
+          setAiOverwriteFields(null);
+          const targetPhoto = photos[activePhotoIdx] ?? photos[0];
+          if (!targetPhoto || aiBusy) return;
+          setAiBusy(true);
+          setMsg(null);
+          void (async () => {
+            try {
+              const resized = await resizeImageForAi(targetPhoto.originalFile);
+              const res = await analyzePhotoWithAi({
+                image_base64: resized.base64,
+                mime_type: resized.mimeType,
+                note: description.trim() || undefined,
+              });
+              if (!res.ok) {
+                setMsg(res.fallback_reason === "vision_disabled" ? "AI 照片分析目前已停用，請手動填寫。" : "AI 暫時無法分析，請直接手動填寫送出。");
+                return;
+              }
+              if (res.description) setDescription(res.description);
+              if (res.trade_id && TRADES.includes(res.trade_id)) setTrade(res.trade_id);
+              if (res.symptom_id && SYMPTOMS.includes(res.symptom_id)) setSymptom(res.symptom_id);
+              if (res.priority === "urgent") setPriority("緊急");
+              else if (res.priority === "low") setPriority("低");
+              else if (res.priority === "general") setPriority("一般");
+            } catch (err) {
+              setMsg(`AI 分析略過（不影響送出）：${err instanceof Error ? err.message : "連線失敗"}`);
+            } finally {
+              setAiBusy(false);
+            }
+          })();
+        }}
+      />
 
       {/* 非破壞性照片標註編輯器 */}
       {editingIdx !== null && photos[editingIdx] && (

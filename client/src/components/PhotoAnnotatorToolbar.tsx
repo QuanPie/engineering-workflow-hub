@@ -9,12 +9,6 @@ interface PhotoAnnotatorToolbarProps {
   strokeWidth: number;
   hasSelection: boolean;
   objectCount: number;
-  includeMeta: boolean;
-  setIncludeMeta: (v: boolean) => void;
-  boardLocation?: string;
-  setBoardLocation?: (v: string) => void;
-  boardSummary?: string;
-  setBoardSummary?: (v: string) => void;
   onStyleChange: (patch: { color?: string; strokeWidth?: number }) => void;
   onDeleteSelected: () => void;
   onUndo: () => void;
@@ -30,7 +24,7 @@ const TOOL_BUTTONS: Array<{ id: ToolMode; label: string }> = [
 
 export function PhotoAnnotatorToolbar({
   tool, setTool, textInput, setTextInput, color, strokeWidth, hasSelection,
-  objectCount, includeMeta, setIncludeMeta, boardLocation = "", setBoardLocation, boardSummary = "", setBoardSummary, onStyleChange, onDeleteSelected, onUndo,
+  objectCount, onStyleChange, onDeleteSelected, onUndo,
 }: PhotoAnnotatorToolbarProps) {
   return (
     <div className="bg-slate-900 border-t border-slate-700 p-3 space-y-2.5">
@@ -99,30 +93,6 @@ export function PhotoAnnotatorToolbar({
           </button>
         </div>
       </div>
-
-      <label className="flex items-center justify-between h-10 px-3 rounded-lg bg-slate-800/80 border border-slate-700 cursor-pointer">
-        <span className="text-xs text-slate-200">合成不遮擋電子小白板（附於照片下方）</span>
-        <input type="checkbox" checked={includeMeta} onChange={(e) => setIncludeMeta(e.target.checked)} className="h-4 w-4 accent-[#1E4F8A]" />
-      </label>
-
-      {includeMeta && setBoardLocation && setBoardSummary && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input
-            type="text"
-            value={boardLocation}
-            onChange={(e) => setBoardLocation(e.target.value)}
-            placeholder="小白板位置（可編輯）"
-            className="w-full h-10 rounded-lg bg-slate-800 border border-slate-600 px-3 text-base md:text-xs text-white placeholder-slate-400"
-          />
-          <input
-            type="text"
-            value={boardSummary}
-            onChange={(e) => setBoardSummary(e.target.value)}
-            placeholder="小白板摘要（可編輯）"
-            className="w-full h-10 rounded-lg bg-slate-800 border border-slate-600 px-3 text-base md:text-xs text-white placeholder-slate-400"
-          />
-        </div>
-      )}
     </div>
   );
 }

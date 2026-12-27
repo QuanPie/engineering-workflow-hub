@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { suggestCaseFieldsWithAi, type AccountUser, type DuplicateCandidate } from "../api";
 import { useI18n } from "../i18n";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 import { StitchSelect } from "./StitchSelect";
 
@@ -87,24 +88,38 @@ export function CaseDispatchModal({
   const [aiBusy, setAiBusy] = useState(false);
   const [aiHint, setAiHint] = useState<string | null>(null);
   const [aiDups, setAiDups] = useState<DuplicateCandidate[]>([]);
+  const [aiOverwriteFields, setAiOverwriteFields] = useState<string[] | null>(null);
 
-  const handleAiSuggest = async () => {
+  const runAiSuggest = async (overwrite: boolean) => {
     if (aiBusy) return;
     setAiBusy(true);
     setAiHint(null);
     setAiDups([]);
     try {
       const res = await suggestCaseFieldsWithAi({ case_id: caseId, include_photo: false });
-      if (!assignTrade && res.trade_id && trades.includes(res.trade_id)) onAssignTradeChange(res.trade_id);
-      if (!assignSymptom && res.symptom_id && symptoms.includes(res.symptom_id)) onAssignSymptomChange(res.symptom_id);
+      if ((overwrite || !assignTrade) && res.trade_id && trades.includes(res.trade_id)) onAssignTradeChange(res.trade_id);
+      if ((overwrite || !assignSymptom) && res.symptom_id && symptoms.includes(res.symptom_id)) onAssignSymptomChange(res.symptom_id);
       if (res.priority) onAssignPriorityChange(res.priority);
       setAiDups(res.duplicate_candidates ?? []);
-      setAiHint(res.improvement_method_draft ? `建議改善方式：${res.improvement_method_draft}` : (res.rationale ?? "已填入建議欄位，請確認後派工。"));
+      setAiHint(res.improvement_method_draft ? `建議改善方式：${res.improvement_method_draft}` : (res.rationale ?? (overwrite ? "已覆蓋填入 AI 建議欄位，請確認後派工。" : "已填入建議欄位，請確認後派工。")));
     } catch (err) {
       setAiHint(`AI 建議無法取得：${err instanceof Error ? err.message : "未知錯誤"}`);
     } finally {
       setAiBusy(false);
     }
+  };
+
+  const handleAiSuggest = () => {
+    if (aiBusy) return;
+    const filled = [
+      assignTrade ? "工種" : null,
+      assignSymptom ? "現象" : null,
+    ].filter((v): v is string => Boolean(v));
+    if (filled.length > 0) {
+      setAiOverwriteFields(filled);
+      return;
+    }
+    void runAiSuggest(false);
   };
 
   useEffect(() => {
@@ -137,9 +152,11 @@ export function CaseDispatchModal({
       assignNote !== initialRef.current!.assignNote);
 
   return (
+    <>
     <Dialog
       open={open}
       onClose={onClose}
+      closeOnEscape={!aiOverwriteFields}
       dirty={dirty && !busy}
       panelClassName="w-full max-w-md bg-surface rounded-2xl shadow-lg max-h-[85dvh] flex flex-col overflow-hidden"
     >
@@ -316,5 +333,18 @@ export function CaseDispatchModal({
       </form>
       )}
     </Dialog>
+    <ConfirmDialog
+      open={Boolean(aiOverwriteFields)}
+      title="覆蓋現有欄位內容？"
+      description={`以下欄位已有內容：${(aiOverwriteFields ?? []).join("、")}。重新呼叫 AI 建議會消耗 Token 並覆蓋現有內容，確定要繼續嗎？`}
+      confirmLabel="呼叫 AI 並覆蓋"
+      cancelLabel="取消"
+      onCancel={() => setAiOverwriteFields(null)}
+      onConfirm={() => {
+        setAiOverwriteFields(null);
+        void runAiSuggest(true);
+      }}
+    />
+    </>
   );
 }

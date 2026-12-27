@@ -27,9 +27,6 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
   const [zoom, setZoom] = useState(1);
   const [hasSelection, setHasSelection] = useState(false);
   const [objectCount, setObjectCount] = useState(0);
-  const [includeMeta, setIncludeMeta] = useState<boolean>(initialData?.includeMetaOverlay ?? true);
-  const [boardLocation, setBoardLocation] = useState<string>(initialData?.boardLocation ?? defaultLocationCode ?? "");
-  const [boardSummary, setBoardSummary] = useState<string>(initialData?.boardSummary ?? "");
 
   const toolRef = useRef(tool);
   const colorRef = useRef(color);
@@ -255,8 +252,6 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
     if (objs.length > 0) { canvas.remove(objs[objs.length - 1]); canvas.requestRenderAll(); }
   };
 
-  const nowStr = initialData?.capturedAt ?? new Date().toLocaleString("zh-TW", { hour12: false });
-
   const handleSave = () => {
     const canvas = fabricRef.current;
     let annotatedDataUrl: string | undefined;
@@ -275,11 +270,11 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
       annotations: objs.map((o) => o.toObject() as Record<string, unknown>),
       fabricJson: json,
       annotatedDataUrl,
-      includeMetaOverlay: includeMeta,
-      capturedAt: includeMeta ? nowStr : undefined,
-      locationCode: includeMeta ? (boardLocation || defaultLocationCode) : undefined,
-      boardLocation: includeMeta ? boardLocation : undefined,
-      boardSummary: includeMeta ? boardSummary : undefined,
+      includeMetaOverlay: initialData?.includeMetaOverlay ?? true,
+      capturedAt: initialData?.capturedAt,
+      locationCode: initialData?.locationCode ?? defaultLocationCode,
+      boardLocation: initialData?.boardLocation,
+      boardSummary: initialData?.boardSummary,
     });
   };
 
@@ -311,16 +306,9 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
       </div>
 
       <div ref={containerRef} className="relative flex-1 flex flex-col items-center justify-center overflow-hidden p-2 bg-[#0B121D]">
-        <div className="relative rounded-t-lg overflow-hidden shadow-lg border border-slate-700">
+        <div className="relative rounded-lg overflow-hidden shadow-lg border border-slate-700">
           <canvas ref={canvasElRef} />
         </div>
-        {includeMeta && (
-          <div className="w-full max-w-[920px] bg-white text-slate-900 border border-t-0 border-slate-400 rounded-b-lg px-3 py-1.5 text-[11px] flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold">位置：{boardLocation || defaultLocationCode || "—"}</span>
-            <span className="truncate max-w-[50%]">摘要：{boardSummary || "—"}</span>
-            <span className="font-mono-num text-slate-600">{nowStr}</span>
-          </div>
-        )}
       </div>
 
       <PhotoAnnotatorToolbar
@@ -328,9 +316,6 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
         textInput={textInput} setTextInput={setTextInput}
         color={color} strokeWidth={strokeWidth}
         hasSelection={hasSelection} objectCount={objectCount}
-        includeMeta={includeMeta} setIncludeMeta={setIncludeMeta}
-        boardLocation={boardLocation} setBoardLocation={setBoardLocation}
-        boardSummary={boardSummary} setBoardSummary={setBoardSummary}
         onStyleChange={handleStyleChange}
         onDeleteSelected={handleDeleteSelected}
         onUndo={handleUndo}

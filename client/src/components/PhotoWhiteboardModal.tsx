@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import {
+  analyzePhotoWithAi,
   fetchEvidenceOriginalBlob,
   getActor,
   getProjectName,
+  getRole,
   updateEvidenceWhiteboard,
 } from "../api";
 import { useI18n } from "../i18n";
 import type { BoardMetadata, EvidenceItem } from "../types";
 import { formatTaipeiDateTime } from "../utils/exif";
 import { compositeWhiteboardPhoto } from "../utils/whiteboardCompositor";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 import { PhotoAnnotator } from "./PhotoAnnotator";
 import { WhiteboardMetadataFields } from "./WhiteboardMetadataFields";
@@ -39,6 +42,10 @@ export function PhotoWhiteboardModal({
   const [saving, setSaving] = useState(false);
   const [annotating, setAnnotating] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiHint, setAiHint] = useState<string | null>(null);
+  const [confirmAiOverwrite, setConfirmAiOverwrite] = useState(false);
+  const canUseAi = getRole() !== "contractor";
 
   const lockedMeta: Omit<BoardMetadata, "location" | "summary"> = {
     projectName: evidence?.board_metadata?.projectName ?? getProjectName(),
@@ -62,6 +69,8 @@ export function PhotoWhiteboardModal({
     let createdUrl: string | null = null;
     setLoading(true);
     setLoadError(null);
+    setAiHint(null);
+    setConfirmAiOverwrite(false);
     setAnnotatedDataUrl(null);
     setLocation(evidence.board_metadata?.location?.trim() || defaultLocation);
     setSummary(evidence.board_metadata?.summary?.trim() || evidence.caption?.trim() || "");
@@ -104,6 +113,41 @@ export function PhotoWhiteboardModal({
     };
   }, [evidence?.id, origBlob, annotatedDataUrl, location, summary]);
 
+  const runAiAnalyze = async () => {
+    if (!evidence || aiBusy) return;
+    setAiBusy(true);
+    setAiHint(null);
+    try {
+      const res = await analyzePhotoWithAi({
+        evidence_id: evidence.id,
+        note: location.trim() || undefined,
+      });
+      if (!res.ok) {
+        setAiHint(res.fallback_reason === "vision_disabled" ? "AI 照片分析目前已停用，請手動填寫。" : "AI 暫時無法分析，請直接手動填寫。");
+        return;
+      }
+      if (res.description) {
+        setSummary(res.description);
+        setAiHint("已填入 AI 建議說明，請確認後點擊「儲存小白板」。");
+      } else {
+        setAiHint("AI 未能辨識出明確說明，請手動填寫。");
+      }
+    } catch (err) {
+      setAiHint(`AI 分析無法取得：${err instanceof Error ? err.message : "未知錯誤"}`);
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const handleAiClick = () => {
+    if (!evidence || aiBusy) return;
+    if (summary.trim()) {
+      setConfirmAiOverwrite(true);
+      return;
+    }
+    void runAiAnalyze();
+  };
+
   const handleSave = async () => {
     if (!evidence || (!origBlob && !annotatedDataUrl)) return;
     setSaving(true);
@@ -135,7 +179,7 @@ export function PhotoWhiteboardModal({
       <Dialog
         open={Boolean(evidence)}
         onClose={onClose}
-        closeOnEscape={!annotating}
+        closeOnEscape={!annotating && !confirmAiOverwrite}
         panelClassName="w-full max-w-xl bg-surface rounded-2xl shadow-lg max-h-[90dvh] flex flex-col overflow-hidden"
       >
         <div className="shrink-0 px-5 pt-5 pb-3 border-b border-border flex items-center justify-between gap-2">
@@ -162,7 +206,18 @@ export function PhotoWhiteboardModal({
                 </div>
               )}
               {origUrl && (
-                <div className="flex justify-end">
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  {canUseAi && (
+                    <button
+                      type="button"
+                      disabled={loading || saving || aiBusy}
+                      onClick={handleAiClick}
+                      className="min-h-[40px] px-3 rounded-lg border border-primary/40 bg-primary-light/60 hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                    >
+                      <span className="material-symbols-outlined !text-[16px]">auto_awesome</span>
+                      <span>{aiBusy ? "AI 生成中..." : "AI 生成說明"}</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setAnnotating(true)}
@@ -171,6 +226,11 @@ export function PhotoWhiteboardModal({
                     <span className="material-symbols-outlined !text-[16px]">edit</span>
                     <span>重新標註底圖</span>
                   </button>
+                </div>
+              )}
+              {aiHint && (
+                <div className="rounded-lg border border-primary/30 bg-primary-light/40 text-ink text-xs px-3 py-2">
+                  {aiHint}
                 </div>
               )}
               <WhiteboardMetadataFields
@@ -208,6 +268,19 @@ export function PhotoWhiteboardModal({
           </button>
         </div>
       </Dialog>
+
+      <ConfirmDialog
+        open={confirmAiOverwrite}
+        title="覆蓋現有小白板說明？"
+        description="目前的「缺失說明」已有內容，重新呼叫 AI 分析會消耗 Token 並覆蓋現有說明，確定要繼續嗎？"
+        confirmLabel="呼叫 AI 並覆蓋"
+        cancelLabel="取消"
+        onCancel={() => setConfirmAiOverwrite(false)}
+        onConfirm={() => {
+          setConfirmAiOverwrite(false);
+          void runAiAnalyze();
+        }}
+      />
 
       {annotating && origUrl && (
         <PhotoAnnotator

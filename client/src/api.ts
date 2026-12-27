@@ -906,8 +906,9 @@ export interface AnalyzePhotoResponse {
 }
 
 export const analyzePhotoWithAi = (body: {
-  image_base64: string;
-  mime_type: string;
+  image_base64?: string;
+  mime_type?: string;
+  evidence_id?: string;
   note?: string;
 }) =>
   api<AnalyzePhotoResponse>("/api/ai/analyze-photo", {
