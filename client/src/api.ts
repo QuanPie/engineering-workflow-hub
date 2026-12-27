@@ -1062,11 +1062,14 @@ export interface AiSkillItem {
   updated_at: string;
   archived_at: string | null;
   included_in_budget: boolean;
+  estimated_tokens: number;
 }
 
 export interface AiSkillBudgetSummary {
   usedChars: number;
   budgetChars: number;
+  usedTokens: number;
+  budgetTokens: number;
   overflowCount: number;
 }
 

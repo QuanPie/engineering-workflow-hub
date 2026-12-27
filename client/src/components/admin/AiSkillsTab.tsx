@@ -162,32 +162,37 @@ export function AiSkillsTab({ onToast }: Props) {
   return (
     <div className="space-y-4">
       {budgets && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {(["all", "photo_prefill", "case_field_assist", "mcp"] as AiSkillScope[]).map((sc) => {
-            const b = budgets[sc];
-            const pct = Math.min(100, Math.round((b.usedChars / Math.max(1, b.budgetChars)) * 100));
-            return (
-              <div key={sc} className="rounded-xl border border-border bg-surface p-3.5 space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-ink">{SCOPE_LABELS[sc]}</span>
-                  {b.overflowCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-warning-bg text-warning text-[10px] font-semibold">
-                      +{b.overflowCount} 超額
-                    </span>
-                  )}
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {(["all", "photo_prefill", "case_field_assist", "mcp"] as AiSkillScope[]).map((sc) => {
+              const b = budgets[sc];
+              const pct = Math.min(100, Math.round((b.usedTokens / Math.max(1, b.budgetTokens)) * 100));
+              return (
+                <div key={sc} className="rounded-xl border border-border bg-surface p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-ink">{SCOPE_LABELS[sc]}</span>
+                    {b.overflowCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded bg-warning-bg text-warning text-xs font-semibold">
+                        +{b.overflowCount} 超額
+                      </span>
+                    )}
+                  </div>
+                  <div className="h-1.5 rounded-full bg-surface-muted overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${b.overflowCount > 0 ? "bg-warning" : "bg-primary"}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <div className="text-xs font-mono-num text-ink-muted">
+                    約 {b.usedTokens} / {b.budgetTokens} tokens
+                  </div>
                 </div>
-                <div className="h-1.5 rounded-full bg-surface-muted overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${b.overflowCount > 0 ? "bg-warning" : "bg-primary"}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-                <div className="text-[11px] font-mono-num text-ink-muted">
-                  {b.usedChars} / {b.budgetChars} 字元
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+          <p className="text-xs text-ink-muted">
+            ※ Token 數採語言加權估算（繁中／全形約 1.5 tokens/字、英文／數字約 0.25 tokens/字），僅供注入預算參考，實際用量依各模型詞表為準。
+          </p>
         </div>
       )}
 
@@ -295,7 +300,7 @@ export function AiSkillsTab({ onToast }: Props) {
                     <p className="text-xs text-ink-muted">{skill.description}</p>
                     <div className="flex flex-wrap items-center gap-3 text-xs font-mono-num text-ink-muted">
                       <span>優先權：{skill.priority}</span>
-                      <span>字數：{skill.content.length}</span>
+                      <span>約 {skill.estimated_tokens} tokens</span>
                       {skill.archived_at && (
                         <span>封存於：{skill.archived_at.slice(0, 10)}</span>
                       )}

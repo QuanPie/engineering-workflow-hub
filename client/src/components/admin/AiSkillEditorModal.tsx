@@ -7,8 +7,10 @@ import {
 } from "../../api";
 import { Dialog } from "../Dialog";
 import { StitchSelect } from "../StitchSelect";
+import { estimateTokens } from "../../utils/tokenEstimate";
 
-const SKILL_MAX_CHARS = 1500;
+const SKILL_MAX_TOKENS = 2250;
+const SKILL_MAX_CHARS = 12000;
 
 const SCOPE_OPTIONS: Array<{ value: AiSkillScope; label: string }> = [
   { value: "all", label: "通用（all）" },
@@ -78,8 +80,17 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
       setError("請輸入適用時機說明（讓系統與外部 AI 判斷何時載入）");
       return;
     }
-    if (!trimmedContent || trimmedContent.length > SKILL_MAX_CHARS) {
-      setError(`技能內容須為 1–${SKILL_MAX_CHARS} 字元`);
+    const estimatedTokens = estimateTokens(trimmedContent);
+    if (!trimmedContent) {
+      setError("請輸入技能內容");
+      return;
+    }
+    if (estimatedTokens > SKILL_MAX_TOKENS) {
+      setError(`技能內容上限約 ${SKILL_MAX_TOKENS} tokens（目前約 ${estimatedTokens} tokens）`);
+      return;
+    }
+    if (trimmedContent.length > SKILL_MAX_CHARS) {
+      setError(`技能內容長度超過系統安全上限（${SKILL_MAX_CHARS} 字元）`);
       return;
     }
     if (!Number.isInteger(parsedPriority) || parsedPriority < 0 || parsedPriority > 999) {
@@ -130,7 +141,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
                 {skill ? `編輯技能：${skill.name}` : "新增 AI 實務技能"}
               </h3>
               <p className="text-xs text-ink-muted mt-0.5">
-                單筆內容上限 {SKILL_MAX_CHARS} 字；建議用條列方式描述可執行的現場判讀條件。
+                單筆內容上限約 {SKILL_MAX_TOKENS} tokens；建議用條列方式描述可執行的現場判讀條件。
               </p>
             </div>
             <button
@@ -226,10 +237,10 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
               <label className="font-semibold text-ink">技能內容（Markdown / 條列規則）*</label>
               <span
                 className={`font-mono-num ${
-                  content.length > SKILL_MAX_CHARS ? "text-danger font-semibold" : "text-ink-muted"
+                  estimateTokens(content.trim()) > SKILL_MAX_TOKENS ? "text-danger font-semibold" : "text-ink-muted"
                 }`}
               >
-                {content.length} / {SKILL_MAX_CHARS}
+                約 {estimateTokens(content.trim())} / {SKILL_MAX_TOKENS} tokens
               </span>
             </div>
             <textarea
@@ -240,6 +251,9 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
               placeholder="- 描述判斷條件與例外狀況&#10;- 說明常見誤判案例與標準用語"
               className="w-full resize-y rounded-lg border border-border bg-canvas text-ink p-3 text-base md:text-sm leading-relaxed"
             />
+            <p className="text-xs text-ink-muted">
+              ※ Token 數為加權估算值（繁中約 1.5 tokens/字、英文約 0.25 tokens/字），實際消耗依各模型而異。
+            </p>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
