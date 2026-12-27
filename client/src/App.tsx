@@ -3,15 +3,13 @@ import { Routes, Route, Navigate, useLocation, useParams } from "react-router-do
 import { getRole, isExternalUser, logout, type UserRole } from "./api";
 import { MobileBottomNav, MobileHeader } from "./components/AppMobileNav";
 import { Sidebar } from "./components/AppSidebar";
-import { Dialog } from "./components/Dialog";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { AlertToast } from "./components/AlertToast";
-import { ChannelBindingPanel } from "./components/ChannelBindingPanel";
-import { MyMcpTokensPanel } from "./components/ai/MyMcpTokensPanel";
 import { FeedbackModal } from "./components/FeedbackModal";
 import { OfflineDraftBanner } from "./components/OfflineDraftBanner";
+import { ProfileModal } from "./components/profile/ProfileModal";
 import { RoleFlowDrawer } from "./components/RoleFlowDrawer";
-import { homeForRole, ROLE_KEY } from "./constants/navigation";
+import { homeForRole } from "./constants/navigation";
 import { useI18n } from "./i18n";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -189,46 +187,17 @@ export default function App() {
         onRequestLogout={() => setLogoutConfirmOpen(true)}
       />
       <RoleFlowDrawer open={flowOpen} onClose={() => setFlowOpen(false)} />
-      <Dialog
+      <ProfileModal
         open={profileOpen}
+        actor={actor}
+        displayName={displayName}
+        role={role}
         onClose={() => setProfileOpen(false)}
-        ariaLabel="個人資料"
-        panelClassName="bg-surface border border-border rounded-xl max-w-lg w-full max-h-[85dvh] overflow-y-auto p-5 shadow-xl space-y-4"
-      >
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary">badge</span>
-            <h2 className="text-base font-bold text-ink">個人資料</h2>
-          </div>
-          <button type="button" onClick={() => setProfileOpen(false)} aria-label="關閉" className="text-ink-muted hover:text-ink">
-            <span className="material-symbols-outlined">close</span>
-          </button>
-        </div>
-        <div className="space-y-2.5 text-sm">
-          <div className="flex items-center justify-between py-1.5 border-b border-border/60">
-            <span className="text-ink-muted">帳號</span>
-            <span className="font-mono-num text-ink">{actor.includes("@") ? actor : `${actor}@localhost.com`}</span>
-          </div>
-          <div className="flex items-center justify-between py-1.5 border-b border-border/60">
-            <span className="text-ink-muted">使用者名稱</span>
-            <span className="font-semibold text-ink">{displayName || actor}</span>
-          </div>
-          <div className="flex items-center justify-between py-1.5">
-            <span className="text-ink-muted">角色類型</span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary-light text-primary">{role ? t(ROLE_KEY[role]) : "未指定"}</span>
-          </div>
-          <ChannelBindingPanel
-            onBound={(platform) => {
-              const label = platform === "telegram" ? "Telegram" : "LINE";
-              setBotToast(`${label} — ${t("bot.boundSuccessMsg")}`);
-            }}
-          />
-          <MyMcpTokensPanel />
-        </div>
-        <div className="flex justify-end pt-1">
-          <button type="button" onClick={() => setProfileOpen(false)} className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover">關閉</button>
-        </div>
-      </Dialog>
+        onBound={(platform) => {
+          const label = platform === "telegram" ? "Telegram" : "LINE";
+          setBotToast(`${label} — ${t("bot.boundSuccessMsg")}`);
+        }}
+      />
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
       <AlertToast
         open={Boolean(botToast)}

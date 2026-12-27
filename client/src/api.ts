@@ -508,6 +508,21 @@ export const createChannelBindCode = async () =>
     )
   ).data;
 
+export const unbindMyUserChannel = async (platform: BotPlatform) =>
+  (
+    await api<{ data: { user_id: string; channel: string } }>(
+      "/api/notifications/user-channels",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          channel: platform,
+          address: null,
+          line_identity_id: null,
+        }),
+      },
+    )
+  ).data;
+
 export type BotPlatform = "telegram" | "line";
 
 export interface AdminGroupBindingRow {
