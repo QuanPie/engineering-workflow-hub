@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { listAiAuditLogs, type AiCallLogRow } from "../../api";
+import { getAiAuditLogSummary, listAiAuditLogs, type AiCallLogRow, type AiCallLogSummary } from "../../api";
 import { StitchSelect } from "../StitchSelect";
 
 const STATUS_BADGE: Record<AiCallLogRow["status"], string> = {
@@ -12,6 +12,7 @@ const STATUS_BADGE: Record<AiCallLogRow["status"], string> = {
 export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
   const [rows, setRows] = useState<AiCallLogRow[]>([]);
   const [total, setTotal] = useState(0);
+  const [summary, setSummary] = useState<AiCallLogSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [feature, setFeature] = useState("");
   const [status, setStatus] = useState("");
@@ -42,6 +43,12 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
   useEffect(() => {
     void load();
   }, [load, refreshKey]);
+
+  useEffect(() => {
+    getAiAuditLogSummary(7)
+      .then((data) => setSummary(data))
+      .catch(() => setSummary(null));
+  }, [refreshKey]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const currentPage = Math.floor(offset / limit) + 1;
@@ -102,6 +109,34 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
         </div>
       </div>
 
+      {summary && (
+        <div className="px-5 py-2.5 border-b border-border bg-surface-muted/40 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+          <span className="text-ink-muted">
+            近 {summary.window_days} 日呼叫：<strong className="font-mono-num text-ink">{summary.total_calls}</strong>
+          </span>
+          <span className="text-ink-muted">
+            P95 延遲：<strong className="font-mono-num text-ink">{summary.p95_latency_ms}ms</strong>
+          </span>
+          <span className="text-ink-muted">
+            截斷率：<strong className="font-mono-num text-ink">{(summary.truncation_rate * 100).toFixed(1)}%</strong>
+          </span>
+          <span className="text-ink-muted">
+            封鎖率：<strong className="font-mono-num text-ink">{(summary.blocked_rate * 100).toFixed(1)}%</strong>
+          </span>
+          <span className="text-ink-muted">
+            錯誤率：<strong className="font-mono-num text-ink">{(summary.error_rate * 100).toFixed(1)}%</strong>
+          </span>
+          <span className="text-ink-muted truncate max-w-[360px]">
+            熱門工具：
+            <strong className="font-mono-num text-ink ml-1">
+              {summary.top_tools.length > 0
+                ? summary.top_tools.slice(0, 3).map((t) => `${t.tool_name}(${t.count})`).join(" · ")
+                : "—"}
+            </strong>
+          </span>
+        </div>
+      )}
+
       <div className="overflow-x-auto flex-1">
         <table className="w-full text-xs text-left">
           <thead className="bg-surface-muted/60 border-b border-border text-ink-muted">
@@ -151,8 +186,8 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
       <div className="px-5 py-2.5 border-t border-border flex items-center justify-between text-xs text-ink-muted rounded-b-2xl">
         <span>第 {currentPage} / {totalPages} 頁</span>
         <div className="flex items-center gap-2">
-          <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))} className="px-2.5 py-1 rounded border border-border bg-surface text-ink disabled:opacity-40">上一頁</button>
-          <button type="button" disabled={offset + limit >= total} onClick={() => setOffset(offset + limit)} className="px-2.5 py-1 rounded border border-border bg-surface text-ink disabled:opacity-40">下一頁</button>
+          <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))} className="px-2.5 py-1 rounded border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40">上一頁</button>
+          <button type="button" disabled={offset + limit >= total} onClick={() => setOffset(offset + limit)} className="px-2.5 py-1 rounded border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40">下一頁</button>
         </div>
       </div>
     </section>

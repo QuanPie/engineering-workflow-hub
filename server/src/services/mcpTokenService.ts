@@ -224,3 +224,68 @@ export function listAiCallLogs(filters: { feature?: string; status?: string; pro
     .all(...params, limit, offset);
   return { data, total };
 }
+
+export interface AiCallLogSummary {
+  window_days: number;
+  total_calls: number;
+  p95_latency_ms: number;
+  truncation_rate: number;
+  blocked_rate: number;
+  error_rate: number;
+  top_tools: Array<{ tool_name: string; count: number }>;
+}
+
+export function getAiCallLogSummary(days = 7): AiCallLogSummary {
+  const safeDays = Math.min(Math.max(Math.floor(days) || 7, 1), 90);
+  const cutoffIso = new Date(Date.now() - safeDays * 86_400_000).toISOString().slice(0, 19).replace("T", " ");
+
+  const rows = db
+    .prepare(
+      `SELECT latency_ms, truncated, status
+       FROM ai_call_logs
+       WHERE created_at >= ?`,
+    )
+    .all(cutoffIso) as Array<{ latency_ms: number; truncated: number; status: string }>;
+
+  const totalCalls = rows.length;
+  let truncatedCount = 0;
+  let blockedCount = 0;
+  let errorCount = 0;
+  const latencies: number[] = [];
+
+  for (const r of rows) {
+    latencies.push(Number(r.latency_ms ?? 0));
+    if (r.truncated) truncatedCount += 1;
+    if (r.status === "blocked") blockedCount += 1;
+    if (r.status === "error") errorCount += 1;
+  }
+
+  latencies.sort((a, b) => a - b);
+  const p95LatencyMs =
+    latencies.length > 0
+      ? latencies[Math.min(latencies.length - 1, Math.ceil(latencies.length * 0.95) - 1)]
+      : 0;
+
+  const round4 = (n: number) => (totalCalls > 0 ? Math.round((n / totalCalls) * 10000) / 10000 : 0);
+
+  const topTools = db
+    .prepare(
+      `SELECT tool_name, COUNT(*) AS count
+       FROM ai_call_logs
+       WHERE created_at >= ? AND tool_name IS NOT NULL AND tool_name != ''
+       GROUP BY tool_name
+       ORDER BY count DESC, tool_name ASC
+       LIMIT 5`,
+    )
+    .all(cutoffIso) as Array<{ tool_name: string; count: number }>;
+
+  return {
+    window_days: safeDays,
+    total_calls: totalCalls,
+    p95_latency_ms: p95LatencyMs,
+    truncation_rate: round4(truncatedCount),
+    blocked_rate: round4(blockedCount),
+    error_rate: round4(errorCount),
+    top_tools: topTools.map((t) => ({ tool_name: t.tool_name, count: Number(t.count) })),
+  };
+}

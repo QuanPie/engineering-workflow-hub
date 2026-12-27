@@ -1,10 +1,12 @@
 import { Router } from "express";
 import { requireActor, requireRoles } from "../auth.js";
 import { AppError } from "../lib/appError.js";
+import { checkMcpTokenRateLimit, getClientIp, isIpAuthBlocked, recordIpAuthFailure } from "../lib/mcpRateLimit.js";
 import { isRoleAllowedMcp } from "../services/digestSchedulerService.js";
 import {
   authenticateMcpBearer,
   createMcpToken,
+  getAiCallLogSummary,
   getMcpCatalog,
   handleStatelessMcpRequest,
   isHostOriginAllowed,
@@ -17,6 +19,7 @@ import {
 export const router = Router();
 
 router.post("/", async (req, res, next) => {
+  const clientIp = getClientIp(req);
   try {
     if (req.query.token || req.query.api_key || req.query.access_token) {
       throw new AppError(401, "query_token_forbidden", "禁止透過 URL query string 傳遞 Token，請改用 Authorization: Bearer");
@@ -24,7 +27,27 @@ router.post("/", async (req, res, next) => {
     if (!isHostOriginAllowed(req)) {
       throw new AppError(403, "invalid_host_origin", "不允許的 Host 或 Origin");
     }
-    const authCtx = authenticateMcpBearer(req);
+    const authBlock = isIpAuthBlocked(clientIp);
+    if (authBlock.blocked) {
+      res.setHeader("Retry-After", String(authBlock.retryAfterSec));
+      res.status(429).json({ error: "too_many_auth_failures", message: "驗證失敗次數過多，請稍後再試" });
+      return;
+    }
+    let authCtx;
+    try {
+      authCtx = authenticateMcpBearer(req);
+    } catch (authErr) {
+      if (authErr instanceof AppError && authErr.status === 401) {
+        recordIpAuthFailure(clientIp);
+      }
+      throw authErr;
+    }
+    const rate = checkMcpTokenRateLimit(authCtx.tokenId);
+    if (!rate.allowed) {
+      res.setHeader("Retry-After", String(rate.retryAfterSec));
+      res.status(429).json({ error: "rate_limit_exceeded", message: "請求過於頻繁，請稍後再試" });
+      return;
+    }
     await handleStatelessMcpRequest(req, res, authCtx);
   } catch (err) {
     next(err);
@@ -110,6 +133,11 @@ router.post("/tools/:name/test", requireActor, (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+router.get("/audit-logs/summary", requireActor, requireRoles("admin"), (req, res) => {
+  const days = req.query.days ? Number(req.query.days) : 7;
+  res.json({ data: getAiCallLogSummary(days) });
 });
 
 router.get("/audit-logs", requireActor, requireRoles("admin"), (req, res) => {

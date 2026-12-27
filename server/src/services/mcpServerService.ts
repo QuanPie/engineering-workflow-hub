@@ -21,12 +21,14 @@ export {
   ALLOWED_MCP_SCOPES,
   authenticateMcpBearer,
   createMcpToken,
+  getAiCallLogSummary,
   listAiCallLogs,
   listMcpTokens,
   parseTokenScopes,
   parseUtcTimestampMs,
   revokeMcpToken,
   sha256,
+  type AiCallLogSummary,
   type McpAuthContext,
 } from "./mcpTokenService.js";
 
@@ -124,6 +126,7 @@ function executeToolLogic(
     const vis = buildCaseVisibilityWhere(actorInfo, "c");
     const limit = Math.min(Math.max(Number(args.limit ?? 25) || 25, 1), 50);
     const offset = Math.max(0, Number(args.cursor ? Number(Buffer.from(String(args.cursor), "base64").toString("utf8")) : 0) || 0);
+    const detailLevel = args.detail_level === "standard" ? "standard" : "compact";
     const conds: string[] = [`(${vis.sql})`];
     const params: Array<string | number> = [...vis.params];
 
@@ -147,6 +150,27 @@ function executeToolLogic(
       conds.push("EXISTS (SELECT 1 FROM case_locations cl2 WHERE cl2.case_id = c.id AND cl2.location_id = ?)");
       params.push(args.location_id.trim());
     }
+    if (typeof args.entered_by === "string" && args.entered_by.trim()) {
+      conds.push("c.entered_by = ?");
+      params.push(args.entered_by.trim());
+    }
+    if (typeof args.responsible_engineer_id === "string" && args.responsible_engineer_id.trim()) {
+      conds.push("c.responsible_engineer_id = ?");
+      params.push(args.responsible_engineer_id.trim());
+    }
+    if (typeof args.updated_since === "string" && args.updated_since.trim()) {
+      conds.push("c.updated_at >= ?");
+      params.push(args.updated_since.trim());
+    }
+    if (typeof args.due_before === "string" && args.due_before.trim()) {
+      conds.push("c.due_date IS NOT NULL AND substr(c.due_date, 1, 10) <= ?");
+      params.push(args.due_before.trim().slice(0, 10));
+    }
+    if (args.has_active_blocker === true) {
+      conds.push("EXISTS (SELECT 1 FROM case_blockers b WHERE b.case_id = c.id AND b.ended_at IS NULL)");
+    } else if (args.has_active_blocker === false) {
+      conds.push("NOT EXISTS (SELECT 1 FROM case_blockers b WHERE b.case_id = c.id AND b.ended_at IS NULL)");
+    }
     if (args.overdue_only === true) {
       conds.push(`c.due_date IS NOT NULL AND substr(c.due_date, 1, 10) < ? AND c.status IN (${OPEN_STATUSES_SQL})`);
       params.push(today);
@@ -157,6 +181,11 @@ function executeToolLogic(
       params.push(kw, kw, kw);
     }
 
+    const whereSql = conds.join(" AND ");
+    const totalCount = (
+      db.prepare(`SELECT COUNT(*) AS cnt FROM cases c WHERE ${whereSql}`).get(...params) as { cnt: number }
+    ).cnt;
+
     const rows = db
       .prepare(
         `SELECT c.id, c.case_no, c.status, c.priority, c.is_emergency, c.trade_id, c.symptom_id,
@@ -166,22 +195,107 @@ function executeToolLogic(
          FROM cases c
          LEFT JOIN users u_ent ON u_ent.id = c.entered_by
          LEFT JOIN users u_eng ON u_eng.id = c.responsible_engineer_id
-         WHERE ${conds.join(" AND ")}
+         WHERE ${whereSql}
          ORDER BY c.is_emergency DESC, c.updated_at DESC
          LIMIT ? OFFSET ?`,
       )
       .all(...params, limit + 1, offset) as Array<Record<string, unknown>>;
 
     const hasMore = rows.length > limit;
-    const items = hasMore ? rows.slice(0, limit) : rows;
+    const rawItems = hasMore ? rows.slice(0, limit) : rows;
+    const items =
+      detailLevel === "compact"
+        ? rawItems.map(({ symptom_id: _s, ...rest }) => ({
+            ...rest,
+            description:
+              typeof rest.description === "string" && rest.description.length > 100
+                ? `${rest.description.slice(0, 100)}...`
+                : rest.description,
+          }))
+        : rawItems;
     const nextCursor = hasMore ? Buffer.from(String(offset + limit)).toString("base64") : null;
-    return capToolPayload({ items, next_cursor: nextCursor, count: items.length }, "items");
+    return capToolPayload(
+      { items, total_count: totalCount, detail_level: detailLevel, next_cursor: nextCursor, count: items.length },
+      "items",
+    );
   }
 
   if (toolName === "get_case_detail") {
     const caseId = String(args.case_id ?? "").trim();
     if (!caseId) throw new AppError(422, "validation_failed", "case_id required");
-    return loadCaseDetailForMcp(actorInfo, caseId);
+    const include = Array.isArray(args.include)
+      ? args.include.filter((v): v is string => typeof v === "string")
+      : undefined;
+    return loadCaseDetailForMcp(actorInfo, caseId, include);
+  }
+
+  if (toolName === "list_contractors") {
+    const vis = buildCaseVisibilityWhere(actorInfo, "c");
+    const limit = Math.min(Math.max(Number(args.limit ?? 25) || 25, 1), 50);
+    const conds: string[] = ["pp.party_role = 'contractor'"];
+    const whereParams: Array<string | number> = [];
+
+    if (typeof args.keyword === "string" && args.keyword.trim()) {
+      conds.push("LOWER(COALESCE(o.name, '')) LIKE LOWER(?)");
+      whereParams.push(`%${args.keyword.trim()}%`);
+    }
+    if (typeof args.trade_id === "string" && args.trade_id.trim()) {
+      conds.push("pp.default_trade_id = ?");
+      whereParams.push(args.trade_id.trim());
+    }
+
+    const items = db
+      .prepare(
+        `SELECT pp.id AS contractor_party_id, o.name AS organization_name,
+                pp.default_trade_id, pp.default_engineer_id,
+                SUM(CASE WHEN c.id IS NOT NULL AND c.status IN (${OPEN_STATUSES_SQL}) THEN 1 ELSE 0 END) AS open_cases_count,
+                SUM(CASE WHEN c.id IS NOT NULL AND c.due_date IS NOT NULL AND substr(c.due_date, 1, 10) < ? AND c.status IN (${OPEN_STATUSES_SQL}) THEN 1 ELSE 0 END) AS overdue_cases_count
+         FROM project_parties pp
+         LEFT JOIN organizations o ON o.id = pp.organization_id
+         LEFT JOIN cases c ON c.contractor_party_id = pp.id AND (${vis.sql})
+         WHERE ${conds.join(" AND ")}
+         GROUP BY pp.id, o.name, pp.default_trade_id, pp.default_engineer_id
+         ORDER BY open_cases_count DESC, o.name ASC
+         LIMIT ?`,
+      )
+      .all(today, ...vis.params, ...whereParams, limit) as Array<Record<string, unknown>>;
+    return capToolPayload({ items, count: items.length }, "items");
+  }
+
+  if (toolName === "list_active_blockers") {
+    const vis = buildCaseVisibilityWhere(actorInfo, "c");
+    const limit = Math.min(Math.max(Number(args.limit ?? 25) || 25, 1), 50);
+    const conds: string[] = ["b.ended_at IS NULL", `(${vis.sql})`];
+    const params: Array<string | number> = [...vis.params];
+
+    if (typeof args.reason_category === "string" && args.reason_category.trim()) {
+      conds.push("b.reason_category = ?");
+      params.push(args.reason_category.trim());
+    }
+    if (typeof args.blocked_by_party_id === "string" && args.blocked_by_party_id.trim()) {
+      conds.push("b.blocked_by_party_id = ?");
+      params.push(args.blocked_by_party_id.trim());
+    }
+    if (args.overdue_resume_only === true) {
+      conds.push("b.expected_resume_date IS NOT NULL AND substr(b.expected_resume_date, 1, 10) < ?");
+      params.push(today);
+    }
+
+    const items = db
+      .prepare(
+        `SELECT b.case_id, c.case_no, c.location_detail, b.reason_category,
+                b.blocked_by_party_id, o.name AS blocked_by_org_name,
+                b.started_at, b.expected_resume_date, b.note
+         FROM case_blockers b
+         JOIN cases c ON c.id = b.case_id
+         LEFT JOIN project_parties pp ON pp.id = b.blocked_by_party_id
+         LEFT JOIN organizations o ON o.id = pp.organization_id
+         WHERE ${conds.join(" AND ")}
+         ORDER BY b.expected_resume_date ASC, b.started_at DESC
+         LIMIT ?`,
+      )
+      .all(...params, limit) as Array<Record<string, unknown>>;
+    return capToolPayload({ items, count: items.length }, "items");
   }
 
   if (toolName === "get_dispatch_clusters") {
@@ -361,8 +475,10 @@ export function getMcpCatalog(actorInfo?: ActorInfo, scopes?: Set<string>) {
   const isMgr = !actorInfo || isManagerRole(actorInfo);
   const canRead = !scopes || scopes.has("read");
   const allTools = [
-    { name: "list_cases", description: "列出目前角色權限可見之案件（支援篩選與 cursor 分頁，硬上限 24 KB）", annotations: READ_ONLY_ANNOTATIONS, inputSchema: { status: "string?", trade_id: "string?", contractor_party_id: "string?", priority: "string?", location_id: "string?", overdue_only: "boolean?", keyword: "string?", limit: "number (1-50)", cursor: "string?" } },
-    { name: "get_case_detail", description: "取得單一案件完整細節（依權限自動遮罩內部備註與審核紀錄）", annotations: READ_ONLY_ANNOTATIONS, inputSchema: { case_id: "string" } },
+    { name: "list_cases", description: "列出目前角色權限可見之案件（支援 compact/standard 模式、total_count 與篩選分頁）", annotations: READ_ONLY_ANNOTATIONS, inputSchema: { status: "string?", trade_id: "string?", contractor_party_id: "string?", priority: "string?", location_id: "string?", entered_by: "string?", responsible_engineer_id: "string?", updated_since: "string?", due_before: "string?", has_active_blocker: "boolean?", overdue_only: "boolean?", keyword: "string?", detail_level: "string? ('compact'|'standard')", limit: "number (1-50)", cursor: "string?" } },
+    { name: "get_case_detail", description: "依卡片粒度取得單一案件細節（預設 summary；支援 include: updates/reviews/blockers/timeline/evidences/handovers/relations/all）", annotations: READ_ONLY_ANNOTATIONS, inputSchema: { case_id: "string", include: "string[]?" } },
+    { name: "list_contractors", description: "列出專案承攬商主檔與目前可見之未結案／逾期案件統計", annotations: READ_ONLY_ANNOTATIONS, inputSchema: { keyword: "string?", trade_id: "string?", limit: "number? (1-50)" } },
+    { name: "list_active_blockers", description: "列出目前可見案件之進行中卡關項目（ended_at IS NULL）", annotations: READ_ONLY_ANNOTATIONS, inputSchema: { reason_category: "string?", blocked_by_party_id: "string?", overdue_resume_only: "boolean?", limit: "number? (1-50)" } },
     { name: "get_dispatch_clusters", description: "主管限定：回傳待派工案件之區域、工種承攬商、疑似重複與急迫點交 4 組聚類", annotations: READ_ONLY_ANNOTATIONS, inputSchema: {}, managerOnly: true },
     { name: "find_similar_cases", description: "搜尋近 30 天內相似案件（OxMaint 分段相似度評分）", annotations: READ_ONLY_ANNOTATIONS, inputSchema: { case_id: "string?", location_id: "string?", asset_tag: "string?", trade_id: "string?", description: "string?", limit: "number?" } },
     { name: "get_workload_summary", description: "查詢工程師與承攬商未結案工作量摘要（依角色範圍隔離）", annotations: READ_ONLY_ANNOTATIONS, inputSchema: {} },
@@ -435,19 +551,37 @@ function buildMcpServerForActor(actorInfo: ActorInfo, scopes: Set<string>, token
   };
 
   if (canRead) {
-    registerReadTool("list_cases", "List visible engineering cases with filters, cursor pagination, and 24 KB cap", {
+    registerReadTool("list_cases", "List visible engineering cases with filters, compact/standard projection, total_count, and cursor pagination", {
       status: z.string().optional(),
       trade_id: z.string().optional(),
       contractor_party_id: z.string().optional(),
       priority: z.string().optional(),
       location_id: z.string().optional(),
+      entered_by: z.string().optional(),
+      responsible_engineer_id: z.string().optional(),
+      updated_since: z.string().optional(),
+      due_before: z.string().optional(),
+      has_active_blocker: z.boolean().optional(),
       overdue_only: z.boolean().optional(),
       keyword: z.string().optional(),
+      detail_level: z.enum(["compact", "standard"]).optional(),
       limit: z.number().int().min(1).max(50).optional(),
       cursor: z.string().optional(),
     });
-    registerReadTool("get_case_detail", "Get detailed view of a single visible case (internal notes stripped for restricted roles)", {
+    registerReadTool("get_case_detail", "Get card-granular view of a single visible case (defaults to summary card)", {
       case_id: z.string(),
+      include: z.array(z.enum(["summary", "updates", "reviews", "blockers", "timeline", "evidences", "handovers", "relations", "all"])).optional(),
+    });
+    registerReadTool("list_contractors", "List project contractors with visible open and overdue case counts", {
+      keyword: z.string().optional(),
+      trade_id: z.string().optional(),
+      limit: z.number().int().min(1).max(50).optional(),
+    });
+    registerReadTool("list_active_blockers", "List active blockers (ended_at IS NULL) across visible cases", {
+      reason_category: z.string().optional(),
+      blocked_by_party_id: z.string().optional(),
+      overdue_resume_only: z.boolean().optional(),
+      limit: z.number().int().min(1).max(50).optional(),
     });
     if (isMgr) {
       registerReadTool("get_dispatch_clusters", "Manager-only: pending dispatch clusters by location, contractor/trade, duplicate suspects, and urgent handover", {});

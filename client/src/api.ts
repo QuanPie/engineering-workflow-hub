@@ -749,7 +749,15 @@ export const testAdminBotSettings = async (platform: KeyProvider) =>
   ).data;
 
 export type AiModelProvider = "openai" | "gemini" | "anthropic" | "openrouter" | "ollama" | "custom";
+export type RoutableAiFeature = "photo_prefill" | "case_field_assist";
 export type DispatchNotifyMode = "batched_digest" | "instant";
+
+export interface FeatureRouteOverride {
+  provider?: AiModelProvider | "";
+  model?: string;
+}
+
+export type AiFeatureRoutes = Partial<Record<RoutableAiFeature, FeatureRouteOverride>>;
 
 export interface AutomationSettingsData {
   ai_active_provider: AiModelProvider | "";
@@ -757,6 +765,7 @@ export interface AutomationSettingsData {
   ai_vision_enabled: boolean;
   ai_local_only: boolean;
   ai_site_rules_text: string;
+  ai_feature_routes: AiFeatureRoutes;
   mcp_allowed_roles: UserRole[];
   bot_dispatch_notify_mode: DispatchNotifyMode;
   bot_digest_enabled: boolean;
@@ -774,6 +783,7 @@ export interface UpdateAutomationSettingsInput {
   ai_vision_enabled?: boolean;
   ai_local_only?: boolean;
   ai_site_rules_text?: string;
+  ai_feature_routes?: AiFeatureRoutes;
   mcp_allowed_roles?: UserRole[];
   bot_dispatch_notify_mode?: DispatchNotifyMode;
   bot_digest_enabled?: boolean;
@@ -854,8 +864,28 @@ export interface AiCallLogRow {
 export const getMcpAccess = async () =>
   (await api<{ data: { allowed: boolean; role: UserRole } }>("/api/mcp/access")).data;
 
+export interface McpTokenListResponse {
+  data: McpTokenItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export const listMcpTokensPage = async (params?: {
+  limit?: number;
+  offset?: number;
+  include_revoked?: boolean;
+}) => {
+  const sp = new URLSearchParams();
+  if (params?.limit !== undefined) sp.set("limit", String(params.limit));
+  if (params?.offset !== undefined) sp.set("offset", String(params.offset));
+  if (params?.include_revoked) sp.set("include_revoked", "true");
+  const qs = sp.toString();
+  return api<McpTokenListResponse>(`/api/mcp/tokens${qs ? `?${qs}` : ""}`);
+};
+
 export const listMcpTokens = async () =>
-  (await api<{ data: McpTokenItem[] }>("/api/mcp/tokens")).data;
+  (await listMcpTokensPage({ limit: 20, offset: 0, include_revoked: false })).data;
 
 export const createMcpToken = async (body: { name: string; expires_in_days?: number }) =>
   (
@@ -880,6 +910,19 @@ export const testMcpTool = async (name: string, args: Record<string, unknown>) =
       { method: "POST", body: JSON.stringify({ arguments: args }) },
     )
   );
+
+export interface AiCallLogSummary {
+  window_days: number;
+  total_calls: number;
+  p95_latency_ms: number;
+  truncation_rate: number;
+  blocked_rate: number;
+  error_rate: number;
+  top_tools: Array<{ tool_name: string; count: number }>;
+}
+
+export const getAiAuditLogSummary = async (days = 7) =>
+  (await api<{ data: AiCallLogSummary }>(`/api/mcp/audit-logs/summary?days=${encodeURIComponent(String(days))}`)).data;
 
 export const listAiAuditLogs = async (params?: {
   feature?: string;
@@ -912,6 +955,7 @@ export const analyzePhotoWithAi = (body: {
   mime_type?: string;
   evidence_id?: string;
   note?: string;
+  trade_id?: string;
 }) =>
   api<AnalyzePhotoResponse>("/api/ai/analyze-photo", {
     method: "POST",
@@ -942,6 +986,105 @@ export interface SuggestCaseFieldsResponse {
 
 export const suggestCaseFieldsWithAi = (body: { case_id: string; include_photo?: boolean }) =>
   api<SuggestCaseFieldsResponse>("/api/ai/suggest-case-fields", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export type AiSkillScope = "all" | "photo_prefill" | "case_field_assist" | "mcp";
+
+export interface AiSkillItem {
+  id: string;
+  tenant_id: string;
+  name: string;
+  description: string;
+  scope: AiSkillScope;
+  trade_id: string | null;
+  content: string;
+  enabled: boolean;
+  priority: number;
+  is_builtin: boolean;
+  builtin_key: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+  included_in_budget: boolean;
+}
+
+export interface AiSkillBudgetSummary {
+  usedChars: number;
+  budgetChars: number;
+  overflowCount: number;
+}
+
+export interface AiSkillsListResponse {
+  skills: AiSkillItem[];
+  budgets: Record<AiSkillScope, AiSkillBudgetSummary>;
+  trades: string[];
+}
+
+export interface AiSkillMutationInput {
+  name?: string;
+  description?: string;
+  scope?: AiSkillScope;
+  trade_id?: string | null;
+  content?: string;
+  enabled?: boolean;
+  priority?: number;
+}
+
+export interface TestAiRouteResult {
+  ok: true;
+  provider: AiModelProvider;
+  model: string;
+  latency_ms: number;
+}
+
+export const listAiSkills = async (params?: { scope?: string; trade_id?: string; enabled?: string }) => {
+  const sp = new URLSearchParams();
+  if (params?.scope) sp.set("scope", params.scope);
+  if (params?.trade_id) sp.set("trade_id", params.trade_id);
+  if (params?.enabled) sp.set("enabled", params.enabled);
+  const qs = sp.toString();
+  return (await api<{ data: AiSkillsListResponse }>(`/api/admin/ai-skills${qs ? `?${qs}` : ""}`)).data;
+};
+
+export const createAiSkill = async (body: AiSkillMutationInput) =>
+  (
+    await api<{ data: AiSkillItem }>("/api/admin/ai-skills", {
+      method: "POST",
+      body: JSON.stringify(body),
+    })
+  ).data;
+
+export const updateAiSkill = async (id: string, body: AiSkillMutationInput) =>
+  (
+    await api<{ data: AiSkillItem }>(`/api/admin/ai-skills/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    })
+  ).data;
+
+export const resetBuiltinAiSkill = async (id: string) =>
+  (
+    await api<{ data: AiSkillItem }>(`/api/admin/ai-skills/${encodeURIComponent(id)}/reset`, {
+      method: "POST",
+    })
+  ).data;
+
+export const archiveAiSkill = async (id: string) =>
+  (
+    await api<{ data: { ok: true; id: string } }>(`/api/admin/ai-skills/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    })
+  ).data;
+
+export const testAiFeatureRoute = (body: {
+  feature: RoutableAiFeature;
+  provider?: AiModelProvider | "";
+  model?: string;
+}) =>
+  api<TestAiRouteResult>("/api/admin/ai/test-route", {
     method: "POST",
     body: JSON.stringify(body),
   });

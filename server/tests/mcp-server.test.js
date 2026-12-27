@@ -122,9 +122,9 @@ test("mcp B2.0: internal-only gate, IDOR fix, role-scoped catalog, lifecycle cap
     const badOrigin = await mcpRpc(request, pmPat.token, "tools/list", {}, { origin: "https://evil.example" });
     assert.equal(badOrigin.status, 403);
 
-    // PM tools/list: 8 read-only tools & 3 prompts
+    // PM tools/list: 10 read-only tools & 3 prompts
     const pmToolsBody = await parseMcpBody(await mcpRpc(request, pmPat.token, "tools/list"));
-    assert.equal(pmToolsBody.result.tools.length, 8);
+    assert.equal(pmToolsBody.result.tools.length, 10);
     for (const tool of pmToolsBody.result.tools) {
       assert.equal(tool.annotations.readOnlyHint, true);
       assert.equal(tool.annotations.destructiveHint, false);
@@ -134,9 +134,9 @@ test("mcp B2.0: internal-only gate, IDOR fix, role-scoped catalog, lifecycle cap
     const pmPromptsBody = await parseMcpBody(await mcpRpc(request, pmPat.token, "prompts/list"));
     assert.equal(pmPromptsBody.result.prompts.length, 3);
 
-    // Engineer tools/list: 7 tools (no get_dispatch_clusters) & 2 prompts (no duplicate_and_risk_audit)
+    // Engineer tools/list: 9 tools (no get_dispatch_clusters) & 2 prompts (no duplicate_and_risk_audit)
     const engToolsBody = await parseMcpBody(await mcpRpc(request, engPat.token, "tools/list"));
-    assert.equal(engToolsBody.result.tools.length, 7);
+    assert.equal(engToolsBody.result.tools.length, 9);
     assert.ok(!engToolsBody.result.tools.some((tool) => tool.name === "get_dispatch_clusters"));
     const engPromptsBody = await parseMcpBody(await mcpRpc(request, engPat.token, "prompts/list"));
     assert.equal(engPromptsBody.result.prompts.length, 2);
@@ -144,7 +144,7 @@ test("mcp B2.0: internal-only gate, IDOR fix, role-scoped catalog, lifecycle cap
 
     // Engineer console catalog also role-filtered
     const engCatalog = (await (await request("/api/mcp/tools", { headers: auth(eng1) })).json()).data;
-    assert.equal(engCatalog.tools.length, 7);
+    assert.equal(engCatalog.tools.length, 9);
     assert.equal(engCatalog.prompts.length, 2);
 
     // Create private case owned by eng_2 and oversized cases for 24 KB cap
@@ -183,11 +183,11 @@ test("mcp B2.0: internal-only gate, IDOR fix, role-scoped catalog, lifecycle cap
     );
     assert.equal(denyClusterBody.result.isError, true);
 
-    // Oversized list_cases caps at <= 24 KB and logs token_id
+    // Oversized list_cases (standard mode) caps at <= 24 KB and logs token_id
     const listBody = await parseMcpBody(
       await mcpRpc(request, pmPat.token, "tools/call", {
         name: "list_cases",
-        arguments: { limit: 50 },
+        arguments: { limit: 50, detail_level: "standard" },
       }),
     );
     const payloadText = listBody.result.content[0].text;
@@ -283,5 +283,163 @@ test("mcp B2.0: internal-only gate, IDOR fix, role-scoped catalog, lifecycle cap
       body: JSON.stringify({ name: "PM Replacement" }),
     });
     assert.equal(afterRevokeRes.status, 201);
+  });
+});
+
+test("mcp B2.1: card-granular get_case_detail, list_contractors, list_active_blockers, list_cases upgrades, summary KPI, and rate limiter", async (t) => {
+  await withServer(t, async ({ request, login, auth, createCase, db, databasePath, uploadDir }) => {
+    const admin = await login("admin");
+    const pm = await login("pm");
+    const eng1 = await login("eng_1");
+
+    // Enable engineer MCP
+    await request("/api/admin/automation-settings", {
+      method: "PUT",
+      headers: auth(admin, { "content-type": "application/json" }),
+      body: JSON.stringify({ mcp_allowed_roles: ["admin", "pm", "engineer"] }),
+    });
+
+    const pmPat = (
+      await (
+        await request("/api/mcp/tokens", {
+          method: "POST",
+          headers: auth(pm, { "content-type": "application/json" }),
+          body: JSON.stringify({ name: "PM B2.1" }),
+        })
+      ).json()
+    ).data;
+    const engPat = (
+      await (
+        await request("/api/mcp/tokens", {
+          method: "POST",
+          headers: auth(eng1, { "content-type": "application/json" }),
+          body: JSON.stringify({ name: "Eng B2.1" }),
+        })
+      ).json()
+    ).data;
+
+    // Seed contractor org, party, blocker, cases
+    db.prepare("INSERT INTO organizations (id, name, created_at, updated_at) VALUES ('org_b21', '測試空調廠商', '2026-12-01 00:00:00', '2026-12-01 00:00:00')").run();
+    db.prepare("INSERT INTO project_parties (id, project_id, organization_id, party_role, default_trade_id, created_at, updated_at) VALUES ('pp_b21', 'p_demo', 'org_b21', 'contractor', '空調', '2026-12-01 00:00:00', '2026-12-01 00:00:00')").run();
+
+    createCase("b21-c1", "eng_1", "processing");
+    db.prepare("UPDATE cases SET description = ?, symptom_id = '漏水', contractor_party_id = 'pp_b21', entered_by = 'pm' WHERE id = 'b21-c1'").run("長描述測試".repeat(40));
+    createCase("b21-c2", "eng_2", "processing");
+    db.prepare("UPDATE cases SET contractor_party_id = 'pp_b21', entered_by = 'pm', visibility = 'internal' WHERE id = 'b21-c2'").run();
+
+    db.prepare("INSERT INTO case_blockers (id, case_id, reason_category, blocked_by_party_id, started_at, expected_resume_date, ended_at, note, created_at, updated_at) VALUES ('blk_1', 'b21-c1', 'material', 'pp_b21', '2026-12-01 00:00:00', '2026-12-10', NULL, '缺料', '2026-12-01 00:00:00', '2026-12-01 00:00:00')").run();
+    db.prepare("INSERT INTO case_blockers (id, case_id, reason_category, blocked_by_party_id, started_at, expected_resume_date, ended_at, note, created_at, updated_at) VALUES ('blk_2', 'b21-c2', 'access', 'pp_b21', '2026-12-01 00:00:00', '2026-12-10', NULL, '待進場', '2026-12-01 00:00:00', '2026-12-01 00:00:00')").run();
+
+    // 1. get_case_detail default returns summary card only (< 3 KB) with locations & evidence_counts
+    const defDetail = await parseMcpBody(
+      await mcpRpc(request, pmPat.token, "tools/call", {
+        name: "get_case_detail",
+        arguments: { case_id: "b21-c1" },
+      }),
+    );
+    const defText = defDetail.result.content[0].text;
+    assert.ok(Buffer.byteLength(defText, "utf8") < 3 * 1024);
+    const defPayload = JSON.parse(defText);
+    assert.ok(defPayload.summary);
+    assert.ok(Array.isArray(defPayload.summary.locations));
+    assert.deepEqual(defPayload.summary.evidence_counts, { before: 0, during: 0, after: 0, total: 0 });
+    assert.equal(defPayload.updates, undefined);
+    assert.equal(defPayload.timeline, undefined);
+
+    // 2. get_case_detail with include: ["all"] returns all 8 cards
+    const allDetail = await parseMcpBody(
+      await mcpRpc(request, pmPat.token, "tools/call", {
+        name: "get_case_detail",
+        arguments: { case_id: "b21-c1", include: ["all"] },
+      }),
+    );
+    const allPayload = JSON.parse(allDetail.result.content[0].text);
+    for (const key of ["summary", "updates", "reviews", "blockers", "timeline", "evidences", "handovers", "relations"]) {
+      assert.ok(key in allPayload, `missing card ${key}`);
+    }
+
+    // 3. list_cases compact vs standard + total_count + has_active_blocker
+    const compactBody = await parseMcpBody(
+      await mcpRpc(request, pmPat.token, "tools/call", {
+        name: "list_cases",
+        arguments: { has_active_blocker: true, limit: 10 },
+      }),
+    );
+    const compactPayload = JSON.parse(compactBody.result.content[0].text);
+    assert.equal(compactPayload.total_count, 2);
+    assert.equal(compactPayload.detail_level, "compact");
+    const c1Compact = compactPayload.items.find((r) => r.id === "b21-c1");
+    assert.ok(c1Compact);
+    assert.equal(c1Compact.symptom_id, undefined);
+    assert.ok(c1Compact.description.length <= 103);
+
+    const stdBody = await parseMcpBody(
+      await mcpRpc(request, pmPat.token, "tools/call", {
+        name: "list_cases",
+        arguments: { detail_level: "standard", responsible_engineer_id: "eng_1", entered_by: "pm" },
+      }),
+    );
+    const stdPayload = JSON.parse(stdBody.result.content[0].text);
+    assert.equal(stdPayload.total_count, 1);
+    assert.equal(stdPayload.items[0].symptom_id, "漏水");
+
+    // 4. list_contractors & list_active_blockers respect buildCaseVisibilityWhere
+    const pmContractors = JSON.parse(
+      (await parseMcpBody(await mcpRpc(request, pmPat.token, "tools/call", { name: "list_contractors", arguments: { keyword: "空調" } }))).result.content[0].text,
+    );
+    assert.equal(pmContractors.items[0].open_cases_count, 2);
+
+    const engContractors = JSON.parse(
+      (await parseMcpBody(await mcpRpc(request, engPat.token, "tools/call", { name: "list_contractors", arguments: { keyword: "空調" } }))).result.content[0].text,
+    );
+    assert.equal(engContractors.items[0].open_cases_count, 1);
+
+    const pmBlockers = JSON.parse(
+      (await parseMcpBody(await mcpRpc(request, pmPat.token, "tools/call", { name: "list_active_blockers", arguments: {} }))).result.content[0].text,
+    );
+    assert.equal(pmBlockers.count, 2);
+
+    const engBlockers = JSON.parse(
+      (await parseMcpBody(await mcpRpc(request, engPat.token, "tools/call", { name: "list_active_blockers", arguments: {} }))).result.content[0].text,
+    );
+    assert.equal(engBlockers.count, 1);
+    assert.equal(engBlockers.items[0].case_id, "b21-c1");
+
+    // 5. GET /api/mcp/audit-logs/summary (admin only)
+    assert.equal((await request("/api/mcp/audit-logs/summary", { headers: auth(pm) })).status, 403);
+    const sumRes = await request("/api/mcp/audit-logs/summary?days=7", { headers: auth(admin) });
+    assert.equal(sumRes.status, 200);
+    const sum = (await sumRes.json()).data;
+    assert.ok(sum.total_calls >= 6);
+    assert.equal(typeof sum.p95_latency_ms, "number");
+    assert.equal(typeof sum.truncation_rate, "number");
+    assert.equal(typeof sum.blocked_rate, "number");
+    assert.equal(typeof sum.error_rate, "number");
+    assert.ok(Array.isArray(sum.top_tools) && sum.top_tools.length > 0);
+
+    // 6. Rate limiter unit check (burst & auth-failure block)
+    const rlScript = `
+      import assert from 'node:assert/strict';
+      process.env.MCP_TOKEN_RATE_LIMIT = '2';
+      process.env.MCP_TOKEN_BURST = '2';
+      process.env.MCP_AUTH_FAIL_LIMIT = '2';
+      const { checkMcpTokenRateLimit, isIpAuthBlocked, recordIpAuthFailure, resetMcpRateLimitState } = await import('./src/lib/mcpRateLimit.ts');
+      resetMcpRateLimitState();
+      assert.equal(checkMcpTokenRateLimit('tk1').allowed, true);
+      assert.equal(checkMcpTokenRateLimit('tk1').allowed, true);
+      const blocked = checkMcpTokenRateLimit('tk1');
+      assert.equal(blocked.allowed, false);
+      assert.ok(blocked.retryAfterSec >= 1);
+      recordIpAuthFailure('10.0.0.1');
+      assert.equal(isIpAuthBlocked('10.0.0.1').blocked, false);
+      recordIpAuthFailure('10.0.0.1');
+      assert.equal(isIpAuthBlocked('10.0.0.1').blocked, true);
+      console.log('RATE_LIMIT_OK');
+    `;
+    const { stdout } = await execFileAsync(process.execPath, ["--import", "tsx", "-e", rlScript], {
+      cwd: process.cwd(),
+      env: { ...process.env, DATABASE_PATH: databasePath, UPLOAD_DIR: uploadDir, NODE_ENV: "test" },
+    });
+    assert.match(stdout, /RATE_LIMIT_OK/);
   });
 });

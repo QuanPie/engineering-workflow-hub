@@ -17,6 +17,7 @@ import { router as usersRouter } from "./routes/users.js";
 import { router as feedbacksRouter } from "./routes/feedbacks.js";
 import { router as reportsRouter } from "./routes/reports.js";
 import { router as adminAutomationRouter } from "./routes/adminAutomation.js";
+import { adminAiRouter, router as adminAiSkillsRouter } from "./routes/adminAiSkills.js";
 import { router as mcpRouter } from "./routes/mcp.js";
 import { router as aiRouter } from "./routes/ai.js";
 import { ensureSeedUsers } from "./services/userService.js";
@@ -38,6 +39,12 @@ export function createApp(): Express {
   syncBotEnvFromDb();
   const app = express();
   app.disable("x-powered-by");
+  const rawTrustProxy = process.env.TRUST_PROXY;
+  if (rawTrustProxy === undefined || rawTrustProxy === "") app.set("trust proxy", 1);
+  else if (rawTrustProxy === "true") app.set("trust proxy", true);
+  else if (rawTrustProxy === "false") app.set("trust proxy", false);
+  else if (/^\d+$/.test(rawTrustProxy)) app.set("trust proxy", Number(rawTrustProxy));
+  else app.set("trust proxy", rawTrustProxy);
   app.use(securityHeaders);
   app.use(corsOrigin);
   app.use("/api/ai/analyze-photo", express.json({ limit: "5mb" }));
@@ -102,6 +109,8 @@ export function createApp(): Express {
   app.use("/api/feedbacks", feedbacksRouter);
   app.use("/api/reports", reportsRouter);
   app.use("/api/admin/automation-settings", adminAutomationRouter);
+  app.use("/api/admin/ai-skills", adminAiSkillsRouter);
+  app.use("/api/admin/ai", adminAiRouter);
   app.use("/api/mcp", mcpRouter);
   app.use("/api/ai", aiRouter);
 
