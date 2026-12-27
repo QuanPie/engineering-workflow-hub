@@ -24,8 +24,8 @@ router.post("/", async (req, res, next) => {
     if (!isHostOriginAllowed(req)) {
       throw new AppError(403, "invalid_host_origin", "不允許的 Host 或 Origin");
     }
-    const actorInfo = authenticateMcpBearer(req);
-    await handleStatelessMcpRequest(req, res, actorInfo);
+    const authCtx = authenticateMcpBearer(req);
+    await handleStatelessMcpRequest(req, res, authCtx);
   } catch (err) {
     next(err);
   }
@@ -44,7 +44,7 @@ router.delete("/", (_req, res) => {
 router.get("/access", requireActor, (req, res) => {
   res.json({
     data: {
-      allowed: isRoleAllowedMcp(req.actorInfo!.role),
+      allowed: isRoleAllowedMcp(req.actorInfo!),
       role: req.actorInfo!.role,
     },
   });
@@ -52,7 +52,10 @@ router.get("/access", requireActor, (req, res) => {
 
 router.get("/tokens", requireActor, (req, res, next) => {
   try {
-    res.json({ data: listMcpTokens(req.actorInfo!) });
+    const limit = req.query.limit !== undefined ? Number(req.query.limit) : undefined;
+    const offset = req.query.offset !== undefined ? Number(req.query.offset) : undefined;
+    const includeRevoked = req.query.include_revoked === "1" || req.query.include_revoked === "true";
+    res.json(listMcpTokens(req.actorInfo!, { limit, offset, includeRevoked }));
   } catch (err) {
     next(err);
   }
@@ -60,7 +63,10 @@ router.get("/tokens", requireActor, (req, res, next) => {
 
 router.post("/tokens", requireActor, (req, res, next) => {
   try {
-    const data = createMcpToken(req.actorInfo!, (req.body ?? {}) as { name?: string; expires_in_days?: number });
+    const data = createMcpToken(
+      req.actorInfo!,
+      (req.body ?? {}) as { name?: string; expires_in_days?: number | null; scopes?: string[] },
+    );
     res.status(201).json({ data });
   } catch (err) {
     next(err);
@@ -75,12 +81,22 @@ router.delete("/tokens/:id", requireActor, (req, res, next) => {
   }
 });
 
-router.get("/tools", requireActor, (_req, res) => {
-  res.json({ data: getMcpCatalog() });
+router.get("/tools", requireActor, (req, res, next) => {
+  try {
+    if (!isRoleAllowedMcp(req.actorInfo!)) {
+      throw new AppError(403, "mcp_role_disabled", "目前角色未開放使用 MCP 連線");
+    }
+    res.json({ data: getMcpCatalog(req.actorInfo!) });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post("/tools/:name/test", requireActor, (req, res, next) => {
   try {
+    if (!isRoleAllowedMcp(req.actorInfo!)) {
+      throw new AppError(403, "mcp_role_disabled", "目前角色未開放使用 MCP 連線");
+    }
     const args = (req.body?.arguments ?? {}) as Record<string, unknown>;
     const result = runMcpToolPreview(req.actorInfo!, String(req.params.name), args);
     res.json({

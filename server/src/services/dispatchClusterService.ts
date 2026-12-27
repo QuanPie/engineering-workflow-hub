@@ -3,7 +3,7 @@ import { db } from "../db.js";
 import { taipeiToday } from "../lib/activity.js";
 import { AppError } from "../lib/appError.js";
 import { OPEN_STATUSES_SQL, isOverdueEligibleStatus } from "../lib/caseStatuses.js";
-import { buildCaseVisibilityWhere, isManagerRole } from "./accessPolicy.js";
+import { assertCanViewCase, buildCaseVisibilityWhere, isManagerRole, type CaseAccessSubject } from "./accessPolicy.js";
 
 export interface DuplicateCandidate {
   case_id: string;
@@ -134,19 +134,23 @@ export function findSimilarCases(
     description: input.description ?? null,
   };
 
+  let resolvedCaseId: string | null = null;
   if (input.case_id) {
     const row = db
       .prepare(
-        `SELECT c.id, c.asset_tag, c.trade_id, c.description, l.id AS location_id, l.parent_id
+        `SELECT c.id, c.status, c.visibility, c.responsible_engineer_id, c.contractor_user_id, c.entered_by,
+                c.asset_tag, c.trade_id, c.description, l.id AS location_id, l.parent_id
          FROM cases c
          LEFT JOIN case_locations cl ON cl.case_id = c.id AND cl.is_primary = 1
          LEFT JOIN locations l ON l.id = cl.location_id
-         WHERE c.id = ?`,
+         WHERE c.id = ? OR c.case_no = ?`,
       )
-      .get(input.case_id) as
-      | { id: string; asset_tag: string | null; trade_id: string | null; description: string; location_id: string | null; parent_id: string | null }
+      .get(input.case_id, input.case_id) as
+      | (CaseAccessSubject & { asset_tag: string | null; trade_id: string | null; description: string; location_id: string | null; parent_id: string | null })
       | undefined;
     if (!row) throw new AppError(404, "not_found", "找不到指定案件");
+    assertCanViewCase(actorInfo, row);
+    resolvedCaseId = row.id;
     target = {
       location_id: target.location_id ?? row.location_id,
       parent_id: row.parent_id,
@@ -162,7 +166,7 @@ export function findSimilarCases(
   const recent = loadRecentClusterRows(actorInfo, 30);
   const candidates: DuplicateCandidate[] = [];
   for (const r of recent) {
-    if (input.case_id && r.id === input.case_id) continue;
+    if (resolvedCaseId && r.id === resolvedCaseId) continue;
     const scored = scoreDuplicatePair(target, {
       location_id: r.primary_location_id,
       parent_id: r.primary_parent_id,

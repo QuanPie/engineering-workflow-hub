@@ -1,10 +1,12 @@
-import type { Role } from "../auth.js";
+import type { ActorInfo, Role } from "../auth.js";
 import { db, withTx } from "../db.js";
 import { audit, taipeiToday, ts } from "../lib/activity.js";
 import { AppError } from "../lib/appError.js";
 import { actorInfoFromUserRow } from "./accessPolicy.js";
+import { resolveSiteSkills } from "./aiSkillService.js";
 import { getAdminBotSettings, type AiModelProvider } from "./botSettingsService.js";
 import { runDailyDigestForActor } from "./eventEngineService.js";
+import { readFeatureRoutes, ROUTABLE_AI_FEATURES, type AiFeatureRoutes } from "./llmRouterService.js";
 
 const AUTOMATION_KEYS = [
   "ai_active_provider",
@@ -12,6 +14,7 @@ const AUTOMATION_KEYS = [
   "ai_vision_enabled",
   "ai_local_only",
   "ai_site_rules_text",
+  "ai_feature_routes_json",
   "mcp_allowed_roles_json",
   "bot_dispatch_notify_mode",
   "bot_digest_enabled",
@@ -21,8 +24,9 @@ const AUTOMATION_KEYS = [
   "bot_last_digest_slot",
 ] as const;
 
-const VALID_ROLES: Role[] = ["admin", "pm", "engineer", "third_party", "contractor"];
-const DEFAULT_MCP_ROLES: Role[] = ["admin", "pm"];
+export const INTERNAL_MCP_ROLES = ["admin", "pm", "engineer"] as const;
+type InternalMcpRole = (typeof INTERNAL_MCP_ROLES)[number];
+const DEFAULT_MCP_ROLES: InternalMcpRole[] = ["admin", "pm"];
 
 const VALID_PROVIDERS: AiModelProvider[] = ["openai", "gemini", "anthropic", "openrouter", "ollama", "custom"];
 const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -35,6 +39,7 @@ export interface AutomationSettingsData {
   ai_vision_enabled: boolean;
   ai_local_only: boolean;
   ai_site_rules_text: string;
+  ai_feature_routes: AiFeatureRoutes;
   mcp_allowed_roles: Role[];
   bot_dispatch_notify_mode: DispatchNotifyMode;
   bot_digest_enabled: boolean;
@@ -52,6 +57,7 @@ export interface UpdateAutomationSettingsInput {
   ai_vision_enabled?: boolean;
   ai_local_only?: boolean;
   ai_site_rules_text?: string;
+  ai_feature_routes?: AiFeatureRoutes;
   mcp_allowed_roles?: string[];
   bot_dispatch_notify_mode?: string;
   bot_digest_enabled?: boolean;
@@ -60,11 +66,18 @@ export interface UpdateAutomationSettingsInput {
   bot_emergency_instant_push?: boolean;
 }
 
-function parseMcpAllowedRolesJson(raw: string | undefined): Role[] {
+function parseMcpAllowedRolesJson(raw: string | undefined): InternalMcpRole[] {
   try {
     const parsed = JSON.parse(raw ?? JSON.stringify(DEFAULT_MCP_ROLES)) as unknown;
     if (Array.isArray(parsed)) {
-      const valid = [...new Set(parsed.filter((v): v is Role => typeof v === "string" && VALID_ROLES.includes(v as Role)))];
+      const valid = [
+        ...new Set(
+          parsed.filter(
+            (v): v is InternalMcpRole =>
+              typeof v === "string" && (INTERNAL_MCP_ROLES as readonly string[]).includes(v),
+          ),
+        ),
+      ];
       if (!valid.includes("admin")) valid.unshift("admin");
       return valid;
     }
@@ -72,14 +85,16 @@ function parseMcpAllowedRolesJson(raw: string | undefined): Role[] {
   return [...DEFAULT_MCP_ROLES];
 }
 
-export function getMcpAllowedRoles(): Role[] {
+export function getMcpAllowedRoles(): InternalMcpRole[] {
   const row = db.prepare("SELECT value FROM system_settings WHERE key = 'mcp_allowed_roles_json'").get() as { value: string } | undefined;
   return parseMcpAllowedRolesJson(row?.value);
 }
 
-export function isRoleAllowedMcp(role: Role): boolean {
-  if (role === "admin") return true;
-  return getMcpAllowedRoles().includes(role);
+export function isRoleAllowedMcp(actorInfo: ActorInfo): boolean {
+  if (!actorInfo || actorInfo.external === true) return false;
+  if (!(INTERNAL_MCP_ROLES as readonly string[]).includes(actorInfo.role)) return false;
+  if (actorInfo.role === "admin") return true;
+  return getMcpAllowedRoles().includes(actorInfo.role as InternalMcpRole);
 }
 
 function readSettingsMap(): Map<string, string> {
@@ -167,6 +182,7 @@ export function getAutomationSettings(now = new Date()): AutomationSettingsData 
     ai_vision_enabled: (m.get("ai_vision_enabled") ?? "true") !== "false",
     ai_local_only: m.get("ai_local_only") === "true",
     ai_site_rules_text: m.get("ai_site_rules_text") ?? "",
+    ai_feature_routes: readFeatureRoutes(),
     mcp_allowed_roles: parseMcpAllowedRolesJson(m.get("mcp_allowed_roles_json")),
     bot_dispatch_notify_mode: botMode,
     bot_digest_enabled: botDigestEnabled,
@@ -180,8 +196,7 @@ export function getAutomationSettings(now = new Date()): AutomationSettingsData 
 }
 
 export function getSiteRulesText(): string {
-  const row = db.prepare("SELECT value FROM system_settings WHERE key = 'ai_site_rules_text'").get() as { value: string } | undefined;
-  return row?.value ?? "";
+  return resolveSiteSkills("all").text;
 }
 
 export function isVisionEnabled(): boolean {
@@ -227,15 +242,46 @@ export function updateAutomationSettings(actorId: string, input: UpdateAutomatio
     }
     updates.push(["ai_site_rules_text", input.ai_site_rules_text]);
   }
+  if (input.ai_feature_routes !== undefined) {
+    if (!input.ai_feature_routes || typeof input.ai_feature_routes !== "object" || Array.isArray(input.ai_feature_routes)) {
+      throw new AppError(422, "validation_failed", "功能模型路由設定格式錯誤");
+    }
+    const sanitized: AiFeatureRoutes = {};
+    for (const key of Object.keys(input.ai_feature_routes)) {
+      if (!(ROUTABLE_AI_FEATURES as readonly string[]).includes(key)) {
+        throw new AppError(422, "validation_failed", `不支援的功能路由鍵值：${key}`);
+      }
+      const featureKey = key as (typeof ROUTABLE_AI_FEATURES)[number];
+      const entry = input.ai_feature_routes[featureKey];
+      if (!entry) continue;
+      if (typeof entry !== "object" || Array.isArray(entry)) {
+        throw new AppError(422, "validation_failed", `功能路由設定格式錯誤：${key}`);
+      }
+      const provider = typeof entry.provider === "string" ? entry.provider.trim() : "";
+      if (provider !== "" && !VALID_PROVIDERS.includes(provider as AiModelProvider)) {
+        throw new AppError(422, "validation_failed", `不支援的 AI 供應商：${provider}`);
+      }
+      const model = typeof entry.model === "string" ? entry.model.trim().slice(0, 120) : "";
+      if (provider || model) {
+        sanitized[featureKey] = {
+          ...(provider ? { provider: provider as AiModelProvider } : {}),
+          ...(model ? { model } : {}),
+        };
+      }
+    }
+    updates.push(["ai_feature_routes_json", JSON.stringify(sanitized)]);
+  }
   if (input.mcp_allowed_roles !== undefined) {
     if (!Array.isArray(input.mcp_allowed_roles)) {
       throw new AppError(422, "validation_failed", "MCP 允許角色格式錯誤");
     }
-    const invalid = input.mcp_allowed_roles.some((r) => typeof r !== "string" || !VALID_ROLES.includes(r as Role));
+    const invalid = input.mcp_allowed_roles.some(
+      (r) => typeof r !== "string" || !(INTERNAL_MCP_ROLES as readonly string[]).includes(r),
+    );
     if (invalid) {
-      throw new AppError(422, "validation_failed", "包含無效的角色名稱");
+      throw new AppError(422, "validation_failed", "MCP 僅開放內部團隊角色（admin、pm、engineer）");
     }
-    const deduped = [...new Set(["admin", ...(input.mcp_allowed_roles as Role[])])];
+    const deduped = [...new Set(["admin", ...(input.mcp_allowed_roles as InternalMcpRole[])])];
     updates.push(["mcp_allowed_roles_json", JSON.stringify(deduped)]);
   }
   if (input.bot_dispatch_notify_mode !== undefined) {

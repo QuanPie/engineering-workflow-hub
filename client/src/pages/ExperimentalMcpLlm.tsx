@@ -3,7 +3,7 @@ import {
   createMcpToken,
   getAutomationSettings,
   getMcpCatalog,
-  listMcpTokens,
+  listMcpTokensPage,
   revokeMcpToken,
   testMcpTool,
   type AutomationSettingsData,
@@ -11,16 +11,24 @@ import {
   type McpTokenItem,
 } from "../api";
 import { AlertToast } from "../components/AlertToast";
+import { Dialog } from "../components/Dialog";
 import { McpAuditLogTable } from "../components/ai/McpAuditLogTable";
-import { McpClientSnippets } from "../components/ai/McpClientSnippets";
+import { buildMcpAgentInstallPrompt, McpClientSnippets } from "../components/ai/McpClientSnippets";
 import { RefreshButton } from "../components/RefreshButton";
 import { useI18n } from "../i18n";
+
+const TOKEN_PAGE_SIZE = 3;
 
 export default function ExperimentalMcpLlm() {
   const { t } = useI18n();
   const [settings, setSettings] = useState<AutomationSettingsData | null>(null);
   const [catalog, setCatalog] = useState<McpCatalogResponse | null>(null);
   const [tokens, setTokens] = useState<McpTokenItem[]>([]);
+  const [tokenTotal, setTokenTotal] = useState(0);
+  const [tokenOffset, setTokenOffset] = useState(0);
+  const [includeRevoked, setIncludeRevoked] = useState(false);
+  const [tokensLoading, setTokensLoading] = useState(false);
+  const [tokenInfoOpen, setTokenInfoOpen] = useState(false);
   const [auditRefresh, setAuditRefresh] = useState(0);
   const [toast, setToast] = useState<{ tone: "success" | "error"; title: string; message: string } | null>(null);
 
@@ -36,27 +44,67 @@ export default function ExperimentalMcpLlm() {
 
   const endpointUrl = `${window.location.origin}/api/mcp`;
 
+  const loadTokens = useCallback(async (offset: number, showRevoked: boolean) => {
+    setTokensLoading(true);
+    try {
+      const res = await listMcpTokensPage({
+        limit: TOKEN_PAGE_SIZE,
+        offset,
+        include_revoked: showRevoked,
+      });
+      if (res.data.length === 0 && offset > 0 && res.total > 0) {
+        const prevOffset = Math.max(0, offset - TOKEN_PAGE_SIZE);
+        const prevRes = await listMcpTokensPage({
+          limit: TOKEN_PAGE_SIZE,
+          offset: prevOffset,
+          include_revoked: showRevoked,
+        });
+        setTokens(prevRes.data);
+        setTokenTotal(prevRes.total);
+        setTokenOffset(prevOffset);
+      } else {
+        setTokens(res.data);
+        setTokenTotal(res.total);
+        setTokenOffset(offset);
+      }
+    } finally {
+      setTokensLoading(false);
+    }
+  }, []);
+
   const load = useCallback(async (): Promise<boolean> => {
     try {
-      const [s, c, tk] = await Promise.all([
+      const [s, c] = await Promise.all([
         getAutomationSettings(),
         getMcpCatalog(),
-        listMcpTokens(),
+        loadTokens(tokenOffset, includeRevoked),
       ]);
       setSettings(s);
       setCatalog(c);
-      setTokens(tk);
       setAuditRefresh((v) => v + 1);
       return true;
     } catch (err) {
       setToast({ tone: "error", title: "載入 MCP 控制台失敗", message: err instanceof Error ? err.message : "未知錯誤" });
       return false;
     }
+  }, [includeRevoked, loadTokens, tokenOffset]);
+
+  useEffect(() => {
+    Promise.all([getAutomationSettings(), getMcpCatalog()])
+      .then(([s, c]) => {
+        setSettings(s);
+        setCatalog(c);
+      })
+      .catch((err) => {
+        setToast({ tone: "error", title: "載入 MCP 控制台失敗", message: err instanceof Error ? err.message : "未知錯誤" });
+      });
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void loadTokens(tokenOffset, includeRevoked).catch((err) => {
+      setToast({ tone: "error", title: "載入 MCP Token 失敗", message: err instanceof Error ? err.message : "未知錯誤" });
+    });
+  }, [includeRevoked, loadTokens, tokenOffset]);
 
   const copyText = async (text: string, label: string) => {
     try {
@@ -75,7 +123,7 @@ export default function ExperimentalMcpLlm() {
       const res = await createMcpToken({ name: newTokenName.trim(), expires_in_days: 90 });
       setCreatedPlaintext(res.token);
       setNewTokenName("");
-      setTokens(await listMcpTokens());
+      await loadTokens(0, includeRevoked);
       setToast({ tone: "success", title: "已建立 MCP Token", message: "明文僅顯示這一次，請妥善保存。" });
     } catch (err) {
       setToast({ tone: "error", title: "建立失敗", message: err instanceof Error ? err.message : "未知錯誤" });
@@ -87,7 +135,7 @@ export default function ExperimentalMcpLlm() {
   const handleRevoke = async (id: string) => {
     try {
       await revokeMcpToken(id);
-      setTokens(await listMcpTokens());
+      await loadTokens(tokenOffset, includeRevoked);
       setToast({ tone: "success", title: "已撤銷 Token", message: "該 Token 已無法再連線 /api/mcp。" });
     } catch (err) {
       setToast({ tone: "error", title: "撤銷失敗", message: err instanceof Error ? err.message : "未知錯誤" });
@@ -110,6 +158,9 @@ export default function ExperimentalMcpLlm() {
       setRunningTool(false);
     }
   };
+
+  const tokenTotalPages = Math.max(1, Math.ceil(tokenTotal / TOKEN_PAGE_SIZE));
+  const tokenCurrentPage = Math.floor(tokenOffset / TOKEN_PAGE_SIZE) + 1;
 
   return (
     <div className="space-y-5 pb-12">
@@ -144,35 +195,69 @@ export default function ExperimentalMcpLlm() {
 
         <div className="pt-4 border-t border-border space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-ink">1. MCP 個人存取權杖（PAT）</h2>
-            <form onSubmit={(e) => void handleCreateToken(e)} className="flex items-center gap-2">
-              <input
-                type="text"
-                value={newTokenName}
-                onChange={(e) => setNewTokenName(e.target.value)}
-                placeholder="輸入裝置名稱（如 Claude Desktop）"
-                className="h-9 rounded-lg border border-border bg-canvas px-3 text-xs text-ink w-56"
-              />
-              <button type="submit" disabled={!newTokenName.trim() || creating} className="h-9 px-3.5 rounded-lg bg-primary text-white text-xs font-semibold disabled:opacity-40">
-                {creating ? "建立中..." : "建立 Token"}
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-base font-bold text-ink">1. MCP 個人存取權杖（PAT）</h2>
+              <button
+                type="button"
+                onClick={() => setTokenInfoOpen(true)}
+                aria-label="了解 MCP 個人存取權杖說明"
+                title="了解 MCP 個人存取權杖說明"
+                className="inline-flex items-center justify-center text-ink-muted hover:text-primary transition-colors"
+              >
+                <span className="material-symbols-outlined !text-[16px] leading-none">info</span>
               </button>
-            </form>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={includeRevoked}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setIncludeRevoked(next);
+                    setTokenOffset(0);
+                  }}
+                  className="h-3.5 w-3.5 rounded border-border accent-primary"
+                />
+                <span>顯示已撤銷紀錄</span>
+              </label>
+              <form onSubmit={(e) => void handleCreateToken(e)} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={newTokenName}
+                  onChange={(e) => setNewTokenName(e.target.value)}
+                  placeholder="輸入裝置名稱（如 Claude Desktop）"
+                  className="h-9 rounded-lg border border-border bg-canvas px-3 text-xs text-ink w-56"
+                />
+                <button type="submit" disabled={!newTokenName.trim() || creating} className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-40">
+                  {creating ? "建立中..." : "建立 Token"}
+                </button>
+              </form>
+            </div>
           </div>
 
           {createdPlaintext && (
             <div className="rounded-xl border border-warning-border bg-warning-bg p-3 space-y-1.5">
               <div className="text-xs font-semibold text-warning">請立即複製以下 Token（關閉後將不再顯示明文）：</div>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 text-xs font-mono-num text-ink bg-surface px-2.5 py-1.5 rounded border border-border truncate">{createdPlaintext}</code>
-                <button type="button" onClick={() => void copyText(createdPlaintext, "已複製明文 Token")} className="px-2.5 py-1.5 rounded border border-border bg-surface text-xs font-semibold text-ink">複製</button>
-                <button type="button" onClick={() => setCreatedPlaintext(null)} className="px-2 py-1.5 text-xs text-ink-muted hover:text-ink">關閉</button>
+              <div className="flex flex-wrap items-center gap-2">
+                <code className="flex-1 min-w-[200px] text-xs font-mono-num text-ink bg-surface px-2.5 py-1.5 rounded border border-border truncate">{createdPlaintext}</code>
+                <button
+                  type="button"
+                  onClick={() => void copyText(buildMcpAgentInstallPrompt(endpointUrl, createdPlaintext), "已複製含 Token 的一鍵安裝 Prompt")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-primary hover:bg-primary-hover text-xs font-semibold text-white transition-colors shrink-0"
+                >
+                  <span className="material-symbols-outlined !text-[14px]">content_copy</span>
+                  <span>複製一鍵安裝 Prompt</span>
+                </button>
+                <button type="button" onClick={() => void copyText(createdPlaintext, "已複製明文 Token")} className="px-2.5 py-1.5 rounded border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors shrink-0">複製</button>
+                <button type="button" onClick={() => setCreatedPlaintext(null)} className="px-2 py-1.5 text-xs text-ink-muted hover:text-ink transition-colors shrink-0">關閉</button>
               </div>
             </div>
           )}
 
-          <div className="overflow-x-auto">
+          <div className="overflow-auto max-h-72 rounded-lg border border-border">
             <table className="w-full text-xs text-left">
-              <thead className="bg-surface-muted/60 border-b border-border text-ink-muted">
+              <thead className="sticky top-0 z-10 bg-surface-muted border-b border-border text-ink-muted">
                 <tr>
                   <th className="px-3 py-2">名稱</th>
                   <th className="px-3 py-2">建立者</th>
@@ -183,8 +268,30 @@ export default function ExperimentalMcpLlm() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
-                {tokens.length === 0 ? (
-                  <tr><td colSpan={6} className="px-3 py-6 text-center text-ink-muted">尚未建立任何 MCP Token</td></tr>
+                {tokensLoading && tokens.length === 0 ? (
+                  <tr><td colSpan={6} className="px-3 py-6 text-center text-ink-muted">載入中...</td></tr>
+                ) : tokens.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-6 text-center text-ink-muted">
+                      {includeRevoked ? (
+                        "尚無任何 MCP Token 紀錄"
+                      ) : (
+                        <>
+                          目前沒有啟用中的 MCP Token
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIncludeRevoked(true);
+                              setTokenOffset(0);
+                            }}
+                            className="ml-2 text-primary underline hover:opacity-80 transition-opacity"
+                          >
+                            查看已撤銷紀錄
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
                 ) : (
                   tokens.map((tk) => (
                     <tr key={tk.id}>
@@ -208,6 +315,28 @@ export default function ExperimentalMcpLlm() {
               </tbody>
             </table>
           </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+            <span>共 {tokenTotal} 筆・第 {tokenCurrentPage} / {tokenTotalPages} 頁（每頁最多 {TOKEN_PAGE_SIZE} 筆）</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={tokenOffset === 0 || tokensLoading}
+                onClick={() => setTokenOffset(Math.max(0, tokenOffset - TOKEN_PAGE_SIZE))}
+                className="px-2.5 py-1 rounded border border-border bg-surface text-ink hover:bg-surface-muted disabled:opacity-40"
+              >
+                上一頁
+              </button>
+              <button
+                type="button"
+                disabled={tokenOffset + TOKEN_PAGE_SIZE >= tokenTotal || tokensLoading}
+                onClick={() => setTokenOffset(tokenOffset + TOKEN_PAGE_SIZE)}
+                className="px-2.5 py-1 rounded border border-border bg-surface text-ink hover:bg-surface-muted disabled:opacity-40"
+              >
+                下一頁
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="pt-4 border-t border-border">
@@ -218,7 +347,9 @@ export default function ExperimentalMcpLlm() {
       {/* Governed Read-Only Tool Tester */}
       <section className="bg-surface border border-border rounded-2xl grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
         <div className="p-5 space-y-3">
-          <h2 className="text-base font-bold text-ink">8 項唯讀工具 &amp; 3 組 Prompts</h2>
+          <h2 className="text-base font-bold text-ink">
+            {catalog?.tools.length ?? 0} 項唯讀工具 &amp; {catalog?.prompts.length ?? 0} 組 Prompts
+          </h2>
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
             {(catalog?.tools ?? []).map((tool) => (
               <button
@@ -272,6 +403,63 @@ export default function ExperimentalMcpLlm() {
       </section>
 
       <McpAuditLogTable refreshKey={auditRefresh} />
+
+      <Dialog
+        open={tokenInfoOpen}
+        onClose={() => setTokenInfoOpen(false)}
+        ariaLabelledBy="mcp-pat-help-title"
+        panelClassName="w-full max-w-lg rounded-2xl bg-surface border border-border p-5 shadow-xl space-y-4"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-[22px]">info</span>
+            <h3 id="mcp-pat-help-title" className="text-base font-bold text-ink">
+              MCP 個人存取權杖（PAT）說明
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTokenInfoOpen(false)}
+            aria-label="關閉說明"
+            className="text-ink-muted hover:text-ink"
+          >
+            <span className="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <div className="space-y-3 text-xs text-ink-muted leading-relaxed">
+          <div className="rounded-xl border border-border bg-canvas p-3 space-y-1">
+            <div className="font-bold text-ink">1. 為什麼要保留這些權杖紀錄？</div>
+            <p>
+              系統只儲存權杖的雜湊值（不儲存明文），保留紀錄是為了追蹤「哪位使用者、哪台裝置」曾經建立與撤銷過連線憑證，方便稽核與異常排查。為避免畫面過於冗長，表格預設只顯示<strong>啟用中</strong>的權杖，且採後端分頁（每頁 3 筆）；需要查看歷史時，再勾選「顯示已撤銷紀錄」。
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-canvas p-3 space-y-1">
+            <div className="font-bold text-ink">2. 為什麼可以設定多個權杖？</div>
+            <p>
+              主要用於<strong>多端隔離</strong>（例如 Claude Desktop、Cursor、CLI 各用一把），某台裝置遺失或停用時只需撤銷對應權杖，不影響其他端；同時也方便 90 天到期前進行<strong>無縫輪換</strong>（先建新權杖 → 更換設定 → 再撤銷舊權杖）。若您只使用單一 AI 客戶端，保留 1 把啟用中權杖即可。
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-canvas p-3 space-y-1">
+            <div className="font-bold text-ink">3. 如何設定與使用？</div>
+            <ol className="list-decimal list-inside space-y-0.5">
+              <li>輸入可辨識的裝置名稱（如「Claude Desktop」），點擊「建立 Token」。</li>
+              <li>明文權杖僅在建立當下顯示一次，請立即複製保存。</li>
+              <li>搭配下方的「一鍵安裝 Prompt」或於客戶端加入 <code className="font-mono-num text-ink">Authorization: Bearer &lt;token&gt;</code> 標頭。</li>
+            </ol>
+          </div>
+        </div>
+
+        <div className="flex justify-end pt-1">
+          <button
+            type="button"
+            onClick={() => setTokenInfoOpen(false)}
+            className="h-9 px-4 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover"
+          >
+            知道了
+          </button>
+        </div>
+      </Dialog>
 
       <AlertToast
         open={Boolean(toast)}
