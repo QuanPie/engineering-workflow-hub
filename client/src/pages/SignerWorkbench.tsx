@@ -221,7 +221,7 @@ export default function SignerWorkbench() {
                   type="button"
                   disabled={busy || editableCases.length === 0}
                   onClick={handleSaveDraft}
-                  className="px-4 py-2 rounded-lg border border-primary text-primary text-xs font-semibold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg border border-primary text-primary hover:bg-primary-light/60 text-xs font-semibold transition-colors disabled:opacity-50"
                 >
                   儲存草稿
                 </button>
@@ -229,7 +229,7 @@ export default function SignerWorkbench() {
                   type="button"
                   disabled={busy || !signerId || !date || editableCases.length === 0}
                   onClick={handleComplete}
-                  className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-50"
                 >
                   完成點交
                 </button>
@@ -271,12 +271,12 @@ export default function SignerWorkbench() {
                                     [c.case_id]: { ...d, decision: d.decision === value ? "" : value },
                                   }))
                                 }
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                                   d.decision === value
                                     ? value === "pass"
-                                      ? "bg-success text-white"
-                                      : "bg-danger text-white"
-                                    : "bg-canvas text-ink-muted border border-border"
+                                      ? "bg-success text-white hover:opacity-90"
+                                      : "bg-danger text-white hover:opacity-90"
+                                    : "bg-canvas text-ink-muted border border-border hover:bg-surface-muted hover:text-ink"
                                 }`}
                               >
                                 {value === "pass" ? "通過" : "未過退回"}

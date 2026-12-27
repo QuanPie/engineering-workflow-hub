@@ -25,7 +25,7 @@ export function AdminAreasTab() {
         <form onSubmit={addArea} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input type="text" value={newAreaCode} onChange={(e) => setNewAreaCode(e.target.value)} placeholder="編號 (A-03)" className="min-h-[44px] rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-2.5 text-base md:text-sm font-mono-num" />
           <input type="text" value={newAreaName} onChange={(e) => setNewAreaName(e.target.value)} placeholder="區域名稱" className="min-h-[44px] rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-2.5 text-base md:text-sm" />
-          <button type="submit" disabled={!newAreaCode.trim() || !newAreaName.trim()} className="min-h-[44px] rounded-lg bg-primary text-white text-sm font-semibold disabled:opacity-40">＋ 新增</button>
+          <button type="submit" disabled={!newAreaCode.trim() || !newAreaName.trim()} className="min-h-[44px] rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors disabled:opacity-40">＋ 新增</button>
         </form>
 
         <div className="divide-y divide-border/50 border-t border-border/50">

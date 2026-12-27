@@ -207,7 +207,7 @@ export default function MyTasks() {
       {error && (
         <div className="bg-danger-bg border border-danger/30 text-danger rounded-xl px-4 py-3 text-sm mb-3 flex items-center justify-between gap-2">
           <span>{error}</span>
-          <button type="button" onClick={load} className="shrink-0 font-semibold underline text-xs">重試</button>
+          <button type="button" onClick={load} className="shrink-0 font-semibold underline text-xs hover:opacity-75 transition-opacity">重試</button>
         </div>
       )}
       {toast && <div className="bg-success-bg border border-success/30 text-success rounded-xl px-4 py-3 text-sm mb-3">{toast}</div>}

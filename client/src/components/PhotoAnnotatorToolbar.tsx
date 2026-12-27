@@ -47,7 +47,7 @@ export function PhotoAnnotatorToolbar({
               type="button"
               title={opt.label}
               onClick={() => onStyleChange({ color: opt.hex })}
-              className={`w-6 h-6 rounded-full border-2 transition-transform ${color === opt.hex ? "border-sky-400 scale-110" : "border-slate-500"}`}
+              className={`w-6 h-6 rounded-full border-2 transition-transform ${color === opt.hex ? "border-sky-400 scale-110" : "border-slate-500 hover:scale-110 hover:border-slate-300"}`}
               style={{ backgroundColor: opt.hex }}
             />
           ))}
@@ -60,7 +60,7 @@ export function PhotoAnnotatorToolbar({
               key={opt.label}
               type="button"
               onClick={() => onStyleChange({ strokeWidth: opt.value })}
-              className={`h-7 px-2.5 rounded text-xs font-medium border ${strokeWidth === opt.value ? "bg-[#1E4F8A] border-sky-400 text-white" : "bg-slate-800 border-slate-600 text-slate-300"}`}
+              className={`h-7 px-2.5 rounded text-xs font-medium border transition-colors ${strokeWidth === opt.value ? "bg-[#1E4F8A] border-sky-400 text-white" : "bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700 hover:border-slate-500"}`}
             >
               {opt.label}
             </button>
@@ -75,7 +75,7 @@ export function PhotoAnnotatorToolbar({
               key={btn.id}
               type="button"
               onClick={() => setTool(btn.id)}
-              className={`h-10 px-2.5 rounded-lg text-xs font-semibold border ${tool === btn.id ? "bg-[#1E4F8A] border-sky-400 text-white" : "bg-slate-800 border-slate-600 text-slate-200"}`}
+              className={`h-10 px-2.5 rounded-lg text-xs font-semibold border transition-colors ${tool === btn.id ? "bg-[#1E4F8A] border-sky-400 text-white" : "bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700 hover:border-slate-500"}`}
             >
               {btn.label}
             </button>
@@ -88,7 +88,7 @@ export function PhotoAnnotatorToolbar({
               刪除選取
             </button>
           )}
-          <button type="button" disabled={objectCount === 0} onClick={onUndo} className="h-10 px-3 rounded-lg bg-slate-800 border border-slate-600 text-xs text-slate-200 disabled:opacity-40">
+          <button type="button" disabled={objectCount === 0} onClick={onUndo} className="h-10 px-3 rounded-lg bg-slate-800 border border-slate-600 text-xs text-slate-200 hover:bg-slate-700 hover:border-slate-500 transition-colors disabled:opacity-40">
             復原
           </button>
         </div>

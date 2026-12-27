@@ -356,6 +356,7 @@ export default function QuickReport() {
                 image_base64: resized.base64,
                 mime_type: resized.mimeType,
                 note: description.trim() || undefined,
+                trade_id: trade || undefined,
               });
               if (!res.ok) {
                 setMsg(res.fallback_reason === "vision_disabled" ? "AI 照片分析目前已停用，請手動填寫。" : "AI 暫時無法分析，請直接手動填寫送出。");
@@ -561,6 +562,7 @@ export default function QuickReport() {
                 image_base64: resized.base64,
                 mime_type: resized.mimeType,
                 note: description.trim() || undefined,
+                trade_id: trade || undefined,
               });
               if (!res.ok) {
                 setMsg(res.fallback_reason === "vision_disabled" ? "AI 照片分析目前已停用，請手動填寫。" : "AI 暫時無法分析，請直接手動填寫送出。");

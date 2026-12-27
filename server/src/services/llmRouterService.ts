@@ -22,11 +22,11 @@ export const LOCAL_PROVIDERS = new Set<AiModelProvider>(["ollama", "custom"]);
 
 // Minimal 16x16 solid blue PNG used for photo_prefill Vision connectivity checks
 const TEST_VISION_PNG_BASE64 =
-  "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAFElEQVR42mNkYGD4z8DAwMgABwYAAM9wEAFTbM/RAAAAAElFTkSuQmCC";
+  "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAGElEQVQokWOQ8+8iCTGMavAfDSW54Zo0AOUn9wGlFueQAAAAAElFTkSuQmCC";
 
 const DEFAULT_MODELS: Record<AiModelProvider, string> = {
   openai: "gpt-4o-mini",
-  gemini: "gemini-2.0-flash",
+  gemini: "gemini-3.5-flash-lite",
   anthropic: "claude-3-5-haiku-latest",
   openrouter: "openai/gpt-4o-mini",
   ollama: "llama3.2",

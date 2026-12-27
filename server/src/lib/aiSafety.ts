@@ -42,8 +42,8 @@ export function wrapUntrustedData(label: string, text: string, maxLen = 4000): s
   return `<untrusted_field_data name="${safeLabel}">\n${safeText}\n</untrusted_field_data>`;
 }
 
-export function wrapSiteRules(rulesText: string): string {
-  const safeText = sanitizeUntrustedText(rulesText, 2000).replace(/<\/?site_rules>/gi, "");
+export function wrapSiteRules(rulesText: string, maxChars = 3000): string {
+  const safeText = sanitizeUntrustedText(rulesText, maxChars).replace(/<\/?site_rules>/gi, "");
   if (!safeText) return "";
   return `<site_rules>\n${safeText}\n</site_rules>`;
 }
