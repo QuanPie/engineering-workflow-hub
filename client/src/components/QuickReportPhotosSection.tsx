@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { getActor, getProjectName } from "../api";
+import { getDisplayName, getProjectName } from "../api";
 import { useI18n } from "../i18n";
 import type { PhotoAnnotationData } from "./PhotoAnnotator";
 import { WhiteboardMetadataFields } from "./WhiteboardMetadataFields";
@@ -173,7 +173,7 @@ export function QuickReportPhotosSection({
           <WhiteboardMetadataFields
           compact
           projectName={getProjectName()}
-          reporter={getActor() ?? "—"}
+          reporter={getDisplayName() ?? "—"}
           capturedAt={activePhoto.capturedAt}
           capturedAtSource={activePhoto.capturedAtSource}
           location={activePhoto.boardLocation || defaultLocation}

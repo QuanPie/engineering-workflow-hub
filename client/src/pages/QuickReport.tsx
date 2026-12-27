@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { analyzePhotoWithAi, attachCaseLocation, createCase, getActor, getProjectName, getRole, listLocations, uploadEvidence } from "../api";
+import { analyzePhotoWithAi, attachCaseLocation, createCase, getDisplayName, getProjectName, getRole, listLocations, uploadEvidence } from "../api";
 import { resizeImageForAi } from "../utils/imageResize";
 import type { LocationItem } from "../types";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -258,7 +258,7 @@ export default function QuickReport() {
       }
 
       const projectName = getProjectName();
-      const reporter = getActor() ?? "system";
+      const reporter = getDisplayName() ?? "system";
       for (const p of photos) {
         const boardLocation = (p.boardLocation || p.annotationData?.boardLocation || defaultBoardLocation).trim();
         const boardSummary = (p.boardSummary || p.annotationData?.boardSummary || description).trim();

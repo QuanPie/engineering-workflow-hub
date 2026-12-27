@@ -43,6 +43,7 @@ export type UserRole = "admin" | "pm" | "engineer" | "third_party" | "contractor
 export const saveToken = (t: string) => localStorage.setItem("eng_token", t);
 export const saveActor = (a: string) => localStorage.setItem("eng_actor", a);
 export const getActor = () => localStorage.getItem("eng_actor");
+export const getDisplayName = () => localStorage.getItem("eng_display_name")?.trim() || localStorage.getItem("eng_actor");
 export const saveRole = (r: string) => localStorage.setItem("eng_role", r);
 export const getRole = (): UserRole | null => {
   const r = localStorage.getItem("eng_role");
@@ -61,6 +62,7 @@ export const clearAuth = () => {
   localStorage.removeItem("eng_project_name");
   localStorage.removeItem("eng_token");
   localStorage.removeItem("eng_actor");
+  localStorage.removeItem("eng_display_name");
   localStorage.removeItem("eng_role");
 };
 

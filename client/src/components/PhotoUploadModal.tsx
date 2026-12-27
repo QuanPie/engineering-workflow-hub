@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getActor, getProjectName, uploadEvidence } from "../api";
+import { getDisplayName, getProjectName, uploadEvidence } from "../api";
 import { useElapsedTimer } from "../hooks/useElapsedTimer";
 import { useI18n } from "../i18n";
 import {
@@ -129,7 +129,7 @@ export function PhotoUploadModal({
       const { watermarkedFile } = shouldComposite
         ? await compositeWhiteboardPhoto(source, {
             projectName: getProjectName(),
-            reporter: getActor() ?? "system",
+            reporter: getDisplayName() ?? "system",
             capturedAt,
             capturedAtSource,
             location: boardLocation.trim(),
@@ -231,7 +231,7 @@ export function PhotoUploadModal({
               <WhiteboardMetadataFields
                 compact
                 projectName={getProjectName()}
-                reporter={getActor() ?? "—"}
+                reporter={getDisplayName() ?? "—"}
                 capturedAt={capturedAt}
                 capturedAtSource={capturedAtSource}
                 location={boardLocation}

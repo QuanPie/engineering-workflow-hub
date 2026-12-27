@@ -39,7 +39,7 @@ export function CaseLightboxModal({ photo, phaseLabel, onClose }: CaseLightboxMo
             {photo.caption ? ` · ${photo.caption}` : ""}
           </div>
           <div className="font-mono-num text-white/60">
-            {photo.uploaded_by ?? "—"} · {String(photo.uploaded_at ?? "").slice(0, 19)}
+            {photo.uploaded_by_name || photo.uploaded_by || "—"} · {String(photo.uploaded_at ?? "").slice(0, 19)}
           </div>
         </div>
         </>

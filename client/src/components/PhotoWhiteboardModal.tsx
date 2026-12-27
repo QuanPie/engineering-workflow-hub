@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   analyzePhotoWithAi,
   fetchEvidenceOriginalBlob,
-  getActor,
+  getDisplayName,
   getProjectName,
   getRole,
   updateEvidenceWhiteboard,
@@ -50,7 +50,13 @@ export function PhotoWhiteboardModal({
 
   const lockedMeta: Omit<BoardMetadata, "location" | "summary"> = {
     projectName: evidence?.board_metadata?.projectName ?? getProjectName(),
-    reporter: evidence?.board_metadata?.reporter ?? evidence?.uploaded_by ?? getActor() ?? "—",
+    reporter:
+      evidence?.uploaded_by_name ||
+      evidence?.board_metadata?.reporter_name ||
+      evidence?.board_metadata?.reporter ||
+      evidence?.uploaded_by ||
+      getDisplayName() ||
+      "—",
     capturedAt: evidence?.board_metadata?.capturedAt ?? evidence?.taken_at ?? formatTaipeiDateTime(),
     capturedAtSource:
       evidence?.board_metadata?.capturedAtSource ??
