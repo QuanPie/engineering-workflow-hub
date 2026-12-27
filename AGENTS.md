@@ -36,3 +36,6 @@
 - Evidence or `NOT-VERIFIED`. Never edit tests/rules to get green.
 - Gaps: fix or ask per ACCEPTANCE §3; log in `docs/acceptance/findings.md`.
 - Gate: `npm run typecheck`, `build:server`, `build:client`, `npm test`, `npm run accept:static`.
+
+## 7. Project Skills
+- **Follow Domain Skills on New Features**: When building or modifying backend features (API/DB/auth/migrations/perf), read and follow `.agents/skills/backend-workflow/SKILL.md`; when building or modifying frontend UI/interactions, read and follow `.agents/skills/ux-interaction-guardrails/SKILL.md`.
