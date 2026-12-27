@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas, Ellipse, FabricImage, FabricObject, IText, Line, Point, Rect, type TMat2D } from "fabric";
 import { applyStyleToObject, createArrowGroup, type PhotoAnnotationData, type ToolMode } from "../utils/photoAnnotatorFabric";
 import { PhotoAnnotatorToolbar } from "./PhotoAnnotatorToolbar";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 
 export type { PhotoAnnotationData };
@@ -27,9 +28,7 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
   const [zoom, setZoom] = useState(1);
   const [hasSelection, setHasSelection] = useState(false);
   const [objectCount, setObjectCount] = useState(0);
-  const [includeMeta, setIncludeMeta] = useState<boolean>(initialData?.includeMetaOverlay ?? true);
-  const [boardLocation, setBoardLocation] = useState<string>(initialData?.boardLocation ?? defaultLocationCode ?? "");
-  const [boardSummary, setBoardSummary] = useState<string>(initialData?.boardSummary ?? "");
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const toolRef = useRef(tool);
   const colorRef = useRef(color);
@@ -255,8 +254,6 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
     if (objs.length > 0) { canvas.remove(objs[objs.length - 1]); canvas.requestRenderAll(); }
   };
 
-  const nowStr = initialData?.capturedAt ?? new Date().toLocaleString("zh-TW", { hour12: false });
-
   const handleSave = () => {
     const canvas = fabricRef.current;
     let annotatedDataUrl: string | undefined;
@@ -275,15 +272,16 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
       annotations: objs.map((o) => o.toObject() as Record<string, unknown>),
       fabricJson: json,
       annotatedDataUrl,
-      includeMetaOverlay: includeMeta,
-      capturedAt: includeMeta ? nowStr : undefined,
-      locationCode: includeMeta ? (boardLocation || defaultLocationCode) : undefined,
-      boardLocation: includeMeta ? boardLocation : undefined,
-      boardSummary: includeMeta ? boardSummary : undefined,
+      includeMetaOverlay: initialData?.includeMetaOverlay ?? true,
+      capturedAt: initialData?.capturedAt,
+      locationCode: initialData?.locationCode ?? defaultLocationCode,
+      boardLocation: initialData?.boardLocation,
+      boardSummary: initialData?.boardSummary,
     });
   };
 
   return (
+    <>
     <Dialog
       open={open}
       zIndexClass="z-[70]"
@@ -295,7 +293,16 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
       closeOnEscape={false}
     >
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-700 gap-2">
-        <button type="button" onClick={onCancel} className="h-10 px-3 text-sm text-slate-300 hover:text-white">取消</button>
+        <button
+          type="button"
+          onClick={() => {
+            if (objectCount > 0) setConfirmDiscard(true);
+            else onCancel();
+          }}
+          className="h-10 px-3 text-sm text-slate-300 hover:text-white"
+        >
+          取消
+        </button>
         <div className="text-center min-w-0">
           <div className="text-sm font-bold truncate">標註照片（Fabric.js 獨立圖層）</div>
           <div className="text-[11px] text-slate-400">支援物件縮放／旋轉／拖曳、圖片縮放平移、箭頭、粗細與配色</div>
@@ -311,16 +318,9 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
       </div>
 
       <div ref={containerRef} className="relative flex-1 flex flex-col items-center justify-center overflow-hidden p-2 bg-[#0B121D]">
-        <div className="relative rounded-t-lg overflow-hidden shadow-lg border border-slate-700">
+        <div className="relative rounded-lg overflow-hidden shadow-lg border border-slate-700">
           <canvas ref={canvasElRef} />
         </div>
-        {includeMeta && (
-          <div className="w-full max-w-[920px] bg-white text-slate-900 border border-t-0 border-slate-400 rounded-b-lg px-3 py-1.5 text-[11px] flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold">位置：{boardLocation || defaultLocationCode || "—"}</span>
-            <span className="truncate max-w-[50%]">摘要：{boardSummary || "—"}</span>
-            <span className="font-mono-num text-slate-600">{nowStr}</span>
-          </div>
-        )}
       </div>
 
       <PhotoAnnotatorToolbar
@@ -328,13 +328,25 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
         textInput={textInput} setTextInput={setTextInput}
         color={color} strokeWidth={strokeWidth}
         hasSelection={hasSelection} objectCount={objectCount}
-        includeMeta={includeMeta} setIncludeMeta={setIncludeMeta}
-        boardLocation={boardLocation} setBoardLocation={setBoardLocation}
-        boardSummary={boardSummary} setBoardSummary={setBoardSummary}
         onStyleChange={handleStyleChange}
         onDeleteSelected={handleDeleteSelected}
         onUndo={handleUndo}
       />
     </Dialog>
+    <ConfirmDialog
+      open={confirmDiscard}
+      zIndexClass="z-[80]"
+      title="放棄圖片標註？"
+      description="目前畫布上有尚未完成的標註，確定要放棄並返回嗎？"
+      confirmLabel="放棄標註"
+      cancelLabel="繼續標註"
+      danger
+      onCancel={() => setConfirmDiscard(false)}
+      onConfirm={() => {
+        setConfirmDiscard(false);
+        onCancel();
+      }}
+    />
+    </>
   );
 }

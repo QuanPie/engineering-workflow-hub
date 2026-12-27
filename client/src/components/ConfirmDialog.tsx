@@ -10,6 +10,7 @@ interface ConfirmDialogProps {
   danger?: boolean;
   requireReason?: boolean;
   reasonPlaceholder?: string;
+  zIndexClass?: string;
   onConfirm: (reason?: string) => void;
   onCancel: () => void;
 }
@@ -23,6 +24,7 @@ export function ConfirmDialog({
   danger = false,
   requireReason = false,
   reasonPlaceholder = "請輸入原因說明（必填）",
+  zIndexClass = "z-[60]",
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -39,6 +41,7 @@ export function ConfirmDialog({
     <Dialog
       open={open}
       onClose={handleCancel}
+      zIndexClass={zIndexClass}
       backdropClassName="bg-black/40 backdrop-blur-sm"
       panelClassName="w-full max-w-md rounded-2xl bg-surface border border-border p-6 shadow-lg space-y-4"
       ariaLabelledBy="confirm-dialog-title"

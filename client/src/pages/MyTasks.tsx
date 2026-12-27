@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { addBlocker, getActor, getProjectName, getRole, listCases, uploadEvidence } from "../api";
+import { addBlocker, getDisplayName, getProjectName, getRole, listCases, uploadEvidence } from "../api";
 import { MyTaskCard } from "../components/MyTaskCard";
 import { MyTaskModals, type BlockerFormState } from "../components/MyTaskModals";
 import { StitchSelect } from "../components/StitchSelect";
@@ -117,7 +117,7 @@ export default function MyTasks() {
       const boardSummary = uploadCaption.trim();
       const { watermarkedFile } = await compositeWhiteboardPhoto(prepared.originalFile, {
         projectName: getProjectName(),
-        reporter: getActor() ?? "system",
+        reporter: getDisplayName() ?? "system",
         capturedAt: prepared.capturedAt,
         capturedAtSource: prepared.capturedAtSource,
         location: boardLocation,

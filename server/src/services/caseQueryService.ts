@@ -154,6 +154,7 @@ export interface EvidenceRow {
   file_hash: string | null;
   taken_at: string | null;
   uploaded_at: string | null;
+  uploaded_by?: string | null;
   created_at: string;
   original_file_path?: string | null;
   watermarked_file_path?: string | null;
@@ -518,8 +519,19 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
   const activeHandover = handoverRows.find((r) => r.status === "planned" && r.id !== "ho_demo") ?? null;
   const completedHandover = handoverRows.find((r) => r.status === "completed" && r.result === "pass" && r.id !== "ho_demo") ?? null;
 
+  const parsedEvidences = evidences.map((e) => ({
+    row: e,
+    bm: parseBoardMetadataJson(e.board_metadata_json),
+  }));
   const detailUserIds = Array.from(
-    new Set([c.responsible_engineer_id, c.entered_by].filter((v): v is string => Boolean(v))),
+    new Set(
+      [
+        c.responsible_engineer_id,
+        c.entered_by,
+        ...parsedEvidences.map((x) => x.row.uploaded_by),
+        ...parsedEvidences.map((x) => x.bm?.reporter),
+      ].filter((v): v is string => Boolean(v)),
+    ),
   );
   const detailUserMap = new Map<string, string>();
   if (detailUserIds.length > 0) {
@@ -546,9 +558,12 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
     blockers,
     decisions,
     history,
-    evidences: evidences.map((e) => ({
+    evidences: parsedEvidences.map(({ row: e, bm }) => ({
       ...e,
-      board_metadata: parseBoardMetadataJson(e.board_metadata_json),
+      uploaded_by_name: e.uploaded_by ? (detailUserMap.get(e.uploaded_by) ?? null) : null,
+      board_metadata: bm
+        ? { ...bm, reporter_name: detailUserMap.get(bm.reporter) ?? null }
+        : null,
     })),
     related,
     audit_logs,
@@ -580,18 +595,41 @@ export function exportCase(id: string, viewer: ActorInfo | null) {
      ORDER BY el.sort_order, e.uploaded_at`,
   ).all(id) as unknown as EvidenceRow[];
 
-  const photos = evidences
+  const exportPhotoRows = evidences
     .filter((e) => ["before", "during", "after"].includes(e.phase) && !e.voided)
-    .map((e) => ({
-      evidence_id: e.id,
-      phase: e.phase,
-      is_representative: !!e.is_representative,
-      caption: e.caption,
-      file_url: `/api/evidence/${encodeURIComponent(e.id)}/file`,
-      file_hash: e.file_hash,
-      taken_at: e.taken_at,
-      board_metadata: parseBoardMetadataJson(e.board_metadata_json),
-    }));
+    .map((e) => ({ row: e, bm: parseBoardMetadataJson(e.board_metadata_json) }));
+  const exportUserIds = Array.from(
+    new Set(
+      [
+        ...exportPhotoRows.map((x) => x.row.uploaded_by),
+        ...exportPhotoRows.map((x) => x.bm?.reporter),
+      ].filter((v): v is string => Boolean(v)),
+    ),
+  );
+  const exportUserMap = new Map<string, string>();
+  if (exportUserIds.length > 0) {
+    const ph = exportUserIds.map(() => "?").join(",");
+    for (const u of db
+      .prepare(`SELECT id, display_name FROM users WHERE id IN (${ph})`)
+      .all(...exportUserIds) as Array<{ id: string; display_name: string | null }>) {
+      const name = u.display_name?.trim();
+      if (name) exportUserMap.set(u.id, name);
+    }
+  }
+
+  const photos = exportPhotoRows.map(({ row: e, bm }) => ({
+    evidence_id: e.id,
+    phase: e.phase,
+    is_representative: !!e.is_representative,
+    caption: e.caption,
+    file_url: `/api/evidence/${encodeURIComponent(e.id)}/file`,
+    file_hash: e.file_hash,
+    taken_at: e.taken_at,
+    uploaded_by_name: e.uploaded_by ? (exportUserMap.get(e.uploaded_by) ?? null) : null,
+    board_metadata: bm
+      ? { ...bm, reporter_name: exportUserMap.get(bm.reporter) ?? null }
+      : null,
+  }));
 
   const audit_logs = getAuditLogsForCase(id, viewer);
 

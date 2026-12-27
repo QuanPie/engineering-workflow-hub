@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { getActor, getProjectName } from "../api";
+import { getDisplayName, getProjectName } from "../api";
 import { useI18n } from "../i18n";
 import type { PhotoAnnotationData } from "./PhotoAnnotator";
 import { WhiteboardMetadataFields } from "./WhiteboardMetadataFields";
@@ -159,18 +159,21 @@ export function QuickReportPhotosSection({
               <button
                 type="button"
                 disabled={aiBusy}
+                aria-busy={aiBusy}
                 onClick={onAnalyzeWithAi}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-primary text-xs font-semibold disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-primary text-xs font-semibold disabled:opacity-60"
               >
-                <span className="material-symbols-outlined !text-[16px]">auto_awesome</span>
-                <span>{aiBusy ? "AI 分析中..." : "AI 分析照片"}</span>
+                <span className={`material-symbols-outlined !text-[16px] ${aiBusy ? "animate-spin" : ""}`}>
+                  {aiBusy ? "progress_activity" : "auto_awesome"}
+                </span>
+                <span className={aiBusy ? "animate-pulse" : undefined}>{aiBusy ? "AI 分析中..." : "AI 分析照片"}</span>
               </button>
             </div>
           )}
           <WhiteboardMetadataFields
           compact
           projectName={getProjectName()}
-          reporter={getActor() ?? "—"}
+          reporter={getDisplayName() ?? "—"}
           capturedAt={activePhoto.capturedAt}
           capturedAtSource={activePhoto.capturedAtSource}
           location={activePhoto.boardLocation || defaultLocation}

@@ -69,6 +69,7 @@ export interface BoardMetadata {
   projectName: string;
   location: string;
   reporter: string;
+  reporter_name?: string | null;
   capturedAt: string;
   capturedAtSource: "exif" | "upload";
   summary: string;
@@ -87,6 +88,7 @@ export interface EvidenceItem {
   time_source: string;
   uploaded_at: string;
   uploaded_by: string | null;
+  uploaded_by_name?: string | null;
   updated_at?: string;
   voided: number;
   void_reason: string | null;
