@@ -12,6 +12,7 @@ import { getActiveTaxonomy, validatePriorityValue, validateTaxonomyValue } from 
 import { assertCanViewCase, type CaseAccessSubject } from "../services/accessPolicy.js";
 import { getSiteRulesText, isVisionEnabled } from "../services/digestSchedulerService.js";
 import { findSimilarCases } from "../services/dispatchClusterService.js";
+import { extractSafeUploadFilename } from "../services/evidenceService.js";
 import { completeSingleShot } from "../services/llmRouterService.js";
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
@@ -70,17 +71,19 @@ router.post("/analyze-photo", requireActor, (req, res, next) => {
         if (body.evidence_id) {
           const ev = db
             .prepare(
-              `SELECT e.id, e.storage_path, el.target_id
+              `SELECT e.id, e.storage_path, e.original_file_path, el.target_id
                FROM evidences e
                JOIN evidence_links el ON el.evidence_id = e.id AND el.target_type = 'case' AND el.removed_at IS NULL
                WHERE e.id = ? AND e.voided = 0 LIMIT 1`,
             )
-            .get(body.evidence_id) as { id: string; storage_path: string; target_id: string } | undefined;
+            .get(body.evidence_id) as { id: string; storage_path: string; original_file_path: string | null; target_id: string } | undefined;
           if (!ev) throw new AppError(404, "not_found", "找不到指定照片證據");
           const c = db.prepare("SELECT id, status, visibility, responsible_engineer_id, contractor_user_id, entered_by FROM cases WHERE id = ?").get(ev.target_id) as CaseAccessSubject | undefined;
           if (!c) throw new AppError(404, "not_found", "找不到對應案件");
           assertCanViewCase(req.actorInfo!, c);
-          const absPath = resolve(UPLOAD_DIR, ev.storage_path);
+          const filename = extractSafeUploadFilename(ev.original_file_path ?? ev.storage_path);
+          if (!filename) throw new AppError(403, "forbidden", "無效的檔案路徑");
+          const absPath = resolve(UPLOAD_DIR, filename);
           if (!absPath.startsWith(resolve(UPLOAD_DIR))) throw new AppError(403, "forbidden", "無效的檔案路徑");
           imageBuf = readFileSync(absPath);
           declaredMime = "";
@@ -184,21 +187,24 @@ router.post("/suggest-case-fields", requireActor, requireRoles("admin", "pm"), a
     if (body.include_photo && isVisionEnabled()) {
       const ev = db
         .prepare(
-          `SELECT e.storage_path FROM evidence_links el
+          `SELECT e.storage_path, e.original_file_path FROM evidence_links el
            JOIN evidences e ON e.id = el.evidence_id
            WHERE el.target_type = 'case' AND el.target_id = ? AND el.phase = 'before' AND el.removed_at IS NULL AND e.voided = 0
            LIMIT 1`,
         )
-        .get(caseId) as { storage_path: string } | undefined;
+        .get(caseId) as { storage_path: string; original_file_path: string | null } | undefined;
       if (ev) {
         try {
-          const absPath = resolve(UPLOAD_DIR, ev.storage_path);
-          if (absPath.startsWith(resolve(UPLOAD_DIR))) {
-            const buf = readFileSync(absPath);
-            const detected = detectImageMime(buf);
-            if (buf.length <= MAX_IMAGE_BYTES && detected && ALLOWED_MIME.has(detected)) {
-              const compressed = await compressImageForAi(buf, detected);
-              image = { mimeType: compressed.mimeType, base64: compressed.base64 };
+          const filename = extractSafeUploadFilename(ev.original_file_path ?? ev.storage_path);
+          if (filename) {
+            const absPath = resolve(UPLOAD_DIR, filename);
+            if (absPath.startsWith(resolve(UPLOAD_DIR))) {
+              const buf = readFileSync(absPath);
+              const detected = detectImageMime(buf);
+              if (buf.length <= MAX_IMAGE_BYTES && detected && ALLOWED_MIME.has(detected)) {
+                const compressed = await compressImageForAi(buf, detected);
+                image = { mimeType: compressed.mimeType, base64: compressed.base64 };
+              }
             }
           }
         } catch { /* skip missing photo gracefully */ }

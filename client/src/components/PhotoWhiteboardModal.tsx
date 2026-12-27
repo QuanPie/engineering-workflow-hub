@@ -211,11 +211,14 @@ export function PhotoWhiteboardModal({
                     <button
                       type="button"
                       disabled={loading || saving || aiBusy}
+                      aria-busy={aiBusy}
                       onClick={handleAiClick}
-                      className="min-h-[40px] px-3 rounded-lg border border-primary/40 bg-primary-light/60 hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                      className="min-h-[40px] px-3 rounded-lg border border-primary/40 bg-primary-light/60 hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-60"
                     >
-                      <span className="material-symbols-outlined !text-[16px]">auto_awesome</span>
-                      <span>{aiBusy ? "AI 生成中..." : "AI 生成說明"}</span>
+                      <span className={`material-symbols-outlined !text-[16px] ${aiBusy ? "animate-spin" : ""}`}>
+                        {aiBusy ? "progress_activity" : "auto_awesome"}
+                      </span>
+                      <span className={aiBusy ? "animate-pulse" : undefined}>{aiBusy ? "AI 生成中..." : "AI 生成說明"}</span>
                     </button>
                   )}
                   <button

@@ -158,11 +158,14 @@ export function CaseEditProblemModal({
             <button
               type="button"
               disabled={aiBusy || busy}
+              aria-busy={aiBusy}
               onClick={() => void handleAiSuggest()}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/40 bg-primary-light text-primary text-xs font-semibold shrink-0 disabled:opacity-50"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/40 bg-primary-light text-primary text-xs font-semibold shrink-0 disabled:opacity-60"
             >
-              <span className="material-symbols-outlined !text-[15px]">auto_awesome</span>
-              <span>{aiBusy ? "建議中..." : "AI 建議"}</span>
+              <span className={`material-symbols-outlined !text-[15px] ${aiBusy ? "animate-spin" : ""}`}>
+                {aiBusy ? "progress_activity" : "auto_awesome"}
+              </span>
+              <span className={aiBusy ? "animate-pulse" : undefined}>{aiBusy ? "建議中..." : "AI 建議"}</span>
             </button>
           )}
         </div>
