@@ -445,6 +445,11 @@ export const UI_PHRASES: Record<string, Pair> = {
   "背景": ["Background", "Nền"],
   "顏色": ["Color", "Màu sắc"],
   "隨機搭配": ["Randomize", "Ngẫu nhiên"],
+  "展開側邊欄": ["Expand sidebar", "Mở rộng thanh bên"],
+  "收合側邊欄": ["Collapse sidebar", "Thu gọn thanh bên"],
+  "調整側邊欄寬度": ["Resize sidebar", "Thay đổi chiều rộng thanh bên"],
+  "功能選單": ["General", "Chức năng"],
+  "系統管理": ["Administration", "Quản trị"],
   "不使用": ["None", "Không dùng"],
 };
 

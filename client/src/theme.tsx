@@ -82,28 +82,34 @@ export function useTheme(): ThemeContextValue {
   return ctx;
 }
 
-export function ThemeSwitcher({ variant = "sidebar" }: { variant?: "sidebar" | "sheet" }) {
+export function ThemeSwitcher({ variant = "sidebar" }: { variant?: "sidebar" | "sheet" | "icon" }) {
   const { mode, setMode } = useTheme();
   const isSheet = variant === "sheet";
+  const isIcon = variant === "icon";
   const isDark = mode === "dark";
+  const iconLabel = isDark ? "切換為淺色模式" : "切換為深色模式";
 
   return (
     <button
       type="button"
       aria-pressed={isDark}
+      aria-label={isIcon ? iconLabel : undefined}
+      title={isIcon ? iconLabel : undefined}
       onClick={() => setMode(isDark ? "light" : "dark")}
       className={
-        isSheet
-          ? "w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left cursor-pointer transition-colors"
-          : "w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left cursor-pointer"
+        isIcon
+          ? "w-9 h-9 shrink-0 rounded-lg flex items-center justify-center text-ink-muted hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors cursor-pointer"
+          : isSheet
+            ? "w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left cursor-pointer transition-colors"
+            : "w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left cursor-pointer"
       }
     >
       <span
-        className={`material-symbols-outlined ${isSheet ? "text-[20px] text-primary" : "text-[18px]"}`}
+        className={`material-symbols-outlined ${isSheet || isIcon ? "text-[20px]" : "text-[18px]"} ${isSheet ? "text-primary" : ""}`}
       >
         {isDark ? "dark_mode" : "light_mode"}
       </span>
-      <span>{isDark ? "Dark Mode" : "Light Mode"}</span>
+      {!isIcon && <span>{isDark ? "Dark Mode" : "Light Mode"}</span>}
     </button>
   );
 }
