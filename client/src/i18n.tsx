@@ -4,7 +4,7 @@ import { translateUiString } from "./uiPhrases";
 export type Locale = "zh-TW" | "en" | "vi";
 
 export const LOCALE_OPTIONS: { code: Locale; label: string; short: string }[] = [
-  { code: "zh-TW", label: "繁體中文", short: "中文" },
+  { code: "zh-TW", label: "繁體中文", short: "繁" },
   { code: "en", label: "English", short: "EN" },
   { code: "vi", label: "Tiếng Việt", short: "VI" },
 ];
