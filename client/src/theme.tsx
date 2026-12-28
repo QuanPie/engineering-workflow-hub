@@ -98,10 +98,10 @@ export function ThemeSwitcher({ variant = "sidebar" }: { variant?: "sidebar" | "
       onClick={() => setMode(isDark ? "light" : "dark")}
       className={
         isIcon
-          ? "w-9 h-9 shrink-0 rounded-lg flex items-center justify-center text-ink-muted hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors cursor-pointer"
+          ? "w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-ink-muted hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors cursor-pointer"
           : isSheet
             ? "w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left cursor-pointer transition-colors"
-            : "w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left cursor-pointer"
+            : "w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left cursor-pointer"
       }
     >
       <span

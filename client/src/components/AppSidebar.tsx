@@ -11,8 +11,39 @@ const SIDEBAR_COLLAPSED_KEY = "eng_sidebar_collapsed";
 const SIDEBAR_DEFAULT_WIDTH = 280;
 const SIDEBAR_MIN_WIDTH = 200;
 const SIDEBAR_MAX_WIDTH = 420;
-/** Square hamburger button (48px) + floating-card padding (12px x 2). */
-const SIDEBAR_COLLAPSED_WIDTH = 72;
+/** Collapsed rail: 56px content column + card padding (16px) + floating inset (32px). */
+const SIDEBAR_COLLAPSED_WIDTH = 104;
+
+interface RailItem {
+  to: string;
+  label: string;
+  icon: string;
+  active: boolean;
+}
+
+function getAdminSubItems(role: UserRole | null, t: (key: string) => string) {
+  return role === "admin"
+    ? [
+        { to: "/admin/users", label: "使用者與帳號管理", icon: "group" },
+        { to: "/admin/permissions", label: "頁面與操作權限", icon: "admin_panel_settings" },
+        { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
+        { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
+        { to: "/admin/feedback", label: "意見回報紀錄", icon: "feedback" },
+        { to: "/admin/keys", label: "金鑰設定", icon: "key" },
+        { to: "/admin/automation", label: t("nav.adminAutomation"), icon: "schedule_send" },
+      ]
+    : [
+        { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
+        { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
+      ];
+}
+
+function getExperimentalSubItems(t: (key: string) => string) {
+  return [
+    { to: "/admin/areas", label: t("nav.adminAreas"), icon: "architecture" },
+    { to: "/admin/experimental/mcp-llm", label: t("nav.experimentalMcpLlm"), icon: "smart_toy" },
+  ];
+}
 
 function clampSidebarWidth(value: number): number {
   return Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, Math.round(value)));
@@ -57,7 +88,7 @@ function SidebarAdminDropdown({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm transition-colors duration-150 ${
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm transition-colors duration-150 ${
           active ? "bg-primary-light text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
         }`}
       >
@@ -75,7 +106,7 @@ function SidebarAdminDropdown({
               <Link
                 key={sub.to}
                 to={sub.to}
-                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs transition-colors ${
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
                   subActive ? "bg-primary-light/80 text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
                 }`}
               >
@@ -111,6 +142,52 @@ export function Sidebar({
   const { t } = useI18n();
   const external = isExternalUser();
   const visibleItems = role ? NAV_ITEMS.filter((item) => item.roles.includes(role) && (!external || item.externalOk)) : [];
+
+  const mainRailItems: RailItem[] = visibleItems
+    .filter((item) => item.to !== "/admin")
+    .map((item) => ({
+      to: item.to,
+      icon: item.icon,
+      label:
+        item.to === "/engineer" && (external || role === "third_party") ? "點交工作台" : t(item.labelKey),
+      active: item.match(loc.pathname),
+    }));
+  const settingsRailItems: RailItem[] = [
+    ...visibleItems
+      .filter((item) => item.to === "/admin")
+      .map((item) => ({
+        to: item.to,
+        icon: item.icon,
+        label: t(item.labelKey),
+        active: loc.pathname === "/admin",
+      })),
+    ...(visibleItems.some((item) => item.to === "/admin")
+      ? getAdminSubItems(role, t).map((sub) => ({ ...sub, active: loc.pathname === sub.to }))
+      : []),
+  ];
+  const labRailItems: RailItem[] =
+    role === "admin"
+      ? getExperimentalSubItems(t).map((sub) => ({ ...sub, active: loc.pathname === sub.to }))
+      : [];
+
+  const renderRailLink = (item: RailItem) => (
+    <Link
+      key={item.to}
+      to={item.to}
+      aria-label={item.label}
+      aria-current={item.active ? "page" : undefined}
+      className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+        item.active ? "bg-primary-light text-primary" : "text-ink-muted hover:bg-surface-muted hover:text-ink"
+      }`}
+    >
+      <span
+        className="material-symbols-outlined text-[22px]"
+        style={item.active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+      >
+        {item.icon}
+      </span>
+    </Link>
+  );
 
   const [width, setWidth] = useState(loadSidebarWidth);
   const [collapsed, setCollapsed] = useState(loadSidebarCollapsed);
@@ -170,23 +247,64 @@ export function Sidebar({
   return (
     <aside
       style={{ width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : width }}
-      className={`hidden md:block shrink-0 h-full p-3 relative ${resizing ? "" : "transition-[width] duration-200 ease-linear"}`}
+      className={`hidden md:block shrink-0 h-full p-4 relative ${resizing ? "" : "transition-[width] duration-200 ease-linear"}`}
     >
       {collapsed ? (
-        <button
-          type="button"
-          onClick={() => setCollapsed(false)}
-          aria-expanded={false}
-          aria-label={t("展開側邊欄")}
-          title={t("展開側邊欄")}
-          className="w-12 h-12 rounded-xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
-        >
-          <span className="material-symbols-outlined text-[24px]">menu</span>
-        </button>
+        <div className="h-full flex flex-col items-center rounded-3xl border border-border bg-surface shadow-lg px-2 py-3 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setCollapsed(false)}
+            aria-expanded={false}
+            aria-label={t("展開側邊欄")}
+            title={t("展開側邊欄")}
+            className="w-12 h-12 shrink-0 rounded-xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+          >
+            <span className="material-symbols-outlined text-[24px]">menu</span>
+          </button>
+          <div className="flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-1 pt-2">
+            {mainRailItems.length > 0 && (
+              <>
+                <div className="w-full text-center text-xs font-semibold text-ink-muted leading-tight pb-1">
+                  {t("功能選單")}
+                </div>
+                {mainRailItems.map(renderRailLink)}
+              </>
+            )}
+            {settingsRailItems.length > 0 && (
+              <>
+                <div className="w-full text-center text-xs font-semibold text-ink-muted leading-tight pt-3 pb-1">
+                  {t("nav.admin")}
+                </div>
+                {settingsRailItems.map(renderRailLink)}
+              </>
+            )}
+            {labRailItems.length > 0 && (
+              <>
+                <div className="w-full text-center text-xs font-semibold text-ink-muted leading-tight pt-3 pb-1">
+                  {t("nav.experimentalGroup")}
+                </div>
+                {labRailItems.map(renderRailLink)}
+              </>
+            )}
+          </div>
+          <div className="flex flex-col items-center gap-1 pt-2 border-t border-border/60 w-full">
+            <ThemeSwitcher variant="icon" />
+            {actor && (
+              <button
+                type="button"
+                onClick={onOpenProfile}
+                aria-label={`個人資料（${displayName || actor}）`}
+                className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-ink-muted hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+              >
+                <span className="material-symbols-outlined text-[22px]">account_circle</span>
+              </button>
+            )}
+          </div>
+        </div>
       ) : (
-      <div className="relative h-full flex flex-col rounded-2xl border border-border bg-surface shadow-lg py-4 px-3">
+      <div className="relative h-full flex flex-col rounded-3xl border border-border bg-surface shadow-lg py-4 px-3">
       <div className="flex items-center gap-3 px-3 pb-4 mb-3 border-b border-border">
-        <div className="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
           <span className="material-symbols-outlined text-[20px]">apartment</span>
         </div>
         <div className="min-w-0 flex-1">
@@ -201,7 +319,7 @@ export function Sidebar({
             aria-expanded={true}
             aria-label={t("收合側邊欄")}
             title={t("收合側邊欄")}
-            className="w-9 h-9 rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+            className="w-9 h-9 rounded-xl text-ink-muted hover:bg-surface-muted hover:text-ink flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
           >
             <span className="material-symbols-outlined text-[20px]">dock_to_left</span>
           </button>
@@ -213,21 +331,7 @@ export function Sidebar({
           .map((item, idx) => {
             const active = item.match(loc.pathname);
             if (item.to === "/admin") {
-              const adminSubItems =
-                role === "admin"
-                  ? [
-                      { to: "/admin/users", label: "使用者與帳號管理", icon: "group" },
-                      { to: "/admin/permissions", label: "頁面與操作權限", icon: "admin_panel_settings" },
-                      { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
-                      { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
-                      { to: "/admin/feedback", label: "意見回報紀錄", icon: "feedback" },
-                      { to: "/admin/keys", label: "金鑰設定", icon: "key" },
-                      { to: "/admin/automation", label: t("nav.adminAutomation"), icon: "schedule_send" },
-                    ]
-                  : [
-                      { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
-                      { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
-                    ];
+              const adminSubItems = getAdminSubItems(role, t);
               const isAdminSettingsActive = active && !loc.pathname.startsWith("/admin/areas") && !loc.pathname.startsWith("/admin/experimental");
               return (
                 <div key={item.to} className="space-y-1">
@@ -243,7 +347,7 @@ export function Sidebar({
                 )}
                 <Link
                   to={item.to}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors duration-150 ${
+                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors duration-150 ${
                     active ? "bg-primary-light text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
                   }`}
                 >
@@ -259,10 +363,7 @@ export function Sidebar({
             pathname={loc.pathname}
             label={t("nav.experimentalGroup")}
             icon="science"
-            subItems={[
-              { to: "/admin/areas", label: t("nav.adminAreas"), icon: "architecture" },
-              { to: "/admin/experimental/mcp-llm", label: t("nav.experimentalMcpLlm"), icon: "smart_toy" },
-            ]}
+            subItems={getExperimentalSubItems(t)}
           />
         )}
       </nav>
@@ -273,27 +374,27 @@ export function Sidebar({
           <LanguageSwitcher compact />
         </div>
         {actor && (
-          <button type="button" onClick={onOpenProfile} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
+          <button type="button" onClick={onOpenProfile} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
             <span className="material-symbols-outlined text-[18px]">account_circle</span>
             <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
           </button>
         )}
-        <button type="button" onClick={onOpenFeedback} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
+        <button type="button" onClick={onOpenFeedback} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
           <span className="material-symbols-outlined text-[18px]">feedback</span>
           <span>{t("nav.feedback")}</span>
         </button>
-        <button type="button" onClick={onOpenFlow} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors">
+        <button type="button" onClick={onOpenFlow} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors">
           <span className="material-symbols-outlined text-[18px]">help</span>
           <span>{t("nav.flowHelp")}</span>
         </button>
         {actor ? (
           <div className="px-1 pt-2.5 mt-1 border-t border-border/60">
-            <button onClick={onLogout} className="w-full h-8 px-2.5 flex items-center justify-center rounded-lg text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
+            <button onClick={onLogout} className="w-full h-8 px-2.5 flex items-center justify-center rounded-xl text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
               {t("auth.logout")}
             </button>
           </div>
         ) : (
-          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors">
+          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors">
             <span className="material-symbols-outlined text-[18px]">login</span>
             <span>{t("auth.login")}</span>
           </Link>
