@@ -90,7 +90,7 @@ export function MobileBottomNav({
     <>
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-x-0 bottom-0 z-[47] h-28 bg-gradient-to-t from-surface via-surface/55 to-transparent backdrop-blur-sm [mask-image:linear-gradient(to_top,black_65%,transparent_100%)] transition-transform duration-300 ease-out motion-reduce:transition-none ${navHideClass}`}
+        className={`md:hidden pointer-events-none fixed inset-x-0 bottom-0 z-[47] h-28 bg-gradient-to-t from-surface via-surface/55 to-transparent backdrop-blur-sm [mask-image:linear-gradient(to_top,black_65%,transparent_100%)] transition-transform duration-300 ease-out motion-reduce:transition-none ${navHideClass}`}
       />
       <nav
         aria-label="主導覽列"

@@ -11,15 +11,8 @@ const SIDEBAR_COLLAPSED_KEY = "eng_sidebar_collapsed";
 const SIDEBAR_DEFAULT_WIDTH = 280;
 const SIDEBAR_MIN_WIDTH = 200;
 const SIDEBAR_MAX_WIDTH = 420;
-/** Collapsed rail: 56px content column + card padding (16px) + floating inset (32px). */
-const SIDEBAR_COLLAPSED_WIDTH = 104;
-
-interface RailItem {
-  to: string;
-  label: string;
-  icon: string;
-  active: boolean;
-}
+/** Square hamburger button (48px) + floating inset (16px x 2). */
+const SIDEBAR_COLLAPSED_WIDTH = 80;
 
 function getAdminSubItems(role: UserRole | null, t: (key: string) => string) {
   return role === "admin"
@@ -143,52 +136,6 @@ export function Sidebar({
   const external = isExternalUser();
   const visibleItems = role ? NAV_ITEMS.filter((item) => item.roles.includes(role) && (!external || item.externalOk)) : [];
 
-  const mainRailItems: RailItem[] = visibleItems
-    .filter((item) => item.to !== "/admin")
-    .map((item) => ({
-      to: item.to,
-      icon: item.icon,
-      label:
-        item.to === "/engineer" && (external || role === "third_party") ? "點交工作台" : t(item.labelKey),
-      active: item.match(loc.pathname),
-    }));
-  const settingsRailItems: RailItem[] = [
-    ...visibleItems
-      .filter((item) => item.to === "/admin")
-      .map((item) => ({
-        to: item.to,
-        icon: item.icon,
-        label: t(item.labelKey),
-        active: loc.pathname === "/admin",
-      })),
-    ...(visibleItems.some((item) => item.to === "/admin")
-      ? getAdminSubItems(role, t).map((sub) => ({ ...sub, active: loc.pathname === sub.to }))
-      : []),
-  ];
-  const labRailItems: RailItem[] =
-    role === "admin"
-      ? getExperimentalSubItems(t).map((sub) => ({ ...sub, active: loc.pathname === sub.to }))
-      : [];
-
-  const renderRailLink = (item: RailItem) => (
-    <Link
-      key={item.to}
-      to={item.to}
-      aria-label={item.label}
-      aria-current={item.active ? "page" : undefined}
-      className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
-        item.active ? "bg-primary-light text-primary" : "text-ink-muted hover:bg-surface-muted hover:text-ink"
-      }`}
-    >
-      <span
-        className="material-symbols-outlined text-[22px]"
-        style={item.active ? { fontVariationSettings: "'FILL' 1" } : undefined}
-      >
-        {item.icon}
-      </span>
-    </Link>
-  );
-
   const [width, setWidth] = useState(loadSidebarWidth);
   const [collapsed, setCollapsed] = useState(loadSidebarCollapsed);
   const [resizing, setResizing] = useState(false);
@@ -250,57 +197,16 @@ export function Sidebar({
       className={`hidden md:block shrink-0 h-full p-4 relative ${resizing ? "" : "transition-[width] duration-200 ease-linear"}`}
     >
       {collapsed ? (
-        <div className="h-full flex flex-col items-center rounded-3xl border border-border bg-surface shadow-lg px-2 py-3 overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setCollapsed(false)}
-            aria-expanded={false}
-            aria-label={t("展開側邊欄")}
-            title={t("展開側邊欄")}
-            className="w-12 h-12 shrink-0 rounded-xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
-          >
-            <span className="material-symbols-outlined text-[24px]">menu</span>
-          </button>
-          <div className="flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-1 pt-2">
-            {mainRailItems.length > 0 && (
-              <>
-                <div className="w-full text-center text-xs font-semibold text-ink-muted leading-tight pb-1">
-                  {t("功能選單")}
-                </div>
-                {mainRailItems.map(renderRailLink)}
-              </>
-            )}
-            {settingsRailItems.length > 0 && (
-              <>
-                <div className="w-full text-center text-xs font-semibold text-ink-muted leading-tight pt-3 pb-1">
-                  {t("nav.admin")}
-                </div>
-                {settingsRailItems.map(renderRailLink)}
-              </>
-            )}
-            {labRailItems.length > 0 && (
-              <>
-                <div className="w-full text-center text-xs font-semibold text-ink-muted leading-tight pt-3 pb-1">
-                  {t("nav.experimentalGroup")}
-                </div>
-                {labRailItems.map(renderRailLink)}
-              </>
-            )}
-          </div>
-          <div className="flex flex-col items-center gap-1 pt-2 border-t border-border/60 w-full">
-            <ThemeSwitcher variant="icon" />
-            {actor && (
-              <button
-                type="button"
-                onClick={onOpenProfile}
-                aria-label={`個人資料（${displayName || actor}）`}
-                className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-ink-muted hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
-              >
-                <span className="material-symbols-outlined text-[22px]">account_circle</span>
-              </button>
-            )}
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          aria-expanded={false}
+          aria-label={t("展開側邊欄")}
+          title={t("展開側邊欄")}
+          className="w-12 h-12 rounded-xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+        >
+          <span className="material-symbols-outlined text-[24px]">menu</span>
+        </button>
       ) : (
       <div className="relative h-full flex flex-col rounded-3xl border border-border bg-surface shadow-lg py-4 px-3">
       <div className="flex items-center gap-3 px-3 pb-4 mb-3 border-b border-border">
