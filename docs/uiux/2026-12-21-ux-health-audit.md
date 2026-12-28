@@ -106,6 +106,7 @@
 - [x] **`/cases/:id/submit` 照片整理卡片工程階段**（2026-12-21 完成）：`client/src/pages/SubmitVerification.tsx:375-391` 已由 3 階段 Pill 切換改回 `<select>` 下拉選單。
 - [x] **第三方入口路由收斂**（2026-12-21 完成）：`client/src/App.tsx:84-99` 已收斂為單一入口 `/portal`，`/third-party` 改為 `<Navigate to="/portal" replace />`。
 - [ ] **PDF 稽核紀錄中文化**（2026-12-28 新增，OPEN，追蹤編號：`docs/acceptance/findings.md` F-37）：匯出 PDF 勾選「稽核紀錄（僅內部）」時，內容是機器字串（動作 `create_location`／`attached`、箭頭 `old → new` 加一串 ID），查核的人看不懂；希望改成中文自然語言句子呈現（如「新增區域 AA101」「將案件 #A-123 綁定至 AA101」），以案號、圖面編號等人類可讀識別代替 UUID；資料庫 `audit_logs` 原始值不動，只在產出 PDF 時翻譯。證據：`server/src/services/pdfRenderer.ts:235`、`server/src/services/reportDataBuilder.ts:251-265`。
+- [ ] **桌面收合 icon rail 完整版**（下個階段，OPEN，追蹤編號：`docs/acceptance/findings.md` F-38）：icon rail（功能選單／設定／實驗室分群標題＋圖示列）方向不錯但不完整，已滾回方型漢堡鈕；下個階段再補齊：自訂 tooltip（portal 懸浮提示，原生 title 已因無障礙掃描移除）、語言切換入口、數字徽章、設定子選單不扁平化等，再評估 rail 與方形漢堡的收合模式。
 
 ## 9. 修復紀錄（P0 + P1 + P2，分支 `fix/ux-health-audit`）
 
