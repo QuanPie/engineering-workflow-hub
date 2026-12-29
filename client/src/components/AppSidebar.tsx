@@ -13,14 +13,14 @@ import { LanguageSwitcher, useI18n } from "../i18n";
 import { ThemeSwitcher } from "../theme";
 import { UserAvatar } from "./UserAvatar";
 
-const SIDEBAR_WIDTH_KEY = "eng_sidebar_width_v2";
+const SIDEBAR_WIDTH_KEY = "eng_sidebar_width_v3";
 const SIDEBAR_COLLAPSED_KEY = "eng_sidebar_collapsed";
-/** Calibrated so 100% zoom matches the preferred 256px at 110% browser zoom. */
-const SIDEBAR_DEFAULT_WIDTH = 280;
-const SIDEBAR_MIN_WIDTH = 200;
-const SIDEBAR_MAX_WIDTH = 420;
-/** Square hamburger button (48px) + floating inset (16px x 2). */
-const SIDEBAR_COLLAPSED_WIDTH = 80;
+/** Calibrated to 90% desktop root scale (280px × 0.9 = 252px). */
+const SIDEBAR_DEFAULT_WIDTH = 252;
+const SIDEBAR_MIN_WIDTH = 180;
+const SIDEBAR_MAX_WIDTH = 378;
+/** Collapsed width calibrated to 90% desktop root scale (80px × 0.9 = 72px). */
+const SIDEBAR_COLLAPSED_WIDTH = 72;
 
 function clampSidebarWidth(value: number): number {
   return Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, Math.round(value)));

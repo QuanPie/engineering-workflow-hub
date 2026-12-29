@@ -89,6 +89,7 @@ An authentic, calm **Apple Human Interface Guidelines (HIG)** craft adapted for 
 - Prevent horizontal overflow on mobile; ensure `>= 44px` tap targets on mobile interactive controls.
 - Use CSS Grid / Flexbox naturally without `calc()` percentage hacks.
 - Main content wrapper: `max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 md:pb-10` (clears floating mobile bottom bar).
+- **Default Root Scale:** Desktop (`>= 768px`) sets `html { font-size: 90%; }` so all `rem`-based type, spacing, radii, and containers match 90% browser zoom by default; mobile (`< 768px`) stays at `100%` (`16px`) to preserve `>= 44px` tap targets and iOS input zoom safety.
 
 | Layer | Apple HIG Target | Tailwind Convention | Usage |
 | :--- | :--- | :--- | :--- |
