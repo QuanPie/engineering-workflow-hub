@@ -148,12 +148,12 @@ export function MobileBottomNav({
                 type="button"
                 aria-expanded={adminMenuOpen}
                 onClick={() => { setMoreOpen(false); setAdminMenuOpen((v) => !v); }}
-                className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 py-1.5 min-h-14 transition-colors ${
+                className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 py-1 min-h-12 transition-colors ${
                   active || adminMenuOpen ? "bg-primary-light text-primary font-semibold" : "text-ink-muted hover:bg-surface-muted"
                 }`}
               >
-                <span className="material-symbols-outlined text-[22px] leading-none shrink-0" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
-                <span className="text-xs leading-[1.25] font-medium mt-1 w-full text-center line-clamp-2 break-words">{t(item.labelKey)}</span>
+                <span className="material-symbols-outlined text-[20px] leading-none shrink-0" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
+                <span className="text-xs leading-tight font-medium mt-0.5 w-full text-center line-clamp-1 truncate">{t(item.labelKey)}</span>
               </button>
             );
           }
@@ -163,12 +163,12 @@ export function MobileBottomNav({
               to={item.to}
               aria-current={active ? "page" : undefined}
               onClick={() => { setMoreOpen(false); setAdminMenuOpen(false); }}
-              className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 py-1.5 min-h-14 transition-colors ${
+              className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 py-1 min-h-12 transition-colors ${
                 active ? "bg-primary-light text-primary font-semibold" : "text-ink-muted hover:bg-surface-muted"
               }`}
             >
-              <span className="material-symbols-outlined text-[22px] leading-none shrink-0" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
-              <span className="text-xs leading-[1.25] font-medium mt-1 w-full text-center line-clamp-2 break-words">{t(item.labelKey)}</span>
+              <span className="material-symbols-outlined text-[20px] leading-none shrink-0" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
+              <span className="text-xs leading-tight font-medium mt-0.5 w-full text-center line-clamp-1 truncate">{t(item.labelKey)}</span>
             </Link>
           );
         })}
@@ -177,10 +177,10 @@ export function MobileBottomNav({
           type="button"
           aria-expanded={moreOpen}
           onClick={() => { setAdminMenuOpen(false); setMoreOpen((v) => !v); }}
-          className="flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 py-1.5 min-h-14 transition-colors text-ink-muted hover:bg-surface-muted active:bg-surface-muted"
+          className="flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 py-1 min-h-12 transition-colors text-ink-muted hover:bg-surface-muted active:bg-surface-muted"
         >
-          <span className="material-symbols-outlined text-[22px] leading-none shrink-0">more_horiz</span>
-          <span className="text-xs leading-[1.25] font-medium mt-1 w-full text-center line-clamp-2 break-words">{t("nav.more")}</span>
+          <span className="material-symbols-outlined text-[20px] leading-none shrink-0">more_horiz</span>
+          <span className="text-xs leading-tight font-medium mt-0.5 w-full text-center line-clamp-1 truncate">{t("nav.more")}</span>
         </button>
       </nav>
 
@@ -190,7 +190,7 @@ export function MobileBottomNav({
         variant="sheet-bottom"
         zIndexClass="z-[45]"
         backdropClassName="md:hidden bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm"
-        panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(5.25rem_+_env(safe-area-inset-bottom))] bg-surface border border-border rounded-3xl p-4 space-y-2 shadow-xl"
+        panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(4.75rem_+_env(safe-area-inset-bottom))] bg-surface border border-border rounded-3xl p-4 space-y-2 shadow-xl"
         ariaLabel={t("nav.sectionAdmin")}
       >
         <div className="text-xs font-semibold text-ink-muted px-2 pb-1">{t("nav.sectionAdmin")}</div>
@@ -200,7 +200,7 @@ export function MobileBottomNav({
             key={sub.to}
             to={sub.to}
             onClick={() => setAdminMenuOpen(false)}
-            className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
+            className="flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-surface-muted text-sm font-medium text-ink"
           >
             <span className="material-symbols-outlined text-[20px] text-primary">{sub.icon}</span>
             <span>{sub.label}</span>
@@ -214,13 +214,13 @@ export function MobileBottomNav({
         variant="sheet-bottom"
         zIndexClass="z-[45]"
         backdropClassName="md:hidden bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm"
-        panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(5.25rem_+_env(safe-area-inset-bottom))] bg-surface border border-border rounded-3xl p-4 space-y-2 shadow-xl"
+        panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(4.75rem_+_env(safe-area-inset-bottom))] bg-surface border border-border rounded-3xl p-4 space-y-2 shadow-xl"
         ariaLabel={t("nav.moreAria")}
       >
         {(role === "pm" || role === "admin") && (
           <>
             <div className="px-3 pt-1 pb-1 text-xs font-semibold text-ink-muted">{t("nav.sectionMenu")}</div>
-            <Link to="/handovers" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink">
+            <Link to="/handovers" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-surface-muted text-sm font-medium text-ink">
               <span className="material-symbols-outlined text-[20px] text-primary">inventory_2</span>
               <span>{t("nav.handovers")}</span>
             </Link>
@@ -230,7 +230,7 @@ export function MobileBottomNav({
                 key={sub.to}
                 to={sub.to}
                 onClick={() => setMoreOpen(false)}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
+                className="flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-surface-muted text-sm font-medium text-ink"
               >
                 <span className="material-symbols-outlined text-[20px] text-primary">{sub.icon}</span>
                 <span>{sub.label}</span>
@@ -246,7 +246,7 @@ export function MobileBottomNav({
                 key={sub.to}
                 to={sub.to}
                 onClick={() => setMoreOpen(false)}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink"
+                className="flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-surface-muted text-sm font-medium text-ink"
               >
                 <span className="material-symbols-outlined text-[20px] text-primary">{sub.icon}</span>
                 <span>{sub.label}</span>
@@ -256,16 +256,16 @@ export function MobileBottomNav({
         )}
         <div className="px-3 pt-3 pb-1 text-xs font-semibold text-ink-muted">{t("nav.sectionOther")}</div>
         {actor && (
-          <button type="button" onClick={() => { setMoreOpen(false); onOpenProfile(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
+          <button type="button" onClick={() => { setMoreOpen(false); onOpenProfile(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
             <span className="material-symbols-outlined text-[20px] text-primary">account_circle</span>
             <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
           </button>
         )}
-        <button type="button" onClick={() => { setMoreOpen(false); onOpenFeedback(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
+        <button type="button" onClick={() => { setMoreOpen(false); onOpenFeedback(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
           <span className="material-symbols-outlined text-[20px] text-primary">feedback</span>
           <span>{t("nav.feedback")}</span>
         </button>
-        <button type="button" onClick={() => { setMoreOpen(false); onOpenFlow(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
+        <button type="button" onClick={() => { setMoreOpen(false); onOpenFlow(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
           <span className="material-symbols-outlined text-[20px] text-primary">help</span>
           <span>{t("nav.flowHelp")}</span>
         </button>
@@ -275,7 +275,7 @@ export function MobileBottomNav({
             <span>{t("auth.logout")}</span>
           </button>
         ) : (
-          <Link to="/login" onClick={() => setMoreOpen(false)} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-semibold text-primary border-t border-border/60 mt-1 pt-3">
+          <Link to="/login" onClick={() => setMoreOpen(false)} className="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-surface-muted text-sm font-semibold text-primary border-t border-border/60 mt-1 pt-3">
             <span className="material-symbols-outlined text-[20px]">login</span>
             <span>{t("auth.login")}</span>
           </Link>
