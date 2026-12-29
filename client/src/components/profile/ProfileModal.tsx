@@ -78,9 +78,9 @@ export function ProfileModal({
             <UserAvatar avatarConfig={avatarConfig} name={displayName} actorId={actor} size="lg" />
             <span
               aria-hidden="true"
-              className="absolute -right-1.5 -bottom-1.5 w-6 h-6 rounded-full bg-surface border border-border text-ink shadow-sm flex items-center justify-center group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-colors"
+              className="absolute inset-0 rounded-2xl bg-slate-950/45 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
             >
-              <span className="material-symbols-outlined !text-[14px]">edit</span>
+              <span className="material-symbols-outlined !text-[22px]">edit</span>
             </span>
           </button>
           <div className="min-w-0">

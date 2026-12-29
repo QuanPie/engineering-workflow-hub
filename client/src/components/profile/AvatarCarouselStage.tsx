@@ -1,8 +1,6 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
 import {
   AVATAR_CHARACTERS,
-  type AvatarAccessoryId,
-  type AvatarBgToken,
   type AvatarCharacterId,
   type AvatarConfig,
 } from "../../config/avatarCatalog";
@@ -12,6 +10,14 @@ import { UserAvatar } from "../UserAvatar";
 export type ConfirmState = "idle" | "confirming" | "saving";
 
 const SWIPE_THRESHOLD_PX = 30;
+const NEIGHBOUR_OFFSET_PX = 108;
+const HIDDEN_OFFSET_PX = 156;
+const NEIGHBOUR_SCALE = 0.45;
+
+function circularOffset(index: number, activeIndex: number, count: number): number {
+  const raw = (((index - activeIndex) % count) + count) % count;
+  return raw > count / 2 ? raw - count : raw;
+}
 
 interface AvatarCarouselStageProps {
   draft: AvatarConfig;
@@ -23,22 +29,6 @@ interface AvatarCarouselStageProps {
   onCenterClick: () => void;
   onConfirmSave: () => void;
   onToggleDrawer: () => void;
-}
-
-function getNeighbour(
-  activeIndex: number,
-  delta: number,
-  accessoryId: AvatarAccessoryId,
-  bgToken: AvatarBgToken,
-): AvatarConfig {
-  const count = AVATAR_CHARACTERS.length;
-  const idx = (activeIndex + delta + count) % count;
-  return {
-    mode: "preset",
-    characterId: AVATAR_CHARACTERS[idx].id,
-    accessoryId,
-    bgToken,
-  };
 }
 
 export function AvatarCarouselStage({
@@ -87,10 +77,6 @@ export function AvatarCarouselStage({
     stepBy(dx < 0 ? 1 : -1);
   };
 
-  const prevCfg = getNeighbour(activeIndex, -1, draft.accessoryId, draft.bgToken);
-  const nextCfg = getNeighbour(activeIndex, 1, draft.accessoryId, draft.bgToken);
-  const activeChar = AVATAR_CHARACTERS[activeIndex];
-
   return (
     <div className="flex flex-col items-center gap-2">
       <div
@@ -104,7 +90,7 @@ export function AvatarCarouselStage({
         onPointerCancel={() => {
           pointerStartX.current = null;
         }}
-        className="w-full flex items-center justify-between gap-1 sm:gap-2 outline-none touch-pan-y select-none"
+        className="w-full grid grid-cols-[2rem_minmax(0,1fr)_2rem] items-center gap-1 outline-none touch-pan-y select-none"
       >
         <button
           type="button"
@@ -115,72 +101,104 @@ export function AvatarCarouselStage({
           <span className="material-symbols-outlined !text-[22px]">chevron_left</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => onSelectCharacter(prevCfg.characterId)}
-          aria-label={t("avatar.prevCharacter")}
-          className="opacity-45 hover:opacity-75 transition-opacity shrink-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-        >
-          <UserAvatar avatarConfig={prevCfg} name={prevCfg.characterId} size="lg" />
-        </button>
+        <div className="relative h-40 w-full flex items-center justify-center overflow-hidden">
+          {AVATAR_CHARACTERS.map((char, index) => {
+            const offset = circularOffset(index, activeIndex, count);
+            const absOffset = Math.abs(offset);
+            const sign = offset < 0 ? -1 : 1;
+            const isCurrent = absOffset === 0;
+            const isNeighbour = absOffset === 1;
+            const isHidden = absOffset >= 2;
+            const tx = isCurrent
+              ? 0
+              : isNeighbour
+                ? sign * NEIGHBOUR_OFFSET_PX
+                : sign * HIDDEN_OFFSET_PX;
+            const scale = isCurrent ? (popActive ? 1.05 : 1) : NEIGHBOUR_SCALE;
+            const slotConfig: AvatarConfig = {
+              mode: "preset",
+              characterId: char.id,
+              accessoryId: draft.accessoryId,
+              bgToken: draft.bgToken,
+            };
 
-        <div
-          data-avatar-confirm-root
-          className={`relative shrink-0 transition-transform duration-200 ${popActive ? "scale-105" : "scale-100"}`}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              if (confirmState === "idle") onCenterClick();
-              else if (confirmState === "confirming") onConfirmSave();
-            }}
-            disabled={confirmState === "saving"}
-            aria-label={activeChar?.label ?? draft.characterId}
-            className="relative block rounded-[24px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            return (
+              <button
+                key={char.id}
+                type="button"
+                data-avatar-confirm-root={isCurrent ? "" : undefined}
+                data-position={isCurrent ? "current" : isNeighbour ? "neighbour" : "hidden"}
+                aria-label={char.label}
+                aria-current={isCurrent ? "true" : undefined}
+                aria-hidden={isHidden ? "true" : undefined}
+                disabled={isHidden || (isCurrent && confirmState === "saving")}
+                onClick={() => {
+                  if (isNeighbour) {
+                    onSelectCharacter(char.id);
+                  } else if (isCurrent) {
+                    if (confirmState === "idle") onCenterClick();
+                    else if (confirmState === "confirming") onConfirmSave();
+                  }
+                }}
+                style={{ transform: `translateX(${tx}px) scale(${scale})` }}
+                className={`absolute rounded-[24px] transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
+                  isCurrent
+                    ? "z-20 opacity-100 cursor-pointer"
+                    : isNeighbour
+                      ? "z-10 opacity-45 hover:opacity-75 cursor-pointer"
+                      : "z-0 opacity-0 pointer-events-none"
+                }`}
+              >
+                <UserAvatar
+                  avatarConfig={slotConfig}
+                  name={char.label}
+                  size="xl"
+                  className={isCurrent ? "shadow-md" : ""}
+                />
+
+                {isCurrent && confirmState !== "idle" && (
+                  <span className="absolute inset-0 rounded-[24px] bg-slate-950/45 flex items-center justify-center transition-opacity">
+                    <span className="px-3.5 py-1.5 rounded-full bg-surface text-ink text-xs font-bold shadow-lg inline-flex items-center gap-1">
+                      {confirmState === "saving" ? (
+                        <span className="material-symbols-outlined !text-[16px] animate-spin">
+                          progress_activity
+                        </span>
+                      ) : (
+                        <span className="material-symbols-outlined !text-[16px] text-success">
+                          check
+                        </span>
+                      )}
+                      <span>{t("avatar.applyOverlay")}</span>
+                    </span>
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          <div
+            data-avatar-confirm-root
+            className="pointer-events-none relative z-30 w-36 h-36"
           >
-            <UserAvatar avatarConfig={draft} name={activeChar?.label} size="xl" className="shadow-md" />
-
-            {confirmState !== "idle" && (
-              <span className="absolute inset-0 rounded-[24px] bg-slate-950/45 flex items-center justify-center transition-opacity">
-                <span className="px-3.5 py-1.5 rounded-full bg-surface text-ink text-xs font-bold shadow-lg inline-flex items-center gap-1">
-                  {confirmState === "saving" ? (
-                    <span className="material-symbols-outlined !text-[16px] animate-spin">progress_activity</span>
-                  ) : (
-                    <span className="material-symbols-outlined !text-[16px] text-success">check</span>
-                  )}
-                  <span>{t("avatar.applyOverlay")}</span>
-                </span>
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleDrawer();
-            }}
-            aria-label={t("avatar.toggleAccessories")}
-            title={t("avatar.toggleAccessories")}
-            aria-expanded={drawerOpen}
-            className={`absolute -right-1 -bottom-1 w-9 h-9 rounded-full border shadow-md flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
-              drawerOpen
-                ? "bg-primary text-white border-primary"
-                : "bg-surface text-ink border-border hover:bg-surface-muted"
-            }`}
-          >
-            <span className="material-symbols-outlined !text-[18px]">checkroom</span>
-          </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleDrawer();
+              }}
+              aria-label={t("avatar.toggleAccessories")}
+              title={t("avatar.toggleAccessories")}
+              aria-expanded={drawerOpen}
+              className={`pointer-events-auto absolute -right-1 -bottom-1 w-9 h-9 rounded-full border shadow-md flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
+                drawerOpen
+                  ? "bg-primary text-white border-primary"
+                  : "bg-surface text-ink border-border hover:bg-surface-muted"
+              }`}
+            >
+              <span className="material-symbols-outlined !text-[18px]">checkroom</span>
+            </button>
+          </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => onSelectCharacter(nextCfg.characterId)}
-          aria-label={t("avatar.nextCharacter")}
-          className="opacity-45 hover:opacity-75 transition-opacity shrink-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-        >
-          <UserAvatar avatarConfig={nextCfg} name={nextCfg.characterId} size="lg" />
-        </button>
 
         <button
           type="button"
