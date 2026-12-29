@@ -190,7 +190,7 @@ export default function AdminBotSettings() {
   };
 
   return (
-    <div className="space-y-5 pb-12">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-[-0.022em] text-ink">金鑰設定</h1>
@@ -252,12 +252,12 @@ export default function AdminBotSettings() {
           onError={setError}
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Telegram Card */}
           <form
             autoComplete="off"
             onSubmit={(e) => void handleSaveTelegram(e)}
-            className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 flex flex-col justify-between gap-5"
+            className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-6"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
@@ -363,7 +363,7 @@ export default function AdminBotSettings() {
           <form
             autoComplete="off"
             onSubmit={(e) => void handleSaveLine(e)}
-            className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 flex flex-col justify-between gap-5"
+            className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-6"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">

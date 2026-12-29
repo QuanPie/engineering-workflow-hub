@@ -160,7 +160,7 @@ export default function ContractorManagement() {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold tracking-[-0.022em] text-ink">承包商管理與維護</h1>
         <p className="text-xs text-ink-muted mt-1">
@@ -177,7 +177,7 @@ export default function ContractorManagement() {
       {/* 新增承包商表單 */}
       <form
         onSubmit={handleCreate}
-        className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-3"
+        className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 sm:p-5 space-y-4"
       >
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[200px]">

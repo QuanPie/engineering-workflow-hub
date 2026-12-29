@@ -346,7 +346,7 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-6">
       {/* 頁面標頭 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -421,7 +421,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-center">
           {/* 完成比例摘要卡 */}
           <div className="bg-surface-muted/60 border border-border rounded-2xl p-4 space-y-3">
             <div className="text-xs font-semibold text-ink-muted">目前整體完成比例</div>
@@ -648,11 +648,11 @@ export default function Dashboard() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-surface-muted/60 border-b border-border text-xs font-semibold text-ink-muted">
-                  <SortableTh sortKey="case_no" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="案件編號" className="py-2.5 px-4 whitespace-nowrap" />
-                  <SortableTh sortKey="description" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="缺失描述" className="py-2.5 px-4 whitespace-nowrap" />
-                  <SortableTh sortKey="status" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="狀態" className="py-2.5 px-4 whitespace-nowrap" />
-                  <SortableTh sortKey="due_date" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="預計改善日" className="py-2.5 px-4 whitespace-nowrap" />
-                  <SortableTh sortKey="engineer" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="負責工程師" className="py-2.5 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="case_no" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="案件編號" className="py-3 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="description" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="缺失描述" className="py-3 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="status" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="狀態" className="py-3 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="due_date" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="預計改善日" className="py-3 px-4 whitespace-nowrap" />
+                  <SortableTh sortKey="engineer" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="負責工程師" className="py-3 px-4 whitespace-nowrap" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60 text-sm">
@@ -732,7 +732,7 @@ export default function Dashboard() {
                 目前沒有預定點交批次（可於點交模組建立）
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {handovers.map((h) => {
                   const isOverdue = Boolean(h.planned_date && String(h.planned_date).slice(0, 10) < today);
                   return (

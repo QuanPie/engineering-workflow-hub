@@ -179,7 +179,7 @@ export default function ExperimentalMcpLlm() {
   const tokenCurrentPage = Math.floor(tokenOffset / TOKEN_PAGE_SIZE) + 1;
 
   return (
-    <div className="space-y-5 pb-12">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -195,7 +195,7 @@ export default function ExperimentalMcpLlm() {
       </div>
 
       {/* Connection Header, Token Manager & Install Prompt */}
-      <section className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 space-y-5">
+      <section className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 sm:p-6 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <div className="text-xs font-semibold text-ink-muted">Streamable HTTP MCP 端點（POST only）</div>

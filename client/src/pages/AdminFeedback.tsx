@@ -150,7 +150,7 @@ export default function AdminFeedback() {
         !pendingStatus.item.admin_note?.trim()));
 
   return (
-    <div className="space-y-5 pb-20 md:pb-16">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">意見回報紀錄</h1>
@@ -233,7 +233,7 @@ export default function AdminFeedback() {
                 !isUnchanged;
 
               return (
-                <li key={item.id} className="p-4 sm:p-5 space-y-2.5">
+                <li key={item.id} className="p-4 sm:p-5 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                     <div className="w-full sm:flex-1 min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-xs">

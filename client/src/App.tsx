@@ -191,7 +191,7 @@ export default function App() {
         onOpenProfile={() => setProfileOpen(true)}
       />
       <main className="flex-1 min-w-0 overflow-y-auto">
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 md:pb-10">
           <OfflineDraftBanner />
           <Suspense fallback={PageFallback}>
             <Routes>

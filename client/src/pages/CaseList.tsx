@@ -43,7 +43,7 @@ export default function CaseList() {
   const selectedHandover = s.handoverId ? s.handovers.find((h) => h.id === s.handoverId) : undefined;
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">Case 清單</h1>

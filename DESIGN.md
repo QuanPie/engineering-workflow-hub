@@ -83,11 +83,23 @@ An authentic, calm **Apple Human Interface Guidelines (HIG)** craft adapted for 
 - **Status Badges:**
   - `rounded-xl` semantic tint fill + matching subtle hairline border + high-contrast text (`>= 4.8:1`) + `material-symbols-outlined` icon (`14px–16px`).
 
-## 6. Layout Principles
+## 6. Layout & 8pt Spacing Rhythm
 - Full-height shells use `min-h-[100dvh]` / `md:h-[100dvh]` (never `min-h-screen` / `h-screen`).
 - Collapse multi-column layouts cleanly to single column below `768px` (`md:`).
 - Prevent horizontal overflow on mobile; ensure `>= 44px` tap targets on mobile interactive controls.
 - Use CSS Grid / Flexbox naturally without `calc()` percentage hacks.
+- Main content wrapper: `max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 md:pb-10` (clears floating mobile bottom bar).
+
+| Layer | Apple HIG Target | Tailwind Convention | Usage |
+| :--- | :--- | :--- | :--- |
+| **Base Grid** | `4pt` / `8pt` multiples | `gap-1` / `2` / `3` / `4` / `6` / `8` | Avoid arbitrary odd spacing (`10px`, `14px`, `18px`) |
+| **Page Margins** | Mobile `16px`, Tablet `24px`, Desktop `32px` | `px-4 sm:px-6 lg:px-8` | Pair with `env(safe-area-inset-*)` on mobile |
+| **Section Vertical Rhythm** | `24px–32px` | `space-y-6` (generous `space-y-8`) | Separation between page header, KPI strip, and primary panels |
+| **Card Padding Tiers** | Compact `16px`, Standard `20px`, Major/Modal `24px` | `p-4` / `p-5` / `p-5 sm:p-6` | Keep sibling cards at matching padding tier |
+| **Proximity Grouping** | Related items `8px–12px`, Label→Input `6px–8px`, Field stack `16px` | `gap-2` / `gap-3`, `mb-1.5` / `mb-2`, `space-y-4` | Group by distance before adding dividers |
+| **Table & List Rows** | Desktop `44px–48px`, Mobile `>= 48px` | `py-3 px-4` / `min-h-[48px]` | Hairline `border-b border-border/60` dividers |
+| **Long-Form Prose Width** | `55–65ch` (`~600–680px`) | `max-w-prose leading-relaxed` | Prevent wide single-line scanning fatigue |
+| **CTA Hierarchy** | Max `1` primary CTA per region | `1 Primary : <=2 Secondary` | Place right (modal footer) or top-right (page header) |
 
 ## 7. Motion & Interaction
 - **Apple Easing Utility (`.apple-ease`):** `transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);` (fast, responsive deceleration).

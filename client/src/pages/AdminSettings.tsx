@@ -99,7 +99,7 @@ export default function AdminSettings({
   };
 
   return (
-    <div className="space-y-5 pb-12">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-[-0.022em] text-ink">{SECTION_TITLE[section].title}</h1>

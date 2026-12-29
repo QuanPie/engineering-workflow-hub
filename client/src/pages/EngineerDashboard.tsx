@@ -12,7 +12,7 @@ const ENGINEER_DONE_STATUSES = ["internally_closed", "externally_closed"];
 function ExternalDashboard() {
   const actor = localStorage.getItem("eng_actor") ?? "";
   return (
-    <div className="pb-20 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">點交工作台</h1>
@@ -136,7 +136,7 @@ function InternalEngineerDashboard() {
   ];
 
   return (
-    <div className="pb-20 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">工程師首頁</h1>
@@ -185,7 +185,7 @@ function InternalEngineerDashboard() {
       </div>
 
       {/* 個人完成率進度條 */}
-      <div className="bg-surface border border-border/80 rounded-3xl p-5 space-y-3 select-none apple-shadow-card">
+      <div className="bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 space-y-4 select-none apple-shadow-card">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold tracking-[-0.015em] text-ink">個人負責案件完成率</h2>
@@ -206,7 +206,7 @@ function InternalEngineerDashboard() {
       </div>
 
       {/* 最急 / 優先處理 Top 7（不與我的任務重複） */}
-      <div className="bg-surface border border-border/80 rounded-3xl p-5 space-y-3 select-none apple-shadow-card">
+      <div className="bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 space-y-4 select-none apple-shadow-card">
         <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
           <h2 className="text-base font-semibold tracking-[-0.015em] text-ink">優先關注項目（Top 7）</h2>
           <Link to="/tasks" className="text-xs font-semibold text-primary hover:underline">
@@ -216,12 +216,12 @@ function InternalEngineerDashboard() {
         {metrics.topPriorityItems.length === 0 ? (
           <div className="text-sm text-ink-muted py-6 text-center">目前沒有待處理的優先項目</div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {metrics.topPriorityItems.map((c) => (
               <Link
                 key={c.id}
                 to={`/cases/${c.id}`}
-                className="block border border-border rounded-2xl p-3.5 hover:bg-surface-muted transition-colors"
+                className="block border border-border rounded-2xl p-4 hover:bg-surface-muted transition-colors"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-num text-sm font-semibold text-primary">{c.case_no}</span>

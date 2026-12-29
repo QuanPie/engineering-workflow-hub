@@ -117,7 +117,7 @@ export default function HandoversPage() {
   };
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">點交批次</h1>
@@ -155,7 +155,7 @@ export default function HandoversPage() {
         onClose={() => setError(null)}
       />
 
-      <div className="bg-surface border border-border/80 rounded-3xl p-3.5 apple-shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface border border-border/80 rounded-3xl p-4 apple-shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="inline-flex items-center gap-1 flex-wrap bg-surface-muted p-1 rounded-2xl">
           {([
             { id: "all", label: `全部 (${handovers.length})` },

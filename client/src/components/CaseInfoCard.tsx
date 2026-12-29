@@ -49,7 +49,7 @@ export function CaseInfoCard({
   return (
     <>
       {/* 1. 位置與區域、處理資訊、問題與處置說明（整合卡片） */}
-      <div className="bg-surface border border-border/80 rounded-3xl p-5 space-y-5 apple-shadow-card">
+      <div className="bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 space-y-6 apple-shadow-card">
         {/* 位置與區域 */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -186,7 +186,7 @@ export function CaseInfoCard({
           <div className="space-y-2 text-sm">
             <div>
               <div className="text-xs text-ink-muted mb-0.5">缺失描述</div>
-              <div className="text-ink font-medium leading-relaxed">{c.description}</div>
+              <div className="text-ink font-medium leading-relaxed max-w-prose">{c.description}</div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60">
               <div>

@@ -4,7 +4,7 @@ export default function FloorplanOverview() {
   const { t } = useI18n();
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-6">
       <div>
         <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">{t("map.title")}</h1>
       </div>
