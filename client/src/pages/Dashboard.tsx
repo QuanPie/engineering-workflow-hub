@@ -200,7 +200,7 @@ export default function Dashboard() {
 
   if (error) {
     return (
-      <div className="p-6 bg-danger-bg border border-danger/30 text-danger rounded-2xl">
+      <div className="p-6 bg-danger-bg border border-danger/30 text-danger rounded-xl">
         載入失敗：{error}
       </div>
     );
@@ -350,7 +350,7 @@ export default function Dashboard() {
       {/* 頁面標頭 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] leading-[30px] font-bold text-ink">{t("dash.title")}</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold tracking-tight text-ink">{t("dash.title")}</h1>
           <p className="text-[13px] text-ink-muted mt-0.5 font-mono-num">
             {t("dash.today")} {today}｜{t("dash.pending")} {pending_me.total} {t("dash.unit")}｜{t("dash.emergency")} {emMeta.total} {t("dash.unit")}｜{t("dash.overdue")} {overdueMeta.total} {t("dash.unit")}｜{t("dash.open")} {open.total} {t("dash.unit")}
           </p>
@@ -370,16 +370,16 @@ export default function Dashboard() {
 
       {/* Section 1: 待我處理 */}
       <section>
-        <h2 className="text-[18px] leading-[26px] font-semibold text-ink mb-3">待我處理</h2>
+        <h2 className="text-[18px] leading-[26px] font-semibold tracking-tight text-ink mb-3">待我處理</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {pendingCards.map((card) => (
             <Link
               key={card.key}
               to={card.to}
-              className="bg-surface border border-border rounded-3xl p-4 shadow-sm hover:border-primary/50 transition-colors flex flex-col justify-between gap-3"
+              className="bg-surface border border-border rounded-xl p-4 hover:border-primary/50 transition-colors flex flex-col justify-between gap-3"
             >
               <div className="flex items-center justify-between">
-                <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${card.tone}`}>
+                <span className={`w-9 h-9 rounded-lg flex items-center justify-center ${card.tone}`}>
                   <span className="material-symbols-outlined text-[20px]">{card.icon}</span>
                 </span>
                 <span className="text-[28px] leading-none font-bold font-mono-num text-ink">
@@ -396,12 +396,12 @@ export default function Dashboard() {
       </section>
 
       {/* Section 1.5: 缺失增長與改善速度趨勢圖 + 完成比例 */}
-      <section className="bg-surface border border-border rounded-3xl p-5 shadow-sm space-y-4">
+      <section className="bg-surface border border-border rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[20px]">monitoring</span>
             <div>
-              <h2 className="text-[18px] leading-[26px] font-semibold text-ink">缺失增長與改善趨勢</h2>
+              <h2 className="text-[18px] leading-[26px] font-semibold tracking-tight text-ink">缺失增長與改善趨勢</h2>
               <p className="text-xs text-ink-muted">依提出日期與結案日期按週統計新增、改善與剩餘未結案曲線（滑鼠懸停檢視細節）</p>
             </div>
           </div>
@@ -423,7 +423,7 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 items-center">
           {/* 完成比例摘要卡 */}
-          <div className="bg-surface-muted/60 border border-border rounded-2xl p-4 space-y-3">
+          <div className="bg-surface-muted/60 border border-border rounded-xl p-4 space-y-3">
             <div className="text-xs font-semibold text-ink-muted">目前整體完成比例</div>
             <div className="flex items-baseline gap-2">
               <span className="text-[32px] leading-none font-bold font-mono-num text-success">
@@ -435,7 +435,7 @@ export default function Dashboard() {
             </div>
             <div className="h-2.5 bg-surface rounded-full overflow-hidden border border-border/60">
               <div
-                className="h-full bg-success rounded-full transition-all"
+                className="h-full bg-success rounded-full transition-[width]"
                 style={{ width: `${trendData.completionRate}%` }}
               />
             </div>
@@ -453,7 +453,7 @@ export default function Dashboard() {
             ) : (
               <div className="relative w-full">
                 {hoverIdx !== null && trendData.series[hoverIdx] && (
-                  <div className="absolute top-1 right-1 z-10 bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-2xl px-2.5 py-1 text-[11px] sm:text-xs flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-none">
+                  <div className="absolute top-1 right-1 z-10 bg-surface border border-border shadow-md rounded-lg px-2.5 py-1 text-[11px] sm:text-xs flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-none">
                     <span className="font-mono-num font-semibold text-ink">
                       {trendData.series[hoverIdx].week} 週
                     </span>
@@ -627,12 +627,12 @@ export default function Dashboard() {
       </section>
 
       {/* Section 2: 緊急與急件 */}
-      <section className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden">
+      <section className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-danger text-[20px]">warning</span>
-            <h2 className="text-[18px] leading-[26px] font-semibold text-ink">緊急與急件</h2>
-            <span className="px-2 py-0.5 rounded-full text-xs font-semibold font-mono-num bg-danger-bg text-danger">
+            <h2 className="text-[18px] leading-[26px] font-semibold tracking-tight text-ink">緊急與急件</h2>
+            <span className="px-2 py-0.5 rounded-md text-xs font-semibold font-mono-num bg-danger-bg text-danger">
               {emMeta.total}
             </span>
           </div>
@@ -665,7 +665,7 @@ export default function Dashboard() {
                     </td>
                     <td className="py-3 px-4 text-ink max-w-md truncate">{c.description}</td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger">
+                      <span className="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-md text-xs font-medium bg-danger-bg text-danger">
                         {STATUS_LABEL[c.status] ?? c.status}
                       </span>
                     </td>
@@ -683,10 +683,10 @@ export default function Dashboard() {
 
       {/* Section 3: 總覽 */}
       <section>
-        <h2 className="text-[18px] leading-[26px] font-semibold text-ink mb-3">總覽</h2>
+        <h2 className="text-[18px] leading-[26px] font-semibold tracking-tight text-ink mb-3">總覽</h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* 工程師負載 */}
-          <div className="bg-surface border border-border rounded-3xl p-5 shadow-sm">
+          <div className="bg-surface border border-border rounded-xl p-5">
             <h3 className="text-sm font-semibold text-ink mb-3">工程師負載（未結案）</h3>
             <div className="space-y-3">
               {engineer_load.map((e) => (
@@ -707,7 +707,7 @@ export default function Dashboard() {
           </div>
 
           {/* 全場狀態分布 */}
-          <div className="bg-surface border border-border rounded-3xl p-5 shadow-sm">
+          <div className="bg-surface border border-border rounded-xl p-5">
             <h3 className="text-sm font-semibold text-ink mb-3">全場狀態分布</h3>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
               {statusOrder.map((st) => (
@@ -725,7 +725,7 @@ export default function Dashboard() {
           </div>
 
           {/* 區域點交準備度 */}
-          <div className="bg-surface border border-border rounded-3xl p-5 shadow-sm">
+          <div className="bg-surface border border-border rounded-xl p-5">
             <h3 className="text-sm font-semibold text-ink mb-3">區域點交準備度</h3>
             {(!handovers || handovers.length === 0) ? (
               <div className="text-xs text-ink-muted py-4">
@@ -739,7 +739,7 @@ export default function Dashboard() {
                     <Link
                       key={h.id}
                       to={`/cases?handoverId=${h.id}`}
-                      className="flex items-center justify-between text-xs border-b border-border/60 py-2 px-2 -mx-2 rounded-xl hover:scale-[1.02] hover:bg-surface-muted/60 hover:text-primary transition-[transform,background-color,color]"
+                      className="flex items-center justify-between text-xs border-b border-border/60 py-2 px-2 -mx-2 rounded-lg hover:bg-surface-muted/60 hover:text-primary transition-colors"
                     >
                       <span className="font-medium text-ink">{h.name}</span>
                       <span className="font-mono-num text-ink-muted">

@@ -46,13 +46,13 @@ export function CaseListTable({
 
   return (
     <>
-      <section className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden">
+      <section className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-surface-muted/70 border-b border-border text-xs font-semibold text-ink-muted">
                 <th className="px-3 py-3 w-10 text-center align-middle">
-                  <input type="checkbox" checked={paged.length > 0 && paged.every((c) => selectedIds.has(c.id))} onChange={toggleSelectAll} className="block mx-auto w-4 h-4 rounded-xl border-border text-primary focus:ring-primary cursor-pointer" />
+                  <input type="checkbox" checked={paged.length > 0 && paged.every((c) => selectedIds.has(c.id))} onChange={toggleSelectAll} className="block mx-auto w-4 h-4 rounded border-border text-primary focus:ring-primary cursor-pointer" />
                 </th>
                 {renderSortHeader("case_no", "案號")}
                 {renderSortHeader("primary_location_name", "主要區域")}
@@ -78,7 +78,7 @@ export function CaseListTable({
                 return (
                   <tr key={c.id} className={`transition-colors ${isSelected ? "bg-primary-light/25" : "hover:bg-surface-muted/40"}`}>
                     <td className="px-3 py-3 w-10 text-center align-middle">
-                      <input type="checkbox" checked={isSelected} onChange={() => toggleRow(c.id)} className="block mx-auto w-4 h-4 rounded-xl border-border text-primary focus:ring-primary cursor-pointer" />
+                      <input type="checkbox" checked={isSelected} onChange={() => toggleRow(c.id)} className="block mx-auto w-4 h-4 rounded border-border text-primary focus:ring-primary cursor-pointer" />
                     </td>
                     <td className="py-3 px-2 xl:px-3 font-mono-num whitespace-nowrap">
                       <div className="flex items-center gap-1">
@@ -89,12 +89,12 @@ export function CaseListTable({
                     <td className="py-3 px-2 xl:px-3 text-ink-muted whitespace-nowrap max-w-[110px] truncate" title={c.primary_location_name ?? ""}>{c.primary_location_name ?? "—"}</td>
                     <td className="py-3 px-2 xl:px-3 max-w-[220px] truncate text-ink" title={c.description}>{c.description}</td>
                     <td className="py-3 px-2 xl:px-3 whitespace-nowrap">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-xl text-xs font-medium ${statusInfo.badge}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${statusInfo.badge}`}>
                         <span className="material-symbols-outlined text-[14px]">{statusInfo.icon}</span>
                         <span>{statusInfo.label}</span>
                       </span>
                       {(c.active_blocker_count ?? 0) > 0 && (
-                        <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-xl text-xs bg-warning-bg text-warning font-medium">
+                        <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-xs bg-warning-bg text-warning font-medium">
                           <span className="material-symbols-outlined text-[13px]">block</span>
                           <span>卡關中</span>
                         </span>
@@ -126,7 +126,7 @@ export function CaseListTable({
                     </td>
                     <td className="py-3 px-2 xl:px-3 text-xs text-ink-muted whitespace-nowrap max-w-[120px] truncate">
                       {c.handover_names && c.handover_names.length > 0 ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-xl bg-surface-muted text-ink font-medium">{c.handover_names.join("、")}</span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-muted text-ink font-medium">{c.handover_names.join("、")}</span>
                       ) : "—"}
                     </td>
                     <td className="py-3 pl-2 pr-3 xl:pl-3 xl:pr-4 text-xs whitespace-nowrap min-w-[72px]">
@@ -149,29 +149,29 @@ export function CaseListTable({
           <div className="px-4 py-3 border-t border-border flex items-center justify-between text-xs text-ink-muted">
             <span className="font-mono-num">第 {page} / {totalPages} 頁</span>
             <div className="flex items-center gap-2">
-              <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-muted disabled:opacity-40 transition-colors">上一頁</button>
-              <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-muted disabled:opacity-40 transition-colors">下一頁</button>
+              <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted disabled:opacity-40 transition-colors">上一頁</button>
+              <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted disabled:opacity-40 transition-colors">下一頁</button>
             </div>
           </div>
         )}
       </section>
 
       {selectedIds.size > 0 && (
-        <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 bg-surface border-t border-border shadow-lg px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30">
+        <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 bg-surface border-t border-border shadow-md px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-primary text-white text-xs font-semibold font-mono-num">{selectedIds.size}</span>
             <span className="text-sm font-semibold text-ink font-mono-num">已選取 {selectedIds.size} 筆</span>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" disabled={exportingPdf} onClick={onExportWeeklyPdf} className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-50">
+            <button type="button" disabled={exportingPdf} onClick={onExportWeeklyPdf} className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-50">
               <span className="material-symbols-outlined text-[15px] text-primary">picture_as_pdf</span>
               <span>{exportingPdf ? "匯出中..." : "匯出週報 PDF"}</span>
             </button>
-            <button type="button" onClick={onOpenAddToHandover} className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors">加入點交批次</button>
+            <button type="button" onClick={onOpenAddToHandover} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px">加入點交批次</button>
             {handoverId && handovers.find((h) => h.id === handoverId)?.status === "planned" && (
-              <button type="button" disabled={addingToHandover} onClick={onOpenRemoveFromHandover} className="px-4 py-2 rounded-xl border border-danger/40 text-danger hover:bg-danger-bg text-xs font-semibold transition-colors disabled:opacity-50">移出此批次</button>
+              <button type="button" disabled={addingToHandover} onClick={onOpenRemoveFromHandover} className="px-4 py-2 rounded-lg border border-danger/40 text-danger hover:bg-danger-bg text-xs font-semibold transition-colors disabled:opacity-50">移出此批次</button>
             )}
-            <button type="button" onClick={onClearSelection} className="px-3 py-2 rounded-xl border border-border text-xs text-ink hover:bg-surface-muted transition-colors">取消選取</button>
+            <button type="button" onClick={onClearSelection} className="px-3 py-2 rounded-lg border border-border text-xs text-ink hover:bg-surface-muted transition-colors">取消選取</button>
           </div>
         </div>
       )}

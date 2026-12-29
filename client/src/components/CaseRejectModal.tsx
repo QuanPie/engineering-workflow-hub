@@ -28,7 +28,7 @@ export function CaseRejectModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-reject-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-xl p-6 shadow-md"
     >
       {({ requestClose }) =>
       rejectMode && (
@@ -55,21 +55,21 @@ export function CaseRejectModal({
                 ? "例：誤報、非本工程契約範圍、重複誤建"
                 : "例：現場照片模糊無法辨識位置，請重拍"
             }
-            className="w-full resize-y border border-border rounded-xl p-3 bg-surface text-ink text-base md:text-sm focus:border-primary focus:outline-none"
+            className="w-full resize-y border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:border-primary focus:outline-none"
           />
         </div>
         <div className="flex justify-end gap-2 pt-1">
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy || !rejectReason.trim()}
-            className={`px-4 py-2 rounded-2xl text-white text-sm font-semibold disabled:opacity-50 ${
+            className={`px-4 py-2 rounded-lg text-white text-sm font-semibold transition-opacity active:translate-y-px disabled:opacity-50 ${
               rejectMode === "void" ? "bg-danger hover:opacity-90" : "bg-warning hover:opacity-90"
             }`}
           >

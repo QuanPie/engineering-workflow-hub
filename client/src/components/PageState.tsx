@@ -30,7 +30,7 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`p-8 rounded-3xl border border-border bg-surface text-center flex flex-col items-center gap-2 ${className}`}
+      className={`p-8 rounded-xl border border-border bg-surface text-center flex flex-col items-center gap-2 ${className}`}
     >
       <span className="material-symbols-outlined text-[32px] text-ink-muted">{icon}</span>
       <div className="text-sm font-semibold text-ink">{title}</div>
@@ -51,7 +51,7 @@ export function ErrorState({
 }) {
   return (
     <div
-      className={`p-5 rounded-3xl bg-danger-bg border border-danger/30 text-danger flex flex-wrap items-center justify-between gap-3 ${className}`}
+      className={`p-5 rounded-xl bg-danger-bg border border-danger/30 text-danger flex flex-wrap items-center justify-between gap-3 ${className}`}
     >
       <div className="flex items-center gap-2 text-sm">
         <span className="material-symbols-outlined text-[18px]">error</span>
@@ -61,7 +61,7 @@ export function ErrorState({
         <button
           type="button"
           onClick={onRetry}
-          className="h-8 px-3 rounded-xl border border-danger/40 bg-surface text-danger text-xs font-semibold hover:bg-danger/10"
+          className="h-8 px-3 rounded-lg border border-danger/40 bg-surface text-danger text-xs font-semibold hover:bg-danger/10 transition-colors"
         >
           重試
         </button>

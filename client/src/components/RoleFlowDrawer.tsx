@@ -41,7 +41,7 @@ const FLOW_STEPS = [
 const ROLE_MATRIX = [
   {
     role: "管理員",
-    badge: "bg-slate-800 text-white dark:bg-slate-700",
+    badge: "bg-ink text-surface",
     scope: "帳號啟用/停用、角色指派、PDF/CAD 區域主檔、字典與稽核紀錄。",
   },
   {
@@ -51,12 +51,12 @@ const ROLE_MATRIX = [
   },
   {
     role: "現場工程師",
-    badge: "bg-blue-100 text-[#1E4F8A] dark:bg-[#1C2634] dark:text-[#93B4D8]",
+    badge: "bg-primary-light text-primary border border-primary/30",
     scope: "個人待辦、快速回報與照片標註、提交驗證、登記卡關（無退回/作廢/結案權限）。",
   },
   {
     role: "第三方",
-    badge: "bg-amber-100 text-amber-900 bg-warning-bg text-warning",
+    badge: "bg-warning-bg text-warning border border-warning-border",
     scope: "受限入口：僅限缺失通報與查看授權範圍進度，不可簽核或結案。",
   },
 ];
@@ -68,19 +68,19 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
       onClose={onClose}
       variant="drawer-right"
       ariaLabelledBy="role-flow-drawer-title"
-      backdropClassName="bg-black/40 backdrop-blur-sm"
-      panelClassName="w-full max-w-md bg-surface border-l border-border h-full shadow-lg flex flex-col overflow-hidden"
+      backdropClassName="bg-black/50"
+      panelClassName="w-full max-w-md bg-surface border-l border-border h-full shadow-md flex flex-col overflow-hidden"
     >
         <div className="px-5 py-4 border-b border-border/60 flex items-start justify-between gap-3">
           <div>
-            <h2 id="role-flow-drawer-title" className="text-lg font-bold text-ink">流程與角色權限說明</h2>
+            <h2 id="role-flow-drawer-title" className="text-lg font-bold tracking-tight text-ink">流程與角色權限說明</h2>
             <p className="text-xs text-ink-muted">對齊工程進度與工作流管理規範</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="關閉"
-            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-surface-muted shrink-0"
+            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors shrink-0"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
@@ -109,9 +109,9 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
               {ROLE_MATRIX.map((r) => (
                 <div
                   key={r.role}
-                  className="rounded-2xl border border-border bg-canvas p-3 space-y-1"
+                  className="rounded-lg border border-border bg-canvas p-3 space-y-1"
                 >
-                  <span className={`inline-block px-2 py-0.5 rounded-xl text-xs font-bold ${r.badge}`}>
+                  <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-bold ${r.badge}`}>
                     {r.role}
                   </span>
                   <p className="text-xs text-ink-muted leading-relaxed">{r.scope}</p>
@@ -124,7 +124,7 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
           <button
             type="button"
             onClick={onClose}
-            className="h-10 px-4 rounded-2xl border border-border bg-surface-muted hover:bg-surface text-sm font-semibold text-ink"
+            className="h-10 px-4 rounded-lg border border-border bg-surface-muted hover:bg-surface text-sm font-semibold text-ink transition-colors"
           >
             關閉
           </button>

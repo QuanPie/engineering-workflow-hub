@@ -20,12 +20,12 @@ export function AdminAreasTab() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div className="lg:col-span-5 bg-surface rounded-3xl border border-border p-4 space-y-4">
-        <h2 className="text-base font-bold text-ink">區域編號與名稱主檔</h2>
+      <div className="lg:col-span-5 bg-surface rounded-xl border border-border p-4 space-y-4">
+        <h2 className="text-base font-bold tracking-tight text-ink">區域編號與名稱主檔</h2>
         <form onSubmit={addArea} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input type="text" value={newAreaCode} onChange={(e) => setNewAreaCode(e.target.value)} placeholder="編號 (A-03)" className="min-h-[44px] rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-ink px-2.5 text-base md:text-sm font-mono-num" />
-          <input type="text" value={newAreaName} onChange={(e) => setNewAreaName(e.target.value)} placeholder="區域名稱" className="min-h-[44px] rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-ink px-2.5 text-base md:text-sm" />
-          <button type="submit" disabled={!newAreaCode.trim() || !newAreaName.trim()} className="min-h-[44px] rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors disabled:opacity-40">＋ 新增</button>
+          <input type="text" value={newAreaCode} onChange={(e) => setNewAreaCode(e.target.value)} placeholder="編號 (A-03)" className="min-h-[44px] rounded-lg border border-border bg-surface text-ink px-2.5 text-base md:text-sm font-mono-num" />
+          <input type="text" value={newAreaName} onChange={(e) => setNewAreaName(e.target.value)} placeholder="區域名稱" className="min-h-[44px] rounded-lg border border-border bg-surface text-ink px-2.5 text-base md:text-sm" />
+          <button type="submit" disabled={!newAreaCode.trim() || !newAreaName.trim()} className="min-h-[44px] rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-40">＋ 新增</button>
         </form>
 
         <div className="divide-y divide-border/50 border-t border-border/50">
@@ -35,27 +35,28 @@ export function AdminAreasTab() {
                 <span className="font-mono-num font-bold text-primary mr-2">{a.code}</span>
                 <span className="text-sm font-medium text-ink">{a.name}</span>
               </div>
-              <span className={`text-xs px-2 py-0.5 rounded-xl font-semibold ${a.mapped ? "bg-emerald-50 text-emerald-800 bg-success-bg text-success" : "bg-amber-50 text-amber-800 bg-warning-bg text-warning"}`}>
-                {a.mapped ? "✓ 已標示圖面" : "○ 未標示"}
+              <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md font-semibold ${a.mapped ? "bg-success-bg text-success" : "bg-warning-bg text-warning"}`}>
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">{a.mapped ? "check" : "radio_button_unchecked"}</span>
+                {a.mapped ? "已標示圖面" : "未標示"}
               </span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="lg:col-span-7 bg-surface rounded-3xl border border-border p-4 space-y-4">
+      <div className="lg:col-span-7 bg-surface rounded-xl border border-border p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-ink">匯入 PDF / CAD 平面圖（自動漸層切片）</h2>
+            <h2 className="text-base font-bold tracking-tight text-ink">匯入 PDF / CAD 平面圖（自動漸層切片）</h2>
             <p className="text-xs text-ink-muted">匯入後系統將建立軟邊界熱區，並支援微調中心點與範圍供工程主管總覽與工程師查找。</p>
           </div>
-          <label className="min-h-[44px] px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center cursor-pointer">
+          <label className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center cursor-pointer transition-colors active:translate-y-px">
             ＋ 匯入 PDF / CAD
             <input type="file" accept=".pdf,.dwg,.dxf,image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) setUploadedFileName(file.name); }} />
           </label>
         </div>
 
-        <div className="h-[320px] rounded-2xl border-2 border-dashed border-border bg-canvas flex flex-col items-center justify-center p-6 text-center space-y-2">
+        <div className="h-[320px] rounded-lg border-2 border-dashed border-border bg-canvas flex flex-col items-center justify-center p-6 text-center space-y-2">
           {uploadedFileName ? (
             <>
               <div className="text-base font-bold text-primary">已載入圖檔：{uploadedFileName}</div>

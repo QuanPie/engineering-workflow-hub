@@ -193,7 +193,7 @@ export default function AdminBotSettings() {
     <div className="space-y-5 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink">金鑰設定</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">金鑰設定</h1>
           <p className="text-sm text-ink-muted">
             集中管理通知 Bot 與主流 AI 模型 API 金鑰。金鑰僅以遮罩顯示，儲存後立即生效並記錄稽核軌跡。
           </p>
@@ -233,7 +233,7 @@ export default function AdminBotSettings() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-danger-border bg-danger-bg text-danger text-sm px-4 py-3">
+        <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-sm px-4 py-3">
           {error}
         </div>
       )}
@@ -253,19 +253,19 @@ export default function AdminBotSettings() {
           <form
             autoComplete="off"
             onSubmit={(e) => void handleSaveTelegram(e)}
-            className="bg-surface border border-border rounded-3xl p-5 flex flex-col justify-between gap-5"
+            className="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-5"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
                 <div className="flex items-center gap-2.5">
                   <BotPlatformIcon platform="telegram" size={24} muted={!settings?.telegram.configured} />
                   <div>
-                    <h2 className="text-base font-bold text-ink">Telegram Bot</h2>
+                    <h2 className="text-base font-bold tracking-tight text-ink">Telegram Bot</h2>
                     <div className="text-xs text-ink-muted">長輪詢即時接收與推播通知</div>
                   </div>
                 </div>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                  className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
                     settings?.telegram.configured
                       ? "bg-success-bg text-success"
                       : "bg-surface-muted text-ink-muted"
@@ -276,7 +276,7 @@ export default function AdminBotSettings() {
               </div>
 
               {settings?.telegram.configured && (settings.telegram.bot_profile?.name || settings.telegram.bot_profile?.username) && (
-                <div className="rounded-2xl border border-border bg-surface-muted/50 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <div className="rounded-lg border border-border bg-surface-muted/50 px-3 py-2 flex items-center justify-between gap-2 text-xs">
                   <span className="text-ink-muted">對應 Bot</span>
                   <div className="font-medium text-ink truncate">
                     {settings.telegram.bot_profile.username ? (
@@ -309,7 +309,7 @@ export default function AdminBotSettings() {
                     data-1p-ignore="true"
                     data-lpignore="true"
                     data-form-type="other"
-                    className="w-full h-10 rounded-xl border border-border bg-surface text-ink placeholder:text-ink-muted/70 pl-3 pr-10 text-sm font-mono-num"
+                    className="w-full h-10 rounded-lg border border-border bg-surface text-ink placeholder:text-ink-muted/70 pl-3 pr-10 text-sm font-mono-num"
                   />
                   <button
                     type="button"
@@ -331,7 +331,7 @@ export default function AdminBotSettings() {
                   type="button"
                   disabled={!settings?.telegram.configured || testingPlatform === "telegram"}
                   onClick={() => void handleTest("telegram")}
-                  className="px-3 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink disabled:opacity-40"
+                  className="px-3 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-40"
                 >
                   {testingPlatform === "telegram" ? "測試中..." : "測試連線"}
                 </button>
@@ -339,7 +339,7 @@ export default function AdminBotSettings() {
                   <button
                     type="button"
                     onClick={() => setClearTarget("telegram")}
-                    className="px-3 py-2 rounded-2xl border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg"
+                    className="px-3 py-2 rounded-lg border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg transition-colors"
                   >
                     清除金鑰
                   </button>
@@ -348,7 +348,7 @@ export default function AdminBotSettings() {
               <button
                 type="submit"
                 disabled={!tgToken.trim() || savingPlatform === "telegram"}
-                className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-40"
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40"
               >
                 {savingPlatform === "telegram" ? "儲存中..." : "儲存設定"}
               </button>
@@ -359,19 +359,19 @@ export default function AdminBotSettings() {
           <form
             autoComplete="off"
             onSubmit={(e) => void handleSaveLine(e)}
-            className="bg-surface border border-border rounded-3xl p-5 flex flex-col justify-between gap-5"
+            className="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-5"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
                 <div className="flex items-center gap-2.5">
                   <BotPlatformIcon platform="line" size={24} muted={!settings?.line.configured} />
                   <div>
-                    <h2 className="text-base font-bold text-ink">LINE Messaging API</h2>
+                    <h2 className="text-base font-bold tracking-tight text-ink">LINE Messaging API</h2>
                     <div className="text-xs text-ink-muted">Webhook HMAC-SHA256 驗證與推播</div>
                   </div>
                 </div>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                  className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
                     settings?.line.configured
                       ? "bg-success-bg text-success"
                       : "bg-surface-muted text-ink-muted"
@@ -382,7 +382,7 @@ export default function AdminBotSettings() {
               </div>
 
               {settings?.line.configured && (settings.line.bot_profile?.name || settings.line.bot_profile?.basic_id) && (
-                <div className="rounded-2xl border border-border bg-surface-muted/50 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <div className="rounded-lg border border-border bg-surface-muted/50 px-3 py-2 flex items-center justify-between gap-2 text-xs">
                   <span className="text-ink-muted">對應 Bot</span>
                   <div className="font-medium text-ink truncate">
                     {settings.line.bot_profile.name && <span>{settings.line.bot_profile.name} </span>}
@@ -407,7 +407,7 @@ export default function AdminBotSettings() {
                     data-1p-ignore="true"
                     data-lpignore="true"
                     data-form-type="other"
-                    className="w-full h-10 rounded-xl border border-border bg-surface text-ink placeholder:text-ink-muted/70 pl-3 pr-10 text-sm font-mono-num"
+                    className="w-full h-10 rounded-lg border border-border bg-surface text-ink placeholder:text-ink-muted/70 pl-3 pr-10 text-sm font-mono-num"
                   />
                   <button
                     type="button"
@@ -436,7 +436,7 @@ export default function AdminBotSettings() {
                     data-1p-ignore="true"
                     data-lpignore="true"
                     data-form-type="other"
-                    className="w-full h-10 rounded-xl border border-border bg-surface text-ink placeholder:text-ink-muted/70 pl-3 pr-10 text-sm font-mono-num"
+                    className="w-full h-10 rounded-lg border border-border bg-surface text-ink placeholder:text-ink-muted/70 pl-3 pr-10 text-sm font-mono-num"
                   />
                   <button
                     type="button"
@@ -451,7 +451,7 @@ export default function AdminBotSettings() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-border bg-surface-muted/50 px-3 py-2 flex items-center justify-between gap-2">
+              <div className="rounded-lg border border-border bg-surface-muted/50 px-3 py-2 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-[11px] font-medium text-ink-muted">Webhook URL</div>
                   <div className="text-xs font-mono-num text-ink truncate">{webhookUrl}</div>
@@ -459,7 +459,7 @@ export default function AdminBotSettings() {
                 <button
                   type="button"
                   onClick={() => void copyWebhook()}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-border bg-surface text-[11px] font-medium text-ink hover:text-primary shrink-0"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-surface text-[11px] font-medium text-ink hover:text-primary transition-colors shrink-0"
                 >
                   <span className="material-symbols-outlined text-[14px]">
                     {webhookCopied ? "check" : "content_copy"}
@@ -475,7 +475,7 @@ export default function AdminBotSettings() {
                   type="button"
                   disabled={!settings?.line.configured || testingPlatform === "line"}
                   onClick={() => void handleTest("line")}
-                  className="px-3 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink disabled:opacity-40"
+                  className="px-3 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-40"
                 >
                   {testingPlatform === "line" ? "測試中..." : "測試連線"}
                 </button>
@@ -484,7 +484,7 @@ export default function AdminBotSettings() {
                   <button
                     type="button"
                     onClick={() => setClearTarget("line")}
-                    className="px-3 py-2 rounded-2xl border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg"
+                    className="px-3 py-2 rounded-lg border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg transition-colors"
                   >
                     清除金鑰
                   </button>
@@ -493,7 +493,7 @@ export default function AdminBotSettings() {
               <button
                 type="submit"
                 disabled={(!lineToken.trim() && !lineSecret.trim()) || savingPlatform === "line"}
-                className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-40"
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40"
               >
                 {savingPlatform === "line" ? "儲存中..." : "儲存設定"}
               </button>

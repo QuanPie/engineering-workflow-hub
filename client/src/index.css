@@ -2,26 +2,26 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-primary: #1E4F8A;
+  --color-primary: #1D4E89;
   --color-primary-hover: #163C6B;
-  --color-primary-light: #E6EEFF;
-  --color-canvas: #F8F9FF;
+  --color-primary-light: #E8F0F8;
+  --color-canvas: #F5F5F4;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #EFF4FF;
-  --color-ink: #121C2A;
-  --color-ink-muted: #424750;
-  --color-border: #C3C6D1;
-  --color-danger: #BA1A1A;
-  --color-danger-bg: #FFDAD6;
-  --color-danger-border: #FECACA;
+  --color-surface-muted: #ECECE9;
+  --color-ink: #18181B;
+  --color-ink-muted: #52525B;
+  --color-border: #D4D4D8;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEE2E2;
+  --color-danger-border: #FCA5A5;
   --color-warning: #92400E;
-  --color-warning-bg: #FFDCBD;
+  --color-warning-bg: #FEF3C7;
   --color-warning-border: #FCD34D;
-  --color-success: #146C2E;
-  --color-success-bg: #D7F5DF;
-  --color-success-border: #A7F3D0;
-  --color-blocker: #B12D00;
-  --color-blocker-bg: #FFDBD1;
+  --color-success: #166534;
+  --color-success-bg: #DCFCE7;
+  --color-success-border: #86EFAC;
+  --color-blocker: #9A3412;
+  --color-blocker-bg: #FFEDD5;
   --color-blocker-border: #FDBA74;
   --avatar-bg-sky: #B8DCFA;
   --avatar-bg-cloud: #F4F5F7;
@@ -37,16 +37,16 @@
 
 .dark {
   color-scheme: dark;
-  --color-primary: #3B679E;
-  --color-primary-hover: #2F5586;
-  --color-primary-light: #1B2433;
-  --color-primary-text: #8BB0DB;
-  --color-canvas: #0D0D10;
-  --color-surface: #16161A;
-  --color-surface-muted: #222228;
-  --color-ink: #E4E4E7;
-  --color-ink-muted: #9898A2;
-  --color-border: #2E2E36;
+  --color-primary: #3B6EA5;
+  --color-primary-hover: #2E5A8A;
+  --color-primary-light: #1C2632;
+  --color-primary-text: #8CB6E0;
+  --color-canvas: #111113;
+  --color-surface: #18181B;
+  --color-surface-muted: #232327;
+  --color-ink: #F4F4F5;
+  --color-ink-muted: #A1A1AA;
+  --color-border: #2E2E33;
   --color-danger: #B84545;
   --color-danger-bg: #2D1A1C;
   --color-danger-border: #4A2E32;
@@ -128,7 +128,7 @@ select {
   appearance: none !important;
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23424750' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352525B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 16px 16px;
@@ -138,7 +138,7 @@ select {
 }
 
 .dark select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
 
 .font-mono-num {

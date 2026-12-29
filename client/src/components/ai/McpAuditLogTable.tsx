@@ -54,11 +54,11 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
   const currentPage = Math.floor(offset / limit) + 1;
 
   return (
-    <section className="bg-surface border border-border rounded-3xl min-h-[420px] flex flex-col">
-      <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-canvas rounded-t-3xl">
+    <section className="bg-surface border border-border rounded-xl min-h-[420px] flex flex-col">
+      <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-canvas rounded-t-xl">
         <div>
-          <h2 className="text-sm font-bold text-ink">AI 與 MCP 呼叫稽核紀錄（ai_call_logs）</h2>
-          <p className="text-xs text-ink-muted">共 {total} 筆紀錄；僅保存參數雜湊與位元組數，不保存金鑰與原始照片。</p>
+          <h2 className="text-sm font-bold tracking-tight text-ink">AI 與 MCP 呼叫稽核紀錄（ai_call_logs）</h2>
+          <p className="text-xs text-ink-muted">共 <span className="font-mono-num">{total}</span> 筆紀錄；僅保存參數雜湊與位元組數，不保存金鑰與原始照片。</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="w-36">
@@ -169,11 +169,11 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
                   </td>
                   <td className="px-4 py-2.5 whitespace-nowrap text-right font-mono-num text-ink-muted">
                     {r.result_bytes !== null ? r.result_bytes : "—"}
-                    {r.truncated ? <span className="ml-1 px-1.5 py-0.5 rounded-xl bg-warning-bg text-warning text-[10px] font-semibold">截斷</span> : null}
+                    {r.truncated ? <span className="ml-1 px-1.5 py-0.5 rounded-md bg-warning-bg text-warning text-[10px] font-semibold">截斷</span> : null}
                   </td>
                   <td className="px-4 py-2.5 whitespace-nowrap text-right font-mono-num text-ink-muted">{r.latency_ms}ms</td>
                   <td className="px-4 py-2.5 whitespace-nowrap">
-                    <span className={`px-2 py-0.5 rounded-full font-semibold ${STATUS_BADGE[r.status]}`}>{r.status}</span>
+                    <span className={`px-2 py-0.5 rounded-md font-semibold ${STATUS_BADGE[r.status]}`}>{r.status}</span>
                   </td>
                   <td className="px-4 py-2.5 text-ink-muted max-w-[240px] truncate" title={r.error_message ?? ""}>{r.error_message || "—"}</td>
                 </tr>
@@ -183,11 +183,11 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
         </table>
       </div>
 
-      <div className="px-5 py-2.5 border-t border-border flex items-center justify-between text-xs text-ink-muted rounded-b-3xl">
-        <span>第 {currentPage} / {totalPages} 頁</span>
+      <div className="px-5 py-2.5 border-t border-border flex items-center justify-between text-xs text-ink-muted rounded-b-xl">
+        <span className="font-mono-num">第 {currentPage} / {totalPages} 頁</span>
         <div className="flex items-center gap-2">
-          <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))} className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40">上一頁</button>
-          <button type="button" disabled={offset + limit >= total} onClick={() => setOffset(offset + limit)} className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40">下一頁</button>
+          <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))} className="px-2.5 py-1 rounded-lg border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40">上一頁</button>
+          <button type="button" disabled={offset + limit >= total} onClick={() => setOffset(offset + limit)} className="px-2.5 py-1 rounded-lg border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40">下一頁</button>
         </div>
       </div>
     </section>

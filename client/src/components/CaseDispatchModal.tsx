@@ -159,7 +159,7 @@ export function CaseDispatchModal({
       closeOnEscape={!aiOverwriteFields}
       dirty={dirty && !busy}
       ariaLabelledBy="case-dispatch-title"
-      panelClassName="w-full max-w-md bg-surface rounded-3xl shadow-lg max-h-[85dvh] flex flex-col overflow-hidden"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-xl shadow-md max-h-[85dvh] flex flex-col overflow-hidden"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">
@@ -175,7 +175,7 @@ export function CaseDispatchModal({
               disabled={aiBusy || busy}
               aria-busy={aiBusy}
               onClick={() => void handleAiSuggest()}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-primary/40 bg-primary-light hover:bg-primary-light/80 hover:border-primary/70 text-primary text-xs font-semibold shrink-0 transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 hover:border-primary/70 text-primary text-xs font-semibold shrink-0 transition-colors disabled:opacity-60"
             >
               <span className={`material-symbols-outlined !text-[15px] ${aiBusy ? "animate-spin" : ""}`}>
                 {aiBusy ? "progress_activity" : "auto_awesome"}
@@ -185,7 +185,7 @@ export function CaseDispatchModal({
           )}
         </div>
         {(aiHint || aiDups.length > 0) && (
-          <div className="mx-6 mb-2 rounded-2xl border border-border bg-canvas px-3 py-2 text-xs space-y-1">
+          <div className="mx-6 mb-2 rounded-lg border border-border bg-canvas px-3 py-2 text-xs space-y-1">
             {aiHint && <p className="text-ink-muted">{aiHint}</p>}
             {aiDups.length > 0 && (
               <p className="text-warning font-semibold">
@@ -288,7 +288,7 @@ export function CaseDispatchModal({
                 required={status !== "processing"}
                 value={assignDue}
                 onChange={(e) => onAssignDueChange(e.target.value)}
-                className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm"
+                className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink font-mono-num text-base md:text-sm"
               />
             </div>
             <div>
@@ -314,7 +314,7 @@ export function CaseDispatchModal({
               value={assignNote}
               onChange={(e) => onAssignNoteChange(e.target.value)}
               placeholder="例：確認列入本週追蹤改善"
-              className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm"
+              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
         </div>
@@ -322,14 +322,14 @@ export function CaseDispatchModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50"
           >
             {busy ? "派工中..." : "確認派工"}
           </button>

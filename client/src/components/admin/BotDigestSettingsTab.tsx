@@ -91,10 +91,10 @@ export function BotDigestSettingsTab({
 
   return (
     <div className="space-y-5">
-      <form onSubmit={(e) => void handleSaveBot(e)} className="bg-surface border border-border rounded-3xl p-5 space-y-5">
+      <form onSubmit={(e) => void handleSaveBot(e)} className="bg-surface border border-border rounded-xl p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
           <div>
-            <h2 className="text-base font-bold text-ink">防疲勞推播排程（Asia/Taipei）</h2>
+            <h2 className="text-base font-bold tracking-tight text-ink">防疲勞推播排程（Asia/Taipei）</h2>
             <p className="text-xs text-ink-muted">零雜訊規則：0 件待辦自動略過；靜音自己：排除本人最後更新之異動。</p>
           </div>
           <label className="inline-flex items-center gap-2 text-sm font-semibold text-ink cursor-pointer">
@@ -128,17 +128,17 @@ export function BotDigestSettingsTab({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs font-semibold text-ink">每日推播時段（1–3 組）</label>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setBotTimes(["08:30"])} className="px-2.5 py-1 rounded-xl border border-border bg-surface-muted text-xs text-ink hover:text-primary transition-colors">
+              <button type="button" onClick={() => setBotTimes(["08:30"])} className="px-2.5 py-1 rounded-lg border border-border bg-surface-muted text-xs text-ink hover:text-primary transition-colors">
                 每日一次 08:30
               </button>
-              <button type="button" onClick={() => setBotTimes(["08:30", "16:30"])} className="px-2.5 py-1 rounded-xl border border-border bg-surface-muted text-xs text-ink hover:text-primary transition-colors">
+              <button type="button" onClick={() => setBotTimes(["08:30", "16:30"])} className="px-2.5 py-1 rounded-lg border border-border bg-surface-muted text-xs text-ink hover:text-primary transition-colors">
                 每日兩次 08:30 &amp; 16:30
               </button>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {botTimes.map((slot, idx) => (
-              <div key={idx} className="inline-flex items-center gap-1 rounded-xl border border-border bg-canvas px-2 py-1">
+              <div key={idx} className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-2 py-1">
                 <input type="time" value={slot} onChange={(e) => updateTimeSlot(idx, e.target.value)} className="bg-transparent text-sm text-ink font-mono-num" />
                 {botTimes.length > 1 && (
                   <button type="button" onClick={() => setBotTimes((p) => (p.length <= 1 ? p : p.filter((_, i) => i !== idx)))} aria-label="移除時段" className="text-ink-muted hover:text-danger transition-colors">
@@ -148,7 +148,7 @@ export function BotDigestSettingsTab({
               </div>
             ))}
             {botTimes.length < 3 && (
-              <button type="button" onClick={() => setBotTimes((p) => (p.length >= 3 ? p : [...p, "12:00"]))} className="px-3 py-1.5 rounded-xl border border-dashed border-border text-xs font-semibold text-primary hover:bg-primary-light transition-colors">
+              <button type="button" onClick={() => setBotTimes((p) => (p.length >= 3 ? p : [...p, "12:00"]))} className="px-3 py-1.5 rounded-lg border border-dashed border-border text-xs font-semibold text-primary hover:bg-primary-light transition-colors">
                 ＋ 新增時段
               </button>
             )}
@@ -165,7 +165,7 @@ export function BotDigestSettingsTab({
                   key={day}
                   type="button"
                   onClick={() => toggleWeekday(day)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                     active ? "bg-primary text-white border-primary hover:bg-primary-hover" : "bg-surface text-ink-muted border-border hover:text-ink hover:bg-surface-muted"
                   }`}
                 >
@@ -182,10 +182,10 @@ export function BotDigestSettingsTab({
             <span>上次執行：{data.bot_last_digest_slot || "尚未執行"}</span>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" disabled={testingDigest} onClick={() => void handleRunDigestNow()} className="px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-50">
+            <button type="button" disabled={testingDigest} onClick={() => void handleRunDigestNow()} className="px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-50">
               {testingDigest ? "發送中..." : "立即測試發送彙整"}
             </button>
-            <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-50">
+            <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50">
               {saving ? "儲存中..." : "儲存排程"}
             </button>
           </div>
@@ -195,10 +195,10 @@ export function BotDigestSettingsTab({
       {bindings && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
-            <span>已綁定用戶：<strong className="text-ink">{bindings.summary.bound_users}</strong></span>
-            <span>Telegram：<strong className="text-ink">{bindings.summary.telegram_bound}</strong></span>
-            <span>LINE：<strong className="text-ink">{bindings.summary.line_bound}</strong></span>
-            <span>啟用群組：<strong className="text-ink">{bindings.summary.active_groups}/{bindings.summary.total_groups}</strong></span>
+            <span>已綁定用戶：<strong className="font-mono-num text-ink">{bindings.summary.bound_users}</strong></span>
+            <span>Telegram：<strong className="font-mono-num text-ink">{bindings.summary.telegram_bound}</strong></span>
+            <span>LINE：<strong className="font-mono-num text-ink">{bindings.summary.line_bound}</strong></span>
+            <span>啟用群組：<strong className="font-mono-num text-ink">{bindings.summary.active_groups}/{bindings.summary.total_groups}</strong></span>
           </div>
           <AdminGroupBindingsTab
             groups={bindings.group_bindings}

@@ -105,8 +105,8 @@ export default function ThirdPartyPortal() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-bold text-ink">{t("portal.title")}</h1>
-            <span className="px-2.5 py-0.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 bg-warning-bg text-warning border-warning-border">
+            <h1 className="text-2xl font-bold tracking-tight text-ink">{t("portal.title")}</h1>
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-warning-bg text-warning border border-warning-border">
               {t("portal.roleBadge")}
             </span>
           </div>
@@ -120,20 +120,20 @@ export default function ThirdPartyPortal() {
           <button
             type="button"
             onClick={() => setBindingOpen(true)}
-            className="h-8 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
+            className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
           >
             {t("bot.bindingTitle")}
           </button>
           <Link
             to="/report"
-            className="h-8 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold inline-flex items-center justify-center shadow-sm transition-colors"
+            className="h-8 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold inline-flex items-center justify-center transition-colors active:translate-y-px"
           >
             {t("portal.newReport")}
           </Link>
           <button
             type="button"
             onClick={() => setLogoutConfirmOpen(true)}
-            className="h-8 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
+            className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
           >
             {t("auth.logout")}
           </button>
@@ -142,19 +142,19 @@ export default function ThirdPartyPortal() {
 
       {/* 統計摘要 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-surface rounded-3xl border border-border p-4">
+        <div className="bg-surface rounded-xl border border-border p-4">
           <div className="text-xs font-semibold text-ink-muted">授權範圍總案件</div>
           <div className="text-2xl font-bold font-mono-num text-ink mt-1">
             {cases.length}
           </div>
         </div>
-        <div className="bg-surface rounded-3xl border border-border p-4">
+        <div className="bg-surface rounded-xl border border-border p-4">
           <div className="text-xs font-semibold text-ink-muted">處理中</div>
           <div className="text-2xl font-bold font-mono-num text-primary mt-1">
             {openCount}
           </div>
         </div>
-        <div className="bg-surface rounded-3xl border border-border p-4">
+        <div className="bg-surface rounded-xl border border-border p-4">
           <div className="text-xs font-semibold text-ink-muted">已點交結案</div>
           <div className="text-2xl font-bold font-mono-num text-success mt-1">
             {closedCount}
@@ -163,10 +163,10 @@ export default function ThirdPartyPortal() {
       </div>
 
       {/* 授權案件清單（唯讀，無簽核/退回/結案按鈕） */}
-      <div className="bg-surface rounded-3xl border border-border">
-        <div className="px-4 py-3 border-b border-border bg-canvas rounded-t-3xl flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-surface rounded-xl border border-border overflow-hidden">
+        <div className="px-4 py-3 border-b border-border bg-canvas flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-ink">授權進度清單（對外狀態）</h2>
+            <h2 className="text-sm font-bold tracking-tight text-ink">授權進度清單（對外狀態）</h2>
             <span className="text-xs font-mono-num text-ink-muted">
               共 {filteredCases.length} 筆
             </span>
@@ -177,7 +177,7 @@ export default function ThirdPartyPortal() {
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="搜尋案號或缺失描述..."
-              className="h-9 px-3 rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-base md:text-xs text-ink w-48 focus:outline-none focus:border-primary"
+              className="h-9 px-3 rounded-lg border border-border bg-surface text-base md:text-xs text-ink w-48 focus:outline-none focus:border-primary"
             />
             <StitchSelect
               ariaLabel="狀態篩選"
@@ -199,7 +199,7 @@ export default function ThirdPartyPortal() {
                   setKeyword("");
                   setStatusFilter("all");
                 }}
-                className="h-9 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs text-ink-muted"
+                className="h-9 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs text-ink-muted"
               >
                 清除
               </button>
@@ -253,10 +253,10 @@ export default function ThirdPartyPortal() {
       <Dialog
         open={detailLoading}
         ariaLabel="載入案件詳情中"
-        backdropClassName="bg-black/30"
+        backdropClassName="bg-black/50"
         closeOnBackdropClick={false}
         closeOnEscape={false}
-        panelClassName="bg-surface border border-border rounded-3xl px-5 py-3 text-sm text-ink shadow-lg"
+        panelClassName="bg-surface border border-border rounded-xl px-5 py-3 text-sm text-ink shadow-md"
       >
         載入案件詳情中...
       </Dialog>
@@ -267,8 +267,8 @@ export default function ThirdPartyPortal() {
         onClose={() => setSelectedCase(null)}
         closeOnEscape={!previewPhoto}
         ariaLabel="案件詳情"
-        backdropClassName="bg-black/45 backdrop-blur-sm"
-        panelClassName="w-full max-w-2xl max-h-[85dvh] bg-surface border border-border rounded-3xl shadow-lg flex flex-col overflow-hidden"
+        backdropClassName="bg-black/50"
+        panelClassName="w-full max-w-2xl max-h-[85dvh] bg-surface border border-border rounded-xl shadow-md flex flex-col overflow-hidden"
       >
         {selectedCase && (
           <>
@@ -289,7 +289,7 @@ export default function ThirdPartyPortal() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-5 text-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-canvas rounded-2xl border border-border/70 p-3.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-canvas rounded-lg border border-border/70 p-3.5 text-xs">
                 <div>
                   <span className="text-ink-muted block">主要區域</span>
                   <span className="font-semibold text-ink">
@@ -331,7 +331,7 @@ export default function ThirdPartyPortal() {
                       現場照片（共 {publicPhotos.length} 張）
                     </div>
                     {publicPhotos.length === 0 ? (
-                      <div className="text-xs text-ink-muted py-4 text-center bg-canvas rounded-2xl">
+                      <div className="text-xs text-ink-muted py-4 text-center bg-canvas rounded-lg">
                         目前尚無公開照片
                       </div>
                     ) : (
@@ -398,7 +398,7 @@ export default function ThirdPartyPortal() {
                   進度紀錄（{(selectedCase.updates ?? []).length}）
                 </div>
                 {(selectedCase.updates ?? []).length === 0 ? (
-                  <div className="text-xs text-ink-muted py-3 text-center bg-canvas rounded-2xl">
+                  <div className="text-xs text-ink-muted py-3 text-center bg-canvas rounded-lg">
                     尚無進度紀錄
                   </div>
                 ) : (
@@ -406,7 +406,7 @@ export default function ThirdPartyPortal() {
                     {(selectedCase.updates ?? []).map((u) => (
                       <div
                         key={u.id}
-                        className="px-3 py-2 rounded-2xl border border-border/60 bg-canvas text-xs space-y-1"
+                        className="px-3 py-2 rounded-lg border border-border/60 bg-canvas text-xs space-y-1"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
                           <span className="font-semibold text-ink">
@@ -434,7 +434,7 @@ export default function ThirdPartyPortal() {
         open={Boolean(previewPhoto)}
         onClose={() => setPreviewPhoto(null)}
         zIndexClass="z-[60]"
-        backdropClassName="bg-black/75 backdrop-blur-sm"
+        backdropClassName="bg-black/80"
         panelClassName="relative max-w-4xl w-full max-h-[88dvh] flex flex-col items-center gap-3"
         ariaLabel="現場照片預覽"
       >
@@ -443,14 +443,14 @@ export default function ThirdPartyPortal() {
             <EvidenceImage
               evidenceId={previewPhoto.id}
               alt={previewPhoto.caption ?? "現場照片預覽"}
-              className="max-h-[80vh] w-auto max-w-full rounded-xl shadow-lg object-contain bg-black"
+              className="max-h-[80vh] w-auto max-w-full rounded-lg shadow-md object-contain bg-black"
             />
             <div className="flex items-center justify-between w-full max-w-md px-2 text-white text-xs">
               <span className="truncate">{previewPhoto.caption ?? "現場照片"}</span>
               <button
                 type="button"
                 onClick={() => setPreviewPhoto(null)}
-                className="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-400/70 text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 關閉預覽
               </button>
@@ -463,7 +463,7 @@ export default function ThirdPartyPortal() {
         open={bindingOpen}
         onClose={() => setBindingOpen(false)}
         ariaLabel={t("bot.bindingTitle")}
-        panelClassName="bg-surface border border-border rounded-3xl max-w-md w-full p-5 shadow-xl space-y-3"
+        panelClassName="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-md space-y-3"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-ink">{t("bot.bindingTitle")}</h2>

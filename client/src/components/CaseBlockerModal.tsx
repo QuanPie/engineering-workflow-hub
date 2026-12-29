@@ -59,11 +59,11 @@ export function CaseBlockerModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-blocker-title"
-      panelClassName="w-full max-w-md bg-surface rounded-3xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-xl p-6 shadow-md"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4">
-        <h3 id="case-blocker-title" className="text-lg font-bold text-ink">登記卡關 — {caseNo}</h3>
+        <h3 id="case-blocker-title" className="text-lg font-bold tracking-tight text-ink">登記卡關 — <span className="font-mono-num">{caseNo}</span></h3>
         <div className="space-y-3 text-sm">
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">卡關原因</label>
@@ -81,7 +81,7 @@ export function CaseBlockerModal({
               required
               value={blockerDate}
               onChange={(e) => onBlockerDateChange(e.target.value)}
-              className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm"
+              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink font-mono-num text-base md:text-sm"
             />
           </div>
           <div>
@@ -91,7 +91,7 @@ export function CaseBlockerModal({
               value={blockerNote}
               onChange={(e) => onBlockerNoteChange(e.target.value)}
               placeholder="說明卡關狀況..."
-              className="w-full resize-y border border-border rounded-xl p-3 bg-surface text-ink text-base md:text-sm field-sizing-content min-h-[4.5rem]"
+              className="w-full resize-y border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm field-sizing-content min-h-[4.5rem]"
             />
           </div>
         </div>
@@ -99,14 +99,14 @@ export function CaseBlockerModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-2 rounded-2xl bg-warning hover:opacity-90 text-white text-sm font-semibold transition-opacity disabled:opacity-50"
+            className="px-4 py-2 rounded-lg bg-warning hover:opacity-90 text-white text-sm font-semibold transition-opacity active:translate-y-px disabled:opacity-50"
           >
             確認登記
           </button>

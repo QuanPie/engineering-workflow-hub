@@ -112,7 +112,7 @@ export default function App() {
 
   if (loc.pathname === "/login") {
     return (
-      <div className="min-h-screen bg-canvas text-ink">
+      <div className="min-h-[100dvh] bg-canvas text-ink">
         <Suspense fallback={PageFallback}>
           <Routes>
             <Route path="/login" element={<Login />} />
@@ -129,7 +129,7 @@ export default function App() {
   if (loc.pathname === "/portal") {
     if (!role) return <Navigate to="/login" replace />;
     return (
-      <div className="min-h-screen bg-canvas text-ink">
+      <div className="min-h-[100dvh] bg-canvas text-ink">
         <Suspense fallback={PageFallback}>
           <Routes>
             <Route path="/portal" element={<ThirdPartyPortal />} />
@@ -142,14 +142,14 @@ export default function App() {
   if (role === "third_party") {
     if (loc.pathname === "/report") {
       return (
-        <div className="min-h-screen bg-canvas text-ink">
+        <div className="min-h-[100dvh] bg-canvas text-ink">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-12 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-warning-bg text-warning border-warning-border">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold border bg-warning-bg text-warning border-warning-border">
                   角色：第三方（通報將送交工程主管審核）
                 </span>
-                <button type="button" onClick={doLogout} className="px-3 py-1.5 rounded-xl text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
+                <button type="button" onClick={doLogout} className="px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
                   登出
                 </button>
               </div>
@@ -172,7 +172,7 @@ export default function App() {
   const hideMobileBottomNav = Boolean(matchPath("/cases/:id", loc.pathname));
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden bg-canvas text-ink flex flex-col md:flex-row">
+    <div className="min-h-[100dvh] md:h-[100dvh] md:overflow-hidden bg-canvas text-ink flex flex-col md:flex-row">
       <Sidebar
         actor={actor}
         displayName={displayName}

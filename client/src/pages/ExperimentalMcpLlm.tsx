@@ -184,9 +184,9 @@ export default function ExperimentalMcpLlm() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[24px]">smart_toy</span>
-            <h1 className="text-2xl font-bold text-ink">{t("experimental.mcpLlm.title")}</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-ink">{t("experimental.mcpLlm.title")}</h1>
             {settings?.ai_local_only && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning">地端隔離模式</span>
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-warning-bg text-warning">地端隔離模式</span>
             )}
           </div>
           <p className="text-sm text-ink-muted">Stateless Streamable HTTP 唯讀 MCP Server 控制台：管理個人 PAT、測試 8 項唯讀工具並檢視稽核紀錄。</p>
@@ -195,7 +195,7 @@ export default function ExperimentalMcpLlm() {
       </div>
 
       {/* Connection Header, Token Manager & Install Prompt */}
-      <section className="bg-surface border border-border rounded-3xl p-5 space-y-5">
+      <section className="bg-surface border border-border rounded-xl p-5 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <div className="text-xs font-semibold text-ink-muted">Streamable HTTP MCP 端點（POST only）</div>
@@ -204,7 +204,7 @@ export default function ExperimentalMcpLlm() {
               預設 Micro-AI：{settings?.ai_active_provider || "自動選擇"} / {settings?.ai_active_model || "預設模型"}
             </div>
           </div>
-          <button type="button" onClick={() => void copyText(endpointUrl, "已複製 MCP 端點 URL")} className="px-3 py-2 rounded-2xl border border-border bg-surface-muted text-xs font-semibold text-ink hover:text-primary shrink-0">
+          <button type="button" onClick={() => void copyText(endpointUrl, "已複製 MCP 端點 URL")} className="px-3 py-2 rounded-lg border border-border bg-surface-muted text-xs font-semibold text-ink hover:text-primary transition-colors shrink-0">
             複製端點
           </button>
         </div>
@@ -212,7 +212,7 @@ export default function ExperimentalMcpLlm() {
         <div className="pt-4 border-t border-border space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <h2 className="text-base font-bold text-ink">1. MCP 個人存取權杖（PAT）</h2>
+              <h2 className="text-base font-bold tracking-tight text-ink">1. MCP 個人存取權杖（PAT）</h2>
               <button
                 type="button"
                 onClick={() => setTokenInfoOpen(true)}
@@ -260,9 +260,9 @@ export default function ExperimentalMcpLlm() {
                   value={newTokenName}
                   onChange={(e) => setNewTokenName(e.target.value)}
                   placeholder="輸入裝置名稱（如 Claude Desktop）"
-                  className="h-9 rounded-xl border border-border bg-canvas px-3 text-base md:text-xs text-ink w-56"
+                  className="h-9 rounded-lg border border-border bg-canvas px-3 text-base md:text-xs text-ink w-56"
                 />
-                <button type="submit" disabled={!newTokenName.trim() || creating} className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-40">
+                <button type="submit" disabled={!newTokenName.trim() || creating} className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40">
                   {creating ? "建立中..." : "建立 Token"}
                 </button>
               </form>
@@ -270,25 +270,25 @@ export default function ExperimentalMcpLlm() {
           </div>
 
           {createdPlaintext && (
-            <div className="rounded-2xl border border-warning-border bg-warning-bg p-3 space-y-1.5">
+            <div className="rounded-lg border border-warning-border bg-warning-bg p-3 space-y-1.5">
               <div className="text-xs font-semibold text-warning">請立即複製以下 Token（關閉後將不再顯示明文）：</div>
               <div className="flex flex-wrap items-center gap-2">
-                <code className="flex-1 min-w-[200px] text-xs font-mono-num text-ink bg-surface px-2.5 py-1.5 rounded-xl border border-border truncate">{createdPlaintext}</code>
+                <code className="flex-1 min-w-[200px] text-xs font-mono-num text-ink bg-surface px-2.5 py-1.5 rounded-lg border border-border truncate">{createdPlaintext}</code>
                 <button
                   type="button"
                   onClick={() => void copyText(buildMcpAgentInstallPrompt(endpointUrl, createdPlaintext), "已複製含 Token 的一鍵安裝 Prompt")}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-xs font-semibold text-white transition-colors shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-xs font-semibold text-white transition-colors shrink-0"
                 >
                   <span className="material-symbols-outlined !text-[14px]">content_copy</span>
                   <span>複製一鍵安裝 Prompt</span>
                 </button>
-                <button type="button" onClick={() => void copyText(createdPlaintext, "已複製明文 Token")} className="px-2.5 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors shrink-0">複製</button>
-                <button type="button" onClick={() => setCreatedPlaintext(null)} className="px-2 py-1.5 rounded-xl text-xs text-ink-muted hover:text-ink transition-colors shrink-0">關閉</button>
+                <button type="button" onClick={() => void copyText(createdPlaintext, "已複製明文 Token")} className="px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors shrink-0">複製</button>
+                <button type="button" onClick={() => setCreatedPlaintext(null)} className="px-2 py-1.5 rounded-lg text-xs text-ink-muted hover:text-ink transition-colors shrink-0">關閉</button>
               </div>
             </div>
           )}
 
-          <div className="overflow-auto max-h-72 rounded-2xl border border-border">
+          <div className="overflow-auto max-h-72 rounded-lg border border-border">
             <table className="w-full text-xs text-left">
               <thead className="sticky top-0 z-10 bg-surface-muted border-b border-border text-ink-muted">
                 <tr>
@@ -333,13 +333,13 @@ export default function ExperimentalMcpLlm() {
                       <td className="px-3 py-2 font-mono-num text-ink-muted">{tk.last_used_at ?? "未使用"}</td>
                       <td className="px-3 py-2 font-mono-num text-ink-muted">{tk.expires_at ? tk.expires_at.slice(0, 10) : "永久"}</td>
                       <td className="px-3 py-2">
-                        <span className={`px-2 py-0.5 rounded-full font-semibold ${tk.revoked_at ? "bg-surface-muted text-ink-muted" : "bg-success-bg text-success"}`}>
+                        <span className={`px-2 py-0.5 rounded-md font-semibold ${tk.revoked_at ? "bg-surface-muted text-ink-muted" : "bg-success-bg text-success"}`}>
                           {tk.revoked_at ? "已撤銷" : "啟用中"}
                         </span>
                       </td>
                       <td className="px-3 py-2 text-right">
                         {!tk.revoked_at && (
-                          <button type="button" onClick={() => void handleRevoke(tk.id)} className="px-2.5 py-1 rounded-xl border border-danger-border text-danger hover:bg-danger-bg font-semibold">撤銷</button>
+                          <button type="button" onClick={() => void handleRevoke(tk.id)} className="px-2.5 py-1 rounded-lg border border-danger-border text-danger hover:bg-danger-bg font-semibold transition-colors">撤銷</button>
                         )}
                       </td>
                     </tr>
@@ -350,13 +350,13 @@ export default function ExperimentalMcpLlm() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-            <span>共 {tokenTotal} 筆・第 {tokenCurrentPage} / {tokenTotalPages} 頁（每頁最多 {TOKEN_PAGE_SIZE} 筆）</span>
+            <span className="font-mono-num">共 {tokenTotal} 筆・第 {tokenCurrentPage} / {tokenTotalPages} 頁（每頁最多 {TOKEN_PAGE_SIZE} 筆）</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={tokenOffset === 0 || tokensLoading}
                 onClick={() => setTokenOffset(Math.max(0, tokenOffset - TOKEN_PAGE_SIZE))}
-                className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted disabled:opacity-40"
+                className="px-2.5 py-1 rounded-lg border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40"
               >
                 上一頁
               </button>
@@ -364,7 +364,7 @@ export default function ExperimentalMcpLlm() {
                 type="button"
                 disabled={tokenOffset + TOKEN_PAGE_SIZE >= tokenTotal || tokensLoading}
                 onClick={() => setTokenOffset(tokenOffset + TOKEN_PAGE_SIZE)}
-                className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted disabled:opacity-40"
+                className="px-2.5 py-1 rounded-lg border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40"
               >
                 下一頁
               </button>
@@ -378,10 +378,10 @@ export default function ExperimentalMcpLlm() {
       </section>
 
       {/* Governed Read-Only Tool Tester */}
-      <section className="bg-surface border border-border rounded-3xl grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
+      <section className="bg-surface border border-border rounded-xl grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
         <div className="p-5 space-y-3">
-          <h2 className="text-base font-bold text-ink">
-            {catalog?.tools.length ?? 0} 項唯讀工具 &amp; {catalog?.prompts.length ?? 0} 組 Prompts
+          <h2 className="text-base font-bold tracking-tight text-ink">
+            <span className="font-mono-num">{catalog?.tools.length ?? 0}</span> 項唯讀工具 &amp; <span className="font-mono-num">{catalog?.prompts.length ?? 0}</span> 組 Prompts
           </h2>
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
             {(catalog?.tools ?? []).map((tool) => (
@@ -389,7 +389,7 @@ export default function ExperimentalMcpLlm() {
                 key={tool.name}
                 type="button"
                 onClick={() => { setSelectedTool(tool.name); setToolArgsText("{}"); }}
-                className={`w-full text-left rounded-xl border p-3 transition-colors ${
+                className={`w-full text-left rounded-lg border p-3 transition-colors ${
                   selectedTool === tool.name ? "border-primary bg-primary-light/50" : "border-border bg-canvas hover:bg-surface-muted"
                 }`}
               >
@@ -411,7 +411,7 @@ export default function ExperimentalMcpLlm() {
         <div className="p-5 space-y-3 flex flex-col">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold font-mono-num text-ink">試跑：{selectedTool}</h2>
-            <button type="button" disabled={runningTool} onClick={() => void handleRunTool()} className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover disabled:opacity-50">
+            <button type="button" disabled={runningTool} onClick={() => void handleRunTool()} className="px-3.5 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50">
               {runningTool ? "執行中..." : "執行唯讀測試"}
             </button>
           </div>
@@ -419,17 +419,17 @@ export default function ExperimentalMcpLlm() {
             rows={3}
             value={toolArgsText}
             onChange={(e) => setToolArgsText(e.target.value)}
-            className="w-full rounded-xl border border-border bg-canvas p-2.5 text-xs font-mono-num text-ink"
+            className="w-full rounded-lg border border-border bg-canvas p-2.5 text-xs font-mono-num text-ink"
             placeholder='{"limit": 10}'
           />
           {toolMeta && (
             <div className="flex items-center gap-3 text-[11px] font-mono-num text-ink-muted">
               <span>{toolMeta.result_bytes} bytes</span>
               <span>{toolMeta.latency_ms} ms</span>
-              {toolMeta.truncated && <span className="px-1.5 py-0.5 rounded-xl bg-warning-bg text-warning font-semibold">truncated</span>}
+              {toolMeta.truncated && <span className="px-1.5 py-0.5 rounded-md bg-warning-bg text-warning font-semibold">truncated</span>}
             </div>
           )}
-          <pre className="flex-1 min-h-[240px] max-h-[420px] overflow-auto rounded-2xl border border-border bg-canvas p-3 text-[11px] font-mono-num text-ink">
+          <pre className="flex-1 min-h-[240px] max-h-[420px] overflow-auto rounded-lg border border-border bg-canvas p-3 text-[11px] font-mono-num text-ink">
             {toolOutput ?? "點擊「執行唯讀測試」檢視結果（會以目前登入者權限執行並寫入稽核紀錄）。"}
           </pre>
         </div>
@@ -443,12 +443,12 @@ export default function ExperimentalMcpLlm() {
         open={tokenInfoOpen}
         onClose={() => setTokenInfoOpen(false)}
         ariaLabelledBy="mcp-pat-help-title"
-        panelClassName="w-full max-w-lg rounded-3xl bg-surface border border-border p-5 shadow-xl space-y-4"
+        panelClassName="w-full max-w-lg rounded-xl bg-surface border border-border p-5 shadow-md space-y-4"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[22px]">info</span>
-            <h3 id="mcp-pat-help-title" className="text-base font-bold text-ink">
+            <h3 id="mcp-pat-help-title" className="text-base font-bold tracking-tight text-ink">
               MCP 個人存取權杖（PAT）說明
             </h3>
           </div>
@@ -463,19 +463,19 @@ export default function ExperimentalMcpLlm() {
         </div>
 
         <div className="space-y-3 text-xs text-ink-muted leading-relaxed">
-          <div className="rounded-2xl border border-border bg-canvas p-3 space-y-1">
+          <div className="rounded-lg border border-border bg-canvas p-3 space-y-1">
             <div className="font-bold text-ink">1. 為什麼要保留這些權杖紀錄？</div>
             <p>
               系統只儲存權杖的雜湊值（不儲存明文），保留紀錄是為了追蹤「哪位使用者、哪台裝置」曾經建立與撤銷過連線憑證，方便稽核與異常排查。為避免畫面過於冗長，表格預設只顯示<strong>啟用中</strong>的權杖，且採後端分頁（每頁 3 筆）；需要查看歷史時，再勾選「顯示已撤銷紀錄」。
             </p>
           </div>
-          <div className="rounded-2xl border border-border bg-canvas p-3 space-y-1">
+          <div className="rounded-lg border border-border bg-canvas p-3 space-y-1">
             <div className="font-bold text-ink">2. 為什麼可以設定多個權杖？</div>
             <p>
               主要用於<strong>多端隔離</strong>（例如 Claude Desktop、Cursor、CLI 各用一把），某台裝置遺失或停用時只需撤銷對應權杖，不影響其他端；同時也方便 90 天到期前進行<strong>無縫輪換</strong>（先建新權杖 → 更換設定 → 再撤銷舊權杖）。若您只使用單一 AI 客戶端，保留 1 把啟用中權杖即可。
             </p>
           </div>
-          <div className="rounded-2xl border border-border bg-canvas p-3 space-y-1">
+          <div className="rounded-lg border border-border bg-canvas p-3 space-y-1">
             <div className="font-bold text-ink">3. 如何設定與使用？</div>
             <ol className="list-decimal list-inside space-y-0.5">
               <li>輸入可辨識的裝置名稱（如「Claude Desktop」），點擊「建立 Token」。</li>
@@ -489,7 +489,7 @@ export default function ExperimentalMcpLlm() {
           <button
             type="button"
             onClick={() => setTokenInfoOpen(false)}
-            className="h-9 px-4 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover"
+            className="h-9 px-4 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover transition-colors active:translate-y-px"
           >
             知道了
           </button>

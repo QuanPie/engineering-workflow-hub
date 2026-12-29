@@ -1118,8 +1118,8 @@ export function LanguageSwitcher({
           }
           setOpen((v) => !v);
         }}
-        className={`inline-flex items-center justify-center gap-1.5 border border-border bg-surface px-2.5 text-xs font-normal text-ink hover:border-primary/50 hover:bg-surface-muted/40 transition-colors cursor-pointer ${
-          compact ? "rounded-2xl md:rounded-xl min-h-11 min-w-11 md:min-h-0 md:min-w-0 md:h-8" : "rounded-xl h-8"
+        className={`inline-flex items-center justify-center gap-1.5 border border-border bg-surface px-2.5 text-xs font-normal text-ink hover:border-primary/50 hover:bg-surface-muted/40 transition-colors cursor-pointer rounded-lg ${
+          compact ? "min-h-11 min-w-11 md:min-h-0 md:min-w-0 md:h-8" : "h-8"
         }`}
       >
         <span className="material-symbols-outlined !text-[14px] leading-none text-primary shrink-0 inline-flex items-center">
@@ -1136,7 +1136,7 @@ export function LanguageSwitcher({
       {open && (
         <div
           role="menu"
-          className={`absolute ${alignRight ? "right-0" : "left-0"} ${placementClass} w-36 rounded-2xl border border-border bg-surface shadow-lg py-1 z-50 overflow-hidden`}
+          className={`absolute ${alignRight ? "right-0" : "left-0"} ${placementClass} w-36 rounded-xl border border-border bg-surface shadow-md py-1 z-50 overflow-hidden`}
         >
           {LOCALE_OPTIONS.map((opt) => {
             const active = opt.code === locale;

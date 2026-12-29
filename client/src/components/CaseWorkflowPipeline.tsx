@@ -82,11 +82,11 @@ export function CaseWorkflowPipeline({
           const circleClass = isStoppedStep
             ? "bg-danger text-white ring-2 ring-danger/30"
             : isReturnedNode
-              ? "bg-slate-400 text-white"
+              ? "bg-ink-muted/70 text-white"
               : isBlockedStep
-                ? "bg-orange-500 text-white ring-2 ring-orange-300"
+                ? "bg-blocker text-white ring-2 ring-blocker/30"
                 : done
-                  ? "bg-[#7FA08E] text-white"
+                  ? "bg-success text-white"
                   : current
                     ? "bg-primary text-white ring-2 ring-primary/30"
                     : "bg-surface text-ink-muted border border-border";
@@ -94,13 +94,13 @@ export function CaseWorkflowPipeline({
           const labelClass = isStoppedStep
             ? "font-bold text-danger"
             : isReturnedNode
-              ? "font-semibold text-slate-500"
+              ? "font-semibold text-ink-muted"
               : isBlockedStep
-                ? "font-bold text-orange-600 underline decoration-dotted"
+                ? "font-bold text-blocker underline decoration-dotted"
                 : current
                   ? "font-bold text-primary"
                   : done
-                    ? "font-medium text-[#5E7C6B]"
+                    ? "font-medium text-success"
                     : "text-ink-muted";
 
           return (
@@ -108,19 +108,27 @@ export function CaseWorkflowPipeline({
               {idx < steps.length - 1 && (
                 <div
                   className={`absolute top-3 left-1/2 w-full h-0.5 ${
-                    done ? "bg-[#B2C9BC]" : "bg-border"
+                    done ? "bg-success/50" : "bg-border"
                   }`}
                 />
               )}
               <span
-                className={`relative z-10 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${circleClass}`}
+                className={`relative z-10 w-6 h-6 rounded-full text-xs font-bold font-mono-num flex items-center justify-center shrink-0 ${circleClass}`}
               >
-                {isStoppedStep ? "!" : isBlockedStep ? "⚠" : done ? "✓" : idx}
+                {isStoppedStep ? (
+                  <span className="material-symbols-outlined !text-[14px]">priority_high</span>
+                ) : isBlockedStep ? (
+                  <span className="material-symbols-outlined !text-[14px]">warning</span>
+                ) : done ? (
+                  <span className="material-symbols-outlined !text-[14px]">check</span>
+                ) : (
+                  idx
+                )}
               </span>
               <span className={`text-xs sm:text-[13px] leading-tight text-center break-words w-full px-0.5 ${labelClass}`}>
                 {st.label}
                 {isReturnedNode && (
-                  <span className="block text-[11px] text-slate-500 font-medium mt-0.5">
+                  <span className="block text-[11px] text-ink-muted font-medium mt-0.5">
                     （退回）
                   </span>
                 )}

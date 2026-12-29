@@ -85,7 +85,7 @@ export function UserAvatar({
       role="img"
       aria-label={label}
       style={{ backgroundColor: bgVar }}
-      className={`relative inline-flex items-center justify-center overflow-hidden shrink-0 select-none font-bold text-slate-900 dark:text-slate-100 ${SIZE_CLASSES[size]} ${className}`}
+      className={`relative inline-flex items-center justify-center overflow-hidden shrink-0 select-none font-bold text-ink ${SIZE_CLASSES[size]} ${className}`}
     >
       {getInitials(name, actorId)}
     </span>

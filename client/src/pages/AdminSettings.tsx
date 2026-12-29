@@ -102,7 +102,7 @@ export default function AdminSettings({
     <div className="space-y-5 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink">{SECTION_TITLE[section].title}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">{SECTION_TITLE[section].title}</h1>
           <p className="text-sm text-ink-muted">{SECTION_TITLE[section].desc}</p>
         </div>
 
@@ -134,12 +134,12 @@ export default function AdminSettings({
                 <span
                   aria-hidden="true"
                   className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-surface ${
-                    configured ? "bg-emerald-500 dark:bg-[#7BC49B]" : "bg-amber-500 dark:bg-[#D8B47C]"
+                    configured ? "bg-success" : "bg-warning"
                   }`}
                 />
               </span>
             ))}
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-surface border border-border text-ink-muted">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-md font-medium font-mono-num bg-surface border border-border text-ink-muted">
               已綁定帳號 {bindingsOverview.summary.bound_users} 人 · 啟用群組 {bindingsOverview.summary.active_groups} 組
             </span>
           </div>
@@ -200,7 +200,7 @@ export default function AdminSettings({
       {permToast &&
         (() => {
           const toast = (
-            <div role="status" className="pointer-events-auto max-w-sm bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-3xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3">
+            <div role="status" className="pointer-events-auto max-w-sm bg-surface border border-border shadow-md rounded-xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3">
               <span>{permToast}</span>
               <button type="button" onClick={() => setPermToast(null)} className="text-xs text-ink-muted hover:text-ink">關閉</button>
             </div>

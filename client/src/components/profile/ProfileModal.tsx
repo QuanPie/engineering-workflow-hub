@@ -50,7 +50,7 @@ export function ProfileModal({
         onClose={onClose}
         closeOnEscape={!pickerOpen}
         ariaLabel="個人資料"
-        panelClassName="bg-surface border border-border rounded-3xl max-w-lg w-full max-h-[85dvh] overflow-y-auto p-5 shadow-xl space-y-4"
+        panelClassName="bg-surface border border-border rounded-xl max-w-lg w-full max-h-[85dvh] overflow-y-auto p-5 shadow-md space-y-4"
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
@@ -78,7 +78,7 @@ export function ProfileModal({
             <UserAvatar avatarConfig={avatarConfig} name={displayName} actorId={actor} size="lg" />
             <span
               aria-hidden="true"
-              className="absolute inset-0 rounded-2xl bg-slate-950/45 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
+              className="absolute inset-0 rounded-2xl bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
             >
               <span className="material-symbols-outlined !text-[22px]">edit</span>
             </span>
@@ -86,7 +86,7 @@ export function ProfileModal({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-base font-bold text-ink">{displayName || actor}</span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-light text-primary whitespace-nowrap">
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary-light text-primary whitespace-nowrap">
                 {role ? t(ROLE_KEY[role]) : "未指定"}
               </span>
             </div>
@@ -102,7 +102,7 @@ export function ProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
+            className="h-9 px-4 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
           >
             關閉
           </button>

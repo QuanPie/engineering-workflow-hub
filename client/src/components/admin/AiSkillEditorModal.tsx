@@ -131,13 +131,13 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
       onClose={onClose}
       dirty={dirty}
       ariaLabelledBy="ai-skill-editor-title"
-      panelClassName="w-full max-w-2xl rounded-3xl bg-surface border border-border p-5 shadow-xl space-y-4"
+      panelClassName="w-full max-w-2xl rounded-xl bg-surface border border-border p-5 shadow-md space-y-4"
     >
       {({ requestClose }) => (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 id="ai-skill-editor-title" className="text-base font-bold text-ink">
+              <h3 id="ai-skill-editor-title" className="text-base font-bold tracking-tight text-ink">
                 {skill ? `編輯技能：${skill.name}` : "新增 AI 實務技能"}
               </h3>
               <p className="text-xs text-ink-muted mt-0.5">
@@ -155,7 +155,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
           </div>
 
           {error && (
-            <div className="rounded-2xl border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+            <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
               {error}
             </div>
           )}
@@ -169,7 +169,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
                 value={name}
                 onChange={(e) => { setName(e.target.value); markDirty(); }}
                 placeholder="例：油漆瑕疵拍照判讀原則"
-                className="w-full h-10 rounded-xl border border-border bg-canvas text-ink px-3 text-base md:text-sm"
+                className="w-full h-10 rounded-lg border border-border bg-canvas text-ink px-3 text-base md:text-sm"
               />
             </div>
             <div className="space-y-1">
@@ -191,7 +191,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
               value={description}
               onChange={(e) => { setDescription(e.target.value); markDirty(); }}
               placeholder="簡述何時應該套用此技能（外部 AI 也會先讀取此目錄）"
-              className="w-full h-10 rounded-xl border border-border bg-canvas text-ink px-3 text-base md:text-sm"
+              className="w-full h-10 rounded-lg border border-border bg-canvas text-ink px-3 text-base md:text-sm"
             />
           </div>
 
@@ -216,7 +216,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
                 max={999}
                 value={priority}
                 onChange={(e) => { setPriority(e.target.value); markDirty(); }}
-                className="w-full h-10 rounded-xl border border-border bg-canvas text-ink px-3 text-base md:text-sm font-mono-num"
+                className="w-full h-10 rounded-lg border border-border bg-canvas text-ink px-3 text-base md:text-sm font-mono-num"
               />
             </div>
             <div className="flex items-end h-full pb-2">
@@ -249,7 +249,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
               value={content}
               onChange={(e) => { setContent(e.target.value); markDirty(); }}
               placeholder="- 描述判斷條件與例外狀況&#10;- 說明常見誤判案例與標準用語"
-              className="w-full resize-y rounded-xl border border-border bg-canvas text-ink p-3 text-base md:text-sm leading-relaxed"
+              className="w-full resize-y rounded-lg border border-border bg-canvas text-ink p-3 text-base md:text-sm leading-relaxed"
             />
             <p className="text-xs text-ink-muted">
               ※ Token 數為加權估算值（繁中約 1.5 tokens/字、英文約 0.25 tokens/字），實際消耗依各模型而異。
@@ -260,14 +260,14 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
             <button
               type="button"
               onClick={requestClose}
-              className="px-4 py-2 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
+              className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
             >
               取消
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50"
             >
               {saving ? "儲存中..." : skill ? "儲存變更" : "建立技能"}
             </button>

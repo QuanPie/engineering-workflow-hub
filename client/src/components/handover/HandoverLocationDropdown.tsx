@@ -61,7 +61,7 @@ export function HandoverLocationDropdown({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full h-10 px-3 rounded-2xl border border-border bg-surface text-sm text-ink flex items-center justify-between gap-2 hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+        className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink flex items-center justify-between gap-2 hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
       >
         <span className={`truncate ${selectedIds.length === 0 ? "text-ink-muted" : ""}`}>{label}</span>
         <span className="material-symbols-outlined text-[18px] text-ink-muted shrink-0">
@@ -69,7 +69,7 @@ export function HandoverLocationDropdown({
         </span>
       </button>
       {open && (
-        <div className="absolute z-40 mt-1 w-full rounded-2xl border border-border bg-surface shadow-lg overflow-hidden">
+        <div className="absolute z-40 mt-1 w-full rounded-lg border border-border bg-surface shadow-md overflow-hidden">
           <div className="p-2 border-b border-border/60 space-y-1.5">
             <input
               type="text"

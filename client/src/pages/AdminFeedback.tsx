@@ -153,7 +153,7 @@ export default function AdminFeedback() {
     <div className="space-y-5 pb-20 md:pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] leading-[30px] font-bold text-ink">意見回報紀錄</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold tracking-tight text-ink">意見回報紀錄</h1>
           <p className="text-xs text-ink-muted mt-0.5">
             檢視所有使用者送出的系統問題、介面錯誤與功能建議，並維護處理狀態與回覆
           </p>
@@ -162,33 +162,33 @@ export default function AdminFeedback() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-surface border border-border rounded-3xl p-4">
+        <div className="bg-surface border border-border rounded-xl p-4">
           <div className="text-xs font-semibold text-ink-muted">總回報筆數</div>
           <div className="text-2xl font-bold font-mono-num text-ink mt-1">{summary.total}</div>
         </div>
-        <div className="bg-surface border border-border rounded-3xl p-4">
+        <div className="bg-surface border border-border rounded-xl p-4">
           <div className="text-xs font-semibold text-ink-muted">待處理</div>
           <div className="text-2xl font-bold font-mono-num text-warning mt-1">{summary.open}</div>
         </div>
-        <div className="bg-surface border border-border rounded-3xl p-4">
+        <div className="bg-surface border border-border rounded-xl p-4">
           <div className="text-xs font-semibold text-ink-muted">已修復</div>
           <div className="text-2xl font-bold font-mono-num text-primary mt-1">{summary.resolved}</div>
         </div>
-        <div className="bg-surface border border-border rounded-3xl p-4">
+        <div className="bg-surface border border-border rounded-xl p-4">
           <div className="text-xs font-semibold text-ink-muted">處理完成</div>
           <div className="text-2xl font-bold font-mono-num text-success mt-1">{summary.completed}</div>
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-3xl shadow-sm overflow-visible">
-        <div className="px-4 py-3 border-b border-border rounded-t-3xl flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-canvas/40 relative z-10">
+      <div className="bg-surface border border-border rounded-xl overflow-visible">
+        <div className="px-4 py-3 border-b border-border rounded-t-xl flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-canvas/40 relative z-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 w-full lg:w-auto">
             <input
               type="text"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="搜尋單號、標題、說明或回報人..."
-              className="h-10 px-3 rounded-xl border border-border bg-surface text-base md:text-sm text-ink w-full sm:col-span-2 lg:w-64 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+              className="h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink w-full sm:col-span-2 lg:w-64 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
             <StitchSelect
               ariaLabel="狀態篩選"
@@ -238,12 +238,12 @@ export default function AdminFeedback() {
                     <div className="w-full sm:flex-1 min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="font-mono-num font-bold text-primary">{item.id}</span>
-                        <span className="px-2 py-0.5 rounded-xl bg-surface-muted text-ink-muted font-medium">
+                        <span className="px-2 py-0.5 rounded-md bg-surface-muted text-ink-muted font-medium">
                           {item.report_type}
                         </span>
                         <span className="text-ink-muted">· {item.affected_page}</span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
                             item.status === "completed"
                               ? "bg-success-bg text-success"
                               : item.status === "resolved"
@@ -273,7 +273,7 @@ export default function AdminFeedback() {
                           setNoteDraft(item.admin_note ?? "");
                           setErr(null);
                         }}
-                        className="h-8 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
+                        className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink transition-colors"
                       >
                         {isEditing ? "取消回覆" : item.admin_note ? "編輯回覆" : "回覆"}
                       </button>
@@ -294,7 +294,7 @@ export default function AdminFeedback() {
                   </div>
 
                   {!isEditing && item.admin_note && (
-                    <div className="text-xs bg-primary-light/60 text-primary rounded-2xl px-3 py-2">
+                    <div className="text-xs bg-primary-light/60 text-primary rounded-lg px-3 py-2">
                       管理員回覆：{item.admin_note}
                       {item.resolved_at ? `（更新於 ${formatTime(item.resolved_at)}）` : ""}
                     </div>
@@ -308,7 +308,7 @@ export default function AdminFeedback() {
                         value={noteDraft}
                         onChange={(e) => setNoteDraft(e.target.value)}
                         placeholder="輸入處理說明或回覆給回報人（至少 2 個字）..."
-                        className="w-full rounded-xl border border-border bg-surface p-2.5 text-base md:text-xs text-ink focus:outline-none focus:border-primary"
+                        className="w-full rounded-lg border border-border bg-surface p-2.5 text-base md:text-xs text-ink focus:outline-none focus:border-primary"
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] text-ink-muted font-mono-num">
@@ -327,7 +327,7 @@ export default function AdminFeedback() {
                               setEditingId(null);
                               setNoteDraft("");
                             }}
-                            className="h-8 px-3 rounded-xl border border-border text-xs text-ink hover:bg-surface-muted"
+                            className="h-8 px-3 rounded-lg border border-border text-xs text-ink hover:bg-surface-muted transition-colors"
                           >
                             取消
                           </button>
@@ -335,7 +335,7 @@ export default function AdminFeedback() {
                             type="button"
                             disabled={!canSaveNote}
                             onClick={() => requestSaveNote(item)}
-                            className="h-8 px-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-40"
+                            className="h-8 px-3 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40"
                           >
                             {isSaving ? "儲存中..." : "儲存回覆"}
                           </button>

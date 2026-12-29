@@ -50,7 +50,7 @@ export function CaseReturnModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-return-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-xl p-6 shadow-md"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4">
@@ -74,7 +74,7 @@ export function CaseReturnModal({
               value={returnNote}
               onChange={(e) => onReturnNoteChange(e.target.value)}
               placeholder="請說明需重新改善或補件的具體原因..."
-              className="w-full resize-y border border-border rounded-xl p-3 bg-surface text-base md:text-sm text-ink"
+              className="w-full resize-y border border-border rounded-lg p-3 bg-surface text-base md:text-sm text-ink"
             />
           </div>
         </div>
@@ -82,14 +82,14 @@ export function CaseReturnModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-2 rounded-2xl bg-danger hover:opacity-90 text-white text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 rounded-lg bg-danger hover:opacity-90 text-white text-sm font-semibold transition-opacity active:translate-y-px disabled:opacity-50"
           >
             {busy ? "退回中..." : "確認退回"}
           </button>

@@ -85,7 +85,7 @@ export default function AdminAutomationSettings() {
     <div className="space-y-5 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink">{t("automation.title")}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">{t("automation.title")}</h1>
           <p className="text-sm text-ink-muted">{t("automation.desc")}</p>
         </div>
         <RefreshButton onRefresh={load} />
@@ -107,7 +107,7 @@ export default function AdminAutomationSettings() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-danger-border bg-danger-bg text-danger text-sm px-4 py-3">
+        <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-sm px-4 py-3">
           {error}
         </div>
       )}

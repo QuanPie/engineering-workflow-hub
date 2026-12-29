@@ -42,14 +42,14 @@ export function SortableTh<K extends string>({
       <button
         type="button"
         onClick={() => onToggle(sortKey)}
-        className={`inline-flex items-center gap-0.5 font-semibold transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-xl cursor-pointer ${alignClass} ${
+        className={`inline-flex items-center gap-0.5 font-semibold transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md cursor-pointer ${alignClass} ${
           active ? "text-primary" : "text-ink-muted"
         }`}
       >
         <span>{label}</span>
         <span
           className={`material-symbols-outlined text-[13px] leading-none ${
-            active ? "text-primary" : "text-slate-300 dark:text-slate-600"
+            active ? "text-primary" : "text-ink-muted/40"
           }`}
           aria-hidden="true"
         >

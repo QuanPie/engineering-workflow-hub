@@ -168,11 +168,11 @@ export function AiSkillsTab({ onToast }: Props) {
               const b = budgets[sc];
               const pct = Math.min(100, Math.round((b.usedTokens / Math.max(1, b.budgetTokens)) * 100));
               return (
-                <div key={sc} className="rounded-2xl border border-border bg-surface p-3.5 space-y-2">
+                <div key={sc} className="rounded-lg border border-border bg-surface p-3.5 space-y-2">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-ink">{SCOPE_LABELS[sc]}</span>
                     {b.overflowCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-xl bg-warning-bg text-warning text-xs font-semibold">
+                      <span className="px-1.5 py-0.5 rounded-md bg-warning-bg text-warning text-xs font-semibold font-mono-num">
                         +{b.overflowCount} 超額
                       </span>
                     )}
@@ -196,7 +196,7 @@ export function AiSkillsTab({ onToast }: Props) {
         </div>
       )}
 
-      <section className="bg-surface border border-border rounded-3xl p-5 space-y-4">
+      <section className="bg-surface border border-border rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <div className="w-36">
@@ -243,7 +243,7 @@ export function AiSkillsTab({ onToast }: Props) {
           <button
             type="button"
             onClick={() => { setEditingSkill(null); setEditorOpen(true); }}
-            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors shrink-0"
+            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px shrink-0"
           >
             <span className="material-symbols-outlined !text-[16px]">add</span>
             <span>新增技能</span>
@@ -251,7 +251,7 @@ export function AiSkillsTab({ onToast }: Props) {
         </div>
 
         {error && (
-          <div className="rounded-2xl border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+          <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
             {error}
           </div>
         )}
@@ -268,31 +268,31 @@ export function AiSkillsTab({ onToast }: Props) {
               return (
                 <div
                   key={skill.id}
-                  className="rounded-2xl border border-border bg-canvas p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3"
+                  className="rounded-lg border border-border bg-canvas p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-ink">{skill.name}</span>
-                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-muted text-ink-muted">
+                      <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-surface-muted text-ink-muted">
                         {SCOPE_LABELS[skill.scope]}
                       </span>
                       {skill.trade_id && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-light text-primary">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-primary-light text-primary">
                           工種：{skill.trade_id}
                         </span>
                       )}
                       {skill.is_builtin && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface border border-border text-ink-muted">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-surface border border-border text-ink-muted">
                           系統預設
                         </span>
                       )}
                       {isArchived && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-muted border border-border text-ink-muted">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-surface-muted border border-border text-ink-muted">
                           已封存
                         </span>
                       )}
                       {excluded && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-warning-bg text-warning">
                           超出預算，目前不會注入
                         </span>
                       )}
@@ -314,7 +314,7 @@ export function AiSkillsTab({ onToast }: Props) {
                           type="button"
                           disabled={busyId === skill.id}
                           onClick={() => setConfirmRestore(skill)}
-                          className="px-2.5 py-1 rounded-xl border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-xs font-semibold text-primary transition-colors disabled:opacity-50"
+                          className="px-2.5 py-1 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-xs font-semibold text-primary transition-colors disabled:opacity-50"
                         >
                           還原
                         </button>
@@ -323,7 +323,7 @@ export function AiSkillsTab({ onToast }: Props) {
                             type="button"
                             disabled={busyId === skill.id}
                             onClick={() => setConfirmDelete(skill)}
-                            className="px-2.5 py-1 rounded-xl border border-danger-border bg-surface hover:bg-danger-bg text-xs font-semibold text-danger transition-colors disabled:opacity-50"
+                            className="px-2.5 py-1 rounded-lg border border-danger-border bg-surface hover:bg-danger-bg text-xs font-semibold text-danger transition-colors disabled:opacity-50"
                           >
                             永久刪除
                           </button>
@@ -335,7 +335,7 @@ export function AiSkillsTab({ onToast }: Props) {
                           type="button"
                           disabled={busyId === skill.id}
                           onClick={() => void handleToggleEnabled(skill)}
-                          className={`px-2.5 py-1 rounded-xl text-xs font-semibold border transition-colors ${
+                          className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
                             skill.enabled
                               ? "bg-success-bg border-success-border text-success hover:opacity-85"
                               : "bg-surface border-border text-ink-muted hover:text-ink hover:bg-surface-muted"
@@ -346,7 +346,7 @@ export function AiSkillsTab({ onToast }: Props) {
                         <button
                           type="button"
                           onClick={() => { setEditingSkill(skill); setEditorOpen(true); }}
-                          className="px-2.5 py-1 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
+                          className="px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
                         >
                           編輯
                         </button>
@@ -355,7 +355,7 @@ export function AiSkillsTab({ onToast }: Props) {
                             type="button"
                             disabled={busyId === skill.id}
                             onClick={() => setConfirmReset(skill)}
-                            className="px-2.5 py-1 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted hover:text-ink transition-colors"
+                            className="px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted hover:text-ink transition-colors"
                           >
                             還原預設
                           </button>
@@ -364,7 +364,7 @@ export function AiSkillsTab({ onToast }: Props) {
                             type="button"
                             disabled={busyId === skill.id}
                             onClick={() => setConfirmArchive(skill)}
-                            className="px-2.5 py-1 rounded-xl border border-danger-border bg-surface hover:bg-danger-bg text-xs font-semibold text-danger transition-colors"
+                            className="px-2.5 py-1 rounded-lg border border-danger-border bg-surface hover:bg-danger-bg text-xs font-semibold text-danger transition-colors"
                           >
                             封存
                           </button>

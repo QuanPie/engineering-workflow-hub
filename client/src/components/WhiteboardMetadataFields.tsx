@@ -26,7 +26,7 @@ export function WhiteboardMetadataFields({
   const { t } = useI18n();
 
   return (
-    <div className="rounded-2xl border border-border bg-surface-muted/60 p-3 space-y-2.5 text-sm">
+    <div className="rounded-xl border border-border bg-surface-muted/60 p-3 space-y-2.5 text-sm">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-ink inline-flex items-center gap-1">
           <span className="material-symbols-outlined !text-[15px] text-primary">fact_check</span>

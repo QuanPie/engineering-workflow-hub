@@ -147,7 +147,7 @@ export function CaseHandoverDropdown({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5 transition-colors"
+        className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5 transition-colors"
       >
         <span className="material-symbols-outlined text-[16px]">inventory_2</span>
         <span>編輯點交批次</span>
@@ -160,7 +160,7 @@ export function CaseHandoverDropdown({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border rounded-xl p-5 shadow-md space-y-4"
       >
         {({ requestClose }) => (
           <>
@@ -202,7 +202,7 @@ export function CaseHandoverDropdown({
             type="button"
             disabled={busy}
             onClick={requestClose}
-            className="h-9 px-3.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink disabled:opacity-50"
+            className="h-9 px-3.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink disabled:opacity-50"
           >
             退出
           </button>
@@ -210,7 +210,7 @@ export function CaseHandoverDropdown({
             type="button"
             disabled={busy || isHardTerminal || loading || !isDirty}
             onClick={openConfirm}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? "更新中..." : "更新"}
           </button>
@@ -229,7 +229,7 @@ export function CaseHandoverDropdown({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="確認更新點交批次"
-        panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border rounded-xl p-5 shadow-md space-y-4"
       >
         <h3 className="text-base font-bold text-ink">確認更新點交批次</h3>
         <p className="text-sm text-ink-muted">
@@ -241,7 +241,7 @@ export function CaseHandoverDropdown({
         </p>
 
         {selectedId && primaryLocationId && locationConflict && (
-          <div className="rounded-2xl border border-border bg-surface-muted/40 p-3 space-y-1.5 text-xs">
+          <div className="rounded-lg border border-border bg-surface-muted/40 p-3 space-y-1.5 text-xs">
             {locationConflict.kind === "blocked" ? (
               <div className="text-warning">
                 區域「{primaryLocationName ?? primaryLocationId}」已在「{locationConflict.batchName}」且有案件，將僅加入本案而不變更區域。
@@ -252,7 +252,7 @@ export function CaseHandoverDropdown({
                   type="checkbox"
                   checked={includeLocation}
                   onChange={(e) => setIncludeLocation(e.target.checked)}
-                  className="mt-0.5 rounded-xl border-border text-primary"
+                  className="mt-0.5 rounded border-border text-primary"
                 />
                 <span>
                   {locationConflict.kind === "transferable"
@@ -271,7 +271,7 @@ export function CaseHandoverDropdown({
               setConfirmOpen(false);
               setOpen(false);
             }}
-            className="h-9 px-3.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
+            className="h-9 px-3.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
           >
             取消
           </button>
@@ -282,7 +282,7 @@ export function CaseHandoverDropdown({
               setConfirmOpen(false);
               void executeUpdate();
             }}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
+            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50"
           >
             確認更新
           </button>
