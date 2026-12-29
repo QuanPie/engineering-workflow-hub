@@ -23,6 +23,16 @@
   --color-blocker: #B12D00;
   --color-blocker-bg: #FFDBD1;
   --color-blocker-border: #FDBA74;
+  --avatar-bg-sky: #B8DCFA;
+  --avatar-bg-cloud: #F4F5F7;
+  --avatar-bg-lavender: #D3C4F5;
+  --avatar-bg-blush: #F5C6D6;
+  --avatar-bg-peach: #F6D2B5;
+  --avatar-bg-butter: #F6E6A8;
+  --avatar-bg-sage: #C5E2BC;
+  --avatar-bg-mint: #B6E5DA;
+  --avatar-bg-slate: #9CB2C9;
+  --avatar-bg-charcoal: #2B2E38;
 }
 
 .dark {
@@ -53,6 +63,16 @@
   --color-blocker-bg: #2C2019;
   --color-blocker-border: #493427;
   --color-blocker-text: #D9A07E;
+  --avatar-bg-sky: #3B5978;
+  --avatar-bg-cloud: #D8DCE3;
+  --avatar-bg-lavender: #5B4F7A;
+  --avatar-bg-blush: #7A4D5E;
+  --avatar-bg-peach: #7D5A40;
+  --avatar-bg-butter: #786B3B;
+  --avatar-bg-sage: #476342;
+  --avatar-bg-mint: #3A665D;
+  --avatar-bg-slate: #465669;
+  --avatar-bg-charcoal: #1E2028;
 }
 
 @layer utilities {
@@ -133,4 +153,12 @@ select {
   align-items: center;
   justify-content: center;
   vertical-align: middle;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

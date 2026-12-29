@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import type { CaseUpdateItem } from "../types";
+import { UserAvatar } from "./UserAvatar";
 
 interface CaseProgressUpdatesProps {
   updates: CaseUpdateItem[];
@@ -48,8 +49,17 @@ export function CaseProgressUpdates({
       )}
       <ul className="divide-y divide-border/60 text-sm max-h-80 overflow-y-auto pr-1">
         {updates.map((u) => (
-          <li key={u.id} className="py-2.5 flex items-baseline justify-between gap-3">
-            <span className="text-ink">{u.body}</span>
+          <li key={u.id} className="py-2.5 flex items-center justify-between gap-3">
+            <div className="flex items-start gap-2 min-w-0 flex-1">
+              <UserAvatar
+                avatarConfig={u.entered_by_avatar}
+                name={u.entered_by_name}
+                actorId={u.entered_by}
+                size="xs"
+                className="mt-0.5"
+              />
+              <span className="text-ink min-w-0 break-words">{u.body}</span>
+            </div>
             <span className="text-xs font-mono-num text-ink-muted shrink-0">
               {u.entered_by_name || u.entered_by || "系統"} · {String(u.created_at).slice(0, 16)}
             </span>

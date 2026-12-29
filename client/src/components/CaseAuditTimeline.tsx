@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { CaseBlockerItem, CaseDetail } from "../types";
 import { EVIDENCE_PHASE_LABEL } from "../constants/caseStatuses";
+import { UserAvatar } from "./UserAvatar";
 
 interface CaseAuditTimelineProps {
   caseData: CaseDetail;
@@ -287,8 +288,14 @@ export function CaseAuditTimeline({
                 <div className="text-ink">{actionLabel}</div>
                 {log.reason && <div className="text-xs text-ink-muted mt-0.5">說明：{log.reason}</div>}
               </div>
-              <span className="text-xs font-mono-num text-ink-muted shrink-0">
-                {log.actor_name || log.actor_id} · {String(log.occurred_at).slice(0, 16)}
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono-num text-ink-muted shrink-0">
+                <UserAvatar
+                  avatarConfig={log.actor_avatar}
+                  name={log.actor_name}
+                  actorId={log.actor_id}
+                  size="xs"
+                />
+                <span>{log.actor_name || log.actor_id} · {String(log.occurred_at).slice(0, 16)}</span>
               </span>
             </li>
           );

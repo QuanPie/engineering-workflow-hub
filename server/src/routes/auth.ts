@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { issueToken, revokeToken, actorFromRequest, requireActor, tokenFromRequest } from "../auth.js";
+import { parseAvatarConfigJson } from "../lib/avatarCatalog.js";
 import { rateLimit } from "../security.js";
 import { resolveProjectName } from "../services/evidenceService.js";
 import { effectiveRole, findUserByLogin, isExternalEngineer, verifyPasswordAsync } from "../services/userService.js";
@@ -22,6 +23,7 @@ router.post("/login", rateLimit(Number(process.env.LOGIN_RATE_LIMIT ?? 10), 15 *
         role: effectiveRole(user),
         external: isExternalEngineer(user),
         display_name: user.display_name,
+        avatar_config: parseAvatarConfigJson(user.avatar_config_json),
         project_name: resolveProjectName(),
       },
     });

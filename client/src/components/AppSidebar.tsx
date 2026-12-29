@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { isExternalUser, type UserRole } from "../api";
+import type { AvatarConfig } from "../config/avatarCatalog";
 import {
   getAdminSubItems,
   getExperimentalSubItems,
@@ -10,6 +11,7 @@ import {
 } from "../constants/navigation";
 import { LanguageSwitcher, useI18n } from "../i18n";
 import { ThemeSwitcher } from "../theme";
+import { UserAvatar } from "./UserAvatar";
 
 const SIDEBAR_WIDTH_KEY = "eng_sidebar_width_v2";
 const SIDEBAR_COLLAPSED_KEY = "eng_sidebar_collapsed";
@@ -99,6 +101,7 @@ export function Sidebar({
   actor,
   displayName,
   role,
+  avatarConfig,
   onLogout,
   onOpenFlow,
   onOpenFeedback,
@@ -107,6 +110,7 @@ export function Sidebar({
   actor: string;
   displayName?: string;
   role: UserRole | null;
+  avatarConfig?: AvatarConfig | null;
   onLogout: () => void;
   onOpenFlow: () => void;
   onOpenFeedback: () => void;
@@ -273,7 +277,7 @@ export function Sidebar({
         </div>
         {actor && (
           <button type="button" onClick={onOpenProfile} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
-            <span className="material-symbols-outlined text-[18px]">account_circle</span>
+            <UserAvatar avatarConfig={avatarConfig} name={displayName} actorId={actor} size="xs" />
             <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
           </button>
         )}

@@ -3,6 +3,7 @@ import type { Case, HandoverSummary } from "../types";
 import { STATUS_META, type CaseSortKey, type SortDir } from "../hooks/useCaseList";
 import { formatTradeLabel, getWaitingVerificationDays, isCaseOverdue } from "../constants/caseStatuses";
 import { SortableTh } from "./SortableTh";
+import { UserAvatar } from "./UserAvatar";
 
 interface CaseListTableProps {
   paged: Case[];
@@ -102,7 +103,19 @@ export function CaseListTable({
                     <td className="py-3 px-2 xl:px-3 text-ink-muted whitespace-nowrap">{formatTradeLabel(c.trade_id)}</td>
                     <td className="py-3 px-2 xl:px-3 text-ink-muted whitespace-nowrap max-w-[110px] truncate" title={(() => { const id = c.contractor_party_id?.trim(); return id ? (contractorNameMap[id] ?? id) : "未指定"; })()}>{(() => { const id = c.contractor_party_id?.trim(); return id ? (contractorNameMap[id] ?? id) : "—"; })()}</td>
                     <td className="py-3 px-2 xl:px-3 whitespace-nowrap">{c.priority === "general" ? "一般" : c.priority === "urgent" ? "急" : c.priority === "low" ? "低" : c.priority}</td>
-                    <td className="py-3 px-2 xl:px-3 max-w-[88px] truncate whitespace-nowrap text-ink-muted" title={c.responsible_engineer_name || c.responsible_engineer_id || "未指派"}>{c.responsible_engineer_name || c.responsible_engineer_id || "未指派"}</td>
+                    <td className="py-3 px-2 xl:px-3 max-w-[116px] whitespace-nowrap text-ink-muted" title={c.responsible_engineer_name || c.responsible_engineer_id || "未指派"}>
+                      {c.responsible_engineer_name || c.responsible_engineer_id ? (
+                        <span className="inline-flex items-center gap-1.5 min-w-0 max-w-full">
+                          <UserAvatar
+                            avatarConfig={c.responsible_engineer_avatar}
+                            name={c.responsible_engineer_name}
+                            actorId={c.responsible_engineer_id}
+                            size="xs"
+                          />
+                          <span className="truncate">{c.responsible_engineer_name || c.responsible_engineer_id}</span>
+                        </span>
+                      ) : "未指派"}
+                    </td>
                     <td className="py-3 px-2 xl:px-3 font-mono-num whitespace-nowrap">
                       <div className={isOverdue ? "text-danger font-semibold" : "text-ink-muted"}>{dueDateStr ?? "—"}</div>
                       {waitingVerifyDays !== null ? (

@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
 import { db } from "./db.js";
+import { parseAvatarConfigJson, type AvatarConfig } from "./lib/avatarCatalog.js";
 import { effectiveRole, findUserById, isExternalEngineer } from "./services/userService.js";
 
 export type Role = "admin" | "pm" | "engineer" | "third_party" | "contractor";
@@ -10,6 +11,7 @@ export interface ActorInfo {
   role: Role;
   external: boolean;
   display_name: string | null;
+  avatar_config: AvatarConfig | null;
 }
 
 const SESSION_TTL_MS = Math.max(60_000, Number(process.env.SESSION_TTL_HOURS ?? 24) * 3600 * 1000);
@@ -124,6 +126,7 @@ export function actorFromRequest(req: Request): ActorInfo | null {
     role: effectiveRole(user),
     external: isExternalEngineer(user),
     display_name: user.display_name,
+    avatar_config: parseAvatarConfigJson(user.avatar_config_json),
   };
   req.actor = info.actor;
   req.actorInfo = info;

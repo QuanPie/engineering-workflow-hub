@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
 import { isExternalUser, type BotPlatform, type UserRole } from "../../api";
+import type { AvatarConfig } from "../../config/avatarCatalog";
 import { ROLE_KEY } from "../../constants/navigation";
 import { useI18n } from "../../i18n";
+import { AvatarPickerModal, type AvatarToastPayload } from "../AvatarPickerModal";
 import { Dialog } from "../Dialog";
-import { getSavedAvatar, saveAvatar, type AvatarSelection } from "./avatarSlots";
+import { UserAvatar } from "../UserAvatar";
 import { BotBindingSection } from "./BotBindingSection";
 import { McpConnectionSection } from "./McpConnectionSection";
-import { ProfileAvatarButton, ProfileAvatarModal } from "./ProfileAvatarPicker";
 
 interface ProfileModalProps {
   open: boolean;
   actor: string;
   displayName: string;
   role: UserRole | null;
+  avatarConfig: AvatarConfig | null;
+  onAvatarChange: (next: AvatarConfig | null) => void;
+  onAvatarToast: (toast: AvatarToastPayload) => void;
   onClose: () => void;
   onBound: (platform: BotPlatform) => void;
 }
@@ -22,11 +26,13 @@ export function ProfileModal({
   actor,
   displayName,
   role,
+  avatarConfig,
+  onAvatarChange,
+  onAvatarToast,
   onClose,
   onBound,
 }: ProfileModalProps) {
   const { t } = useI18n();
-  const [avatar, setAvatar] = useState<AvatarSelection>(() => getSavedAvatar(actor));
   const [pickerOpen, setPickerOpen] = useState(false);
   const isAdmin = role === "admin";
   const showMcpSection =
@@ -34,15 +40,8 @@ export function ProfileModal({
   const email = actor.includes("@") ? actor : `${actor}@localhost.com`;
 
   useEffect(() => {
-    setAvatar(getSavedAvatar(actor));
     if (!open) setPickerOpen(false);
-  }, [actor, open]);
-
-  const handleSaveAvatar = (next: AvatarSelection) => {
-    setAvatar(next);
-    saveAvatar(actor, next);
-    setPickerOpen(false);
-  };
+  }, [open]);
 
   return (
     <>
@@ -69,11 +68,21 @@ export function ProfileModal({
         </div>
 
         <div className="flex items-center gap-5 py-1">
-          <ProfileAvatarButton
-            selection={avatar}
-            open={pickerOpen}
-            onToggle={() => setPickerOpen(true)}
-          />
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            aria-label={t("avatar.editTriggerAria")}
+            aria-expanded={pickerOpen}
+            className="relative rounded-2xl shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <UserAvatar avatarConfig={avatarConfig} name={displayName} actorId={actor} size="lg" />
+            <span
+              aria-hidden="true"
+              className="absolute -right-1.5 -bottom-1.5 w-6 h-6 rounded-full bg-surface border border-border text-ink shadow-sm flex items-center justify-center group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-colors"
+            >
+              <span className="material-symbols-outlined !text-[14px]">edit</span>
+            </span>
+          </button>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-base font-bold text-ink">{displayName || actor}</span>
@@ -100,11 +109,12 @@ export function ProfileModal({
         </div>
       </Dialog>
 
-      <ProfileAvatarModal
+      <AvatarPickerModal
         open={open && pickerOpen}
-        selection={avatar}
+        savedAvatar={avatarConfig}
         onClose={() => setPickerOpen(false)}
-        onSave={handleSaveAvatar}
+        onSaved={onAvatarChange}
+        onToast={onAvatarToast}
       />
     </>
   );

@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'engineer',
   ui_profile TEXT NOT NULL DEFAULT 'default',
   password_hash TEXT,
+  avatar_config_json TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

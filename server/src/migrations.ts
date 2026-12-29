@@ -430,6 +430,13 @@ export const MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: "017_users_avatar_config",
+    description: "Add avatar_config_json column to users",
+    up: (db) => {
+      addColumnIfMissing(db, "users", "avatar_config_json", "TEXT");
+    },
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

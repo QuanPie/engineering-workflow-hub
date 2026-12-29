@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { isExternalUser, type UserRole } from "../api";
+import type { AvatarConfig } from "../config/avatarCatalog";
 import {
   getAdminSubItems,
   getExperimentalSubItems,
@@ -10,8 +11,21 @@ import {
 import { LanguageSwitcher, useI18n } from "../i18n";
 import { ThemeSwitcher } from "../theme";
 import { Dialog } from "./Dialog";
+import { UserAvatar } from "./UserAvatar";
 
-export function MobileHeader({ role }: { actor: string; role: UserRole | null }) {
+export function MobileHeader({
+  actor,
+  displayName,
+  role,
+  avatarConfig,
+  onOpenProfile,
+}: {
+  actor: string;
+  displayName?: string | null;
+  role: UserRole | null;
+  avatarConfig?: AvatarConfig | null;
+  onOpenProfile: () => void;
+}) {
   const { t } = useI18n();
   return (
     <header className="md:hidden bg-surface border-b border-border px-4 pb-2.5 pt-[calc(0.625rem_+_env(safe-area-inset-top))] flex items-center justify-between sticky top-0 z-50 shrink-0 gap-2">
@@ -22,6 +36,16 @@ export function MobileHeader({ role }: { actor: string; role: UserRole | null })
       <div className="flex items-center gap-1.5 shrink-0">
         <ThemeSwitcher variant="icon" />
         <LanguageSwitcher compact />
+        {actor && (
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            aria-label={t("avatar.editTriggerAria")}
+            className="rounded-[8px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <UserAvatar avatarConfig={avatarConfig} name={displayName} actorId={actor} size="sm" />
+          </button>
+        )}
       </div>
     </header>
   );
@@ -32,6 +56,7 @@ export function MobileBottomNav({
   actor,
   displayName,
   hideBottomNav = false,
+  avatarConfig,
   onOpenFlow,
   onOpenFeedback,
   onOpenProfile,
@@ -41,6 +66,7 @@ export function MobileBottomNav({
   actor: string;
   displayName?: string | null;
   hideBottomNav?: boolean;
+  avatarConfig?: AvatarConfig | null;
   onOpenFlow: () => void;
   onOpenFeedback: () => void;
   onOpenProfile: () => void;
@@ -257,7 +283,7 @@ export function MobileBottomNav({
         <div className="px-3 pt-3 pb-1 text-xs font-semibold text-ink-muted">{t("nav.sectionOther")}</div>
         {actor && (
           <button type="button" onClick={() => { setMoreOpen(false); onOpenProfile(); }} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left">
-            <span className="material-symbols-outlined text-[20px] text-primary">account_circle</span>
+            <UserAvatar avatarConfig={avatarConfig} name={displayName} actorId={actor} size="xs" />
             <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
           </button>
         )}

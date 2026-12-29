@@ -1,8 +1,13 @@
 import { randomBytes, scrypt, scryptSync, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { db, withTx } from "../db.js";
-import { ts } from "../lib/activity.js";
+import { audit, ts } from "../lib/activity.js";
 import { AppError } from "../lib/appError.js";
+import {
+  parseAvatarConfigJson,
+  validateAvatarConfigInput,
+  type AvatarConfig,
+} from "../lib/avatarCatalog.js";
 import { revokeUserTokens, type Role } from "../auth.js";
 
 const scryptAsync = promisify(scrypt);
@@ -18,6 +23,7 @@ export interface UserRow {
   ui_profile: UiProfile;
   status: string;
   password_hash: string | null;
+  avatar_config_json?: string | null;
 }
 
 export class UserError extends AppError {
@@ -178,7 +184,10 @@ function assertRole(role: unknown): Role {
 
 export function listUsers() {
   const users = db
-    .prepare(`SELECT id, login_id, display_name, org, role, ui_profile, status FROM users ORDER BY created_at, login_id`)
+    .prepare(
+      `SELECT id, login_id, display_name, org, role, ui_profile, status, avatar_config_json
+       FROM users ORDER BY created_at, login_id`,
+    )
     .all() as Array<{
     id: string;
     login_id: string;
@@ -187,6 +196,7 @@ export function listUsers() {
     role: string;
     ui_profile: string;
     status: string;
+    avatar_config_json: string | null;
   }>;
   const boundRows = db
     .prepare(
@@ -201,21 +211,58 @@ export function listUsers() {
     if (!list.includes(row.channel)) list.push(row.channel);
     boundMap.set(row.user_id, list);
   }
-  return users.map((u) => ({
+  return users.map(({ avatar_config_json, ...u }) => ({
     ...u,
+    avatar_config: parseAvatarConfigJson(avatar_config_json),
     bound_channels: boundMap.get(u.id) ?? [],
   }));
 }
 
 export function listContractorUsers() {
-  return db
+  const rows = db
     .prepare(
-      `SELECT id, login_id, display_name, org, role, ui_profile, status
+      `SELECT id, login_id, display_name, org, role, ui_profile, status, avatar_config_json
        FROM users
        WHERE role = 'contractor' AND status = 'active'
        ORDER BY display_name, login_id`,
     )
-    .all();
+    .all() as Array<{
+    id: string;
+    login_id: string;
+    display_name: string | null;
+    org: string | null;
+    role: string;
+    ui_profile: string;
+    status: string;
+    avatar_config_json: string | null;
+  }>;
+  return rows.map(({ avatar_config_json, ...u }) => ({
+    ...u,
+    avatar_config: parseAvatarConfigJson(avatar_config_json),
+  }));
+}
+
+export function updateUserAvatar(
+  userId: string,
+  rawInput: unknown,
+): { id: string; avatarConfig: AvatarConfig | null } {
+  const validated = validateAvatarConfigInput(rawInput);
+  if (!validated.ok) {
+    throw new UserError(400, "invalid_avatar_config", validated.message);
+  }
+  const nextJson = validated.value ? JSON.stringify(validated.value) : null;
+  withTx(() => {
+    const user = findUserById(userId);
+    if (!user) throw new UserError(404, "not_found", "使用者不存在");
+    const prevJson = user.avatar_config_json ?? null;
+    db.prepare("UPDATE users SET avatar_config_json = ?, updated_at = ? WHERE id = ?").run(
+      nextJson,
+      ts(),
+      userId,
+    );
+    audit(userId, "user", userId, "avatar_updated", prevJson, nextJson, null);
+  });
+  return { id: userId, avatarConfig: validated.value };
 }
 
 export function createUser(input: Record<string, unknown>) {

@@ -1,3 +1,4 @@
+import { isValidAvatarConfig, type AvatarConfig } from "./config/avatarCatalog";
 import type {
   AddHandoverCasesResult,
   Case,
@@ -57,6 +58,31 @@ export const getRole = (): UserRole | null => {
 };
 export const isExternalUser = () => localStorage.getItem("eng_external") === "1";
 export const getProjectName = () => localStorage.getItem("eng_project_name") || "預設專案";
+const AVATAR_CACHE_KEY = "eng_avatar_config";
+
+export const getCachedAvatarConfig = (): AvatarConfig | null => {
+  try {
+    const raw = localStorage.getItem(AVATAR_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    return isValidAvatarConfig(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+export const saveCachedAvatarConfig = (cfg: AvatarConfig | null) => {
+  try {
+    if (cfg && isValidAvatarConfig(cfg)) {
+      localStorage.setItem(AVATAR_CACHE_KEY, JSON.stringify(cfg));
+    } else {
+      localStorage.removeItem(AVATAR_CACHE_KEY);
+    }
+  } catch {
+    /* noop */
+  }
+};
+
 export const clearAuth = () => {
   localStorage.removeItem("eng_external");
   localStorage.removeItem("eng_project_name");
@@ -64,6 +90,7 @@ export const clearAuth = () => {
   localStorage.removeItem("eng_actor");
   localStorage.removeItem("eng_display_name");
   localStorage.removeItem("eng_role");
+  localStorage.removeItem(AVATAR_CACHE_KEY);
 };
 
 export interface AccountUser {
@@ -74,6 +101,7 @@ export interface AccountUser {
   role: UserRole;
   ui_profile: "default" | "restricted" | "engineer";
   status: "active" | "disabled";
+  avatar_config?: AvatarConfig | null;
   bound_channels?: string[];
 }
 
@@ -95,13 +123,24 @@ export const updateUser = (id: string, body: AccountUserInput) =>
   api<{ data: { ok: boolean } }>(`/api/users/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const login = async (actor_id: string, password: string) => {
-  const r = await api<{ data: { token: string; actor: string; role: UserRole; external: boolean; display_name: string | null; project_name?: string } }>("/api/auth/login", {
+  const r = await api<{
+    data: {
+      token: string;
+      actor: string;
+      role: UserRole;
+      external: boolean;
+      display_name: string | null;
+      avatar_config?: AvatarConfig | null;
+      project_name?: string;
+    };
+  }>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ actor_id, password }),
   });
   saveToken(r.data.token);
   saveActor(r.data.actor);
   saveRole(r.data.role);
+  saveCachedAvatarConfig(r.data.avatar_config ?? null);
   if (r.data.display_name) localStorage.setItem("eng_display_name", r.data.display_name);
   else localStorage.removeItem("eng_display_name");
   if (r.data.project_name) localStorage.setItem("eng_project_name", r.data.project_name);
@@ -114,7 +153,25 @@ export const login = async (actor_id: string, password: string) => {
 };
 
 export const getMe = () =>
-  api<{ data: { actor: string; role: UserRole; external: boolean; display_name: string | null; project_name?: string } }>("/api/auth/me");
+  api<{
+    data: {
+      actor: string;
+      role: UserRole;
+      external: boolean;
+      display_name: string | null;
+      avatar_config?: AvatarConfig | null;
+      project_name?: string;
+    };
+  }>("/api/auth/me");
+
+export const updateMyAvatar = (avatarConfig: AvatarConfig | null) =>
+  api<{ data: { user: { id: string; avatarConfig: AvatarConfig | null } } }>(
+    "/api/users/me/avatar",
+    {
+      method: "PATCH",
+      body: JSON.stringify({ avatarConfig }),
+    },
+  );
 
 export const logout = async () => {
   try {

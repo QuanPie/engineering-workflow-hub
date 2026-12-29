@@ -2,6 +2,7 @@ import type { ContractorItem } from "../api";
 import { useI18n } from "../i18n";
 import type { CaseDetail } from "../types";
 import { isOverdueEligibleStatus } from "../constants/caseStatuses";
+import { UserAvatar } from "./UserAvatar";
 
 interface CaseInfoCardProps {
   caseData: CaseDetail;
@@ -99,7 +100,19 @@ export function CaseInfoCard({
           <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm">
             <div>
               <span className="text-xs text-ink-muted block">負責工程師</span>
-              <span className="font-semibold text-ink">{c.responsible_engineer_name || c.responsible_engineer_id || "未指派"}</span>
+              <div className="mt-0.5 flex items-center gap-2 min-w-0">
+                {(c.responsible_engineer_name || c.responsible_engineer_id) && (
+                  <UserAvatar
+                    avatarConfig={c.responsible_engineer_avatar}
+                    name={c.responsible_engineer_name}
+                    actorId={c.responsible_engineer_id}
+                    size="sm"
+                  />
+                )}
+                <span className="font-semibold text-ink truncate">
+                  {c.responsible_engineer_name || c.responsible_engineer_id || "未指派"}
+                </span>
+              </div>
             </div>
             <div>
               <span className="text-xs text-ink-muted block">承攬商</span>
@@ -202,9 +215,19 @@ export function CaseInfoCard({
             </div>
             <div>
               <span className="text-xs text-ink-muted block">建立人</span>
-              <span className="font-semibold text-ink">
-                {c.entered_by_name || c.entered_by || (c.source_batch_id ? "批次匯入" : "—")}
-              </span>
+              <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
+                {(c.entered_by_name || c.entered_by) && (
+                  <UserAvatar
+                    avatarConfig={c.entered_by_avatar}
+                    name={c.entered_by_name}
+                    actorId={c.entered_by}
+                    size="xs"
+                  />
+                )}
+                <span className="font-semibold text-ink truncate">
+                  {c.entered_by_name || c.entered_by || (c.source_batch_id ? "批次匯入" : "—")}
+                </span>
+              </div>
             </div>
             <div>
               <span className="text-xs text-ink-muted block">提出方</span>

@@ -1,8 +1,18 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactElement } from "react";
 import { Routes, Route, Navigate, matchPath, useLocation, useParams } from "react-router-dom";
-import { getRole, isExternalUser, logout, type UserRole } from "./api";
+import {
+  getCachedAvatarConfig,
+  getMe,
+  getRole,
+  isExternalUser,
+  logout,
+  saveCachedAvatarConfig,
+  type UserRole,
+} from "./api";
+import type { AvatarConfig } from "./config/avatarCatalog";
 import { MobileBottomNav, MobileHeader } from "./components/AppMobileNav";
 import { Sidebar } from "./components/AppSidebar";
+import type { AvatarToastPayload } from "./components/AvatarPickerModal";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { AlertToast } from "./components/AlertToast";
 import { FeedbackModal } from "./components/FeedbackModal";
@@ -61,12 +71,39 @@ export default function App() {
   const [actor] = useState<string>(() => localStorage.getItem("eng_actor") ?? "");
   const [displayName] = useState<string>(() => localStorage.getItem("eng_display_name") ?? "");
   const [role] = useState<UserRole | null>(() => getRole());
+  const [avatarConfig, setAvatarConfig] = useState<AvatarConfig | null>(() =>
+    getCachedAvatarConfig(),
+  );
   const { t } = useI18n();
   const [flowOpen, setFlowOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [botToast, setBotToast] = useState<string | null>(null);
+  const [avatarToast, setAvatarToast] = useState<AvatarToastPayload | null>(null);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+
+  useEffect(() => {
+    if (!actor || loc.pathname === "/login") return;
+    let active = true;
+    getMe()
+      .then((res) => {
+        if (!active) return;
+        const next = res.data.avatar_config ?? null;
+        setAvatarConfig(next);
+        saveCachedAvatarConfig(next);
+      })
+      .catch(() => {
+        /* ignore background hydration failure */
+      });
+    return () => {
+      active = false;
+    };
+  }, [actor, loc.pathname]);
+
+  const handleAvatarChange = (next: AvatarConfig | null) => {
+    setAvatarConfig(next);
+    saveCachedAvatarConfig(next);
+  };
 
   const doLogout = async () => {
     try { await logout(); } catch { /* noop */ }
@@ -140,12 +177,19 @@ export default function App() {
         actor={actor}
         displayName={displayName}
         role={role}
+        avatarConfig={avatarConfig}
         onLogout={() => setLogoutConfirmOpen(true)}
         onOpenFlow={() => setFlowOpen(true)}
         onOpenFeedback={() => setFeedbackOpen(true)}
         onOpenProfile={() => setProfileOpen(true)}
       />
-      <MobileHeader actor={actor} role={role} />
+      <MobileHeader
+        actor={actor}
+        displayName={displayName}
+        role={role}
+        avatarConfig={avatarConfig}
+        onOpenProfile={() => setProfileOpen(true)}
+      />
       <main className="flex-1 min-w-0 overflow-y-auto">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
           <OfflineDraftBanner />
@@ -183,6 +227,7 @@ export default function App() {
         actor={actor}
         displayName={displayName}
         hideBottomNav={hideMobileBottomNav}
+        avatarConfig={avatarConfig}
         onOpenFlow={() => setFlowOpen(true)}
         onOpenFeedback={() => setFeedbackOpen(true)}
         onOpenProfile={() => setProfileOpen(true)}
@@ -194,6 +239,9 @@ export default function App() {
         actor={actor}
         displayName={displayName}
         role={role}
+        avatarConfig={avatarConfig}
+        onAvatarChange={handleAvatarChange}
+        onAvatarToast={setAvatarToast}
         onClose={() => setProfileOpen(false)}
         onBound={(platform) => {
           const label = platform === "telegram" ? "Telegram" : "LINE";
@@ -208,6 +256,13 @@ export default function App() {
         tone="success"
         position="top-right"
         onClose={() => setBotToast(null)}
+      />
+      <AlertToast
+        open={Boolean(avatarToast)}
+        message={avatarToast?.message ?? ""}
+        tone={avatarToast?.tone ?? "success"}
+        position="top-right"
+        onClose={() => setAvatarToast(null)}
       />
       <ConfirmDialog
         open={logoutConfirmOpen}
