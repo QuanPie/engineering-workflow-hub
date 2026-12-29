@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useI18n } from "./i18n";
 
 export type ThemeMode = "light" | "dark";
 
@@ -84,21 +85,21 @@ export function useTheme(): ThemeContextValue {
 
 export function ThemeSwitcher({ variant = "sidebar" }: { variant?: "sidebar" | "sheet" | "icon" }) {
   const { mode, setMode } = useTheme();
+  const { t } = useI18n();
   const isSheet = variant === "sheet";
   const isIcon = variant === "icon";
   const isDark = mode === "dark";
-  const iconLabel = isDark ? "切換為淺色模式" : "切換為深色模式";
+  const iconLabel = isDark ? t("theme.switchToLight") : t("theme.switchToDark");
 
   return (
     <button
       type="button"
       aria-pressed={isDark}
       aria-label={isIcon ? iconLabel : undefined}
-      title={isIcon ? iconLabel : undefined}
       onClick={() => setMode(isDark ? "light" : "dark")}
       className={
         isIcon
-          ? "w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-ink-muted hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors cursor-pointer"
+          ? "w-11 h-11 md:w-9 md:h-9 min-h-11 min-w-11 md:min-h-0 md:min-w-0 shrink-0 rounded-xl flex items-center justify-center text-ink-muted hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors cursor-pointer"
           : isSheet
             ? "w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-muted text-sm font-medium text-ink text-left cursor-pointer transition-colors"
             : "w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left cursor-pointer"

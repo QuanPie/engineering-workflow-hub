@@ -31,6 +31,30 @@ const MESSAGES: Record<Locale, Dict> = {
     "nav.flowHelp": "流程與權限說明",
     "nav.feedback": "意見回饋 / 問題回報",
     "nav.more": "其他",
+    "nav.sectionMenu": "功能選單",
+    "nav.sectionAdmin": "系統管理",
+    "nav.sectionOther": "其他",
+    "nav.mainNavAria": "主導覽列",
+    "nav.moreAria": "其他功能",
+    "nav.sidebarExpand": "展開側邊欄",
+    "nav.sidebarCollapse": "收合側邊欄",
+    "nav.sidebarResizeAria": "調整側邊欄寬度",
+    "nav.sidebarResizeTitle": "拖曳調整寬度，雙擊還原預設",
+    "nav.adminUsers": "使用者與帳號管理",
+    "nav.adminPermissions": "頁面與操作權限",
+    "nav.adminLocations": "區域主檔與位置管理",
+    "nav.adminContractors": "承包商管理與維護",
+    "nav.adminFeedback": "意見回報紀錄",
+    "nav.adminKeys": "金鑰設定",
+    "nav.thirdPartyWorkbench": "點交工作台",
+    "theme.switchToLight": "切換為淺色模式",
+    "theme.switchToDark": "切換為深色模式",
+    "caseDetail.backToList": "返回清單",
+    "caseDetail.moreActions": "更多操作",
+    "caseDetail.stageExceptionTitle": "關卡例外操作",
+    "caseDetail.missingAfterPhotoCta": "待補改善後照片",
+    "caseDetail.actionDoneReturn": "已完成，返回清單",
+    "caseDetail.missingAfterPhotoToast": "請先上傳改善後照片",
     "nav.adminAutomation": "自動化與 Bot",
     "automation.title": "自動化與 Bot",
     "automation.desc": "管理 Bot 推播排程、防疲勞規則、預設 Micro-AI 供應商與工地規則。",
@@ -304,6 +328,30 @@ const MESSAGES: Record<Locale, Dict> = {
     "nav.flowHelp": "Workflow & Roles",
     "nav.feedback": "Feedback / Report Bug",
     "nav.more": "More",
+    "nav.sectionMenu": "Menu",
+    "nav.sectionAdmin": "System Admin",
+    "nav.sectionOther": "Other",
+    "nav.mainNavAria": "Main Navigation",
+    "nav.moreAria": "More Features",
+    "nav.sidebarExpand": "Expand sidebar",
+    "nav.sidebarCollapse": "Collapse sidebar",
+    "nav.sidebarResizeAria": "Resize sidebar width",
+    "nav.sidebarResizeTitle": "Drag to resize, double-click to reset",
+    "nav.adminUsers": "Users & Accounts",
+    "nav.adminPermissions": "Roles & Permissions",
+    "nav.adminLocations": "Zones & Locations",
+    "nav.adminContractors": "Contractors",
+    "nav.adminFeedback": "Feedback Log",
+    "nav.adminKeys": "API Keys",
+    "nav.thirdPartyWorkbench": "Handover Workbench",
+    "theme.switchToLight": "Switch to light mode",
+    "theme.switchToDark": "Switch to dark mode",
+    "caseDetail.backToList": "Back to List",
+    "caseDetail.moreActions": "More Actions",
+    "caseDetail.stageExceptionTitle": "Stage Actions",
+    "caseDetail.missingAfterPhotoCta": "Add After Photo",
+    "caseDetail.actionDoneReturn": "Done — Back to List",
+    "caseDetail.missingAfterPhotoToast": "Please upload an after photo first",
     "nav.adminAutomation": "Automation & Bot",
     "automation.title": "Automation & Bot",
     "automation.desc": "Manage Bot digest schedules, anti-fatigue rules, default Micro-AI provider, and site rules.",
@@ -578,6 +626,30 @@ const MESSAGES: Record<Locale, Dict> = {
     "nav.flowHelp": "Quy trình & Phân quyền",
     "nav.feedback": "Phản hồi / Báo lỗi",
     "nav.more": "Khác",
+    "nav.sectionMenu": "Menu",
+    "nav.sectionAdmin": "Quản trị hệ thống",
+    "nav.sectionOther": "Khác",
+    "nav.mainNavAria": "Điều hướng chính",
+    "nav.moreAria": "Tính năng khác",
+    "nav.sidebarExpand": "Mở rộng thanh bên",
+    "nav.sidebarCollapse": "Thu gọn thanh bên",
+    "nav.sidebarResizeAria": "Điều chỉnh chiều rộng thanh bên",
+    "nav.sidebarResizeTitle": "Kéo để điều chỉnh, nhấp đúp để đặt lại",
+    "nav.adminUsers": "Người dùng & Tài khoản",
+    "nav.adminPermissions": "Quyền trang & Thao tác",
+    "nav.adminLocations": "Khu vực & Vị trí",
+    "nav.adminContractors": "Quản lý nhà thầu",
+    "nav.adminFeedback": "Lịch sử phản hồi",
+    "nav.adminKeys": "Cài đặt khóa",
+    "nav.thirdPartyWorkbench": "Bàn giao công việc",
+    "theme.switchToLight": "Chuyển sang chế độ sáng",
+    "theme.switchToDark": "Chuyển sang chế độ tối",
+    "caseDetail.backToList": "Quay lại danh sách",
+    "caseDetail.moreActions": "Thêm thao tác",
+    "caseDetail.stageExceptionTitle": "Thao tác giai đoạn",
+    "caseDetail.missingAfterPhotoCta": "Bổ sung ảnh sau sửa chữa",
+    "caseDetail.actionDoneReturn": "Hoàn tất — Quay lại danh sách",
+    "caseDetail.missingAfterPhotoToast": "Vui lòng tải lên ảnh sau sửa chữa trước",
     "nav.adminAutomation": "Tự động hóa & Bot",
     "automation.title": "Tự động hóa & Bot",
     "automation.desc": "Quản lý lịch gửi Bot, quy tắc chống làm phiền, nhà cung cấp Micro-AI mặc định và quy tắc công trường.",
@@ -972,7 +1044,13 @@ export function useI18n() {
   return useContext(I18nContext);
 }
 
-export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+export function LanguageSwitcher({
+  compact = false,
+  placement = "bottom",
+}: {
+  compact?: boolean;
+  placement?: "top" | "bottom";
+}) {
   const { locale, setLocale, t } = useI18n();
   const [open, setOpen] = useState(false);
   const [alignRight, setAlignRight] = useState(false);
@@ -989,6 +1067,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   }, []);
 
   const current = LOCALE_OPTIONS.find((o) => o.code === locale) ?? LOCALE_OPTIONS[0];
+  const placementClass = placement === "top" ? "bottom-full mb-1.5" : "mt-1.5";
 
   return (
     <div ref={ref} data-no-i18n className="relative inline-block">
@@ -1003,7 +1082,9 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
           }
           setOpen((v) => !v);
         }}
-        className="inline-flex items-center gap-1.5 h-8 rounded-lg border border-border bg-surface px-2.5 text-xs font-normal text-ink hover:border-primary/50 hover:bg-surface-muted/40 transition-colors cursor-pointer"
+        className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-normal text-ink hover:border-primary/50 hover:bg-surface-muted/40 transition-colors cursor-pointer ${
+          compact ? "min-h-11 min-w-11 md:min-h-0 md:min-w-0 md:h-8" : "h-8"
+        }`}
       >
         <span className="material-symbols-outlined !text-[14px] leading-none text-primary shrink-0 inline-flex items-center">
           language
@@ -1019,7 +1100,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
       {open && (
         <div
           role="menu"
-          className={`absolute ${alignRight ? "right-0" : "left-0"} mt-1.5 w-36 rounded-lg border border-border bg-surface shadow-lg py-1 z-50`}
+          className={`absolute ${alignRight ? "right-0" : "left-0"} ${placementClass} w-36 rounded-lg border border-border bg-surface shadow-lg py-1 z-50`}
         >
           {LOCALE_OPTIONS.map((opt) => {
             const active = opt.code === locale;
