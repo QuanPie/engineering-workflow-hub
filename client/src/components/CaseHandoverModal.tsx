@@ -85,7 +85,7 @@ export function CaseHandoverModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-handover-title"
-      panelClassName="w-full max-w-md bg-surface rounded-2xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface rounded-3xl p-6 shadow-lg"
     >
       {({ requestClose }) => handoverMode && (
       <form

@@ -105,7 +105,7 @@ export function FeedbackModal({
       onClose={onClose}
       dirty={Boolean(title.trim() || description.trim() || screenshot) && !submitting}
       ariaLabel="意見回饋與系統問題回報"
-      panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
+      panelClassName="w-full max-w-lg bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-lg space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
     >
       {({ requestClose }) => (
         <>

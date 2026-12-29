@@ -202,7 +202,7 @@ export function PhotoWhiteboardModal({
         closeOnBackdropClick={!saving && !aiBusy}
         closeOnEscape={!annotating && !confirmAiOverwrite && !saving && !aiBusy}
         ariaLabelledBy="photo-whiteboard-title"
-        panelClassName="w-full max-w-xl bg-surface rounded-2xl shadow-lg max-h-[88dvh] flex flex-col overflow-hidden"
+        panelClassName="w-full max-w-xl bg-surface rounded-3xl shadow-lg max-h-[88dvh] flex flex-col overflow-hidden"
       >
         {({ requestClose }) => (
           <>

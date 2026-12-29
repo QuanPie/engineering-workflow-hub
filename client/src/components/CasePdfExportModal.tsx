@@ -96,7 +96,7 @@ export function CasePdfExportModal({
         if (!previewing) onClose();
       }}
       ariaLabel={t("pdf.modalTitle")}
-      panelClassName="bg-surface border border-border rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4"
+      panelClassName="bg-surface border border-border rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4"
     >
       <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2">

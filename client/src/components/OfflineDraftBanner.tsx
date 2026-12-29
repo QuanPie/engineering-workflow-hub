@@ -162,7 +162,7 @@ export function OfflineDraftBanner() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         ariaLabel="本機離線草稿箱"
-        panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 shadow-lg space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
+        panelClassName="w-full max-w-lg bg-surface border border-border rounded-3xl p-5 shadow-lg space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
       >
         <div className="shrink-0 flex items-center justify-between border-b border-border pb-3">
           <div>

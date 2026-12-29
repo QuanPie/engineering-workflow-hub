@@ -95,7 +95,7 @@ export function ProfileAvatarModal({
       zIndexClass="z-[60]"
       dirty={isDirty}
       ariaLabelledBy="profile-avatar-modal-title"
-      panelClassName="bg-surface border border-border rounded-2xl max-w-md w-full max-h-[85dvh] overflow-y-auto p-5 shadow-xl space-y-4"
+      panelClassName="bg-surface border border-border rounded-3xl max-w-md w-full max-h-[85dvh] overflow-y-auto p-5 shadow-xl space-y-4"
     >
       {({ requestClose }) => (
         <>

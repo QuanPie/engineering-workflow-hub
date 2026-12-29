@@ -152,7 +152,7 @@ export default function SubmitVerification() {
               {msg && (
                 <div
                   role="status"
-                  className="pointer-events-auto bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                  className="pointer-events-auto bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-3xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
                 >
                   <span className="material-symbols-outlined text-success !text-[20px] shrink-0 mt-0.5">
                     check_circle
@@ -174,7 +174,7 @@ export default function SubmitVerification() {
               {error && (
                 <div
                   role="alert"
-                  className="pointer-events-auto bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                  className="pointer-events-auto bg-surface/95 border border-border backdrop-blur-md shadow-lg rounded-3xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
                 >
                   <span className="material-symbols-outlined text-danger !text-[20px] shrink-0 mt-0.5">
                     error

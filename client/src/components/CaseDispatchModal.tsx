@@ -159,7 +159,7 @@ export function CaseDispatchModal({
       closeOnEscape={!aiOverwriteFields}
       dirty={dirty && !busy}
       ariaLabelledBy="case-dispatch-title"
-      panelClassName="w-full max-w-md bg-surface rounded-2xl shadow-lg max-h-[85dvh] flex flex-col overflow-hidden"
+      panelClassName="w-full max-w-md bg-surface rounded-3xl shadow-lg max-h-[85dvh] flex flex-col overflow-hidden"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">

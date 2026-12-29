@@ -248,7 +248,7 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabelledBy="mcp-proposal-dialog-title"
-        panelClassName="w-full max-w-2xl rounded-2xl bg-surface border border-border p-5 shadow-xl space-y-4 max-h-[85dvh] overflow-y-auto"
+        panelClassName="w-full max-w-2xl rounded-3xl bg-surface border border-border p-5 shadow-xl space-y-4 max-h-[85dvh] overflow-y-auto"
       >
         {({ requestClose }) =>
         active && (

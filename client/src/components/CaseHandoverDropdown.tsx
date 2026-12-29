@@ -160,7 +160,7 @@ export function CaseHandoverDropdown({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-sm bg-surface border border-border rounded-2xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-5 shadow-lg space-y-4"
       >
         {({ requestClose }) => (
           <>
@@ -229,7 +229,7 @@ export function CaseHandoverDropdown({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="確認更新點交批次"
-        panelClassName="w-full max-w-sm bg-surface border border-border rounded-2xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-5 shadow-lg space-y-4"
       >
         <h3 className="text-base font-bold text-ink">確認更新點交批次</h3>
         <p className="text-sm text-ink-muted">

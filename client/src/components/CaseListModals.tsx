@@ -148,7 +148,7 @@ export function CaseListModals(p: CaseListModalsProps) {
         closeOnBackdropClick={!p.addingToHandover}
         closeOnEscape={!p.addingToHandover}
         ariaLabelledBy="case-list-add-handover-title"
-        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
       >
         {({ requestClose }) => (
         <>
@@ -205,7 +205,7 @@ export function CaseListModals(p: CaseListModalsProps) {
         closeOnBackdropClick={!p.addingToHandover}
         closeOnEscape={!p.addingToHandover}
         ariaLabel="確認加入點交批次"
-        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
       >
         <h3 className="text-base font-bold text-ink">確認加入點交批次</h3>
         <p className="text-sm text-ink-muted">
@@ -272,7 +272,7 @@ export function CaseListModals(p: CaseListModalsProps) {
         closeOnBackdropClick={!p.addingToHandover}
         closeOnEscape={!p.addingToHandover}
         ariaLabelledBy="case-list-remove-handover-title"
-        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
       >
         <h3 id="case-list-remove-handover-title" className="text-lg font-bold text-danger">確認移出點交批次</h3>
         <p className="text-sm text-ink">

@@ -195,7 +195,7 @@ export function CaseHeaderBar({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabelledBy="case-correct-handover-title"
-        panelClassName="bg-surface border border-border rounded-2xl max-w-md w-full p-5 shadow-xl"
+        panelClassName="bg-surface border border-border rounded-3xl max-w-md w-full p-5 shadow-xl"
       >
         {({ requestClose }) => (
           <>

@@ -60,7 +60,7 @@ export function HandoverResultModal({ handoverId, onClose, onSuccess }: Handover
       open={Boolean(handoverId)}
       onClose={onClose}
       ariaLabelledBy="handover-result-title"
-      panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-lg space-y-4"
     >
       <div className="flex items-start justify-between gap-2">
         <div>

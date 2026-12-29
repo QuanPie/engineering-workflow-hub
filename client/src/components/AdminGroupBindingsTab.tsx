@@ -333,7 +333,7 @@ export function AdminGroupBindingsTab({
         closeOnEscape={!saving}
         ariaLabel={editing ? "編輯群組綁定" : "新增群組綁定"}
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg"
       >
         {({ requestClose }) => (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">

@@ -24,7 +24,7 @@ export function CaseTriageChoiceModal({
       open={open}
       onClose={onClose}
       ariaLabelledBy="case-triage-choice-title"
-      panelClassName="w-full max-w-sm bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
     >
         <h3 id="case-triage-choice-title" className="text-lg font-bold text-ink">選擇簽核判定 — {caseNo}</h3>
         <div className="flex flex-col gap-2.5">

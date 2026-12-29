@@ -507,7 +507,7 @@ export default function LocationSync() {
         onClose={() => setBindModalCase(null)}
         ariaLabelledBy="bind-location-title"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-surface rounded-2xl shadow-lg w-full max-w-lg max-h-[85dvh] flex flex-col overflow-hidden"
+        panelClassName="bg-surface rounded-3xl shadow-lg w-full max-w-lg max-h-[85dvh] flex flex-col overflow-hidden"
       >
         {bindModalCase && (
           <>
@@ -595,7 +595,7 @@ export default function LocationSync() {
               editType !== (editLoc.location_type === "area" ? "area" : "space")),
         ) && !savingEdit}
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-surface border border-border rounded-2xl shadow-lg w-full max-w-md"
+        panelClassName="bg-surface border border-border rounded-3xl shadow-lg w-full max-w-md"
       >
         {({ requestClose }) => editLoc && (
           <form onSubmit={handleSaveEdit} className="p-5 space-y-4">

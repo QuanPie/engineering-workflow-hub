@@ -289,7 +289,7 @@ export function AdminUsersTab({
         closeOnEscape={!editUserBusy}
         ariaLabelledBy="admin-edit-user-title"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="w-full max-w-lg bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-lg bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
       >
         {({ requestClose }) => editUserTarget && (
           <>

@@ -256,7 +256,7 @@ export default function ThirdPartyPortal() {
         backdropClassName="bg-black/30"
         closeOnBackdropClick={false}
         closeOnEscape={false}
-        panelClassName="bg-surface border border-border rounded-2xl px-5 py-3 text-sm text-ink shadow-lg"
+        panelClassName="bg-surface border border-border rounded-3xl px-5 py-3 text-sm text-ink shadow-lg"
       >
         載入案件詳情中...
       </Dialog>
@@ -268,7 +268,7 @@ export default function ThirdPartyPortal() {
         closeOnEscape={!previewPhoto}
         ariaLabel="案件詳情"
         backdropClassName="bg-black/45 backdrop-blur-sm"
-        panelClassName="w-full max-w-2xl max-h-[85dvh] bg-surface border border-border rounded-2xl shadow-lg flex flex-col overflow-hidden"
+        panelClassName="w-full max-w-2xl max-h-[85dvh] bg-surface border border-border rounded-3xl shadow-lg flex flex-col overflow-hidden"
       >
         {selectedCase && (
           <>
@@ -463,7 +463,7 @@ export default function ThirdPartyPortal() {
         open={bindingOpen}
         onClose={() => setBindingOpen(false)}
         ariaLabel={t("bot.bindingTitle")}
-        panelClassName="bg-surface border border-border rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3"
+        panelClassName="bg-surface border border-border rounded-3xl max-w-md w-full p-5 shadow-xl space-y-3"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-ink">{t("bot.bindingTitle")}</h2>

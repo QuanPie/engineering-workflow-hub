@@ -107,7 +107,7 @@ export function HandoverCreateModal({
       closeOnBackdropClick={!creating}
       closeOnEscape={!creating}
       ariaLabelledBy="handover-create-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
     >
       {({ requestClose }) => (
         <>

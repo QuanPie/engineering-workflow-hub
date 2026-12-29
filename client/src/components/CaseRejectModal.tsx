@@ -28,7 +28,7 @@ export function CaseRejectModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-reject-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg"
     >
       {({ requestClose }) =>
       rejectMode && (

@@ -270,7 +270,7 @@ export default function Login() {
         open={infoDialog !== null}
         onClose={() => setInfoDialog(null)}
         ariaLabelledBy="login-info-dialog-title"
-        panelClassName="w-full max-w-[380px] bg-surface rounded-2xl border border-border p-6 shadow-xl"
+        panelClassName="w-full max-w-[380px] bg-surface rounded-3xl border border-border p-6 shadow-xl"
       >
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">

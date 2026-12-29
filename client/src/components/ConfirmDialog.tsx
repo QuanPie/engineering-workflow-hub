@@ -43,7 +43,7 @@ export function ConfirmDialog({
       onClose={handleCancel}
       zIndexClass={zIndexClass}
       backdropClassName="bg-black/40 backdrop-blur-sm"
-      panelClassName="w-full max-w-md rounded-2xl bg-surface border border-border p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md rounded-3xl bg-surface border border-border p-6 shadow-lg space-y-4"
       ariaLabelledBy="confirm-dialog-title"
     >
         <div className="space-y-1.5">

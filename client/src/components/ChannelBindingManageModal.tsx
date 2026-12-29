@@ -55,7 +55,7 @@ export function ChannelBindingManageModal({
         onClose={onClose}
         ariaLabel="管理 Bot 綁定"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="w-full max-w-sm bg-surface border border-border rounded-2xl p-5 shadow-xl space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-5 shadow-xl space-y-4"
       >
         {platform && (
           <>

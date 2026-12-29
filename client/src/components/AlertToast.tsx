@@ -99,7 +99,7 @@ export function AlertToast({
     <div
       role={styles.role}
       aria-live={styles.role === "alert" ? "assertive" : "polite"}
-      className={`pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3.5 backdrop-blur-md transition-[opacity,transform] ease-out motion-reduce:transition-none ${styles.container} ${
+      className={`pointer-events-auto flex items-start gap-3 rounded-3xl border px-4 py-3.5 backdrop-blur-md transition-[opacity,transform] ease-out motion-reduce:transition-none ${styles.container} ${
         active ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
       }`}
       style={{ transitionDuration: `${transitionMs}ms` }}
@@ -128,7 +128,7 @@ export function AlertToast({
         type="button"
         onClick={onClose}
         aria-label="關閉提示"
-        className="text-ink-muted hover:text-ink p-0.5 rounded-xl hover:bg-surface-muted transition-colors shrink-0"
+        className="text-ink-muted hover:text-ink p-0.5 rounded-full hover:bg-surface-muted transition-colors shrink-0"
       >
         <span className="material-symbols-outlined text-[18px]">close</span>
       </button>

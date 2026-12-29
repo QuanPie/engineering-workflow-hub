@@ -443,7 +443,7 @@ export default function ExperimentalMcpLlm() {
         open={tokenInfoOpen}
         onClose={() => setTokenInfoOpen(false)}
         ariaLabelledBy="mcp-pat-help-title"
-        panelClassName="w-full max-w-lg rounded-2xl bg-surface border border-border p-5 shadow-xl space-y-4"
+        panelClassName="w-full max-w-lg rounded-3xl bg-surface border border-border p-5 shadow-xl space-y-4"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">

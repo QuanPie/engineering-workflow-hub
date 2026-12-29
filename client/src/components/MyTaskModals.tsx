@@ -124,7 +124,7 @@ export function MyTaskModals({
         ariaLabelledBy="my-task-upload-title"
         variant="responsive-bottom"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-surface border border-border w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-lg"
+        panelClassName="bg-surface border border-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-lg"
       >
         {({ requestClose }) => uploadTarget && (
           <>

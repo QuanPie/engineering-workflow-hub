@@ -56,7 +56,7 @@ export function CaseEditLocationModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-edit-location-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
     >
       {({ requestClose }) => (
         <>

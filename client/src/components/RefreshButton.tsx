@@ -61,7 +61,7 @@ export function RefreshButton({
         closeOnBackdropClick={false}
         closeOnEscape={false}
         ariaLabel={t("dash.refreshing")}
-        panelClassName="bg-surface border border-border rounded-2xl shadow-xl px-6 py-5 flex items-center gap-3"
+        panelClassName="bg-surface border border-border rounded-3xl shadow-xl px-6 py-5 flex items-center gap-3"
       >
         <span className="material-symbols-outlined text-[24px] text-primary animate-spin shrink-0">
           refresh
@@ -76,7 +76,7 @@ export function RefreshButton({
           const toast = (
             <div
               role="status"
-              className="pointer-events-auto max-w-sm bg-surface/95 backdrop-blur-md border border-border shadow-lg rounded-2xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3"
+              className="pointer-events-auto max-w-sm bg-surface/95 backdrop-blur-md border border-border shadow-lg rounded-3xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span className="material-symbols-outlined text-[18px] text-success shrink-0">

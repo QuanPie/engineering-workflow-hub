@@ -131,7 +131,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
       onClose={onClose}
       dirty={dirty}
       ariaLabelledBy="ai-skill-editor-title"
-      panelClassName="w-full max-w-2xl rounded-2xl bg-surface border border-border p-5 shadow-xl space-y-4"
+      panelClassName="w-full max-w-2xl rounded-3xl bg-surface border border-border p-5 shadow-xl space-y-4"
     >
       {({ requestClose }) => (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">

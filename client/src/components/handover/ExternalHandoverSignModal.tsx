@@ -123,7 +123,7 @@ export function ExternalHandoverSignModal({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="點交簽核"
-        panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-lg space-y-4"
       >
         {({ requestClose }) => (
           <>

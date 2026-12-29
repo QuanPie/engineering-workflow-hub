@@ -184,7 +184,7 @@ export function HandoverEditModal({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-lg space-y-4"
       >
         {({ requestClose }) => (
           <>

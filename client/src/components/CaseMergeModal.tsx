@@ -44,7 +44,7 @@ export function CaseMergeModal({
       onClose={onClose}
       dirty={Boolean(mergeTargetId.trim() || mergeQuery.trim()) && !busy}
       ariaLabelledBy="case-merge-title"
-      panelClassName="w-full max-w-xl bg-surface rounded-2xl p-6 shadow-lg max-h-[85dvh] flex flex-col"
+      panelClassName="w-full max-w-xl bg-surface rounded-3xl p-6 shadow-lg max-h-[85dvh] flex flex-col"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4 flex flex-col min-h-0">

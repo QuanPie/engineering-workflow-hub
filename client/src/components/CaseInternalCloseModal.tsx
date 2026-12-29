@@ -52,7 +52,7 @@ export function CaseInternalCloseModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-internal-close-title"
-      panelClassName="w-full max-w-md bg-surface rounded-2xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface rounded-3xl p-6 shadow-lg"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4">

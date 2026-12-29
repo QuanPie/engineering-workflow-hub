@@ -93,7 +93,7 @@ export function CaseEditProcessingModal({
       onClose={onClose}
       dirty={dirty && !busy}
       ariaLabelledBy="case-edit-processing-title"
-      panelClassName="w-full max-w-lg bg-surface rounded-2xl p-6 shadow-lg space-y-4 max-h-[85dvh] overflow-y-auto"
+      panelClassName="w-full max-w-lg bg-surface rounded-3xl p-6 shadow-lg space-y-4 max-h-[85dvh] overflow-y-auto"
     >
       {({ requestClose }) => (
         <>
