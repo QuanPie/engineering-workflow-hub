@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { getActor, getCase, getRole, submitCase, updateEvidenceLink, uploadEvidence } from "../api";
-import { EvidenceImage } from "../components/EvidenceImage";
-import { getToastStackContainer } from "../lib/toastStack";
-import type { CaseDetail } from "../types";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { getActor, getCase, getRole, submitCase, updateEvidenceLink } from "../api";
+import { EvidenceImage } from "../components/EvidenceImage";
 import { PhotoUploadModal } from "../components/PhotoUploadModal";
-import { EntityCard } from "../components/entity/EntityCard";
 import { useDirtyExitGuard } from "../hooks/useDirtyExitGuard";
 import { useElapsedTimer } from "../hooks/useElapsedTimer";
+import { getToastStackContainer } from "../lib/toastStack";
+import type { CaseDetail } from "../types";
 
 const PHASES: { key: "before" | "during" | "after"; label: string }[] = [
   { key: "before", label: "改善前" },
@@ -74,12 +73,18 @@ export default function SubmitVerification() {
 
   if (error && !c) {
     return (
-      <div className="p-6 text-danger bg-danger-bg rounded-2xl text-sm">
+      <div className="max-w-xl lg:max-w-3xl mx-auto p-6 text-danger bg-danger-bg border border-danger-border rounded-3xl text-sm">
         載入失敗：{error}
       </div>
     );
   }
-  if (!c) return <div className="p-6 text-ink-muted text-sm">載入中...</div>;
+  if (!c) {
+    return (
+      <div className="max-w-xl lg:max-w-3xl mx-auto p-6 text-ink-muted text-sm">
+        載入中...
+      </div>
+    );
+  }
 
   const activeEvidences = (c.evidences ?? []).filter((e) => !e.voided);
   const hasBeforePhoto = activeEvidences.some((e) => e.phase === "before");
@@ -138,13 +143,15 @@ export default function SubmitVerification() {
   const canEdit = !isUnauthorizedEngineer && c.status === "processing";
 
   return (
-    <div className="pb-56 md:pb-44 max-w-xl lg:max-w-3xl mx-auto space-y-5">
+    <div className="max-w-xl lg:max-w-3xl mx-auto space-y-6 pb-8">
       {isUnauthorizedEngineer && (
-        <div className="bg-warning-bg border border-warning/40 text-warning rounded-2xl px-4 py-3 text-sm font-medium">
-          僅負責此案件的工程師可補件、調整照片與提交驗證（目前為唯讀檢視）。
+        <div className="bg-warning-bg border border-warning-border text-warning rounded-2xl px-4 py-3 text-sm font-medium flex items-start gap-2.5">
+          <span className="material-symbols-outlined !text-[18px] shrink-0 mt-0.5">info</span>
+          <span>僅負責此案件的工程師可補件、調整照片與提交驗證（目前為唯讀檢視）。</span>
         </div>
       )}
-      {/* 浮動操作提示 Dialog（無邊框半透明模糊，30 秒自動清除） */}
+
+      {/* 浮動操作提示 */}
       {(msg || error) &&
         (() => {
           const items = (
@@ -199,144 +206,159 @@ export default function SubmitVerification() {
           return stack ? createPortal(items, stack) : items;
         })()}
 
-      {/* Stitch M4 Top Bar */}
-      <div className="flex items-center gap-3">
-        <Link
-          to={`/cases/${c.id}`}
-          className="min-h-[44px] px-2 inline-flex items-center gap-1 text-primary font-medium text-sm shrink-0"
+      {/* 頂部導覽列 */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <Link
+            to={`/cases/${c.id}`}
+            className="min-h-[44px] px-3 -ml-2 rounded-2xl inline-flex items-center gap-1 text-primary hover:bg-primary-light/70 transition-colors apple-ease text-sm font-medium shrink-0"
+          >
+            <span className="material-symbols-outlined !text-[18px]">arrow_back_ios_new</span>
+            <span>返回</span>
+          </Link>
+          <div className="min-w-0">
+            <div className="text-xs font-medium text-ink-muted">補件與內部驗證</div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.022em] text-ink truncate font-mono-num">
+              案件 #{c.case_no}
+            </h1>
+          </div>
+        </div>
+        <span
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border text-xs font-semibold font-mono-num shrink-0 ${
+            complete
+              ? "bg-success-bg text-success border-success-border"
+              : "bg-surface-muted text-ink-muted border-border"
+          }`}
         >
-          <span className="material-symbols-outlined !text-[18px]">arrow_back</span>
-          <span>返回</span>
-        </Link>
-        <h1 className="text-lg sm:text-xl font-bold tracking-[-0.022em] text-ink truncate font-mono-num">
-          提交 #{c.case_no} 給工程主管驗證
-        </h1>
+          <span
+            className="material-symbols-outlined !text-[15px]"
+            style={complete ? { fontVariationSettings: "'FILL' 1" } : undefined}
+          >
+            {complete ? "check_circle" : "pending"}
+          </span>
+          <span>{readyCount}/2 已備齊</span>
+        </span>
       </div>
 
-      {/* 1. 提交前檢核（Stitch M4 Required Checklist Card） */}
-      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">提交前檢核</h2>
-          <span className="font-mono-num text-xs font-semibold text-ink-muted">
-            {readyCount}/2 已備齊
+      {/* 1. 提交前檢核（Apple Grouped Inset List） */}
+      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card overflow-hidden">
+        <div className="px-5 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.015em] text-ink">提交前檢核</h2>
+            <p className="text-xs text-ink-muted mt-0.5">送交工程主管驗證前，需備齊改善前後照片</p>
+          </div>
+          <span className="font-mono-num text-xs font-semibold text-ink-muted shrink-0">
+            {readyCount}/2
           </span>
         </div>
 
-        {/* Item 1: 改善前照片 */}
-        <div className="border border-border rounded-2xl p-3 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+        <div className="divide-y divide-border/60 border-t border-border/60">
+          {/* Item 1: 改善前照片 */}
+          <div className="px-5 sm:px-6 py-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={`material-symbols-outlined !text-[20px] shrink-0 ${
+                    beforeOk ? "text-success" : "text-danger"
+                  }`}
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  {beforeOk ? "check_circle" : "cancel"}
+                </span>
+                <span className="text-sm font-semibold text-ink">改善前照片</span>
+              </div>
               <span
-                className={`material-symbols-outlined !text-[20px] ${
-                  beforeOk ? "text-primary" : "text-danger"
+                className={`inline-flex items-center px-2.5 py-1 rounded-xl border text-xs font-semibold shrink-0 ${
+                  beforeOk
+                    ? "bg-success-bg text-success border-success-border"
+                    : "bg-danger-bg text-danger border-danger-border"
                 }`}
-                style={{ fontVariationSettings: "'FILL' 1" }}
               >
-                {beforeOk ? "check_circle" : "cancel"}
+                {hasBeforePhoto ? "已有" : noBeforeReason.trim() ? "已填略過理由" : "缺少"}
               </span>
-              <span className="text-sm font-semibold text-ink">改善前照片</span>
             </div>
-            <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-semibold ${
-                beforeOk
-                  ? "bg-primary-light text-primary"
-                  : "bg-danger-bg text-danger"
-              }`}
-            >
-              {hasBeforePhoto ? "已有" : noBeforeReason.trim() ? "已填略過理由" : "缺少"}
-            </span>
+
+            {!hasBeforePhoto && (
+              <div className="space-y-2.5 pl-7">
+                <button
+                  type="button"
+                  onClick={() => setShowBeforeReason((v) => !v)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                >
+                  <span>沒有改善前照片？填寫略過理由</span>
+                  <span className="material-symbols-outlined !text-[16px]">
+                    {showBeforeReason || noBeforeReason.trim().length > 0
+                      ? "expand_less"
+                      : "expand_more"}
+                  </span>
+                </button>
+                {(showBeforeReason || noBeforeReason.trim().length > 0) && (
+                  <div className="bg-surface-muted/70 rounded-2xl p-3.5 space-y-1.5">
+                    <label className="block text-xs font-medium text-ink-muted">未拍攝理由</label>
+                    <input
+                      type="text"
+                      disabled={!canEdit}
+                      value={noBeforeReason}
+                      onChange={(e) => setNoBeforeReason(e.target.value)}
+                      placeholder="例如：緊急事件，當時無法拍攝"
+                      className="w-full h-11 px-3.5 bg-surface border border-border rounded-xl text-base md:text-sm text-ink focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          {!hasBeforePhoto && (
-            <div className="pt-1 border-t border-border/60 space-y-2">
-              <button
-                type="button"
-                onClick={() => setShowBeforeReason((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-              >
-                <span>沒有改善前照片？填寫略過理由</span>
-                <span className="material-symbols-outlined !text-[16px]">
-                  {showBeforeReason ? "expand_less" : "expand_more"}
+          {/* Item 2: 改善後照片 */}
+          {afterOk ? (
+            <div className="px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className="material-symbols-outlined !text-[20px] text-success shrink-0"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  check_circle
                 </span>
-              </button>
-              {(showBeforeReason || noBeforeReason.trim().length > 0) && (
-                <div className="bg-surface-muted border border-border rounded-2xl p-2.5 space-y-1">
-                  <label className="block text-xs text-ink-muted">未拍攝理由</label>
-                  <input
-                    type="text"
-                    value={noBeforeReason}
-                    onChange={(e) => setNoBeforeReason(e.target.value)}
-                    placeholder="例如：緊急事件，當時無法拍攝"
-                    className="w-full h-11 px-3 bg-surface border border-border rounded-xl text-base md:text-sm text-ink focus:outline-none focus:border-primary"
-                  />
-                </div>
-              )}
+                <span className="text-sm font-semibold text-ink">改善後照片</span>
+              </div>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-xl border bg-success-bg text-success border-success-border text-xs font-semibold shrink-0">
+                已有
+              </span>
             </div>
+          ) : (
+            <button
+              type="button"
+              disabled={!canEdit}
+              onClick={() => {
+                setUploadPhase("after");
+                setShowUploadModal(true);
+              }}
+              className="w-full text-left px-5 sm:px-6 py-4 hover:bg-danger-bg/35 transition-colors flex items-center justify-between gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span
+                  className="material-symbols-outlined !text-[20px] text-danger mt-0.5 shrink-0"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  cancel
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-semibold text-ink">改善後照片</span>
+                    <span className="px-2 py-0.5 rounded-xl border bg-danger-bg text-danger border-danger-border text-[11px] font-semibold">
+                      缺少
+                    </span>
+                  </div>
+                  <p className="text-xs text-danger mt-0.5">點擊立即上傳改善後照片（無法略過）</p>
+                </div>
+              </div>
+              <span className="bg-danger-bg text-danger border border-danger-border rounded-2xl px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
+                <span className="material-symbols-outlined !text-[16px]">add_a_photo</span>
+                <span>上傳</span>
+              </span>
+            </button>
           )}
         </div>
-
-        {/* Item 2: 改善後照片 */}
-        {afterOk ? (
-          <div className="border border-border rounded-2xl p-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span
-                className="material-symbols-outlined !text-[20px] text-primary"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                check_circle
-              </span>
-              <span className="text-sm font-semibold text-ink">改善後照片</span>
-            </div>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-primary-light text-primary text-xs font-semibold">
-              已有
-            </span>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setUploadPhase("after");
-              setShowUploadModal(true);
-            }}
-            className="w-full text-left border border-danger/40 bg-danger-bg/50 hover:bg-danger-bg/70 rounded-2xl p-3 flex items-center justify-between gap-3 transition-colors"
-          >
-            <div className="flex items-start gap-2.5">
-              <span
-                className="material-symbols-outlined !text-[20px] text-danger mt-0.5"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                cancel
-              </span>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-ink">改善後照片</span>
-                  <span className="px-2 py-0.5 rounded-xl bg-danger-bg text-danger text-[11px] font-semibold">
-                    缺少
-                  </span>
-                </div>
-                <p className="text-xs text-danger mt-0.5">點擊此處立即上傳改善後照片（無法略過）</p>
-              </div>
-            </div>
-            <span className="material-symbols-outlined !text-[22px] text-danger">add_a_photo</span>
-          </button>
-        )}
-      </section>
-
-      {/* 2. 補上傳照片（共用 Pop-out 模組） */}
-      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">補上傳照片</h2>
-          <p className="text-xs text-ink-muted">支援改善前／施作中／改善後階段與標註編輯</p>
-        </div>
-        <button
-          type="button"
-          disabled={!canEdit}
-          onClick={() => setShowUploadModal(true)}
-          className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm inline-flex items-center gap-1.5 transition-[background-color,transform] active:scale-[0.98] apple-ease shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <span className="material-symbols-outlined !text-[18px]">add_a_photo</span>
-          <span>補上傳照片</span>
-        </button>
       </section>
 
       <PhotoUploadModal
@@ -353,124 +375,175 @@ export default function SubmitVerification() {
         onError={(e) => setError(e)}
       />
 
-      {/* 3. 照片整理區（Stitch M4 大圖卡片 ＋ 3 階段 Pill） */}
-      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">照片整理</h2>
-          <span className="font-mono-num text-xs text-ink-muted">
-            共 {activeEvidences.length} 張
-          </span>
+      {/* 2. 照片整理與補上傳 */}
+      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold tracking-[-0.015em] text-ink">照片整理</h2>
+              <span className="font-mono-num text-xs font-medium text-ink-muted bg-surface-muted px-2 py-0.5 rounded-xl">
+                共 {activeEvidences.length} 張
+              </span>
+            </div>
+            <p className="text-xs text-ink-muted mt-0.5">切換工程階段或標記代表照片</p>
+          </div>
+          <button
+            type="button"
+            disabled={!canEdit}
+            onClick={() => setShowUploadModal(true)}
+            className="h-10 px-4 rounded-2xl bg-primary-light text-primary hover:bg-primary/15 font-semibold text-sm inline-flex items-center gap-1.5 transition-[background-color,transform] active:scale-[0.98] apple-ease shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <span className="material-symbols-outlined !text-[18px]">add_a_photo</span>
+            <span>補上傳照片</span>
+          </button>
         </div>
 
         {activeEvidences.length === 0 ? (
-          <div className="text-center py-6 text-sm text-ink-muted">尚無照片</div>
+          <div className="rounded-2xl border border-dashed border-border bg-surface-muted/40 py-10 px-4 text-center space-y-2">
+            <span className="material-symbols-outlined !text-[32px] text-ink-muted">
+              photo_library
+            </span>
+            <div className="text-sm font-medium text-ink">尚無改善照片</div>
+            <p className="text-xs text-ink-muted">點擊右上角「補上傳照片」新增改善前／施作中／改善後照片</p>
+          </div>
         ) : (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {activeEvidences.map((e, idx) => (
-              <EntityCard
+              <article
                 key={e.id}
-                gap="relaxed"
-                padding="compact"
-                mediaSlot={
-                  <div className="relative w-full h-44 rounded-xl overflow-hidden border border-border bg-surface-muted">
-                    <EvidenceImage
-                      evidenceId={e.id}
-                      alt={e.caption ?? e.phase}
-                      className="w-full h-full object-cover"
-                    />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-xl bg-black/75 text-white font-mono-num text-xs">
-                      #{idx + 1}
-                    </span>
-                  </div>
-                }
-                titleSlot={
-                  <label className="block space-y-1.5">
-                    <span className="block text-xs font-medium text-ink-muted">工程階段</span>
-                    <select
-                      aria-label="工程階段"
-                      disabled={!canEdit}
-                      value={e.phase}
-                      onChange={(ev) => handlePhaseChange(e.id, ev.target.value as (typeof PHASES)[number]["key"])}
-                      className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-base md:text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {PHASES.map((p) => (
-                        <option key={p.key} value={p.key}>
+                className="rounded-2xl border border-border/80 bg-surface overflow-hidden flex flex-col"
+              >
+                <div className="relative aspect-[4/3] w-full bg-surface-muted overflow-hidden">
+                  <EvidenceImage
+                    evidenceId={e.id}
+                    alt={e.caption ?? e.phase}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-xl bg-black/65 backdrop-blur-sm text-white font-mono-num text-xs font-medium">
+                    #{idx + 1}
+                  </span>
+                </div>
+
+                <div className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
+                  {/* Apple Segmented Control: 改善前 / 施作中 / 改善後 */}
+                  <div
+                    role="group"
+                    aria-label="工程階段"
+                    className="grid grid-cols-3 bg-surface-muted p-1 rounded-2xl gap-1"
+                  >
+                    {PHASES.map((p) => {
+                      const active = e.phase === p.key;
+                      return (
+                        <button
+                          key={p.key}
+                          type="button"
+                          disabled={!canEdit}
+                          aria-pressed={active}
+                          onClick={() => handlePhaseChange(e.id, p.key)}
+                          className={`min-h-[34px] px-2 rounded-xl text-xs transition-[background-color,color,transform] apple-ease disabled:opacity-50 disabled:cursor-not-allowed ${
+                            active
+                              ? "bg-surface text-ink font-semibold apple-shadow-card"
+                              : "text-ink-muted hover:text-ink font-medium"
+                          }`}
+                        >
                           {p.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                }
-                actionSlot={
-                  /* 代表照片切換 ＋ 說明 */
-                  <div className="flex items-center justify-between gap-2 pt-1">
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* 代表照片切換 ＋ 說明 */}
+                  <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"
                       disabled={!canEdit}
                       aria-pressed={Boolean(e.is_representative)}
                       onClick={() => handleRepToggle(e.id, e.is_representative)}
-                      className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-2xl border text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                      className={`inline-flex items-center gap-1 min-h-[36px] px-3 rounded-xl border text-xs font-semibold transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed ${
                         e.is_representative
-                          ? "border-primary bg-primary-light text-primary"
-                          : "border-border bg-surface text-ink-muted hover:bg-surface-muted"
+                          ? "border-primary/40 bg-primary-light text-primary"
+                          : "border-border bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink"
                       }`}
                     >
                       <span
-                        className="material-symbols-outlined !text-[18px]"
+                        className="material-symbols-outlined !text-[16px]"
                         style={e.is_representative ? { fontVariationSettings: "'FILL' 1" } : undefined}
                       >
                         star
                       </span>
                       <span>{e.is_representative ? "代表照片" : "設為代表"}</span>
                     </button>
-                    <span className="text-xs text-ink-muted truncate">
+                    <span className="text-xs text-ink-muted truncate" title={e.caption || "無說明"}>
                       {e.caption || "無說明"}
                     </span>
                   </div>
-                }
-              />
+                </div>
+              </article>
             ))}
           </div>
         )}
       </section>
 
-      {/* 4. 選填：承攬商告知完成時間 */}
-      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-2">
-        <label className="block text-sm font-semibold text-ink">
-          承攬商告知完成時間（選填）
-        </label>
+      {/* 3. 選填：承攬商告知完成時間 */}
+      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-5 sm:p-6 space-y-3">
+        <div>
+          <label htmlFor="contractor-reported-at" className="block text-base font-semibold tracking-[-0.015em] text-ink">
+            承攬商告知完成時間（選填）
+          </label>
+          <p className="text-xs text-ink-muted mt-0.5">記錄現場回報完工的實際時間</p>
+        </div>
         <input
+          id="contractor-reported-at"
           type="datetime-local"
+          disabled={!canEdit}
           value={contractorReportedAt}
           onChange={(e) => setContractorReportedAt(e.target.value)}
-          className="w-full h-12 px-3 bg-surface border border-border rounded-xl text-base md:text-sm text-ink focus:outline-none focus:border-primary"
+          className="w-full h-11 px-3.5 bg-surface border border-border rounded-xl text-base md:text-sm text-ink focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
         />
       </section>
 
-      {/* 5. 底部固定送出列（對齊 QuickReport，避開手機底部導覽列與桌面側邊欄） */}
-      <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 apple-material border-t border-border/70 px-4 py-3 z-30">
-        <div className="max-w-xl lg:max-w-3xl mx-auto space-y-1.5">
-          {!complete && (
-            <p className="text-xs font-medium text-danger text-center">
-              還缺：{missingList.join(" / ")}
-            </p>
-          )}
-          {c.status !== "processing" && (
-            <p className="text-xs text-ink-muted text-center">
-              目前狀態為 {c.status}，僅「處理中」可提交驗證。
-            </p>
-          )}
+      {/* 4. 懸浮式送出列（Sticky Apple Material） */}
+      <div className="sticky bottom-20 md:bottom-6 z-30 rounded-3xl apple-material apple-hairline apple-shadow-float p-3.5 sm:p-4 motion-reduce:transition-none">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            {c.status !== "processing" ? (
+              <p className="text-xs text-ink-muted flex items-center gap-1.5">
+                <span className="material-symbols-outlined !text-[16px] shrink-0">info</span>
+                <span>目前狀態為 {c.status}，僅「處理中」可提交驗證。</span>
+              </p>
+            ) : !complete ? (
+              <p className="text-xs font-medium text-danger flex items-center gap-1.5">
+                <span className="material-symbols-outlined !text-[16px] shrink-0">error</span>
+                <span className="truncate">還缺：{missingList.join("、")}</span>
+              </p>
+            ) : (
+              <p className="text-xs font-medium text-success flex items-center gap-1.5">
+                <span
+                  className="material-symbols-outlined !text-[16px] shrink-0"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  check_circle
+                </span>
+                <span>檢核項目已備齊，可送出內部驗證</span>
+              </p>
+            )}
+          </div>
+
           <button
             type="button"
             disabled={busy || !complete || !canEdit}
             onClick={doSubmit}
-            className={`w-full h-12 rounded-2xl font-semibold text-base text-white transition-[background-color,transform] active:scale-[0.98] apple-ease ${
+            className={`w-full sm:w-auto sm:min-w-[168px] h-12 px-6 rounded-2xl font-semibold text-sm sm:text-base transition-[background-color,transform] active:scale-[0.98] apple-ease shrink-0 ${
               busy || !complete || !canEdit
                 ? "bg-surface-muted text-ink-muted border border-border cursor-not-allowed"
-                : "bg-primary hover:bg-primary-hover"
+                : "bg-primary hover:bg-primary-hover text-white"
             }`}
           >
-            {busy ? (submitElapsed > 0 ? `提交中（已耗時 ${submitElapsed} 秒）...` : "提交中...") : "提交驗證"}
+            {busy
+              ? submitElapsed > 0
+                ? `提交中（已耗時 ${submitElapsed} 秒）...`
+                : "提交中..."
+              : "提交驗證"}
           </button>
         </div>
       </div>
