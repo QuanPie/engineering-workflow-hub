@@ -4,6 +4,11 @@ import { getToastStackContainer, type ToastStackPosition } from "../lib/toastSta
 
 export type AlertTone = "success" | "info" | "error";
 
+export interface AlertToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface AlertToastProps {
   open: boolean;
   title?: string;
@@ -12,6 +17,7 @@ export interface AlertToastProps {
   position?: ToastStackPosition;
   autoDismissMs?: number;
   exitDurationMs?: number;
+  action?: AlertToastAction;
   onClose: () => void;
 }
 
@@ -44,16 +50,17 @@ export function AlertToast({
   position = "top-center",
   autoDismissMs = 2800,
   exitDurationMs = 500,
+  action,
   onClose,
 }: AlertToastProps) {
   const [rendered, setRendered] = useState(open);
   const [active, setActive] = useState(false);
-  const lastContentRef = useRef({ title, message, tone });
+  const lastContentRef = useRef({ title, message, tone, action });
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   if (open) {
-    lastContentRef.current = { title, message, tone };
+    lastContentRef.current = { title, message, tone, action };
   }
 
   useEffect(() => {
@@ -84,7 +91,7 @@ export function AlertToast({
 
   if (!rendered) return null;
 
-  const content = open ? { title, message, tone } : lastContentRef.current;
+  const content = open ? { title, message, tone, action } : lastContentRef.current;
   const styles = TONE_STYLES[content.tone ?? "success"];
   const transitionMs = open ? 180 : exitDurationMs;
 
@@ -103,6 +110,19 @@ export function AlertToast({
       <div className="flex-1 min-w-0">
         {content.title && <div className="text-sm font-bold leading-snug">{content.title}</div>}
         <div className="text-xs text-ink-muted leading-relaxed break-words">{content.message}</div>
+        {content.action && (
+          <button
+            type="button"
+            onClick={() => {
+              const fn = content.action?.onClick;
+              onClose();
+              fn?.();
+            }}
+            className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
+          >
+            <span>{content.action.label}</span>
+          </button>
+        )}
       </div>
       <button
         type="button"

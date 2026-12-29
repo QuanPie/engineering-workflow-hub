@@ -27,6 +27,36 @@ export const ROLE_KEY: Record<UserRole, string> = {
   contractor: "auth.role.contractor",
 };
 
+export interface SubNavItem {
+  to: string;
+  label: string;
+  icon: string;
+}
+
+export function getAdminSubItems(role: UserRole | null, t: (key: string) => string): SubNavItem[] {
+  return role === "admin"
+    ? [
+        { to: "/admin/users", label: t("nav.adminUsers"), icon: "group" },
+        { to: "/admin/permissions", label: t("nav.adminPermissions"), icon: "admin_panel_settings" },
+        { to: "/admin/locations", label: t("nav.adminLocations"), icon: "location_on" },
+        { to: "/admin/contractors", label: t("nav.adminContractors"), icon: "engineering" },
+        { to: "/admin/feedback", label: t("nav.adminFeedback"), icon: "feedback" },
+        { to: "/admin/keys", label: t("nav.adminKeys"), icon: "key" },
+        { to: "/admin/automation", label: t("nav.adminAutomation"), icon: "schedule_send" },
+      ]
+    : [
+        { to: "/admin/locations", label: t("nav.adminLocations"), icon: "location_on" },
+        { to: "/admin/contractors", label: t("nav.adminContractors"), icon: "engineering" },
+      ];
+}
+
+export function getExperimentalSubItems(t: (key: string) => string): SubNavItem[] {
+  return [
+    { to: "/admin/areas", label: t("nav.adminAreas"), icon: "architecture" },
+    { to: "/admin/experimental/mcp-llm", label: t("nav.experimentalMcpLlm"), icon: "smart_toy" },
+  ];
+}
+
 export function homeForRole(role: UserRole | null): string {
   if (!role) return "/login";
   if (role === "admin") return "/admin";

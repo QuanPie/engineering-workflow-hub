@@ -1,25 +1,126 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { listLocations, updateEvidenceLink } from "../api";
 import { AlertToast } from "../components/AlertToast";
 import { CaseActionCard } from "../components/CaseActionCard";
 import { CaseAuditTimeline } from "../components/CaseAuditTimeline";
+import { CaseDetailActionBar } from "../components/CaseDetailActionBar";
 import { CaseDetailModals } from "../components/CaseDetailModals";
 import { CaseHeaderBar } from "../components/CaseHeaderBar";
 import { ErrorState, LoadingState } from "../components/PageState";
 import { CaseInfoCard } from "../components/CaseInfoCard";
-import { CaseMobileActionBar } from "../components/CaseMobileActionBar";
 import { CasePhotosSection } from "../components/CasePhotosSection";
 import { CaseProgressUpdates } from "../components/CaseProgressUpdates";
+import { CaseStageActionsSheet } from "../components/CaseStageActionsSheet";
 import { CaseWorkflowPipeline } from "../components/CaseWorkflowPipeline";
 import { PhotoAnnotator } from "../components/PhotoAnnotator";
 import { PHASE_LABEL, STATUS_LABEL, STATUS_STYLE } from "../constants/caseDetail";
 import { useCaseDetail } from "../hooks/useCaseDetail";
+import { useCaseStageActions } from "../hooks/useCaseStageActions";
+import { useI18n } from "../i18n";
+
+const COMPLETION_TOAST_PATTERNS = [
+  "已完成主管確認簽核",
+  "已完成內部結案",
+  "已退回",
+  "已登記卡關",
+  "已結束卡關",
+  "已登記點交未過",
+  "點交通過",
+  "已合併重複案件",
+  "已作廢此案件",
+];
+
+function isStageCompletionMessage(msg: string | null): boolean {
+  if (!msg) return false;
+  return COMPLETION_TOAST_PATTERNS.some((pattern) => msg.includes(pattern));
+}
 
 export default function CaseDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t } = useI18n();
   const vm = useCaseDetail(id);
   const c = vm.c;
+  const [stageSheetOpen, setStageSheetOpen] = useState(false);
+  const [photosHighlighted, setPhotosHighlighted] = useState(false);
+  const [missingPhotoToastOpen, setMissingPhotoToastOpen] = useState(false);
+  const highlightTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleReturnToList = useCallback(() => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx;
+    if (typeof idx === "number" && idx > 0) {
+      navigate(-1);
+      return;
+    }
+    navigate(vm.isPM ? "/cases" : "/tasks", { replace: true });
+  }, [navigate, vm.isPM]);
+
+  const handleMissingEvidence = useCallback(() => {
+    const el = document.getElementById("case-photos-section");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    setPhotosHighlighted(true);
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = window.setTimeout(() => setPhotosHighlighted(false), 1500);
+    setMissingPhotoToastOpen(true);
+  }, []);
+
+  const stageHandlers = useMemo(
+    () => ({
+      onOpenAssign: () => vm.setShowAssign(true),
+      onOpenReject: (mode: "void" | "return") => {
+        vm.setRejectMode(mode);
+        vm.setRejectReason("");
+      },
+      onOpenMerge: () => vm.setShowMerge(true),
+      onOpenBlocker: () => vm.setShowBlocker(true),
+      onEndBlocker: (b: (typeof vm.activeBlockers)[number]) => vm.setEndBlockerTarget(b),
+      onEditProcessing: () => {
+        if (!c) return;
+        vm.setEditEngineerId(c.responsible_engineer_id ?? "");
+        vm.setEditContractorPartyId(c.contractor_party_id ?? "");
+        vm.setEditContractorContactId((c.contractor_contact_id ?? "").replace(/[（）()]/g, "").trim());
+        vm.setEditContractorUserId(c.contractor_user_id ?? "");
+        vm.setEditDueDate(c.due_date ? String(c.due_date).slice(0, 10) : "");
+        vm.setEditingProcessing(true);
+      },
+      onNavigateSubmit: () => {
+        if (c) navigate(`/cases/${c.id}/submit`);
+      },
+      onMissingEvidence: handleMissingEvidence,
+      onOpenReturn: () => vm.setShowReturn(true),
+      onOpenInternalClose: () => vm.setShowInternalClose(true),
+      onOpenHandover: (mode: "pass" | "fail") => vm.setHandoverMode(mode),
+      onNavigateHandoverTab: () => navigate("/cases?tab=handover"),
+    }),
+    [c, navigate, handleMissingEvidence, vm],
+  );
+
+  const stageActions = useCaseStageActions({
+    caseData: c,
+    isPM: vm.isPM,
+    canEditFieldWork: vm.canEditFieldWork,
+    isTerminal: vm.isTerminal,
+    isInternalSelfClose: vm.isInternalSelfClose,
+    activeBlockers: vm.activeBlockers,
+    hasAfterGate: vm.hasAfterGate,
+    readyToSubmit: vm.readyToSubmit,
+    missingAfterPhotoLabel: t("caseDetail.missingAfterPhotoCta"),
+    defaultSheetTitle: t("caseDetail.stageExceptionTitle"),
+    handlers: stageHandlers,
+  });
 
   if (vm.error && !c) {
     return <ErrorState message={vm.error} onRetry={vm.load} />;
@@ -28,8 +129,10 @@ export default function CaseDetail() {
     return <LoadingState />;
   }
 
+  const showReturnActionInToast = isStageCompletionMessage(vm.msg);
+
   return (
-    <div className="space-y-5 pb-36 md:pb-20">
+    <div className="space-y-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-20">
       {/* Sticky Top Bar（精簡：僅留案號、狀態、可見範圍與匯出） */}
       <CaseHeaderBar
         caseData={c}
@@ -92,11 +195,23 @@ export default function CaseDetail() {
       {/* 浮動操作提示（預設 2.8 秒自動關閉，亦可手動關閉） */}
       <AlertToast
         open={Boolean(vm.msg)}
-        title="操作完成"
+        title={showReturnActionInToast ? t("caseDetail.actionDoneReturn") : "操作完成"}
         message={vm.msg ?? ""}
         tone="success"
         position="top-right"
+        action={
+          showReturnActionInToast
+            ? { label: t("caseDetail.backToList"), onClick: handleReturnToList }
+            : undefined
+        }
         onClose={() => vm.setMsg(null)}
+      />
+      <AlertToast
+        open={missingPhotoToastOpen}
+        message={t("caseDetail.missingAfterPhotoToast")}
+        tone="info"
+        position="top-right"
+        onClose={() => setMissingPhotoToastOpen(false)}
       />
       <AlertToast
         open={Boolean(vm.error)}
@@ -187,6 +302,7 @@ export default function CaseDetail() {
             defaultLocation={c.primary_location_name ?? c.location_detail ?? ""}
             canEditInfo={vm.canEditInfo}
             canUploadPhoto={vm.canUploadPhoto}
+            highlighted={photosHighlighted}
             onOpenUpload={() => vm.setShowUploadModal(true)}
             onSelectLightbox={vm.setLightboxPhoto}
             onToggleRepresentative={async (ev) => {
@@ -255,20 +371,19 @@ export default function CaseDetail() {
 
       <CaseDetailModals vm={vm} />
 
-      <CaseMobileActionBar
-        caseData={c}
-        isPM={vm.isPM}
-        canEditFieldWork={vm.canEditFieldWork}
-        isTerminal={vm.isTerminal}
-        isInternalSelfClose={vm.isInternalSelfClose}
-        activeBlockers={vm.activeBlockers}
-        onOpenTriageChoice={() => vm.setShowTriageChoice(true)}
-        onOpenReturn={() => vm.setShowReturn(true)}
-        onOpenInternalClose={() => vm.setShowInternalClose(true)}
-        onOpenHandover={(mode) => vm.setHandoverMode(mode)}
-        onOpenBlocker={() => vm.setShowBlocker(true)}
-        onEndBlocker={(b) => vm.setEndBlockerTarget(b)}
-        onNavigateSubmit={() => navigate(`/cases/${c.id}/submit`)}
+      <CaseDetailActionBar
+        primaryAction={stageActions.primaryAction}
+        secondaryActions={stageActions.secondaryActions}
+        hasRemainingAction={stageActions.hasRemainingAction}
+        onReturnToList={handleReturnToList}
+        onOpenSheet={() => setStageSheetOpen(true)}
+      />
+
+      <CaseStageActionsSheet
+        open={stageSheetOpen}
+        title={stageActions.stageTitle}
+        actions={stageActions.secondaryActions}
+        onClose={() => setStageSheetOpen(false)}
       />
     </div>
   );

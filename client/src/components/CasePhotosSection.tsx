@@ -11,6 +11,7 @@ interface CasePhotosSectionProps {
   defaultLocation?: string;
   canEditInfo: boolean;
   canUploadPhoto: boolean;
+  highlighted?: boolean;
   onOpenUpload: () => void;
   onSelectLightbox: (ev: EvidenceItem) => void;
   onToggleRepresentative: (ev: EvidenceItem) => Promise<void> | void;
@@ -24,6 +25,7 @@ export function CasePhotosSection({
   defaultLocation = "",
   canEditInfo,
   canUploadPhoto,
+  highlighted = false,
   onOpenUpload,
   onSelectLightbox,
   onToggleRepresentative,
@@ -33,7 +35,12 @@ export function CasePhotosSection({
   const { t } = useI18n();
   const [whiteboardTarget, setWhiteboardTarget] = useState<EvidenceItem | null>(null);
   return (
-    <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-4">
+    <div
+      id="case-photos-section"
+      className={`bg-surface border border-border rounded-xl p-5 shadow-sm space-y-4 transition-shadow duration-300 ${
+        highlighted ? "ring-2 ring-warning ring-offset-2 ring-offset-canvas" : ""
+      }`}
+    >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-ink flex items-center gap-2">
           <span className="material-symbols-outlined text-primary text-[20px]">photo_library</span>

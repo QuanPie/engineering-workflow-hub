@@ -1,11 +1,17 @@
-import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { isExternalUser, type UserRole } from "../api";
-import { NAV_ITEMS, ROLE_KEY } from "../constants/navigation";
+import {
+  getAdminSubItems,
+  getExperimentalSubItems,
+  NAV_ITEMS,
+  ROLE_KEY,
+  type SubNavItem,
+} from "../constants/navigation";
 import { LanguageSwitcher, useI18n } from "../i18n";
 import { ThemeSwitcher } from "../theme";
 
-const SIDEBAR_WIDTH_KEY = "eng_sidebar_width";
+const SIDEBAR_WIDTH_KEY = "eng_sidebar_width_v2";
 const SIDEBAR_COLLAPSED_KEY = "eng_sidebar_collapsed";
 /** Calibrated so 100% zoom matches the preferred 256px at 110% browser zoom. */
 const SIDEBAR_DEFAULT_WIDTH = 280;
@@ -13,30 +19,6 @@ const SIDEBAR_MIN_WIDTH = 200;
 const SIDEBAR_MAX_WIDTH = 420;
 /** Square hamburger button (48px) + floating inset (16px x 2). */
 const SIDEBAR_COLLAPSED_WIDTH = 80;
-
-function getAdminSubItems(role: UserRole | null, t: (key: string) => string) {
-  return role === "admin"
-    ? [
-        { to: "/admin/users", label: "使用者與帳號管理", icon: "group" },
-        { to: "/admin/permissions", label: "頁面與操作權限", icon: "admin_panel_settings" },
-        { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
-        { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
-        { to: "/admin/feedback", label: "意見回報紀錄", icon: "feedback" },
-        { to: "/admin/keys", label: "金鑰設定", icon: "key" },
-        { to: "/admin/automation", label: t("nav.adminAutomation"), icon: "schedule_send" },
-      ]
-    : [
-        { to: "/admin/locations", label: "區域主檔與位置管理", icon: "location_on" },
-        { to: "/admin/contractors", label: "承包商管理與維護", icon: "engineering" },
-      ];
-}
-
-function getExperimentalSubItems(t: (key: string) => string) {
-  return [
-    { to: "/admin/areas", label: t("nav.adminAreas"), icon: "architecture" },
-    { to: "/admin/experimental/mcp-llm", label: t("nav.experimentalMcpLlm"), icon: "smart_toy" },
-  ];
-}
 
 function clampSidebarWidth(value: number): number {
   return Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, Math.round(value)));
@@ -47,8 +29,7 @@ function loadSidebarWidth(): number {
     const raw = localStorage.getItem(SIDEBAR_WIDTH_KEY);
     const parsed = raw === null ? NaN : Number(raw);
     if (!Number.isFinite(parsed)) return SIDEBAR_DEFAULT_WIDTH;
-    // Migrate untouched old default (256) to the 110%-calibrated default.
-    return clampSidebarWidth(parsed === 256 ? SIDEBAR_DEFAULT_WIDTH : parsed);
+    return clampSidebarWidth(parsed);
   } catch {
     return SIDEBAR_DEFAULT_WIDTH;
   }
@@ -73,7 +54,7 @@ function SidebarAdminDropdown({
   pathname: string;
   label: string;
   icon?: string;
-  subItems: { to: string; label: string; icon: string }[];
+  subItems: SubNavItem[];
 }) {
   const [open, setOpen] = useState(active);
   return (
@@ -99,11 +80,11 @@ function SidebarAdminDropdown({
               <Link
                 key={sub.to}
                 to={sub.to}
-                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm transition-colors ${
                   subActive ? "bg-primary-light/80 text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
                 }`}
               >
-                <span className="material-symbols-outlined text-[16px]">{sub.icon}</span>
+                <span className="material-symbols-outlined text-[20px]">{sub.icon}</span>
                 <span className="truncate">{sub.label}</span>
               </Link>
             );
@@ -139,6 +120,11 @@ export function Sidebar({
   const [width, setWidth] = useState(loadSidebarWidth);
   const [collapsed, setCollapsed] = useState(loadSidebarCollapsed);
   const [resizing, setResizing] = useState(false);
+  const resizeCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => {
+    resizeCleanupRef.current?.();
+  }, []);
 
   useEffect(() => {
     try {
@@ -173,6 +159,7 @@ export function Sidebar({
 
   const startResize = (e: ReactPointerEvent) => {
     e.preventDefault();
+    resizeCleanupRef.current?.();
     const startX = e.clientX;
     const startWidth = width;
     setResizing(true);
@@ -181,14 +168,19 @@ export function Sidebar({
     const onMove = (ev: PointerEvent) => {
       setWidth(clampSidebarWidth(startWidth + ev.clientX - startX));
     };
-    const onUp = () => {
-      setResizing(false);
+    const teardown = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", teardown);
+      window.removeEventListener("pointercancel", teardown);
       document.body.style.cursor = "";
       document.body.style.userSelect = "";
-      window.removeEventListener("pointermove", onMove);
+      setResizing(false);
+      resizeCleanupRef.current = null;
     };
+    resizeCleanupRef.current = teardown;
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp, { once: true });
+    window.addEventListener("pointerup", teardown);
+    window.addEventListener("pointercancel", teardown);
   };
 
   return (
@@ -201,8 +193,8 @@ export function Sidebar({
           type="button"
           onClick={() => setCollapsed(false)}
           aria-expanded={false}
-          aria-label={t("展開側邊欄")}
-          title={t("展開側邊欄")}
+          aria-label={t("nav.sidebarExpand")}
+          title={t("nav.sidebarExpand")}
           className="w-12 h-12 rounded-xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
         >
           <span className="material-symbols-outlined text-[24px]">menu</span>
@@ -223,8 +215,8 @@ export function Sidebar({
             type="button"
             onClick={() => setCollapsed(true)}
             aria-expanded={true}
-            aria-label={t("收合側邊欄")}
-            title={t("收合側邊欄")}
+            aria-label={t("nav.sidebarCollapse")}
+            title={t("nav.sidebarCollapse")}
             className="w-9 h-9 rounded-xl text-ink-muted hover:bg-surface-muted hover:text-ink flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
           >
             <span className="material-symbols-outlined text-[20px]">dock_to_left</span>
@@ -241,7 +233,7 @@ export function Sidebar({
               const isAdminSettingsActive = active && !loc.pathname.startsWith("/admin/areas") && !loc.pathname.startsWith("/admin/experimental");
               return (
                 <div key={item.to} className="space-y-1">
-                  <div className="px-3 pb-1 pt-4 text-xs font-semibold text-ink-muted">{t("系統管理")}</div>
+                  <div className="px-3 pb-1 pt-4 text-xs font-semibold text-ink-muted">{t("nav.sectionAdmin")}</div>
                   <SidebarAdminDropdown active={isAdminSettingsActive} pathname={loc.pathname} label={t(item.labelKey)} subItems={adminSubItems} />
                 </div>
               );
@@ -249,7 +241,7 @@ export function Sidebar({
             return (
               <div key={item.to} className="space-y-1">
                 {idx === 0 && (
-                  <div className="px-3 pb-1 pt-1 text-xs font-semibold text-ink-muted">{t("功能選單")}</div>
+                  <div className="px-3 pb-1 pt-1 text-xs font-semibold text-ink-muted">{t("nav.sectionMenu")}</div>
                 )}
                 <Link
                   to={item.to}
@@ -258,7 +250,7 @@ export function Sidebar({
                   }`}
                 >
                   <span className="material-symbols-outlined text-[20px] shrink-0" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
-                  <span className="truncate">{item.to === "/engineer" && (external || role === "third_party") ? "點交工作台" : t(item.labelKey)}</span>
+                  <span className="truncate">{item.to === "/engineer" && (external || role === "third_party") ? t("nav.thirdPartyWorkbench") : t(item.labelKey)}</span>
                 </Link>
               </div>
             );
@@ -277,7 +269,7 @@ export function Sidebar({
       <div className="pt-2 px-2 space-y-1">
         <div className="flex items-center justify-between px-1 pb-2.5 border-b border-border">
           <span className="text-xs text-ink-muted">{t("common.language")}</span>
-          <LanguageSwitcher compact />
+          <LanguageSwitcher compact placement="top" />
         </div>
         {actor && (
           <button type="button" onClick={onOpenProfile} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
@@ -309,12 +301,12 @@ export function Sidebar({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label={t("調整側邊欄寬度")}
+        aria-label={t("nav.sidebarResizeAria")}
         aria-valuemin={SIDEBAR_MIN_WIDTH}
         aria-valuemax={SIDEBAR_MAX_WIDTH}
         aria-valuenow={width}
         tabIndex={0}
-        title="拖曳調整寬度，雙擊還原預設"
+        title={t("nav.sidebarResizeTitle")}
         onPointerDown={startResize}
         onDoubleClick={() => setWidth(SIDEBAR_DEFAULT_WIDTH)}
         onKeyDown={(e) => {

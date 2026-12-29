@@ -147,7 +147,7 @@ export function CaseActionCard({
                 }}
                 className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
                   activeBlockers.length > 0
-                    ? "border-amber-700 bg-amber-50 text-amber-900 hover:bg-amber-100 border-warning-border bg-warning-bg text-warning dark:hover:bg-[#382C1E]"
+                    ? "border-warning-border bg-warning-bg text-warning hover:opacity-90"
                     : "border-warning bg-warning-bg/40 text-warning hover:bg-warning-bg/70"
                 }`}
               >
@@ -162,14 +162,14 @@ export function CaseActionCard({
                 <button
                   type="button"
                   onClick={onEditProcessing}
-                  className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
+                  className="hidden md:inline-flex h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center"
                 >
                   變更派工
                 </button>
                 <button
                   type="button"
                   onClick={onOpenMerge}
-                  className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
+                  className="hidden md:inline-flex h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center"
                 >
                   判定重複
                 </button>

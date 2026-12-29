@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type ReactElement } from "react";
-import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
+import { Routes, Route, Navigate, matchPath, useLocation, useParams } from "react-router-dom";
 import { getRole, isExternalUser, logout, type UserRole } from "./api";
 import { MobileBottomNav, MobileHeader } from "./components/AppMobileNav";
 import { Sidebar } from "./components/AppSidebar";
@@ -26,7 +26,6 @@ const AdminBotSettings = lazy(() => import("./pages/AdminBotSettings"));
 const AdminAutomationSettings = lazy(() => import("./pages/AdminAutomationSettings"));
 const ContractorManagement = lazy(() => import("./pages/ContractorManagement"));
 const ThirdPartyPortal = lazy(() => import("./pages/ThirdPartyPortal"));
-const SignerWorkbench = lazy(() => import("./pages/SignerWorkbench"));
 const FloorplanOverview = lazy(() => import("./pages/FloorplanOverview"));
 const LocationSync = lazy(() => import("./pages/LocationSync"));
 const AdminFeedback = lazy(() => import("./pages/AdminFeedback"));
@@ -110,7 +109,7 @@ export default function App() {
           <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-12 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 bg-warning-bg text-warning border-warning-border">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold border bg-warning-bg text-warning border-warning-border">
                   角色：第三方（通報將送交工程主管審核）
                 </span>
                 <button type="button" onClick={doLogout} className="px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
@@ -132,6 +131,8 @@ export default function App() {
   if (!role) {
     return <Navigate to="/login" replace />;
   }
+
+  const hideMobileBottomNav = Boolean(matchPath("/cases/:id", loc.pathname));
 
   return (
     <div className="min-h-screen md:h-screen md:overflow-hidden bg-canvas text-ink flex flex-col md:flex-row">
@@ -181,6 +182,7 @@ export default function App() {
         role={role}
         actor={actor}
         displayName={displayName}
+        hideBottomNav={hideMobileBottomNav}
         onOpenFlow={() => setFlowOpen(true)}
         onOpenFeedback={() => setFeedbackOpen(true)}
         onOpenProfile={() => setProfileOpen(true)}
