@@ -117,17 +117,17 @@ export function FeedbackModal({
             type="button"
             onClick={requestClose}
             aria-label="關閉"
-            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted shrink-0"
+            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-surface-muted shrink-0"
           >
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-surface-muted border border-border/60 text-xs font-semibold">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-muted border border-border/60 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setTab("submit")}
-            className={`flex-1 py-1.5 rounded-md transition-colors ${
+            className={`flex-1 py-1.5 rounded-xl transition-colors ${
               tab === "submit" ? "bg-surface text-primary shadow-sm" : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -136,7 +136,7 @@ export function FeedbackModal({
           <button
             type="button"
             onClick={() => setTab("history")}
-            className={`flex-1 py-1.5 rounded-md transition-colors ${
+            className={`flex-1 py-1.5 rounded-xl transition-colors ${
               tab === "history" ? "bg-surface text-primary shadow-sm" : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -145,7 +145,7 @@ export function FeedbackModal({
         </div>
 
         {msg && (
-          <div className="bg-success-bg border border-success/30 text-success rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2">
+          <div className="bg-success-bg border border-success/30 text-success rounded-2xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2">
             <span>{msg}</span>
             <button type="button" onClick={() => setMsg(null)} className="underline shrink-0 hover:opacity-75 transition-opacity">
               關閉
@@ -153,7 +153,7 @@ export function FeedbackModal({
           </div>
         )}
         {err && (
-          <div className="bg-danger-bg border border-danger/30 text-danger rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2">
+          <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2">
             <span>{err}</span>
             <button type="button" onClick={() => setErr(null)} className="underline shrink-0 hover:opacity-75 transition-opacity">
               關閉
@@ -199,7 +199,7 @@ export function FeedbackModal({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="簡述問題或建議（例如：手機版篩選選單文字未置中）"
-                  className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary"
+                  className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -213,13 +213,13 @@ export function FeedbackModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="請描述發生步驟、預期行為或改善建議..."
-                  className="w-full resize-y border border-border rounded-lg p-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary field-sizing-content min-h-[5.5rem]"
+                  className="w-full resize-y border border-border rounded-xl p-3 bg-surface text-ink text-base md:text-sm focus:outline-none focus:border-primary field-sizing-content min-h-[5.5rem]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-ink mb-1">畫面截圖（選填）</label>
-                <label className="flex items-center justify-center gap-2 border border-dashed border-border rounded-xl p-3.5 bg-canvas/50 hover:bg-surface-muted/50 cursor-pointer transition-colors text-xs text-ink-muted">
+                <label className="flex items-center justify-center gap-2 border border-dashed border-border rounded-2xl p-3.5 bg-canvas/50 hover:bg-surface-muted/50 cursor-pointer transition-colors text-xs text-ink-muted">
                   <span className="material-symbols-outlined text-[20px] text-primary">add_photo_alternate</span>
                   <span className="truncate">
                     {screenshot ? `已選擇：${screenshot.name}` : "點擊選擇或拖曳上傳問題截圖（暫僅記錄檔名）"}
@@ -245,7 +245,7 @@ export function FeedbackModal({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-xs">
                       <span className="font-mono-num font-semibold text-primary">{item.id}</span>
-                      <span className="px-1.5 py-0.5 rounded bg-surface-muted text-ink-muted">
+                      <span className="px-1.5 py-0.5 rounded-xl bg-surface-muted text-ink-muted">
                         {item.report_type}
                       </span>
                       <span className="text-ink-muted">· {item.affected_page}</span>
@@ -263,7 +263,7 @@ export function FeedbackModal({
                   <div className="font-semibold text-ink">{item.title}</div>
                   <div className="text-xs text-ink-muted whitespace-pre-wrap">{item.description}</div>
                   {item.admin_note && (
-                    <div className="text-xs bg-primary-light/60 text-primary rounded-lg px-2.5 py-1.5 mt-1">
+                    <div className="text-xs bg-primary-light/60 text-primary rounded-xl px-2.5 py-1.5 mt-1">
                       管理員回覆：{item.admin_note}
                     </div>
                   )}
@@ -280,7 +280,7 @@ export function FeedbackModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
           >
             關閉
           </button>
@@ -289,7 +289,7 @@ export function FeedbackModal({
               type="submit"
               form="feedback-submit-form"
               disabled={!title.trim() || !description.trim() || submitting}
-              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5"
             >
               <span className="material-symbols-outlined text-[16px]">send</span>
               <span>{submitting ? "送出中..." : "送出回報"}</span>

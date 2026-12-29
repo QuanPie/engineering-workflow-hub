@@ -82,7 +82,7 @@ export function CaseInternalCloseModal({
               value={closeReason}
               onChange={(e) => onCloseReasonChange(e.target.value)}
               placeholder="例：現場複驗合格"
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
+              className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
         </div>
@@ -90,14 +90,14 @@ export function CaseInternalCloseModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy || !closeCause}
-            className="px-4 py-2 rounded-lg bg-success hover:opacity-90 text-white text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-success hover:opacity-90 text-white text-sm font-semibold disabled:opacity-50"
           >
             確認內部結案
           </button>

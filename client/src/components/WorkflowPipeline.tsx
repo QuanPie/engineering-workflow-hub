@@ -20,7 +20,7 @@ export function WorkflowPipeline({
   onSelect,
 }: WorkflowPipelineProps) {
   return (
-    <section className="bg-surface rounded-xl border border-border p-4 space-y-3">
+    <section className="bg-surface rounded-2xl border border-border p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-bold text-ink">
@@ -49,7 +49,7 @@ export function WorkflowPipeline({
               key={stage.key}
               type="button"
               onClick={() => onSelect(isActive ? null : stage.key)}
-              className={`relative text-left rounded-lg p-3 border transition-colors min-h-[84px] flex flex-col justify-between ${
+              className={`relative text-left rounded-2xl p-3 border transition-colors min-h-[84px] flex flex-col justify-between ${
                 isActive
                   ? "bg-primary-light border-primary ring-2 ring-primary/25"
                   : "bg-canvas border-border hover:border-primary/60 hover:bg-surface-muted/60"
@@ -69,7 +69,7 @@ export function WorkflowPipeline({
                 </span>
               </div>
               {stage.blockedCount && stage.blockedCount > 0 ? (
-                <div className="mt-1 text-[11px] font-semibold text-amber-800 bg-warning-bg text-warning rounded px-1.5 py-0.5 inline-block w-fit">
+                <div className="mt-1 text-[11px] font-semibold text-amber-800 bg-warning-bg text-warning rounded-2xl px-1.5 py-0.5 inline-block w-fit">
                   ▲ 含 {stage.blockedCount} 件卡關
                 </div>
               ) : null}
@@ -89,7 +89,7 @@ export function WorkflowPipelineStepper({
   onSelect: (key: string | null) => void;
 }) {
   return (
-    <section className="bg-surface rounded-xl border border-border p-4 sm:p-5 space-y-4">
+    <section className="bg-surface rounded-2xl border border-border p-4 sm:p-5 space-y-4">
       <div>
         <h2 className="text-base font-bold text-ink">
           專案流程管線（點擊節點檢視案件）
@@ -143,7 +143,7 @@ export function WorkflowPipelineStepper({
                   </div>
                   <div className="text-[11px] text-[#6B7280]">{stage.owner}</div>
                   {stage.blockedCount && stage.blockedCount > 0 ? (
-                    <div className="mt-0.5 text-[10px] font-semibold text-amber-800 bg-warning-bg text-warning rounded px-1.5 py-0.5 inline-block">
+                    <div className="mt-0.5 text-[10px] font-semibold text-amber-800 bg-warning-bg text-warning rounded-2xl px-1.5 py-0.5 inline-block">
                       ▲ {stage.blockedCount} 卡關
                     </div>
                   ) : null}

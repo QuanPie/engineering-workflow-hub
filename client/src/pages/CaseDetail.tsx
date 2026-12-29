@@ -150,7 +150,7 @@ export default function CaseDetail() {
       />
 
       {/* 頂部整合模組：關卡流程 Pipeline + 關卡驅動行動卡 */}
-      <section className="bg-surface border border-border rounded-xl p-4 shadow-sm space-y-3">
+      <section className="bg-surface border border-border rounded-3xl p-4 shadow-sm space-y-3">
         <CaseWorkflowPipeline
           caseData={c}
           activeBlockers={vm.activeBlockers}
@@ -223,7 +223,7 @@ export default function CaseDetail() {
       />
 
       {vm.returnDecision && (
-        <div className="bg-warning-bg/70 border-l-4 border-warning rounded-r-xl p-4 text-sm">
+        <div className="bg-warning-bg/70 border-l-4 border-warning rounded-r-2xl p-4 text-sm">
           <div className="font-bold text-warning">
             曾退回重做（Rework）— <span className="font-mono-num">{vm.returnDecision.decided_at}</span>
           </div>

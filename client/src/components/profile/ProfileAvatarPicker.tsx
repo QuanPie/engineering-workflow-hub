@@ -118,7 +118,7 @@ export function ProfileAvatarModal({
             <button
               type="button"
               onClick={() => setDraft(randomAvatarSelection())}
-              className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink inline-flex items-center gap-1 transition-colors"
+              className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink inline-flex items-center gap-1 transition-colors"
             >
               <span className="material-symbols-outlined !text-[16px]">shuffle</span>
               <span>{t("隨機搭配")}</span>
@@ -173,7 +173,7 @@ export function ProfileAvatarModal({
                   }`}
                 >
                   {slot.color ? (
-                    <span className="px-1.5 py-0.5 rounded-md bg-surface/90 font-mono-num text-xs font-semibold text-ink">
+                    <span className="px-1.5 py-0.5 rounded-xl bg-surface/90 font-mono-num text-xs font-semibold text-ink">
                       {slot.code}
                     </span>
                   ) : slot.imageSrc ? (
@@ -196,14 +196,14 @@ export function ProfileAvatarModal({
             <button
               type="button"
               onClick={requestClose}
-              className="h-9 px-4 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
+              className="h-9 px-4 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
             >
               取消
             </button>
             <button
               type="button"
               onClick={() => onSave(draft)}
-              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors"
+              className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors"
             >
               {t("套用頭像")}
             </button>

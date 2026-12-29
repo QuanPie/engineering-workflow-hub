@@ -183,17 +183,17 @@ export function CaseAuditTimeline({
                     : "[5] 外部點交結案";
 
   return (
-    <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-4">
+    <div className="bg-surface border border-border rounded-3xl p-5 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-ink flex items-center gap-2">
           <span className="material-symbols-outlined text-primary text-[20px]">history</span>
           <span>案件進程與稽核軌跡（{fullLogs.length}）</span>
         </h2>
-        <div className="inline-flex rounded-lg border border-border bg-surface-muted/60 p-0.5 text-[11px]">
+        <div className="inline-flex rounded-xl border border-border bg-surface-muted/60 p-0.5 text-[11px]">
           <button
             type="button"
             onClick={() => setAuditFilter("all")}
-            className={`px-2 py-1 rounded-md font-medium transition-colors ${
+            className={`px-2 py-1 rounded-xl font-medium transition-colors ${
               auditFilter === "all" ? "bg-primary text-white" : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -202,7 +202,7 @@ export function CaseAuditTimeline({
           <button
             type="button"
             onClick={() => setAuditFilter("key")}
-            className={`px-2 py-1 rounded-md font-medium transition-colors ${
+            className={`px-2 py-1 rounded-xl font-medium transition-colors ${
               auditFilter === "key" ? "bg-primary text-white" : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -213,7 +213,7 @@ export function CaseAuditTimeline({
 
       {/* 合併後的單一「目前階段 ＋ 卡關可收合詳情」卡片 */}
       <div
-        className={`rounded-lg border overflow-hidden ${
+        className={`rounded-xl border overflow-hidden ${
           hasActiveBlocker ? "border-orange-300 bg-orange-50/50 border-blocker-border bg-blocker-bg" : "border-border/60 bg-surface-muted/70"
         }`}
       >
@@ -279,7 +279,7 @@ export function CaseAuditTimeline({
               }}
               className={`py-2.5 flex items-baseline justify-between gap-3 ${
                 isBlockerLog && activeBlockers.length > 0
-                  ? "cursor-pointer hover:bg-surface-muted/60 rounded px-1 -mx-1"
+                  ? "cursor-pointer hover:bg-surface-muted/60 rounded-xl px-1 -mx-1"
                   : ""
               }`}
             >

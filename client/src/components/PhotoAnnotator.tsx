@@ -307,18 +307,18 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
           <div className="text-sm font-bold truncate">標註照片（Fabric.js 獨立圖層）</div>
           <div className="text-[11px] text-slate-400">支援物件縮放／旋轉／拖曳、圖片縮放平移、箭頭、粗細與配色</div>
         </div>
-        <button type="button" onClick={handleSave} className="h-10 px-4 rounded-lg bg-[#1E4F8A] text-white text-sm font-semibold hover:bg-[#163C6B]">完成</button>
+        <button type="button" onClick={handleSave} className="h-10 px-4 rounded-2xl bg-[#1E4F8A] text-white text-sm font-semibold hover:bg-[#163C6B]">完成</button>
       </div>
 
       <div className="flex items-center justify-center gap-2 px-4 py-1.5 bg-slate-900/70 border-b border-slate-800 text-xs">
-        <button type="button" onClick={() => handleZoomStep(-0.25)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600">－</button>
+        <button type="button" onClick={() => handleZoomStep(-0.25)} className="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600">－</button>
         <span className="font-mono-num w-12 text-center">{Math.round(zoom * 100)}%</span>
-        <button type="button" onClick={() => handleZoomStep(0.25)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600">＋</button>
-        <button type="button" onClick={handleResetView} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300">重設視角</button>
+        <button type="button" onClick={() => handleZoomStep(0.25)} className="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600">＋</button>
+        <button type="button" onClick={handleResetView} className="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300">重設視角</button>
       </div>
 
       <div ref={containerRef} className="relative flex-1 flex flex-col items-center justify-center overflow-hidden p-2 bg-[#0B121D]">
-        <div className="relative rounded-lg overflow-hidden shadow-lg border border-slate-700">
+        <div className="relative rounded-2xl overflow-hidden shadow-lg border border-slate-700">
           <canvas ref={canvasElRef} />
         </div>
       </div>

@@ -81,7 +81,7 @@ export function StatusBadge({ status }: { status: CaseStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border ${cfg.bg} ${cfg.text} ${cfg.border}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border ${cfg.bg} ${cfg.text} ${cfg.border}`}
     >
       <span aria-hidden="true">{cfg.icon}</span>
       <span>{label}</span>

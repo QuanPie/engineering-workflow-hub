@@ -48,7 +48,7 @@ export function CaseInfoCard({
   return (
     <>
       {/* 1. 位置與區域、處理資訊、問題與處置說明（整合卡片） */}
-      <div className="bg-surface border border-border rounded-xl p-5 shadow-sm space-y-5">
+      <div className="bg-surface border border-border rounded-3xl p-5 shadow-sm space-y-5">
         {/* 位置與區域 */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -60,7 +60,7 @@ export function CaseInfoCard({
               <button
                 type="button"
                 onClick={onEditLocation}
-                className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
               >
                 <span className="material-symbols-outlined !text-[15px]">edit</span>
                 <span>編輯</span>
@@ -69,7 +69,7 @@ export function CaseInfoCard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="px-3 py-1 rounded-lg bg-primary-light text-primary text-sm font-semibold">
+            <span className="px-3 py-1 rounded-xl bg-primary-light text-primary text-sm font-semibold">
               {primaryLabel ?? "未指定主要區域"}
             </span>
             {c.location_detail && (
@@ -89,7 +89,7 @@ export function CaseInfoCard({
               <button
                 type="button"
                 onClick={onEditProcessing}
-                className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
               >
                 <span className="material-symbols-outlined !text-[15px]">edit</span>
                 <span>編輯</span>
@@ -108,7 +108,7 @@ export function CaseInfoCard({
                 {(contactPhone || c.contractor_party_id) && (
                   <a
                     href={`tel:${contactPhone || c.contractor_contact_id || "0900000000"}`}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-primary/40 bg-primary-light/50 text-primary text-xs font-semibold hover:bg-primary-light"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl border border-primary/40 bg-primary-light/50 text-primary text-xs font-semibold hover:bg-primary-light"
                   >
                     <span className="material-symbols-outlined !text-[13px]">call</span>
                     <span>致電</span>
@@ -162,7 +162,7 @@ export function CaseInfoCard({
               <button
                 type="button"
                 onClick={onEditProblem}
-                className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
               >
                 <span className="material-symbols-outlined !text-[15px]">edit</span>
                 <span>編輯</span>
@@ -228,7 +228,7 @@ export function CaseInfoCard({
 
       {/* 2.5 M3 3 格即時指標卡 */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-surface border border-border rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
+        <div className="bg-surface border border-border rounded-2xl p-3.5 shadow-sm flex flex-col justify-between">
           {c.status === "submitted" ? (
             <>
               <span className="text-xs text-ink-muted">等待內部驗證</span>
@@ -280,13 +280,13 @@ export function CaseInfoCard({
             </>
           )}
         </div>
-        <div className="bg-surface border border-border rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
+        <div className="bg-surface border border-border rounded-2xl p-3.5 shadow-sm flex flex-col justify-between">
           <span className="text-xs text-ink-muted">提出至今天數</span>
           <span className="mt-1 text-lg font-bold font-mono-num text-ink">
             {daysSinceReported !== null ? `${daysSinceReported} 天` : "—"}
           </span>
         </div>
-        <div className="bg-surface border border-border rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
+        <div className="bg-surface border border-border rounded-2xl p-3.5 shadow-sm flex flex-col justify-between">
           <span className="text-xs text-ink-muted">卡關中</span>
           <span
             className={`mt-1 text-lg font-bold font-mono-num ${

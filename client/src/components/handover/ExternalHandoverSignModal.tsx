@@ -138,19 +138,19 @@ export function ExternalHandoverSignModal({
             type="button"
             onClick={requestClose}
             aria-label="關閉"
-            className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
+            className="p-1 rounded-xl hover:bg-surface-muted text-ink-muted"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
 
         {error && (
-          <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-3 py-2 text-xs">
+          <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-3 py-2 text-xs">
             {error}
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto border border-border rounded-xl divide-y divide-border">
+        <div className="flex-1 overflow-y-auto border border-border rounded-2xl divide-y divide-border">
           {loading ? (
             <div className="p-6 text-center text-sm text-ink-muted">載入中…</div>
           ) : inScopeCases.length === 0 ? (
@@ -187,7 +187,7 @@ export function ExternalHandoverSignModal({
                                 [c.case_id]: { ...d, decision: d.decision === value ? "" : value },
                               }))
                             }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                               d.decision === value
                                 ? value === "pass"
                                   ? "bg-success text-white"
@@ -222,7 +222,7 @@ export function ExternalHandoverSignModal({
                           }))
                         }
                         placeholder="點交備註（選填）"
-                        className="w-full resize-y border border-border rounded-lg px-2.5 py-1.5 text-base focus:border-primary focus:outline-none"
+                        className="w-full resize-y border border-border rounded-xl px-2.5 py-1.5 text-base focus:border-primary focus:outline-none"
                       />
                     </div>
                   ) : (
@@ -238,7 +238,7 @@ export function ExternalHandoverSignModal({
           <button
             type="button"
             onClick={requestClose}
-            className="h-9 px-4 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+            className="h-9 px-4 rounded-xl border border-border text-sm text-ink hover:bg-surface-muted"
           >
             關閉
           </button>
@@ -246,7 +246,7 @@ export function ExternalHandoverSignModal({
             type="button"
             disabled={busy || editableCases.length === 0}
             onClick={() => void saveDraft()}
-            className="h-9 px-4 rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary-light/50 disabled:opacity-50"
+            className="h-9 px-4 rounded-xl border border-primary text-primary text-sm font-semibold hover:bg-primary-light/50 disabled:opacity-50"
           >
             儲存草稿
           </button>
@@ -254,7 +254,7 @@ export function ExternalHandoverSignModal({
             type="button"
             disabled={busy || !allEditableDecided}
             onClick={() => setConfirmCompleteOpen(true)}
-            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? "提交中..." : "提交點交結果"}
           </button>

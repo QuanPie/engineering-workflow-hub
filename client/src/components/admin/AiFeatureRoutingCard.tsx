@@ -163,7 +163,7 @@ export function AiFeatureRoutingCard({
           const testRes = testResults[meta.key];
 
           return (
-            <div key={meta.key} className="rounded-xl border border-border bg-canvas p-4 space-y-3">
+            <div key={meta.key} className="rounded-2xl border border-border bg-canvas p-4 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -190,7 +190,7 @@ export function AiFeatureRoutingCard({
                   type="button"
                   disabled={Boolean(testing[meta.key])}
                   onClick={() => void handleTest(meta.key)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-50 shrink-0"
                 >
                   <span className="material-symbols-outlined !text-[14px]">bolt</span>
                   <span>{testing[meta.key] ? "測試中..." : "測試"}</span>
@@ -271,7 +271,7 @@ export function AiFeatureRoutingCard({
                           value={entry.model ?? ""}
                           onChange={(e) => updateEntry(meta.key, { model: e.target.value })}
                           placeholder="輸入自訂模型名稱"
-                          className="w-full h-9 rounded-lg border border-border bg-surface text-ink px-3 text-xs font-mono-num"
+                          className="w-full h-9 rounded-xl border border-border bg-surface text-ink px-3 text-xs font-mono-num"
                         />
                       )}
                     </div>
@@ -281,7 +281,7 @@ export function AiFeatureRoutingCard({
                       value={entry.model ?? ""}
                       onChange={(e) => updateEntry(meta.key, { model: e.target.value })}
                       placeholder="沿用全域預設（或填寫模型覆寫）"
-                      className="w-full h-10 rounded-lg border border-border bg-surface text-ink px-3 text-xs font-mono-num"
+                      className="w-full h-10 rounded-xl border border-border bg-surface text-ink px-3 text-xs font-mono-num"
                     />
                   )}
                 </div>
@@ -289,7 +289,7 @@ export function AiFeatureRoutingCard({
 
               {testRes && (
                 <div
-                  className={`rounded-lg px-3 py-2 text-xs font-medium ${
+                  className={`rounded-xl px-3 py-2 text-xs font-medium ${
                     testRes.ok
                       ? "bg-success-bg border border-success-border text-success"
                       : "bg-danger-bg border border-danger-border text-danger"

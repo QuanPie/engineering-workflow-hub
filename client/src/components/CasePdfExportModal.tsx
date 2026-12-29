@@ -96,7 +96,7 @@ export function CasePdfExportModal({
         if (!previewing) onClose();
       }}
       ariaLabel={t("pdf.modalTitle")}
-      panelClassName="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-xl space-y-4"
+      panelClassName="bg-surface border border-border rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4"
     >
       <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2">
@@ -122,7 +122,7 @@ export function CasePdfExportModal({
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`h-9 px-3 rounded-lg border text-xs font-semibold transition-colors ${
+              className={`h-9 px-3 rounded-xl border text-xs font-semibold transition-colors ${
                 mode === m
                   ? "bg-primary-light text-primary border-primary"
                   : "bg-surface text-ink-muted border-border hover:bg-surface-muted"
@@ -145,13 +145,13 @@ export function CasePdfExportModal({
             .map((item) => (
               <label
                 key={item.key}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-border/70 hover:bg-surface-muted/50 cursor-pointer text-xs text-ink"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border/70 hover:bg-surface-muted/50 cursor-pointer text-xs text-ink"
               >
                 <input
                   type="checkbox"
                   checked={Boolean(sections[item.key])}
                   onChange={() => toggle(item.key)}
-                  className="w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                  className="w-4 h-4 rounded-xl border-border text-primary focus:ring-primary"
                 />
                 <span>{t(item.labelKey)}</span>
               </label>
@@ -164,7 +164,7 @@ export function CasePdfExportModal({
           type="button"
           disabled={previewing}
           onClick={onClose}
-          className="h-9 px-3.5 rounded-lg border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted disabled:opacity-40"
+          className="h-9 px-3.5 rounded-xl border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted disabled:opacity-40"
         >
           {t("comments.cancel")}
         </button>
@@ -172,7 +172,7 @@ export function CasePdfExportModal({
           type="button"
           disabled={previewing}
           onClick={handlePreview}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
         >
           <span className="material-symbols-outlined !text-[16px]">open_in_new</span>
           <span>{previewing ? t("pdf.previewing") : t("pdf.previewBtn")}</span>

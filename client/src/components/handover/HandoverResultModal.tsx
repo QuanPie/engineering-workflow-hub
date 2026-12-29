@@ -71,19 +71,19 @@ export function HandoverResultModal({ handoverId, onClose, onSuccess }: Handover
           type="button"
           onClick={onClose}
           aria-label="關閉"
-          className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
+          className="p-1 rounded-xl hover:bg-surface-muted text-ink-muted"
         >
           <span className="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
 
       {error && (
-        <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-3 py-2 text-xs">
+        <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-3 py-2 text-xs">
           {error}
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto border border-border rounded-xl divide-y divide-border">
+      <div className="flex-1 overflow-y-auto border border-border rounded-2xl divide-y divide-border">
         {loading ? (
           <div className="p-6 text-center text-sm text-ink-muted">載入中…</div>
         ) : inScopeCases.length === 0 ? (
@@ -134,7 +134,7 @@ export function HandoverResultModal({ handoverId, onClose, onSuccess }: Handover
         <button
           type="button"
           onClick={onClose}
-          className="h-9 px-4 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+          className="h-9 px-4 rounded-xl border border-border text-sm text-ink hover:bg-surface-muted"
         >
           關閉
         </button>
@@ -143,7 +143,7 @@ export function HandoverResultModal({ handoverId, onClose, onSuccess }: Handover
             type="button"
             disabled={busy || inScopeCases.length === 0}
             onClick={() => void complete()}
-            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
           >
             {busy ? "處理中..." : "完成點交"}
           </button>

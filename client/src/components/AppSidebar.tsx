@@ -80,7 +80,7 @@ function SidebarAdminDropdown({
               <Link
                 key={sub.to}
                 to={sub.to}
-                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm transition-colors ${
+                className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-sm transition-colors ${
                   subActive ? "bg-primary-light/80 text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
                 }`}
               >
@@ -292,7 +292,7 @@ export function Sidebar({
             </button>
           </div>
         ) : (
-          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors">
+          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors">
             <span className="material-symbols-outlined text-[18px]">login</span>
             <span>{t("auth.login")}</span>
           </Link>

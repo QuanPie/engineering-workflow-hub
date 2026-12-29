@@ -67,7 +67,7 @@ export function McpClientSnippets({
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover shrink-0"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover shrink-0"
         >
           <span className="material-symbols-outlined !text-[14px]">
             {copied ? "check" : "content_copy"}
@@ -83,7 +83,7 @@ export function McpClientSnippets({
       )}
 
       <pre
-        className={`whitespace-pre-wrap break-words overflow-y-auto rounded-lg border border-border bg-canvas p-3 font-mono-num text-ink ${
+        className={`whitespace-pre-wrap break-words overflow-y-auto rounded-xl border border-border bg-canvas p-3 font-mono-num text-ink ${
           compact ? "text-[11px] max-h-44" : "text-xs max-h-64"
         }`}
       >

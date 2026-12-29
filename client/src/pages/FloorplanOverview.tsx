@@ -8,7 +8,7 @@ export default function FloorplanOverview() {
       <div>
         <h1 className="text-[22px] leading-[30px] font-bold text-ink">{t("map.title")}</h1>
       </div>
-      <div className="bg-surface border border-dashed border-border rounded-[10px] min-h-[420px] flex items-center justify-center text-sm text-ink-muted">
+      <div className="bg-surface border border-dashed border-border rounded-3xl min-h-[420px] flex items-center justify-center text-sm text-ink-muted">
         此功能暫時擱置中
       </div>
     </div>

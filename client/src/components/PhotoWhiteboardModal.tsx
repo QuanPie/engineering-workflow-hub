@@ -213,7 +213,7 @@ export function PhotoWhiteboardModal({
                 aria-label="關閉"
                 disabled={saving || aiBusy}
                 onClick={requestClose}
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-surface-muted text-ink-muted inline-flex items-center justify-center disabled:opacity-40"
+                className="min-h-[36px] min-w-[36px] rounded-xl hover:bg-surface-muted text-ink-muted inline-flex items-center justify-center disabled:opacity-40"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
@@ -223,7 +223,7 @@ export function PhotoWhiteboardModal({
               {loading ? (
                 <div className="py-12 text-center text-sm text-ink-muted">載入原始底圖中...</div>
               ) : loadError && !previewUrl ? (
-                <div className="rounded-lg border border-danger/40 bg-danger/10 text-danger text-sm px-3 py-2">{loadError}</div>
+                <div className="rounded-xl border border-danger/40 bg-danger/10 text-danger text-sm px-3 py-2">{loadError}</div>
               ) : (
                 <>
                   {previewUrl && (
@@ -239,7 +239,7 @@ export function PhotoWhiteboardModal({
                           disabled={loading || saving || aiBusy}
                           aria-busy={aiBusy}
                           onClick={handleAiClick}
-                          className="min-h-[40px] px-3 rounded-lg border border-primary/40 bg-primary-light/60 hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-60"
+                          className="min-h-[40px] px-3 rounded-xl border border-primary/40 bg-primary-light/60 hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-60"
                         >
                           <span className={`material-symbols-outlined !text-[16px] ${aiBusy ? "animate-spin" : ""}`}>
                             {aiBusy ? "progress_activity" : "auto_awesome"}
@@ -251,7 +251,7 @@ export function PhotoWhiteboardModal({
                         type="button"
                         disabled={saving || aiBusy}
                         onClick={() => setAnnotating(true)}
-                        className="min-h-[40px] px-3 rounded-lg border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                        className="min-h-[40px] px-3 rounded-xl border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                       >
                         <span className="material-symbols-outlined !text-[16px]">edit</span>
                         <span>重新標註底圖</span>
@@ -259,7 +259,7 @@ export function PhotoWhiteboardModal({
                     </div>
                   )}
                   {aiHint && (
-                    <div className="rounded-lg border border-primary/30 bg-primary-light/40 text-ink text-xs px-3 py-2">
+                    <div className="rounded-xl border border-primary/30 bg-primary-light/40 text-ink text-xs px-3 py-2">
                       {aiHint}
                     </div>
                   )}
@@ -274,7 +274,7 @@ export function PhotoWhiteboardModal({
                     onSummaryChange={setSummary}
                   />
                   {loadError && (
-                    <div className="rounded-lg border border-danger/40 bg-danger/10 text-danger text-xs px-3 py-2">{loadError}</div>
+                    <div className="rounded-xl border border-danger/40 bg-danger/10 text-danger text-xs px-3 py-2">{loadError}</div>
                   )}
                 </>
               )}
@@ -285,7 +285,7 @@ export function PhotoWhiteboardModal({
                 type="button"
                 disabled={saving || aiBusy}
                 onClick={requestClose}
-                className="min-h-[44px] px-4 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
+                className="min-h-[44px] px-4 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
               >
                 取消
               </button>
@@ -294,7 +294,7 @@ export function PhotoWhiteboardModal({
                 disabled={loading || saving || aiBusy || (!origBlob && !annotatedDataUrl)}
                 aria-busy={saving}
                 onClick={() => void handleSave()}
-                className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
+                className="min-h-[44px] px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
               >
                 {saving && <span className="material-symbols-outlined !text-[16px] animate-spin">progress_activity</span>}
                 <span>{saving ? t("whiteboard.saving") : "儲存小白板"}</span>

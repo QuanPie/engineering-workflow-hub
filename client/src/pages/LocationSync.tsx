@@ -275,7 +275,7 @@ export default function LocationSync() {
             type="button"
             disabled
             title="平面圖總覽功能製作中"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface-muted text-sm font-medium text-ink-muted opacity-60 cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border border-border bg-surface-muted text-sm font-medium text-ink-muted opacity-60 cursor-not-allowed"
           >
             <span className="material-symbols-outlined text-[18px]">map</span>
             <span>平面圖總覽（製作中）</span>
@@ -283,7 +283,7 @@ export default function LocationSync() {
           <button
             type="button"
             onClick={loadAll}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">refresh</span>
             <span>重新整理</span>
@@ -300,7 +300,7 @@ export default function LocationSync() {
         onClose={() => setToast(null)}
       />
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 bg-danger-bg border-danger-border text-danger rounded-lg px-4 py-2.5 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-700 bg-danger-bg border-danger-border text-danger rounded-2xl px-4 py-2.5 text-sm">
           {error}
         </div>
       )}
@@ -308,7 +308,7 @@ export default function LocationSync() {
       {/* 1. PM 新增正式區域表單 */}
       <form
         onSubmit={handleCreate}
-        className="bg-surface border border-border rounded-[10px] shadow-sm p-5 space-y-4"
+        className="bg-surface border border-border rounded-3xl shadow-sm p-5 space-y-4"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-ink">新增正式區域（圖面有、系統尚未建檔）</h2>
@@ -322,7 +322,7 @@ export default function LocationSync() {
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
               placeholder="例：P031、AA101"
-              className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm font-mono uppercase focus:border-primary focus:outline-none"
+              className="w-full min-h-[40px] rounded-xl border border-border bg-surface px-3 text-base md:text-sm font-mono uppercase focus:border-primary focus:outline-none"
             />
           </div>
           <div className="md:col-span-3">
@@ -332,7 +332,7 @@ export default function LocationSync() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="例：雨水處理設施機房(二)、北側出入口"
-              className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
+              className="w-full min-h-[40px] rounded-xl border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
             />
           </div>
           <div className="md:col-span-3">
@@ -342,7 +342,7 @@ export default function LocationSync() {
               value={newAliases}
               onChange={(e) => setNewAliases(e.target.value)}
               placeholder="例：南側泵浦房, 抽水機房, 泵室2"
-              className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
+              className="w-full min-h-[40px] rounded-xl border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
             />
           </div>
           <div className="md:col-span-4 flex flex-wrap lg:flex-nowrap items-end gap-2">
@@ -362,7 +362,7 @@ export default function LocationSync() {
             <button
               type="submit"
               disabled={creating || !newCode.trim() || !newName.trim()}
-              className="min-h-[40px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 whitespace-nowrap shrink-0"
+              className="min-h-[40px] px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               {creating ? "建立中..." : "＋ 新增區域"}
             </button>
@@ -371,7 +371,7 @@ export default function LocationSync() {
       </form>
 
       {/* 2. 尚未綁定正式區域的案件（待 PM 補綁） */}
-      <div className="bg-surface border border-border rounded-[10px] shadow-sm overflow-hidden">
+      <div className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden">
         <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-warning-bg">
           <div>
             <h2 className="text-sm font-bold text-ink">
@@ -419,7 +419,7 @@ export default function LocationSync() {
                           setBindModalCase(c);
                           setBindModalQuery("");
                         }}
-                        className="px-3 py-1.5 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary text-primary hover:text-white text-xs font-semibold disabled:opacity-40 whitespace-nowrap transition-colors"
+                        className="px-3 py-1.5 rounded-xl border border-primary/40 bg-primary-light hover:bg-primary text-primary hover:text-white text-xs font-semibold disabled:opacity-40 whitespace-nowrap transition-colors"
                       >
                         {bindingCaseId === c.id ? "綁定中..." : "選擇區域綁定"}
                       </button>
@@ -433,7 +433,7 @@ export default function LocationSync() {
       </div>
 
       {/* 3. 現有區域主檔清單 */}
-      <div className="bg-surface border border-border rounded-[10px] shadow-sm overflow-hidden">
+      <div className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden">
         <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-sm font-bold text-ink">
             現有正式區域主檔（共 {locations.length} 筆）
@@ -443,7 +443,7 @@ export default function LocationSync() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="搜尋編號、區域名稱或別稱..."
-            className="w-64 min-h-[36px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
+            className="w-64 min-h-[36px] rounded-xl border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
           />
         </div>
         <div className="overflow-x-auto max-h-[1000px] overflow-y-auto">
@@ -475,14 +475,14 @@ export default function LocationSync() {
                       <button
                         type="button"
                         onClick={() => openEditLocation(r)}
-                        className="px-2.5 py-1 rounded border border-border bg-surface hover:border-primary text-xs text-ink hover:text-primary transition-colors"
+                        className="px-2.5 py-1 rounded-xl border border-border bg-surface hover:border-primary text-xs text-ink hover:text-primary transition-colors"
                       >
                         編輯
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(r)}
-                        className="px-2.5 py-1 rounded border border-danger-border bg-surface hover:bg-danger-bg text-xs text-danger transition-colors"
+                        className="px-2.5 py-1 rounded-xl border border-danger-border bg-surface hover:bg-danger-bg text-xs text-danger transition-colors"
                       >
                         刪除
                       </button>
@@ -526,9 +526,9 @@ export default function LocationSync() {
                 value={bindModalQuery}
                 onChange={(e) => setBindModalQuery(e.target.value)}
                 placeholder="輸入區域編號或名稱搜尋（例：P018、泵浦）..."
-                className="w-full min-h-[42px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
+                className="w-full min-h-[42px] rounded-xl border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
               />
-              <div className="border border-border rounded-lg max-h-64 overflow-y-auto divide-y divide-border">
+              <div className="border border-border rounded-xl max-h-64 overflow-y-auto divide-y divide-border">
                 {modalLocations.map((l) => (
                   <EntityRow
                     key={l.id}
@@ -538,7 +538,7 @@ export default function LocationSync() {
                     titleSlot={<span className="font-medium text-ink truncate block">{l.name}</span>}
                     metaSlot={l.aliases ? <span className="text-xs text-ink-muted truncate block">別稱：{l.aliases}</span> : null}
                     badgeSlot={
-                      <span className="shrink-0 rounded bg-primary-light px-2 py-0.5 text-xs font-semibold">
+                      <span className="shrink-0 rounded-xl bg-primary-light px-2 py-0.5 text-xs font-semibold">
                         <EntityIdBadge>{l.drawing_code || l.id}</EntityIdBadge>
                       </span>
                     }
@@ -556,7 +556,7 @@ export default function LocationSync() {
               <button
                 type="button"
                 onClick={() => setBindModalCase(null)}
-                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink"
+                className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-sm text-ink"
               >
                 取消
               </button>
@@ -604,7 +604,7 @@ export default function LocationSync() {
               <p className="text-xs text-ink-muted mt-0.5 font-mono">編號：{editLoc.drawing_code || editLoc.id}</p>
             </div>
             {editError && (
-              <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-3 py-2 text-xs font-medium">
+              <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-3 py-2 text-xs font-medium">
                 {editError}
               </div>
             )}
@@ -615,7 +615,7 @@ export default function LocationSync() {
                   type="text"
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
+                  className="w-full min-h-[40px] rounded-xl border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
                 />
               </div>
               <div>
@@ -624,7 +624,7 @@ export default function LocationSync() {
                   type="text"
                   value={editAliases}
                   onChange={(e) => setEditAliases(e.target.value)}
-                  className="w-full min-h-[40px] rounded-lg border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
+                  className="w-full min-h-[40px] rounded-xl border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
                 />
               </div>
               <div>
@@ -646,14 +646,14 @@ export default function LocationSync() {
                 type="button"
                 disabled={savingEdit}
                 onClick={requestClose}
-                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm text-ink disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-sm text-ink disabled:opacity-50"
               >
                 取消
               </button>
               <button
                 type="submit"
                 disabled={savingEdit}
-                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
               >
                 {savingEdit ? "儲存中..." : "儲存變更"}
               </button>

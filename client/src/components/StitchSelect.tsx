@@ -92,7 +92,7 @@ export function StitchSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={toggleOpen}
-        className={`w-full rounded-lg border bg-surface text-ink flex items-center justify-between gap-2 transition-colors text-left disabled:opacity-50 ${
+        className={`w-full rounded-xl border bg-surface text-ink flex items-center justify-between gap-2 transition-colors text-left disabled:opacity-50 ${
           open
             ? "border-primary ring-2 ring-primary/15"
             : "border-border hover:border-primary/50"
@@ -113,7 +113,7 @@ export function StitchSelect({
       {open && (
         <div
           role="listbox"
-          className={`absolute left-0 right-0 z-[60] max-h-64 overflow-y-auto rounded-xl bg-surface/95 border border-border backdrop-blur-md shadow-lg py-1.5 ${
+          className={`absolute left-0 right-0 z-[60] max-h-64 overflow-y-auto rounded-2xl bg-surface/95 border border-border backdrop-blur-md shadow-lg py-1.5 ${
             openUpward ? "bottom-full mb-1.5" : "mt-1.5"
           }`}
         >
@@ -125,7 +125,7 @@ export function StitchSelect({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full h-8 px-2.5 rounded-lg border border-border bg-surface text-base md:text-xs text-ink focus:outline-none focus:border-primary"
+                className="w-full h-8 px-2.5 rounded-xl border border-border bg-surface text-base md:text-xs text-ink focus:outline-none focus:border-primary"
               />
             </div>
           )}

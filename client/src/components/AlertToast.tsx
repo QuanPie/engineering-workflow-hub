@@ -118,7 +118,7 @@ export function AlertToast({
               onClose();
               fn?.();
             }}
-            className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
+            className="mt-2 inline-flex items-center gap-1 rounded-xl bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
           >
             <span>{content.action.label}</span>
           </button>
@@ -128,7 +128,7 @@ export function AlertToast({
         type="button"
         onClick={onClose}
         aria-label="關閉提示"
-        className="text-ink-muted hover:text-ink p-0.5 rounded-lg hover:bg-surface-muted transition-colors shrink-0"
+        className="text-ink-muted hover:text-ink p-0.5 rounded-xl hover:bg-surface-muted transition-colors shrink-0"
       >
         <span className="material-symbols-outlined text-[18px]">close</span>
       </button>

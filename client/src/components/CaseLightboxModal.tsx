@@ -23,7 +23,7 @@ export function CaseLightboxModal({ photo, phaseLabel, onClose }: CaseLightboxMo
           type="button"
           onClick={onClose}
           aria-label="關閉預覽"
-          className="self-end h-9 px-3.5 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-400/70 text-white text-xs font-semibold"
+          className="self-end h-9 px-3.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-400/70 text-white text-xs font-semibold"
         >
           關閉
         </button>
@@ -31,7 +31,7 @@ export function CaseLightboxModal({ photo, phaseLabel, onClose }: CaseLightboxMo
           evidenceId={photo.id}
           cacheKey={photo.file_hash}
           alt={photo.caption ?? photo.phase}
-          className="max-h-[75vh] w-auto rounded-lg shadow-lg object-contain bg-black"
+          className="max-h-[75vh] w-auto rounded-2xl shadow-lg object-contain bg-black"
         />
         <div className="text-center text-xs text-white/90 space-y-0.5">
           <div className="font-semibold">

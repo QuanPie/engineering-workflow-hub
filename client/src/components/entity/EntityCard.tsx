@@ -60,7 +60,7 @@ export function EntityCard({
   if (layout === "inline") {
     return (
       <article
-        className={`rounded-xl border border-border bg-surface ${PADDING_CLASS[padding]} flex flex-wrap items-center gap-3 ${
+        className={`rounded-2xl border border-border bg-surface ${PADDING_CLASS[padding]} flex flex-wrap items-center gap-3 ${
           tone === "blocked" ? "border-l-4 border-l-[#FE5E2F] dark:border-l-[#B86A4B]" : ""
         } ${className}`}
       >
@@ -75,7 +75,7 @@ export function EntityCard({
 
   return (
     <article
-      className={`rounded-xl border border-border bg-surface ${PADDING_CLASS[padding]} ${
+      className={`rounded-2xl border border-border bg-surface ${PADDING_CLASS[padding]} ${
         tone === "blocked" ? "border-l-4 border-l-[#FE5E2F] dark:border-l-[#B86A4B]" : ""
       } ${GAP_CLASS[gap]} ${className}`}
     >

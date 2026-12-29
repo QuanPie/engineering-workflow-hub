@@ -140,7 +140,7 @@ export default function SubmitVerification() {
   return (
     <div className="pb-56 md:pb-44 max-w-xl lg:max-w-3xl mx-auto space-y-5">
       {isUnauthorizedEngineer && (
-        <div className="bg-warning-bg border border-warning/40 text-warning rounded-xl px-4 py-3 text-sm font-medium">
+        <div className="bg-warning-bg border border-warning/40 text-warning rounded-2xl px-4 py-3 text-sm font-medium">
           僅負責此案件的工程師可補件、調整照片與提交驗證（目前為唯讀檢視）。
         </div>
       )}
@@ -214,7 +214,7 @@ export default function SubmitVerification() {
       </div>
 
       {/* 1. 提交前檢核（Stitch M4 Required Checklist Card） */}
-      <section className="bg-surface rounded-xl border border-border shadow-sm p-4 space-y-3">
+      <section className="bg-surface rounded-3xl border border-border shadow-sm p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-ink">提交前檢核</h2>
           <span className="font-mono-num text-xs font-semibold text-ink-muted">
@@ -223,7 +223,7 @@ export default function SubmitVerification() {
         </div>
 
         {/* Item 1: 改善前照片 */}
-        <div className="border border-border rounded-lg p-3 space-y-2">
+        <div className="border border-border rounded-2xl p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span
@@ -237,7 +237,7 @@ export default function SubmitVerification() {
               <span className="text-sm font-semibold text-ink">改善前照片</span>
             </div>
             <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${
+              className={`inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-semibold ${
                 beforeOk
                   ? "bg-primary-light text-primary"
                   : "bg-danger-bg text-danger"
@@ -260,14 +260,14 @@ export default function SubmitVerification() {
                 </span>
               </button>
               {(showBeforeReason || noBeforeReason.trim().length > 0) && (
-                <div className="bg-surface-muted border border-border rounded-lg p-2.5 space-y-1">
+                <div className="bg-surface-muted border border-border rounded-2xl p-2.5 space-y-1">
                   <label className="block text-xs text-ink-muted">未拍攝理由</label>
                   <input
                     type="text"
                     value={noBeforeReason}
                     onChange={(e) => setNoBeforeReason(e.target.value)}
                     placeholder="例如：緊急事件，當時無法拍攝"
-                    className="w-full h-11 px-3 bg-surface border border-slate-400 dark:border-slate-500 rounded-lg text-base md:text-sm text-ink focus:outline-none focus:border-primary"
+                    className="w-full h-11 px-3 bg-surface border border-slate-400 dark:border-slate-500 rounded-xl text-base md:text-sm text-ink focus:outline-none focus:border-primary"
                   />
                 </div>
               )}
@@ -277,7 +277,7 @@ export default function SubmitVerification() {
 
         {/* Item 2: 改善後照片 */}
         {afterOk ? (
-          <div className="border border-border rounded-lg p-3 flex items-center justify-between gap-2">
+          <div className="border border-border rounded-2xl p-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span
                 className="material-symbols-outlined !text-[20px] text-primary"
@@ -287,7 +287,7 @@ export default function SubmitVerification() {
               </span>
               <span className="text-sm font-semibold text-ink">改善後照片</span>
             </div>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-primary-light text-primary text-xs font-semibold">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-primary-light text-primary text-xs font-semibold">
               已有
             </span>
           </div>
@@ -298,7 +298,7 @@ export default function SubmitVerification() {
               setUploadPhase("after");
               setShowUploadModal(true);
             }}
-            className="w-full text-left border border-danger/40 bg-danger-bg/50 hover:bg-danger-bg/70 rounded-lg p-3 flex items-center justify-between gap-3 transition-colors"
+            className="w-full text-left border border-danger/40 bg-danger-bg/50 hover:bg-danger-bg/70 rounded-2xl p-3 flex items-center justify-between gap-3 transition-colors"
           >
             <div className="flex items-start gap-2.5">
               <span
@@ -310,7 +310,7 @@ export default function SubmitVerification() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-ink">改善後照片</span>
-                  <span className="px-2 py-0.5 rounded bg-danger-bg text-danger text-[11px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-xl bg-danger-bg text-danger text-[11px] font-semibold">
                     缺少
                   </span>
                 </div>
@@ -323,7 +323,7 @@ export default function SubmitVerification() {
       </section>
 
       {/* 2. 補上傳照片（共用 Pop-out 模組） */}
-      <section className="bg-surface rounded-xl border border-border shadow-sm p-4 flex items-center justify-between gap-3">
+      <section className="bg-surface rounded-3xl border border-border shadow-sm p-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-ink">補上傳照片</h2>
           <p className="text-xs text-ink-muted">支援改善前／施作中／改善後階段與標註編輯</p>
@@ -332,7 +332,7 @@ export default function SubmitVerification() {
           type="button"
           disabled={!canEdit}
           onClick={() => setShowUploadModal(true)}
-          className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <span className="material-symbols-outlined !text-[18px]">add_a_photo</span>
           <span>補上傳照片</span>
@@ -354,7 +354,7 @@ export default function SubmitVerification() {
       />
 
       {/* 3. 照片整理區（Stitch M4 大圖卡片 ＋ 3 階段 Pill） */}
-      <section className="bg-surface rounded-xl border border-border shadow-sm p-4 space-y-4">
+      <section className="bg-surface rounded-3xl border border-border shadow-sm p-4 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-ink">照片整理</h2>
           <span className="font-mono-num text-xs text-ink-muted">
@@ -372,13 +372,13 @@ export default function SubmitVerification() {
                 gap="relaxed"
                 padding="compact"
                 mediaSlot={
-                  <div className="relative w-full h-44 rounded-lg overflow-hidden border border-border bg-surface-muted">
+                  <div className="relative w-full h-44 rounded-xl overflow-hidden border border-border bg-surface-muted">
                     <EvidenceImage
                       evidenceId={e.id}
                       alt={e.caption ?? e.phase}
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/75 text-white font-mono-num text-xs">
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-xl bg-slate-900/75 text-white font-mono-num text-xs">
                       #{idx + 1}
                     </span>
                   </div>
@@ -391,7 +391,7 @@ export default function SubmitVerification() {
                       disabled={!canEdit}
                       value={e.phase}
                       onChange={(ev) => handlePhaseChange(e.id, ev.target.value as (typeof PHASES)[number]["key"])}
-                      className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-base md:text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {PHASES.map((p) => (
                         <option key={p.key} value={p.key}>
@@ -409,7 +409,7 @@ export default function SubmitVerification() {
                       disabled={!canEdit}
                       aria-pressed={Boolean(e.is_representative)}
                       onClick={() => handleRepToggle(e.id, e.is_representative)}
-                      className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                      className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-2xl border text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                         e.is_representative
                           ? "border-primary bg-primary-light text-primary"
                           : "border-border bg-surface text-ink-muted hover:bg-surface-muted"
@@ -435,7 +435,7 @@ export default function SubmitVerification() {
       </section>
 
       {/* 4. 選填：承攬商告知完成時間 */}
-      <section className="bg-surface rounded-xl border border-border shadow-sm p-4 space-y-2">
+      <section className="bg-surface rounded-3xl border border-border shadow-sm p-4 space-y-2">
         <label className="block text-sm font-semibold text-ink">
           承攬商告知完成時間（選填）
         </label>
@@ -443,7 +443,7 @@ export default function SubmitVerification() {
           type="datetime-local"
           value={contractorReportedAt}
           onChange={(e) => setContractorReportedAt(e.target.value)}
-          className="w-full h-12 px-3 bg-surface border border-slate-400 dark:border-slate-500 rounded-lg text-base md:text-sm text-ink focus:outline-none focus:border-primary"
+          className="w-full h-12 px-3 bg-surface border border-slate-400 dark:border-slate-500 rounded-xl text-base md:text-sm text-ink focus:outline-none focus:border-primary"
         />
       </section>
 
@@ -464,7 +464,7 @@ export default function SubmitVerification() {
             type="button"
             disabled={busy || !complete || !canEdit}
             onClick={doSubmit}
-            className={`w-full h-12 rounded-xl font-semibold text-base text-white transition-colors ${
+            className={`w-full h-12 rounded-2xl font-semibold text-base text-white transition-colors ${
               busy || !complete || !canEdit
                 ? "bg-slate-600 cursor-not-allowed"
                 : "bg-primary hover:bg-primary-hover"
