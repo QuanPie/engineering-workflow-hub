@@ -131,7 +131,7 @@ export function AvatarPickerModal({
       zIndexClass="z-[60]"
       dirty={false}
       ariaLabelledBy="avatar-picker-title"
-      panelClassName="bg-surface border border-border w-full rounded-t-xl sm:max-w-[392px] sm:rounded-xl max-h-[88dvh] overflow-y-auto p-5 shadow-md space-y-4"
+      panelClassName="bg-surface border border-border w-full rounded-t-[24px] sm:max-w-[392px] sm:rounded-[24px] max-h-[88dvh] overflow-y-auto p-5 shadow-md space-y-4"
     >
       <div onClick={handlePanelClick} className="space-y-4">
         <div className="flex items-center justify-between">
@@ -204,7 +204,7 @@ export function AvatarPickerModal({
                     aria-label={acc.label}
                     aria-pressed={active}
                     title={acc.label}
-                    className={`flex items-center justify-center p-1 rounded-lg border transition-colors ${
+                    className={`flex items-center justify-center p-1 rounded-xl border transition-colors ${
                       active
                         ? "border-primary bg-primary-light/60 ring-2 ring-primary/30"
                         : "border-border bg-surface hover:bg-surface-muted"

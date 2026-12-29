@@ -56,7 +56,7 @@ export function CaseEditLocationModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-edit-location-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-xl p-6 shadow-md space-y-4"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-md space-y-4"
     >
       {({ requestClose }) => (
         <>
@@ -87,7 +87,7 @@ export function CaseEditLocationModal({
               value={editLocationDetail}
               onChange={(e) => onEditLocationDetailChange(e.target.value)}
               placeholder="例：穿堂層 N25 柱旁"
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
+              className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
         </div>
@@ -95,7 +95,7 @@ export function CaseEditLocationModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
@@ -103,7 +103,7 @@ export function CaseEditLocationModal({
             type="button"
             disabled={busy}
             onClick={onSave}
-            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50"
           >
             {busy ? "儲存中..." : "儲存"}
           </button>

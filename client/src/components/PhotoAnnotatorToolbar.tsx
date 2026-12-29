@@ -34,7 +34,7 @@ export function PhotoAnnotatorToolbar({
           value={textInput}
           onChange={(e) => setTextInput(e.target.value)}
           placeholder="輸入標註文字後點擊照片放置（放置後可雙擊文字修改）"
-          className="w-full h-10 rounded-lg bg-zinc-800 border border-zinc-600 px-3 text-base md:text-sm text-white placeholder-zinc-400"
+          className="w-full h-10 rounded-xl bg-zinc-800 border border-zinc-600 px-3 text-base md:text-sm text-white placeholder-zinc-400"
         />
       )}
 
@@ -60,7 +60,7 @@ export function PhotoAnnotatorToolbar({
               key={opt.label}
               type="button"
               onClick={() => onStyleChange({ strokeWidth: opt.value })}
-              className={`h-7 px-2.5 rounded-lg text-xs font-medium border transition-colors ${strokeWidth === opt.value ? "bg-primary border-primary text-white" : "bg-zinc-800 border-zinc-600 text-zinc-300 hover:bg-zinc-700 hover:border-zinc-500"}`}
+              className={`h-7 px-2.5 rounded-xl text-xs font-medium border transition-colors ${strokeWidth === opt.value ? "bg-primary border-primary text-white" : "bg-zinc-800 border-zinc-600 text-zinc-300 hover:bg-zinc-700 hover:border-zinc-500"}`}
             >
               {opt.label}
             </button>
@@ -75,7 +75,7 @@ export function PhotoAnnotatorToolbar({
               key={btn.id}
               type="button"
               onClick={() => setTool(btn.id)}
-              className={`h-10 px-2.5 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1 ${tool === btn.id ? "bg-primary border-primary text-white" : "bg-zinc-800 border-zinc-600 text-zinc-200 hover:bg-zinc-700 hover:border-zinc-500"}`}
+              className={`h-10 px-2.5 rounded-2xl text-xs font-semibold border transition-colors inline-flex items-center gap-1 ${tool === btn.id ? "bg-primary border-primary text-white" : "bg-zinc-800 border-zinc-600 text-zinc-200 hover:bg-zinc-700 hover:border-zinc-500"}`}
             >
               <span className="material-symbols-outlined !text-[16px]">{btn.icon}</span>
               <span>{btn.label}</span>
@@ -85,11 +85,11 @@ export function PhotoAnnotatorToolbar({
 
         <div className="flex items-center gap-1.5">
           {hasSelection && (
-            <button type="button" onClick={onDeleteSelected} className="h-10 px-2.5 rounded-lg bg-danger hover:opacity-90 text-xs font-semibold text-white transition-opacity">
+            <button type="button" onClick={onDeleteSelected} className="h-10 px-2.5 rounded-2xl bg-danger hover:opacity-90 text-xs font-semibold text-white transition-opacity">
               刪除選取
             </button>
           )}
-          <button type="button" disabled={objectCount === 0} onClick={onUndo} className="h-10 px-3 rounded-lg bg-zinc-800 border border-zinc-600 text-xs text-zinc-200 hover:bg-zinc-700 hover:border-zinc-500 transition-colors disabled:opacity-40">
+          <button type="button" disabled={objectCount === 0} onClick={onUndo} className="h-10 px-3 rounded-2xl bg-zinc-800 border border-zinc-600 text-xs text-zinc-200 hover:bg-zinc-700 hover:border-zinc-500 transition-colors disabled:opacity-40">
             復原
           </button>
         </div>

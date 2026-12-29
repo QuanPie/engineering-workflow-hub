@@ -99,7 +99,7 @@ export function AlertToast({
     <div
       role={styles.role}
       aria-live={styles.role === "alert" ? "assertive" : "polite"}
-      className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3.5 transition-[opacity,transform] ease-out motion-reduce:transition-none ${styles.container} ${
+      className={`pointer-events-auto flex items-start gap-3 rounded-3xl border px-4 py-3.5 transition-[opacity,transform] ease-out motion-reduce:transition-none ${styles.container} ${
         active ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
       }`}
       style={{ transitionDuration: `${transitionMs}ms` }}
@@ -118,7 +118,7 @@ export function AlertToast({
               onClose();
               fn?.();
             }}
-            className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
+            className="mt-2 inline-flex items-center gap-1 rounded-xl bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
           >
             <span>{content.action.label}</span>
           </button>

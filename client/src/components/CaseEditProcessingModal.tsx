@@ -93,7 +93,7 @@ export function CaseEditProcessingModal({
       onClose={onClose}
       dirty={dirty && !busy}
       ariaLabelledBy="case-edit-processing-title"
-      panelClassName="w-full max-w-lg bg-surface border border-border rounded-xl p-6 shadow-md space-y-4 max-h-[85dvh] overflow-y-auto"
+      panelClassName="w-full max-w-lg bg-surface border border-border rounded-3xl p-6 shadow-md space-y-4 max-h-[85dvh] overflow-y-auto"
     >
       {({ requestClose }) => (
         <>
@@ -103,7 +103,7 @@ export function CaseEditProcessingModal({
             type="button"
             onClick={requestClose}
             aria-label="關閉"
-            className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
+            className="p-1 rounded-xl hover:bg-surface-muted text-ink-muted"
           >
             <span className="material-symbols-outlined">close</span>
           </button>
@@ -166,7 +166,7 @@ export function CaseEditProcessingModal({
               value={editContractorContactId}
               onChange={(e) => onEditContractorContactIdChange(e.target.value)}
               placeholder="承攬負責人姓名或電話"
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-base md:text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
           {SHOW_CONTRACTOR_ACCOUNT_UI && isPM && (
@@ -195,7 +195,7 @@ export function CaseEditProcessingModal({
               type="date"
               value={editDueDate}
               onChange={(e) => onEditDueDateChange(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink font-mono-num transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-base md:text-sm text-ink font-mono-num transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
         </div>
@@ -203,7 +203,7 @@ export function CaseEditProcessingModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
@@ -211,7 +211,7 @@ export function CaseEditProcessingModal({
             type="button"
             disabled={busy}
             onClick={onSave}
-            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50"
           >
             儲存變更
           </button>

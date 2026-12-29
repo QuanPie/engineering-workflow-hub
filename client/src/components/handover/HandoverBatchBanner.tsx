@@ -17,14 +17,14 @@ export function HandoverBatchBanner({
   const planned = handover.planned_date ? String(handover.planned_date).slice(0, 10) : null;
 
   return (
-    <div className="bg-primary-light/40 border border-primary/30 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div className="bg-primary-light/40 border border-primary/30 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div className="space-y-1.5 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="material-symbols-outlined text-[18px] text-primary">fact_check</span>
           <span className="font-bold text-ink text-sm">{handover.name}</span>
-          {handover.locations?.map((location) => <span key={location.id} className="px-2 py-0.5 rounded-md bg-surface border border-primary/25 text-[10px] text-ink-muted">{location.name}</span>)}
+          {handover.locations?.map((location) => <span key={location.id} className="px-2 py-0.5 rounded-full bg-surface border border-primary/25 text-[10px] text-ink-muted">{location.name}</span>)}
           <span
-            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
               isCompleted ? "bg-success-bg text-success" : "bg-primary-light text-primary"
             }`}
           >
@@ -65,7 +65,7 @@ export function HandoverBatchBanner({
             <button
               type="button"
               onClick={onEdit}
-              className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-semibold flex items-center gap-1"
+              className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-semibold flex items-center gap-1"
             >
               <span className="material-symbols-outlined text-[16px]">edit</span>
               <span>編輯批次</span>
@@ -73,7 +73,7 @@ export function HandoverBatchBanner({
             <button
               type="button"
               onClick={onRecordResult}
-              className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1 active:translate-y-px"
+              className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1 active:translate-y-px"
             >
               <span className="material-symbols-outlined text-[16px]">assignment_turned_in</span>
               <span>登記點交結果</span>
@@ -83,7 +83,7 @@ export function HandoverBatchBanner({
         <button
           type="button"
           onClick={onClear}
-          className="h-9 px-2.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted text-xs"
+          className="h-9 px-2.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-muted text-xs"
         >
           清除篩選
         </button>

@@ -85,7 +85,7 @@ export function CaseHandoverModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-handover-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-xl p-6 shadow-md"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-md"
     >
       {({ requestClose }) => handoverMode && (
       <form
@@ -125,7 +125,7 @@ export function CaseHandoverModal({
               required
               value={handoverDate}
               onChange={(e) => onHandoverDateChange(e.target.value)}
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink font-mono-num text-base md:text-sm"
+              className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink font-mono-num text-base md:text-sm"
             />
           </div>
           <div>
@@ -133,7 +133,7 @@ export function CaseHandoverModal({
             <input
               value={handoverOnBehalf}
               onChange={(e) => onHandoverOnBehalfChange(e.target.value)}
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
+              className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
           {handoverMode === "fail" && (
@@ -154,7 +154,7 @@ export function CaseHandoverModal({
               value={handoverNote}
               onChange={(e) => onHandoverNoteChange(e.target.value)}
               placeholder="例：現場複查確認無滲水"
-              className="w-full h-10 border border-border rounded-lg px-3 bg-surface text-ink text-base md:text-sm"
+              className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm"
             />
           </div>
         </div>
@@ -162,14 +162,14 @@ export function CaseHandoverModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy || !handoverSigner || !handoverDate}
-            className={`px-4 py-2 rounded-lg text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50 ${
+            className={`px-4 py-2 rounded-2xl text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50 ${
               handoverMode === "fail" ? "bg-danger hover:opacity-90" : "bg-primary hover:bg-primary-hover"
             }`}
           >

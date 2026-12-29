@@ -119,7 +119,7 @@ export function AiRoutingSettingsTab({ data, onDataUpdated, onError, onToast }: 
   };
 
   return (
-    <form onSubmit={(e) => void handleSaveAi(e)} className="bg-surface border border-border rounded-xl p-5 space-y-5">
+    <form onSubmit={(e) => void handleSaveAi(e)} className="bg-surface border border-border rounded-3xl p-5 space-y-5">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -128,7 +128,7 @@ export function AiRoutingSettingsTab({ data, onDataUpdated, onError, onToast }: 
           </div>
           <Link
             to="/admin/keys?tab=ai"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-surface-muted hover:bg-primary-light hover:text-primary hover:border-primary/40 text-xs font-semibold text-ink transition-colors shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-surface-muted hover:bg-primary-light hover:text-primary hover:border-primary/40 text-xs font-semibold text-ink transition-colors shrink-0"
           >
             <span className="material-symbols-outlined !text-[15px]">key</span>
             <span>前往 AI 金鑰設定</span>
@@ -208,7 +208,7 @@ export function AiRoutingSettingsTab({ data, onDataUpdated, onError, onToast }: 
                     value={aiModel}
                     onChange={(e) => setAiModel(e.target.value)}
                     placeholder="輸入自訂模型名稱"
-                    className="w-full h-9 rounded-lg border border-border bg-surface text-ink px-3 text-xs font-mono-num"
+                    className="w-full h-9 rounded-xl border border-border bg-surface text-ink px-3 text-xs font-mono-num"
                   />
                 )}
               </div>
@@ -218,7 +218,7 @@ export function AiRoutingSettingsTab({ data, onDataUpdated, onError, onToast }: 
                 value={aiModel}
                 onChange={(e) => setAiModel(e.target.value)}
                 placeholder="請先選擇供應商（或留空使用金鑰預設）"
-                className="w-full h-10 rounded-lg border border-border bg-surface text-ink px-3 text-sm font-mono-num"
+                className="w-full h-10 rounded-xl border border-border bg-surface text-ink px-3 text-sm font-mono-num"
               />
             )}
           </div>
@@ -269,7 +269,7 @@ export function AiRoutingSettingsTab({ data, onDataUpdated, onError, onToast }: 
                     prev.includes(opt.role) ? prev.filter((r) => r !== opt.role) : [...prev, opt.role],
                   );
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                   active ? "bg-primary text-white border-primary hover:bg-primary-hover" : "bg-surface text-ink-muted border-border hover:text-ink hover:bg-surface-muted"
                 } ${opt.locked ? "opacity-80 cursor-not-allowed" : ""}`}
               >
@@ -281,7 +281,7 @@ export function AiRoutingSettingsTab({ data, onDataUpdated, onError, onToast }: 
       </div>
 
       <div className="flex justify-end pt-2 border-t border-border">
-        <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50">
+        <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50">
           {saving ? "儲存中..." : "儲存 AI 模型與路由設定"}
         </button>
       </div>

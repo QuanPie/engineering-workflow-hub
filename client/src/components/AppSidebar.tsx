@@ -19,8 +19,8 @@ const SIDEBAR_COLLAPSED_KEY = "eng_sidebar_collapsed";
 const SIDEBAR_DEFAULT_WIDTH = 280;
 const SIDEBAR_MIN_WIDTH = 200;
 const SIDEBAR_MAX_WIDTH = 420;
-/** Collapsed rail width matching icon button + compact horizontal padding. */
-const SIDEBAR_COLLAPSED_WIDTH = 64;
+/** Square hamburger button (48px) + floating inset (16px x 2). */
+const SIDEBAR_COLLAPSED_WIDTH = 80;
 
 function clampSidebarWidth(value: number): number {
   return Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, Math.round(value)));
@@ -64,7 +64,7 @@ function SidebarAdminDropdown({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition-colors duration-150 ${
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm transition-colors duration-150 ${
           active ? "bg-primary-light text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
         }`}
       >
@@ -82,7 +82,7 @@ function SidebarAdminDropdown({
               <Link
                 key={sub.to}
                 to={sub.to}
-                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm transition-colors ${
+                className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-sm transition-colors ${
                   subActive ? "bg-primary-light/80 text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
                 }`}
               >
@@ -190,29 +190,27 @@ export function Sidebar({
   return (
     <aside
       style={{ width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : width }}
-      className={`hidden md:block shrink-0 h-full relative border-r border-border bg-surface ${resizing ? "" : "transition-[width] duration-200 ease-linear"}`}
+      className={`hidden md:block shrink-0 h-full p-4 relative ${resizing ? "" : "transition-[width] duration-200 ease-linear"}`}
     >
       {collapsed ? (
-        <div className="h-full flex flex-col items-center py-4">
-          <button
-            type="button"
-            onClick={() => setCollapsed(false)}
-            aria-expanded={false}
-            aria-label={t("nav.sidebarExpand")}
-            title={t("nav.sidebarExpand")}
-            className="w-10 h-10 rounded-lg border border-border bg-surface flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
-          >
-            <span className="material-symbols-outlined text-[22px]">menu</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          aria-expanded={false}
+          aria-label={t("nav.sidebarExpand")}
+          title={t("nav.sidebarExpand")}
+          className="w-12 h-12 rounded-2xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+        >
+          <span className="material-symbols-outlined text-[24px]">menu</span>
+        </button>
       ) : (
-      <div className="relative h-full flex flex-col py-4 px-3">
-      <div className="flex items-center gap-3 px-2 pb-4 mb-3 border-b border-border">
-        <div className="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shrink-0">
+      <div className="relative h-full flex flex-col rounded-3xl border border-border bg-surface shadow-lg py-4 px-3">
+      <div className="flex items-center gap-3 px-3 pb-4 mb-3 border-b border-border">
+        <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
           <span className="material-symbols-outlined text-[20px]">apartment</span>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-semibold tracking-tight text-ink truncate">{t("app.title")}</div>
+          <div className="text-sm font-semibold text-ink truncate">{t("app.title")}</div>
           <div className="text-xs text-ink-muted truncate">{external || role === "third_party" ? "第三方／協力單位" : role ? t(ROLE_KEY[role]) : ""}</div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -223,7 +221,7 @@ export function Sidebar({
             aria-expanded={true}
             aria-label={t("nav.sidebarCollapse")}
             title={t("nav.sidebarCollapse")}
-            className="w-9 h-9 rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+            className="w-9 h-9 rounded-xl text-ink-muted hover:bg-surface-muted hover:text-ink flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
           >
             <span className="material-symbols-outlined text-[20px]">dock_to_left</span>
           </button>
@@ -251,7 +249,7 @@ export function Sidebar({
                 )}
                 <Link
                   to={item.to}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors duration-150 ${
+                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors duration-150 ${
                     active ? "bg-primary-light text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
                   }`}
                 >
@@ -278,27 +276,27 @@ export function Sidebar({
           <LanguageSwitcher compact placement="top" />
         </div>
         {actor && (
-          <button type="button" onClick={onOpenProfile} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
+          <button type="button" onClick={onOpenProfile} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
             <UserAvatar avatarConfig={avatarConfig} name={displayName} actorId={actor} size="xs" />
             <span className="truncate">{`個人資料（${displayName || actor}）`}</span>
           </button>
         )}
-        <button type="button" onClick={onOpenFeedback} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
+        <button type="button" onClick={onOpenFeedback} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors text-left">
           <span className="material-symbols-outlined text-[18px]">feedback</span>
           <span>{t("nav.feedback")}</span>
         </button>
-        <button type="button" onClick={onOpenFlow} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors">
+        <button type="button" onClick={onOpenFlow} className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors">
           <span className="material-symbols-outlined text-[18px]">help</span>
           <span>{t("nav.flowHelp")}</span>
         </button>
         {actor ? (
           <div className="px-1 pt-2.5 mt-1 border-t border-border/60">
-            <button onClick={onLogout} className="w-full h-8 px-2.5 flex items-center justify-center rounded-lg text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
+            <button onClick={onLogout} className="w-full h-8 px-2.5 flex items-center justify-center rounded-xl text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
               {t("auth.logout")}
             </button>
           </div>
         ) : (
-          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors active:translate-y-px">
+          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors">
             <span className="material-symbols-outlined text-[18px]">login</span>
             <span>{t("auth.login")}</span>
           </Link>

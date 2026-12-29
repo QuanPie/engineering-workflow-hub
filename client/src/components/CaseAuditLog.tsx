@@ -107,7 +107,7 @@ export function CaseAuditLog({
         </span>
       </div>
       {sorted.length === 0 ? (
-        <div className="text-xs text-ink-muted py-3 text-center bg-canvas rounded-lg">
+        <div className="text-xs text-ink-muted py-3 text-center bg-canvas rounded-2xl">
           尚無事件紀錄
         </div>
       ) : (
@@ -118,7 +118,7 @@ export function CaseAuditLog({
             return (
               <div
                 key={log.id}
-                className={`flex items-start justify-between gap-3 px-3 py-2 rounded-lg border text-xs ${
+                className={`flex items-start justify-between gap-3 px-3 py-2 rounded-xl border text-xs ${
                   isBlocker
                     ? "bg-warning-bg border-warning-border text-warning"
                     : "bg-canvas border-border/60 text-ink"

@@ -173,7 +173,7 @@ export function AiProviderKeyCard({
     <form
       autoComplete="off"
       onSubmit={(e) => void handleSave(e)}
-      className="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-5"
+      className="bg-surface border border-border rounded-3xl p-5 flex flex-col justify-between gap-5"
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
@@ -185,7 +185,7 @@ export function AiProviderKeyCard({
             </div>
           </div>
           <span
-            className={`px-2 py-0.5 rounded-md text-xs font-semibold shrink-0 ${
+            className={`px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
               config.configured ? "bg-success-bg text-success" : "bg-surface-muted text-ink-muted"
             }`}
           >
@@ -217,7 +217,7 @@ export function AiProviderKeyCard({
               data-1p-ignore="true"
               data-lpignore="true"
               data-form-type="other"
-              className="w-full h-10 rounded-lg border border-border bg-surface text-ink placeholder:text-ink-muted/70 px-3 text-sm font-mono-num"
+              className="w-full h-10 rounded-xl border border-border bg-surface text-ink placeholder:text-ink-muted/70 px-3 text-sm font-mono-num"
             />
           </div>
         )}
@@ -247,7 +247,7 @@ export function AiProviderKeyCard({
                 data-1p-ignore="true"
                 data-lpignore="true"
                 data-form-type="other"
-                className="w-full h-10 rounded-lg border border-border bg-surface text-ink placeholder:text-ink-muted/70 pl-3 pr-9 text-sm font-mono-num"
+                className="w-full h-10 rounded-xl border border-border bg-surface text-ink placeholder:text-ink-muted/70 pl-3 pr-9 text-sm font-mono-num"
               />
               <button
                 type="button"
@@ -291,7 +291,7 @@ export function AiProviderKeyCard({
                 autoComplete="off"
                 spellCheck={false}
                 data-1p-ignore="true"
-                className="w-full h-10 rounded-lg border border-border bg-surface text-ink placeholder:text-ink-muted/70 px-3 text-sm font-mono-num"
+                className="w-full h-10 rounded-xl border border-border bg-surface text-ink placeholder:text-ink-muted/70 px-3 text-sm font-mono-num"
               />
             )}
           </div>
@@ -304,7 +304,7 @@ export function AiProviderKeyCard({
             type="button"
             disabled={!config.configured || testing}
             onClick={() => void handleTest()}
-            className="px-3 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-40"
+            className="px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-40"
           >
             {testing ? "測試中..." : "測試連線"}
           </button>
@@ -312,7 +312,7 @@ export function AiProviderKeyCard({
             <button
               type="button"
               onClick={() => onRequestClear(config.provider, config.title)}
-              className="px-3 py-2 rounded-lg border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg transition-colors"
+              className="px-3 py-2 rounded-xl border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg transition-colors"
             >
               清除設定
             </button>
@@ -321,7 +321,7 @@ export function AiProviderKeyCard({
         <button
           type="submit"
           disabled={!canSave || saving}
-          className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40"
+          className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40"
         >
           {saving ? "儲存中..." : "儲存設定"}
         </button>

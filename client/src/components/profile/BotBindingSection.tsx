@@ -31,13 +31,13 @@ export function BotBindingSection({ isAdmin, onNavigate, onBound }: BotBindingSe
     if (!binding.bindCode || binding.bindCode.platform !== platform) return null;
     const formatted = `${binding.bindCode.code.slice(0, 3)} ${binding.bindCode.code.slice(3)}`;
     return (
-      <div className="rounded-lg border border-dashed border-primary/40 bg-surface-muted/50 px-3 py-2.5 text-center space-y-1">
+      <div className="rounded-2xl border border-dashed border-primary/40 bg-surface-muted/50 px-3 py-2.5 text-center space-y-1">
         <div className="flex items-center justify-center gap-2.5">
           <span className="text-lg font-bold tracking-[0.18em] font-mono-num text-primary">{formatted}</span>
           <button
             type="button"
             onClick={() => void binding.copyCode()}
-            className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-border bg-surface text-xs font-medium text-ink-muted hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1 h-7 px-2 rounded-xl border border-border bg-surface text-xs font-medium text-ink-muted hover:text-primary transition-colors"
           >
             <span className="material-symbols-outlined !text-[14px]">{binding.copied ? "check" : "content_copy"}</span>
             <span>{binding.copied ? t("bot.copied") : t("bot.copy")}</span>

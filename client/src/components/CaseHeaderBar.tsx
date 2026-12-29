@@ -47,7 +47,7 @@ export function CaseHeaderBar({
   const nextVisibilityLabel = c.visibility === "shared" ? "內部（僅我方）" : "共享（對外可見）";
 
   return (
-    <div className="sticky top-0 z-20 bg-surface border border-border rounded-xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="sticky top-0 z-20 bg-surface border border-border rounded-3xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <ArrowLink
           to={isPM ? "/cases" : "/tasks"}
@@ -70,7 +70,7 @@ export function CaseHeaderBar({
           }}
           title={caseNoCopied ? "已複製" : "複製案號"}
           aria-label="複製案號"
-          className={`inline-flex items-center justify-center h-7 w-7 -ml-1.5 rounded-lg transition-colors ${
+          className={`inline-flex items-center justify-center h-7 w-7 -ml-1.5 rounded-xl transition-colors ${
             caseNoCopied
               ? "text-success bg-success-bg"
               : "text-ink-muted hover:text-primary hover:bg-surface-muted"
@@ -81,19 +81,19 @@ export function CaseHeaderBar({
           </span>
         </button>
         <span
-          className={`px-2.5 py-0.5 rounded-md text-xs font-semibold ${
+          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
             statusStyle[c.status] ?? "bg-surface-muted text-ink-muted"
           }`}
         >
           {statusLabel[c.status] ?? c.status}
         </span>
         {c.is_emergency ? (
-          <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-danger-bg text-danger">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger">
             緊急
           </span>
         ) : null}
         {activeBlockersCount > 0 && (
-          <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold font-mono-num bg-warning-bg text-warning">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono-num bg-warning-bg text-warning">
             卡關中 ({activeBlockersCount})
           </span>
         )}
@@ -104,7 +104,7 @@ export function CaseHeaderBar({
           type="button"
           onClick={() => setPdfOpen(true)}
           disabled={busy}
-          className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors"
+          className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors"
         >
           <span className="material-symbols-outlined text-[16px] text-primary">picture_as_pdf</span>
           <span>{t("pdf.exportBtn")}</span>
@@ -115,7 +115,7 @@ export function CaseHeaderBar({
             type="button"
             onClick={() => setConfirmVisibilityOpen(true)}
             disabled={busy}
-            className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5 transition-colors"
+            className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5 transition-colors"
           >
             <span className="material-symbols-outlined text-[16px]">
               {c.visibility === "shared" ? "public" : "lock"}
@@ -132,7 +132,7 @@ export function CaseHeaderBar({
               setCorrectOpen(true);
             }}
             disabled={busy}
-            className="h-9 px-3 rounded-lg border border-warning/40 bg-warning-bg text-warning hover:bg-warning/15 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            className="h-9 px-3 rounded-xl border border-warning/40 bg-warning-bg text-warning hover:bg-warning/15 text-xs font-semibold flex items-center gap-1.5 transition-colors"
           >
             <span className="material-symbols-outlined text-[16px]">undo</span>
             <span>更正點交</span>
@@ -195,7 +195,7 @@ export function CaseHeaderBar({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabelledBy="case-correct-handover-title"
-        panelClassName="bg-surface border border-border rounded-xl max-w-md w-full p-5 shadow-md"
+        panelClassName="bg-surface border border-border rounded-3xl max-w-md w-full p-5 shadow-md"
       >
         {({ requestClose }) => (
           <>
@@ -237,7 +237,7 @@ export function CaseHeaderBar({
                   rows={3}
                   required
                   placeholder="請說明更正原因（必填）"
-                  className="w-full resize-y rounded-lg border border-border bg-surface px-3 py-2 text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full resize-y rounded-xl border border-border bg-surface px-3 py-2 text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -245,14 +245,14 @@ export function CaseHeaderBar({
                   type="button"
                   onClick={requestClose}
                   disabled={busy}
-                  className="h-9 px-3 rounded-lg border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted disabled:opacity-50"
+                  className="h-9 px-3 rounded-xl border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted disabled:opacity-50"
                 >
                   取消
                 </button>
                 <button
                   type="submit"
                   disabled={busy || !correctReason.trim()}
-                  className="h-9 px-4 rounded-lg bg-warning text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 active:translate-y-px"
+                  className="h-9 px-4 rounded-xl bg-warning text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 active:translate-y-px"
                 >
                   {busy ? "處理中..." : "確認更正退回"}
                 </button>

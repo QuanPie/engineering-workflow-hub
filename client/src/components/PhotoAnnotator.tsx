@@ -299,7 +299,7 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
             if (objectCount > 0) setConfirmDiscard(true);
             else onCancel();
           }}
-          className="h-10 px-3 rounded-lg text-sm text-zinc-300 hover:text-white transition-colors"
+          className="h-10 px-3 rounded-2xl text-sm text-zinc-300 hover:text-white transition-colors"
         >
           取消
         </button>
@@ -307,18 +307,18 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
           <div className="text-sm font-bold truncate">標註照片（Fabric.js 獨立圖層）</div>
           <div className="text-[11px] text-zinc-400">支援物件縮放／旋轉／拖曳、圖片縮放平移、箭頭、粗細與配色</div>
         </div>
-        <button type="button" onClick={handleSave} className="h-10 px-4 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px">完成</button>
+        <button type="button" onClick={handleSave} className="h-10 px-4 rounded-2xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px">完成</button>
       </div>
 
       <div className="flex items-center justify-center gap-2 px-4 py-1.5 bg-zinc-900 border-b border-zinc-800 text-xs">
-        <button type="button" onClick={() => handleZoomStep(-0.25)} className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600">－</button>
+        <button type="button" onClick={() => handleZoomStep(-0.25)} className="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600">－</button>
         <span className="font-mono-num w-12 text-center">{Math.round(zoom * 100)}%</span>
-        <button type="button" onClick={() => handleZoomStep(0.25)} className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600">＋</button>
-        <button type="button" onClick={handleResetView} className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200">重設視角</button>
+        <button type="button" onClick={() => handleZoomStep(0.25)} className="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600">＋</button>
+        <button type="button" onClick={handleResetView} className="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200">重設視角</button>
       </div>
 
       <div ref={containerRef} className="relative flex-1 flex flex-col items-center justify-center overflow-hidden p-2 bg-black">
-        <div className="relative rounded-lg overflow-hidden border border-zinc-700">
+        <div className="relative rounded-2xl overflow-hidden border border-zinc-700">
           <canvas ref={canvasElRef} />
         </div>
       </div>

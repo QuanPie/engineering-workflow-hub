@@ -169,7 +169,7 @@ export default function ContractorManagement() {
       </div>
 
       {error && (
-        <div className="px-3.5 py-2.5 rounded-lg bg-danger-bg border border-danger-border text-xs text-danger">
+        <div className="px-3.5 py-2.5 rounded-2xl bg-danger-bg border border-danger-border text-xs text-danger">
           {error}
         </div>
       )}
@@ -177,7 +177,7 @@ export default function ContractorManagement() {
       {/* 新增承包商表單 */}
       <form
         onSubmit={handleCreate}
-        className="bg-surface rounded-xl border border-border p-4 space-y-3"
+        className="bg-surface rounded-3xl border border-border p-4 space-y-3"
       >
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[200px]">
@@ -189,7 +189,7 @@ export default function ContractorManagement() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="例如：大成機電工程股份有限公司"
-              className="w-full h-9 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink focus:outline-none focus:border-primary"
+              className="w-full h-9 px-3 rounded-xl border border-border bg-surface text-base md:text-sm text-ink focus:outline-none focus:border-primary"
             />
           </div>
           <div className="w-40">
@@ -201,7 +201,7 @@ export default function ContractorManagement() {
               value={newContactName}
               onChange={(e) => setNewContactName(e.target.value)}
               placeholder="例如：陳經理"
-              className="w-full h-9 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink focus:outline-none focus:border-primary"
+              className="w-full h-9 px-3 rounded-xl border border-border bg-surface text-base md:text-sm text-ink focus:outline-none focus:border-primary"
             />
           </div>
           <div className="w-44">
@@ -213,7 +213,7 @@ export default function ContractorManagement() {
               value={newContactPhone}
               onChange={(e) => setNewContactPhone(e.target.value)}
               placeholder="手機或市話"
-              className="w-full h-9 px-3 rounded-lg border border-border bg-surface text-base md:text-sm font-mono-num text-ink focus:outline-none focus:border-primary"
+              className="w-full h-9 px-3 rounded-xl border border-border bg-surface text-base md:text-sm font-mono-num text-ink focus:outline-none focus:border-primary"
             />
           </div>
           <div className="w-52">
@@ -225,7 +225,7 @@ export default function ContractorManagement() {
           <button
             type="submit"
             disabled={saving}
-            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50 cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50 cursor-pointer"
           >
             新增承包商
           </button>
@@ -233,8 +233,8 @@ export default function ContractorManagement() {
       </form>
 
       {/* 清單 */}
-      <div className="bg-surface rounded-xl border border-border">
-        <div className="px-4 py-3 border-b border-border bg-canvas rounded-t-xl flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-surface rounded-3xl border border-border">
+        <div className="px-4 py-3 border-b border-border bg-canvas rounded-t-3xl flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs font-bold text-ink">
             承攬商清單（共 <span className="font-mono-num">{filtered.length}</span> 家）
           </span>
@@ -243,7 +243,7 @@ export default function ContractorManagement() {
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="搜尋名稱、負責人或工種..."
-            className="h-8 px-3 rounded-lg border border-border bg-surface text-base md:text-xs text-ink w-56 focus:outline-none focus:border-primary"
+            className="h-8 px-3 rounded-xl border border-border bg-surface text-base md:text-xs text-ink w-56 focus:outline-none focus:border-primary"
           />
         </div>
 
@@ -276,7 +276,7 @@ export default function ContractorManagement() {
                             type="text"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="w-full min-w-[140px] h-8 px-2.5 rounded-lg border border-primary bg-surface text-ink text-base md:text-xs font-normal"
+                            className="w-full min-w-[140px] h-8 px-2.5 rounded-xl border border-primary bg-surface text-ink text-base md:text-xs font-normal"
                           />
                         ) : (
                           item.name
@@ -288,7 +288,7 @@ export default function ContractorManagement() {
                             type="text"
                             value={editContactName}
                             onChange={(e) => setEditContactName(e.target.value)}
-                            className="w-full min-w-[96px] h-8 px-2.5 rounded-lg border border-primary bg-surface text-base md:text-xs text-ink"
+                            className="w-full min-w-[96px] h-8 px-2.5 rounded-xl border border-primary bg-surface text-base md:text-xs text-ink"
                           />
                         ) : (
                           item.contact_name || "—"
@@ -300,7 +300,7 @@ export default function ContractorManagement() {
                             type="text"
                             value={editContactPhone}
                             onChange={(e) => setEditContactPhone(e.target.value)}
-                            className="w-full min-w-[116px] h-8 px-2.5 rounded-lg border border-primary bg-surface text-base md:text-xs font-mono-num text-ink"
+                            className="w-full min-w-[116px] h-8 px-2.5 rounded-xl border border-primary bg-surface text-base md:text-xs font-mono-num text-ink"
                           />
                         ) : (
                           item.contact_phone || "—"
@@ -321,7 +321,7 @@ export default function ContractorManagement() {
                             {item.work_types.map((wt) => (
                               <span
                                 key={wt}
-                                className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-primary-light text-primary border border-primary/20"
+                                className="inline-flex items-center px-2.5 py-0.5 rounded-xl text-xs font-semibold bg-primary-light text-primary border border-primary/20"
                               >
                                 {wt}
                               </span>
@@ -338,14 +338,14 @@ export default function ContractorManagement() {
                               type="button"
                               disabled={saving}
                               onClick={() => handleUpdate(item.id)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-white transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-white transition-colors cursor-pointer"
                             >
                               儲存
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingId(null)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink-muted transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink-muted transition-colors cursor-pointer"
                             >
                               取消
                             </button>
@@ -355,14 +355,14 @@ export default function ContractorManagement() {
                             <button
                               type="button"
                               onClick={() => startEdit(item)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink transition-colors cursor-pointer"
                             >
                               編輯
                             </button>
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(item)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg transition-colors cursor-pointer"
                             >
                               刪除
                             </button>

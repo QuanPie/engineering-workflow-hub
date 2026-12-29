@@ -52,7 +52,7 @@ export function CaseActionCard({
     <>
       {(c.status === "new" || c.status === "pending_triage" || c.status === "returned_triage") && (
         <div
-          className={`rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 border ${
+          className={`rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border ${
             c.status === "returned_triage"
               ? "bg-danger-bg/40 border-danger/40"
               : "bg-primary-light/70 border-primary/40"
@@ -82,35 +82,35 @@ export function CaseActionCard({
               <button
                 type="button"
                 onClick={() => onOpenReject("void")}
-                className="h-10 px-3 rounded-lg border border-danger/50 bg-surface hover:bg-danger-bg/40 text-danger text-xs font-semibold transition-colors"
+                className="h-10 px-3 rounded-2xl border border-danger/50 bg-surface hover:bg-danger-bg/40 text-danger text-xs font-semibold transition-colors"
               >
                 作廢
               </button>
               <button
                 type="button"
                 onClick={() => onOpenReject("return")}
-                className="h-10 px-3 rounded-lg border border-warning/60 bg-surface hover:bg-warning-bg/50 text-warning text-xs font-semibold transition-colors"
+                className="h-10 px-3 rounded-2xl border border-warning/60 bg-surface hover:bg-warning-bg/50 text-warning text-xs font-semibold transition-colors"
               >
                 退回補件
               </button>
               <button
                 type="button"
                 onClick={onOpenMerge}
-                className="h-10 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-semibold transition-colors"
+                className="h-10 px-3 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-semibold transition-colors"
               >
                 判定重複
               </button>
               <button
                 type="button"
                 onClick={onOpenAssign}
-                className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors active:translate-y-px"
+                className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors active:translate-y-px"
               >
                 <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
                 <span>確認簽核並派工</span>
               </button>
             </div>
           ) : (
-            <span className="text-xs font-semibold text-primary bg-surface px-3 py-1.5 rounded-md border border-primary/20">
+            <span className="text-xs font-semibold text-primary bg-surface px-3 py-1.5 rounded-xl border border-primary/20">
               {c.status === "returned_triage" ? "已退回待補件" : "等待工程主管簽核"}
             </span>
           )}
@@ -118,7 +118,7 @@ export function CaseActionCard({
       )}
 
       {c.status === "processing" && (
-        <div className="bg-surface border border-warning/40 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-surface border border-warning/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1.5">
             <div className="text-sm font-bold text-ink flex items-center gap-1.5">
               <span className="material-symbols-outlined text-warning text-[18px] shrink-0">engineering</span>
@@ -151,7 +151,7 @@ export function CaseActionCard({
                     onOpenBlocker();
                   }
                 }}
-                className={`hidden md:inline-flex h-9 px-3 rounded-lg border text-xs font-semibold items-center gap-1 cursor-pointer transition-colors active:translate-y-px ${
+                className={`hidden md:inline-flex h-9 px-3 rounded-xl border text-xs font-semibold items-center gap-1 cursor-pointer transition-colors active:translate-y-px ${
                   activeBlockers.length > 0
                     ? "border-warning-border bg-warning-bg text-warning hover:opacity-90"
                     : "border-warning bg-warning-bg/40 text-warning hover:bg-warning-bg/70"
@@ -168,14 +168,14 @@ export function CaseActionCard({
                 <button
                   type="button"
                   onClick={onEditProcessing}
-                  className="hidden md:inline-flex h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center transition-colors"
+                  className="hidden md:inline-flex h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center transition-colors"
                 >
                   變更派工
                 </button>
                 <button
                   type="button"
                   onClick={onOpenMerge}
-                  className="hidden md:inline-flex h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center transition-colors"
+                  className="hidden md:inline-flex h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center transition-colors"
                 >
                   判定重複
                 </button>
@@ -187,7 +187,7 @@ export function CaseActionCard({
                 disabled={activeBlockers.length > 0}
                 title={activeBlockers.length > 0 ? "卡關中無法提交驗證，請先結束卡關" : undefined}
                 onClick={onNavigateSubmit}
-                className={`hidden md:inline-flex h-9 px-4 rounded-lg text-xs font-semibold items-center gap-1 transition-colors active:translate-y-px disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`hidden md:inline-flex h-9 px-4 rounded-xl text-xs font-semibold items-center gap-1 transition-colors active:translate-y-px disabled:opacity-40 disabled:cursor-not-allowed ${
                   readyToSubmit
                     ? "bg-success hover:opacity-90 text-white"
                     : "bg-primary hover:bg-primary-hover text-white"
@@ -202,7 +202,7 @@ export function CaseActionCard({
       )}
 
       {c.status === "submitted" && (
-        <div className="bg-primary-light/60 border border-primary/40 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-primary-light/60 border border-primary/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
             <div className="text-sm font-bold text-primary flex items-center gap-1.5">
               <span className="material-symbols-outlined text-primary text-[18px] shrink-0">fact_check</span>
@@ -218,7 +218,7 @@ export function CaseActionCard({
                 type="button"
                 onClick={onOpenReturn}
                 disabled={busy}
-                className="h-10 px-4 rounded-lg border border-danger/60 bg-surface hover:bg-danger-bg/40 text-danger text-xs font-semibold transition-colors"
+                className="h-10 px-4 rounded-2xl border border-danger/60 bg-surface hover:bg-danger-bg/40 text-danger text-xs font-semibold transition-colors"
               >
                 退回重工（Rework）
               </button>
@@ -226,13 +226,13 @@ export function CaseActionCard({
                 type="button"
                 onClick={onOpenInternalClose}
                 disabled={busy}
-                className="h-10 px-4 rounded-lg bg-success hover:opacity-90 text-white text-sm font-semibold transition-opacity active:translate-y-px"
+                className="h-10 px-4 rounded-2xl bg-success hover:opacity-90 text-white text-sm font-semibold transition-opacity active:translate-y-px"
               >
                 內部結案
               </button>
             </div>
           ) : (
-            <span className="text-xs font-semibold text-primary bg-surface px-3 py-1.5 rounded-md border border-primary/20">
+            <span className="text-xs font-semibold text-primary bg-surface px-3 py-1.5 rounded-xl border border-primary/20">
               已送交工程主管審核中
             </span>
           )}
@@ -240,18 +240,18 @@ export function CaseActionCard({
       )}
 
       {c.status === "internally_closed" && !isInternalSelfClose && (
-        <div className="bg-success-bg border border-success/40 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-success-bg border border-success/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="text-sm font-bold text-success flex items-center gap-1.5 flex-wrap">
               <span className="material-symbols-outlined text-success text-[18px] shrink-0">event_available</span>
               <span>關卡 4：內部結案</span>
               {c.active_handover_name ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface border border-success/30 text-xs font-medium text-ink">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface border border-success/30 text-xs font-medium text-ink">
                   <span className="material-symbols-outlined !text-[14px] text-success">inventory_2</span>
                   <span>所屬點交批次：{c.active_handover_name}</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-warning-bg text-warning text-xs font-medium">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-bg text-warning text-xs font-medium">
                   <span className="material-symbols-outlined !text-[14px]">info</span>
                   <span>尚未排入預定點交批次</span>
                 </span>
@@ -271,7 +271,7 @@ export function CaseActionCard({
                     type="button"
                     onClick={() => onOpenHandover("fail")}
                     disabled={busy}
-                    className="h-10 px-3.5 rounded-lg border border-danger text-danger bg-surface hover:bg-danger-bg/40 text-xs font-semibold transition-colors"
+                    className="h-10 px-3.5 rounded-2xl border border-danger text-danger bg-surface hover:bg-danger-bg/40 text-xs font-semibold transition-colors"
                   >
                     點交未過（退回重工）
                   </button>
@@ -279,7 +279,7 @@ export function CaseActionCard({
                     type="button"
                     onClick={() => onOpenHandover("pass")}
                     disabled={busy}
-                    className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px"
+                    className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px"
                   >
                     點交通過（外部結案）
                   </button>
@@ -289,7 +289,7 @@ export function CaseActionCard({
                   type="button"
                   onClick={onNavigateHandoverTab}
                   disabled={busy}
-                  className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors active:translate-y-px"
+                  className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors active:translate-y-px"
                 >
                   <span className="material-symbols-outlined !text-[16px]">inventory_2</span>
                   <span>前往點交模式</span>
@@ -301,7 +301,7 @@ export function CaseActionCard({
       )}
 
       {isTerminal && (
-        <div className="bg-surface-muted border border-border rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-surface-muted border border-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
             <div className="text-sm font-bold text-ink flex items-center gap-1.5">
               <span className="material-symbols-outlined text-success text-[18px]">lock</span>
@@ -321,7 +321,7 @@ export function CaseActionCard({
           </div>
           <Link
             to="/report"
-            className="h-9 px-3.5 rounded-lg border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors"
+            className="h-9 px-3.5 rounded-xl border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors"
           >
             <span className="material-symbols-outlined !text-[15px]">add_circle</span>
             <span>結案後開新關聯案</span>

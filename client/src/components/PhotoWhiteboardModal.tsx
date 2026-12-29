@@ -202,7 +202,7 @@ export function PhotoWhiteboardModal({
         closeOnBackdropClick={!saving && !aiBusy}
         closeOnEscape={!annotating && !confirmAiOverwrite && !saving && !aiBusy}
         ariaLabelledBy="photo-whiteboard-title"
-        panelClassName="w-full max-w-xl bg-surface rounded-xl border border-border shadow-md max-h-[88dvh] flex flex-col overflow-hidden"
+        panelClassName="w-full max-w-xl bg-surface rounded-3xl border border-border shadow-md max-h-[88dvh] flex flex-col overflow-hidden"
       >
         {({ requestClose }) => (
           <>
@@ -285,7 +285,7 @@ export function PhotoWhiteboardModal({
                 type="button"
                 disabled={saving || aiBusy}
                 onClick={requestClose}
-                className="min-h-[44px] px-4 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
+                className="min-h-[44px] px-4 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
               >
                 取消
               </button>
@@ -294,7 +294,7 @@ export function PhotoWhiteboardModal({
                 disabled={loading || saving || aiBusy || (!origBlob && !annotatedDataUrl)}
                 aria-busy={saving}
                 onClick={() => void handleSave()}
-                className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 active:translate-y-px disabled:opacity-40"
+                className="min-h-[44px] px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 active:translate-y-px disabled:opacity-40"
               >
                 {saving && <span className="material-symbols-outlined !text-[16px] animate-spin">progress_activity</span>}
                 <span>{saving ? t("whiteboard.saving") : "儲存小白板"}</span>

@@ -118,7 +118,7 @@ export function OfflineDraftBanner() {
       {(!isOnline || drafts.length > 0) && (
         <div
           role="status"
-          className={`mb-4 rounded-xl border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ${
+          className={`mb-4 rounded-2xl border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ${
             !isOnline
               ? "bg-warning-bg border-warning-border text-warning"
               : "bg-primary-light border-primary/30 text-primary"
@@ -139,7 +139,7 @@ export function OfflineDraftBanner() {
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className={`px-3 py-1.5 rounded-lg border ${!isOnline ? "border-warning-border" : "border-primary/40"} bg-surface hover:bg-surface-muted text-xs font-semibold transition-colors`}
+                className={`px-3 py-1.5 rounded-xl border ${!isOnline ? "border-warning-border" : "border-primary/40"} bg-surface hover:bg-surface-muted text-xs font-semibold transition-colors`}
               >
                 查看草稿 ({drafts.length})
               </button>
@@ -149,7 +149,7 @@ export function OfflineDraftBanner() {
                 type="button"
                 disabled={syncingAll || Boolean(syncingId)}
                 onClick={() => void handleSyncAll()}
-                className="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 transition-colors active:translate-y-px"
+                className="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 transition-colors active:translate-y-px"
               >
                 {syncingAll ? "上傳中..." : "立即全部上傳"}
               </button>
@@ -162,7 +162,7 @@ export function OfflineDraftBanner() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         ariaLabel="本機離線草稿箱"
-        panelClassName="w-full max-w-lg bg-surface border border-border rounded-xl p-5 shadow-md space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
+        panelClassName="w-full max-w-lg bg-surface border border-border rounded-3xl p-5 shadow-md space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
       >
         <div className="shrink-0 flex items-center justify-between border-b border-border pb-3">
           <div>
@@ -175,7 +175,7 @@ export function OfflineDraftBanner() {
             type="button"
             onClick={() => setModalOpen(false)}
             aria-label="關閉"
-            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors"
+            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors"
           >
             <span className="material-symbols-outlined">close</span>
           </button>
@@ -189,11 +189,11 @@ export function OfflineDraftBanner() {
               const isBusy = syncingAll || syncingId === d.id;
               const progress = progressMap[d.id];
               return (
-                <div key={d.id} className="rounded-lg border border-border bg-surface-muted/40 p-3 space-y-2">
+                <div key={d.id} className="rounded-2xl border border-border bg-surface-muted/40 p-3 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-md bg-primary-light text-primary text-xs font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-primary-light text-primary text-xs font-semibold">
                           {d.kind === "quick_report" ? "快速回報" : "補傳照片"}
                         </span>
                         <span className="text-xs font-mono-num text-ink-muted">
@@ -220,7 +220,7 @@ export function OfflineDraftBanner() {
                         type="button"
                         disabled={!isOnline || isBusy}
                         onClick={() => void handleSyncOne(d)}
-                        className="px-3 py-1.5 rounded-lg border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold disabled:opacity-40 transition-colors"
+                        className="px-3 py-1.5 rounded-xl border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold disabled:opacity-40 transition-colors"
                       >
                         {isBusy ? "上傳中" : "上傳"}
                       </button>
@@ -228,7 +228,7 @@ export function OfflineDraftBanner() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => setDeleteTarget(d)}
-                        className="px-2.5 py-1.5 rounded-lg border border-danger/40 text-danger hover:bg-danger-bg text-xs font-semibold disabled:opacity-40 transition-colors"
+                        className="px-2.5 py-1.5 rounded-xl border border-danger/40 text-danger hover:bg-danger-bg text-xs font-semibold disabled:opacity-40 transition-colors"
                       >
                         刪除
                       </button>
@@ -244,7 +244,7 @@ export function OfflineDraftBanner() {
           <button
             type="button"
             onClick={() => setModalOpen(false)}
-            className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             關閉
           </button>
@@ -253,7 +253,7 @@ export function OfflineDraftBanner() {
               type="button"
               disabled={syncingAll || Boolean(syncingId)}
               onClick={() => void handleSyncAll()}
-              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 transition-colors active:translate-y-px"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 transition-colors active:translate-y-px"
             >
               {syncingAll ? "全部上傳中..." : "全部上傳"}
             </button>

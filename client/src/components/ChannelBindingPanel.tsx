@@ -264,7 +264,7 @@ export function ChannelBindingPanel({
           type="button"
           disabled={loading || noneConfigured || (!isAdmin && cooldownSec > 0) || (isAdmin && !userActive)}
           onClick={() => void handleGenerate()}
-          className="inline-flex items-center gap-1 h-6 px-1.5 rounded-lg text-xs font-medium text-primary hover:bg-primary-light/60 bg-transparent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1 h-6 px-1.5 rounded-xl text-xs font-medium text-primary hover:bg-primary-light/60 bg-transparent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span className={`material-symbols-outlined !text-[15px] ${loading ? "animate-spin" : ""}`}>
             refresh
@@ -300,7 +300,7 @@ export function ChannelBindingPanel({
                 </span>
               </div>
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[11px] font-medium shrink-0 ${
+                className={`px-1.5 py-0.5 rounded-xl text-[11px] font-medium shrink-0 ${
                   bound ? "bg-success-bg text-success" : "bg-surface-muted text-ink-muted"
                 }`}
               >
@@ -320,7 +320,7 @@ export function ChannelBindingPanel({
                   setManageTarget(key);
                 }}
                 title="點擊管理測試推播或解除綁定"
-                className={`px-2.5 py-2 rounded-lg border border-border text-left transition-colors hover:border-primary/50 hover:bg-surface-muted/40 ${
+                className={`px-2.5 py-2 rounded-2xl border border-border text-left transition-colors hover:border-primary/50 hover:bg-surface-muted/40 ${
                   disabledCard ? "opacity-60 bg-surface-muted/60" : "bg-surface"
                 }`}
               >
@@ -342,7 +342,7 @@ export function ChannelBindingPanel({
               key={key}
               aria-disabled={disabledCard || undefined}
               title={cardTitle}
-              className={`px-2.5 py-2 rounded-lg border border-border ${
+              className={`px-2.5 py-2 rounded-xl border border-border ${
                 disabledCard ? "opacity-50 bg-surface-muted/60 cursor-not-allowed select-none" : "bg-surface"
               }`}
             >
@@ -373,7 +373,7 @@ export function ChannelBindingPanel({
       )}
 
       {justBound && (
-        <div className="flex items-center gap-2 rounded-lg border border-success/30 bg-success-bg px-3 py-2 text-xs text-success">
+        <div className="flex items-center gap-2 rounded-2xl border border-success/30 bg-success-bg px-3 py-2 text-xs text-success">
           <span className="material-symbols-outlined !text-[16px] shrink-0">check_circle</span>
           <span>
             {justBound === "telegram" ? "Telegram" : "LINE"} — {t("bot.boundSuccessMsg")}
@@ -382,10 +382,10 @@ export function ChannelBindingPanel({
       )}
 
       {bindCode && (
-        <div className="rounded-lg border border-dashed border-primary/40 bg-surface-muted/60 px-3 py-3 text-center space-y-1.5">
+        <div className="rounded-2xl border border-dashed border-primary/40 bg-surface-muted/60 px-3 py-3 text-center space-y-1.5">
           <div className="flex items-center justify-center gap-2.5">
             <span className="text-xl font-bold tracking-[0.18em] font-mono-num text-primary">{formattedCode}</span>
-            <button type="button" onClick={() => void handleCopy()} className="inline-flex items-center gap-1 h-7 px-2 rounded-lg border border-border bg-surface text-[11px] font-medium text-ink-muted hover:text-primary hover:border-primary/50 transition-colors">
+            <button type="button" onClick={() => void handleCopy()} className="inline-flex items-center gap-1 h-7 px-2 rounded-xl border border-border bg-surface text-[11px] font-medium text-ink-muted hover:text-primary hover:border-primary/50 transition-colors">
               <span className="material-symbols-outlined !text-[14px]">{copied ? "check" : "content_copy"}</span>
               <span>{copied ? t("bot.copied") : t("bot.copy")}</span>
             </button>

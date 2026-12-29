@@ -28,13 +28,13 @@ export function ExternalHandoverPanel() {
   }, []);
 
   return (
-    <div className="bg-surface border border-border rounded-xl p-5 space-y-3">
+    <div className="bg-surface border border-border rounded-3xl p-5 space-y-3">
       <h2 className="text-base font-semibold tracking-tight text-ink border-b border-border pb-2.5">我的點交簽核</h2>
       {message && (
-        <div className="bg-success-bg border border-success/30 text-success rounded-lg px-3 py-2 text-sm">{message}</div>
+        <div className="bg-success-bg border border-success/30 text-success rounded-2xl px-3 py-2 text-sm">{message}</div>
       )}
       {error && (
-        <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-3 py-2 text-sm">{error}</div>
+        <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-3 py-2 text-sm">{error}</div>
       )}
       {loading ? (
         <div className="text-sm text-ink-muted py-6 text-center">載入中…</div>
@@ -58,7 +58,7 @@ export function ExternalHandoverPanel() {
                 <button
                   type="button"
                   onClick={() => setActiveId(h.id)}
-                  className="min-h-[40px] px-4 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary text-primary hover:text-white text-xs font-semibold transition-colors"
+                  className="min-h-[40px] px-4 rounded-xl border border-primary/40 bg-primary-light hover:bg-primary text-primary hover:text-white text-xs font-semibold transition-colors"
                 >
                   登記簽核
                 </button>

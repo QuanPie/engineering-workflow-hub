@@ -38,17 +38,17 @@ A restrained, utilitarian interface built for construction engineering teams tra
 - **Numeric / Tabular Data:** `JetBrains Mono` via `.font-mono-num` (`tabular-nums`) for case IDs, counts, dates, metrics, and bind codes.
 - **Icons:** `material-symbols-outlined` exclusively for UI glyphs. Never use emojis or raw Unicode symbols (`✓`, `✕`, `★`, `☆`, `⚑`, `⚠`).
 
-## 4. Architectural Radii & Elevation
-- **Major Shells, Cards, Modals, Drawers, Toasts:** `rounded-xl` (12px). Dense tables/panels may use `rounded-lg`.
-- **Buttons, Inputs, Selects, Tabs, Nav Items:** `rounded-lg` (8px).
-- **Status Badges, Chips, Tags:** `rounded-md` (6px).
+## 4. Rounded Corner Scale & Elevation
+- **Major Shells, Cards, Modals, Drawers, Floating Nav:** `rounded-3xl` (24px) — matches the floating desktop sidebar, mobile bottom nav, case action bar, and primary card containers.
+- **Nested Panels, Interactive Mobile Controls, Toasts:** `rounded-2xl` (16px).
+- **Buttons, Inputs, Selects, Tabs, Nav Items, Status Badges:** `rounded-xl` (12px).
 - **Circular Exception (`rounded-full`):** Avatars, circular icon buttons, status dots, and progress tracks only.
-- **Elevation:** Flat hairline borders (`border border-border`) on all resting containers (sidebar, cards, inputs). Reserve subtle `shadow-sm` / `shadow-md` strictly for floating overlays (modals, popovers, dropdown menus, toasts).
+- **Elevation:** Flat hairline borders (`border border-border`) on resting cards and inputs. Floating navigation shells and overlays (sidebar, mobile bottom nav, modals, popovers, dropdown menus, toasts) carry subtle `shadow-sm` / `shadow-md` / `shadow-lg` elevation.
 - **Scrims:** Clean `bg-black/50` without blur.
 
 ## 5. Component Stylings
 - **Buttons:** Flat solid primary (`bg-primary text-white hover:bg-primary-hover active:translate-y-px`) or bordered secondary (`border border-border bg-surface hover:bg-surface-muted`). Minimum `44px` tap target on mobile interactive controls.
-- **Navigation Shell:** Flat sidebar (`border-r border-border bg-surface`) docked to the left edge on desktop; clean `border-t border-border bg-surface` bottom bar on mobile.
+- **Navigation Shell:** Floating rounded desktop sidebar (`rounded-3xl border border-border bg-surface shadow-lg` inside `p-4`) and floating rounded mobile bottom nav / case detail action bar with subtle bottom fade.
 - **Status Badges:** Semantic tint background + hairline border + high-contrast text + `material-symbols-outlined` glyph.
 - **Inputs & Selects:** Solid `bg-surface` with `border-border`, focus ring `border-primary`, label above, inline error below.
 - **Toasts & Banners:** Solid `bg-surface` with semantic border and subtle `shadow-md` — no translucency or blur.
@@ -66,7 +66,6 @@ A restrained, utilitarian interface built for construction engineering teams tra
 - Always include `motion-reduce:transition-none` on animated overlays and bars.
 
 ## 8. Anti-Patterns (Banned)
-- No `rounded-3xl` or excessive `rounded-2xl` bloat on standard containers.
 - No `backdrop-blur-sm` / `backdrop-blur-md` glassmorphism.
 - No decorative `bg-gradient-to-*` dividers or neon glows.
 - No purple/indigo AI accents (`bg-indigo-*`, `text-indigo-*`, `border-indigo-*`).

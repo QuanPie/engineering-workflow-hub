@@ -46,7 +46,7 @@ interface CaseListFiltersProps {
 export function CaseListFilters(p: CaseListFiltersProps) {
   return (
     <>
-      <section className="bg-surface border border-border rounded-xl p-3.5 sm:p-4 space-y-3">
+      <section className="bg-surface border border-border rounded-3xl p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="relative flex-1 min-w-[200px] sm:max-w-sm">
             <span className="material-symbols-outlined text-[18px] text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
@@ -55,10 +55,10 @@ export function CaseListFilters(p: CaseListFiltersProps) {
               value={p.keyword}
               onChange={(e) => p.setKeyword(e.target.value)}
               placeholder="搜尋案號、區域、描述或承攬商..."
-              className="h-10 pl-9 pr-8 rounded-lg border border-border bg-surface text-base md:text-sm text-ink w-full placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="h-10 pl-9 pr-8 rounded-xl border border-border bg-surface text-base md:text-sm text-ink w-full placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
             {p.keyword && (
-              <button type="button" onClick={() => p.setKeyword("")} aria-label="清除搜尋" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-ink-muted hover:text-ink">
+              <button type="button" onClick={() => p.setKeyword("")} aria-label="清除搜尋" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-xl text-ink-muted hover:text-ink">
                 <span className="material-symbols-outlined text-[16px]">close</span>
               </button>
             )}
@@ -66,7 +66,7 @@ export function CaseListFilters(p: CaseListFiltersProps) {
 
           <div className="flex items-center gap-2 shrink-0">
             {p.activeFilterCount > 0 && !p.filtersOpen && (
-              <button type="button" onClick={p.clearFilters} className="h-10 px-3 rounded-lg border border-border bg-surface text-ink-muted hover:text-ink hover:bg-surface-muted text-xs font-medium flex items-center gap-1 transition-colors">
+              <button type="button" onClick={p.clearFilters} className="h-10 px-3 rounded-2xl border border-border bg-surface text-ink-muted hover:text-ink hover:bg-surface-muted text-xs font-medium flex items-center gap-1 transition-colors">
                 <span className="material-symbols-outlined text-[16px]">filter_alt_off</span>
                 <span>重設篩選</span>
               </button>
@@ -75,7 +75,7 @@ export function CaseListFilters(p: CaseListFiltersProps) {
               type="button"
               onClick={() => p.setFiltersOpen((v) => !v)}
               aria-expanded={p.filtersOpen}
-              className={`h-10 px-3.5 rounded-lg border text-sm font-medium flex items-center gap-1.5 transition-colors ${
+              className={`h-10 px-3.5 rounded-2xl border text-sm font-medium flex items-center gap-1.5 transition-colors ${
                 p.filtersOpen || p.activeFilterCount > 0 ? "border-primary bg-primary-light/60 text-primary font-semibold" : "border-border bg-surface text-ink hover:bg-surface-muted"
               }`}
             >
@@ -131,11 +131,11 @@ export function CaseListFilters(p: CaseListFiltersProps) {
                     onClick={chip.toggle}
                     leadingSlot={<span className={`material-symbols-outlined text-[16px] ${chip.iconClass}`}>{chip.icon}</span>}
                     titleSlot={<span>{chip.label}</span>}
-                    className="h-8 px-3 rounded-md text-xs font-medium"
+                    className="h-8 px-3 rounded-full text-xs font-medium"
                   />
                 ))}
               </div>
-              <button type="button" onClick={p.clearFilters} className="h-8 px-3 rounded-lg border border-primary bg-surface text-primary hover:bg-primary-light/50 text-xs font-semibold flex items-center justify-center gap-1 transition-colors shrink-0">
+              <button type="button" onClick={p.clearFilters} className="h-8 px-3 rounded-xl border border-primary bg-surface text-primary hover:bg-primary-light/50 text-xs font-semibold flex items-center justify-center gap-1 transition-colors shrink-0">
                 <span className="material-symbols-outlined text-[16px]">filter_alt_off</span>
                 <span>重設篩選</span>
               </button>
@@ -145,7 +145,7 @@ export function CaseListFilters(p: CaseListFiltersProps) {
       </section>
 
       {!p.bannerDismissed && p.unclassifiedCount > 0 && (
-        <div className="bg-warning-bg/60 border-l-4 border-warning rounded-r-lg px-4 py-3 flex items-center justify-between gap-4">
+        <div className="bg-warning-bg/60 border-l-4 border-warning rounded-r-2xl px-4 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="material-symbols-outlined text-[20px] text-warning shrink-0">info</span>
             <div className="flex items-baseline gap-2 flex-wrap">
@@ -153,7 +153,7 @@ export function CaseListFilters(p: CaseListFiltersProps) {
               <span className="text-xs text-ink-muted">目前有 {p.unclassifiedCount} 件案件尚未完成工種與原因歸類，可開啟篩選點選「僅未分類」快速檢視。</span>
             </div>
           </div>
-          <button type="button" aria-label="關閉提示" onClick={() => p.setBannerDismissed(true)} className="p-1 rounded-lg text-warning hover:bg-warning-bg transition-colors">
+          <button type="button" aria-label="關閉提示" onClick={() => p.setBannerDismissed(true)} className="p-1 rounded-xl text-warning hover:bg-warning-bg transition-colors">
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>

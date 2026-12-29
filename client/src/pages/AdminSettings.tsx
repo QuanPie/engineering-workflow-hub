@@ -139,7 +139,7 @@ export default function AdminSettings({
                 />
               </span>
             ))}
-            <span className="inline-flex items-center px-2.5 py-1 rounded-md font-medium font-mono-num bg-surface border border-border text-ink-muted">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full font-medium font-mono-num bg-surface border border-border text-ink-muted">
               已綁定帳號 {bindingsOverview.summary.bound_users} 人 · 啟用群組 {bindingsOverview.summary.active_groups} 組
             </span>
           </div>
@@ -200,7 +200,7 @@ export default function AdminSettings({
       {permToast &&
         (() => {
           const toast = (
-            <div role="status" className="pointer-events-auto max-w-sm bg-surface border border-border shadow-md rounded-xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3">
+            <div role="status" className="pointer-events-auto max-w-sm bg-surface border border-border shadow-md rounded-3xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3">
               <span>{permToast}</span>
               <button type="button" onClick={() => setPermToast(null)} className="text-xs text-ink-muted hover:text-ink">關閉</button>
             </div>

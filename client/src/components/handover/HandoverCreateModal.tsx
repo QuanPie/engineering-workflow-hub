@@ -107,7 +107,7 @@ export function HandoverCreateModal({
       closeOnBackdropClick={!creating}
       closeOnEscape={!creating}
       ariaLabelledBy="handover-create-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-xl p-6 shadow-md space-y-4"
+      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-md space-y-4"
     >
       {({ requestClose }) => (
         <>
@@ -115,7 +115,7 @@ export function HandoverCreateModal({
             {confirming ? "確認建立點交批次" : "新增點交批次"}
           </h3>
           {localError && (
-            <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+            <div className="rounded-2xl border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
               {localError}
             </div>
           )}
@@ -133,7 +133,7 @@ export function HandoverCreateModal({
             </p>
           </div>
           {selectedLocationIds.length > 0 && (
-            <div className="max-h-36 overflow-auto rounded-lg border border-border p-2 space-y-1">
+            <div className="max-h-36 overflow-auto rounded-2xl border border-border p-2 space-y-1">
               <div className="text-xs font-semibold">
                 候選案件 {candidateLoading ? "載入中…" : `(${candidates.length})`}
               </div>
@@ -187,7 +187,7 @@ export function HandoverCreateModal({
             <button
               type="button"
               onClick={requestClose}
-              className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+              className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
             >
               取消
             </button>
@@ -195,7 +195,7 @@ export function HandoverCreateModal({
               type="button"
               disabled={!plannedDate || candidateLoading}
               onClick={() => setConfirming(true)}
-              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold active:translate-y-px disabled:opacity-50"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold active:translate-y-px disabled:opacity-50"
             >
               下一步
             </button>
@@ -203,11 +203,11 @@ export function HandoverCreateModal({
         </div>
       ) : (
         <div className="space-y-4 text-sm">
-          <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
+          <div className="rounded-2xl border border-border bg-surface p-4 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-ink-muted">點交批次名稱</span>
               {!name.trim() && (
-                <span className="px-2 py-0.5 rounded-md bg-primary-light text-primary text-xs font-semibold">
+                <span className="px-2 py-0.5 rounded-xl bg-primary-light text-primary text-xs font-semibold">
                   自動帶入預設名稱
                 </span>
               )}
@@ -239,7 +239,7 @@ export function HandoverCreateModal({
               type="button"
               disabled={creating}
               onClick={() => setConfirming(false)}
-              className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-50"
+              className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-50"
             >
               返回修改
             </button>
@@ -247,7 +247,7 @@ export function HandoverCreateModal({
               type="button"
               disabled={creating}
               onClick={handleSubmit}
-              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold active:translate-y-px disabled:opacity-50"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold active:translate-y-px disabled:opacity-50"
             >
               {creating ? "建立中..." : "確認建立"}
             </button>

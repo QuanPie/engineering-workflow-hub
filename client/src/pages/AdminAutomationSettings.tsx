@@ -107,7 +107,7 @@ export default function AdminAutomationSettings() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-sm px-4 py-3">
+        <div className="rounded-2xl border border-danger-border bg-danger-bg text-danger text-sm px-4 py-3">
           {error}
         </div>
       )}

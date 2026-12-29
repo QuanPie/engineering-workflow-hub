@@ -172,7 +172,7 @@ export function PhotoUploadModal({
         closeOnEscape={!annotating && !busy}
         dirty={Boolean(file || caption.trim()) && !busy}
         ariaLabelledBy="photo-upload-modal-title"
-        panelClassName="w-full max-w-md bg-surface border border-border rounded-xl p-6 shadow-md space-y-4"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-md space-y-4"
       >
         {({ requestClose }) => (
           <>
@@ -246,7 +246,7 @@ export function PhotoUploadModal({
             )}
           </div>
           {!isOnline && (
-            <p role="status" className="text-xs bg-warning-bg border border-warning-border text-warning rounded-lg px-3 py-2">
+            <p role="status" className="text-xs bg-warning-bg border border-warning-border text-warning rounded-2xl px-3 py-2">
               目前無網路連線，點擊上傳將自動暫存至本機離線草稿箱。
             </p>
           )}
@@ -259,7 +259,7 @@ export function PhotoUploadModal({
             <button
               type="button"
               onClick={requestClose}
-              className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted"
+              className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
             >
               取消
             </button>
@@ -268,7 +268,7 @@ export function PhotoUploadModal({
                 type="button"
                 disabled={!file || busy}
                 onClick={() => void savePhotoDraft()}
-                className="px-3 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
+                className="px-3 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
               >
                 暫存草稿
               </button>
@@ -277,7 +277,7 @@ export function PhotoUploadModal({
               type="button"
               disabled={!file || busy}
               onClick={handleUpload}
-              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold active:translate-y-px disabled:opacity-40"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold active:translate-y-px disabled:opacity-40"
             >
               {busy
                 ? uploadElapsed > 0

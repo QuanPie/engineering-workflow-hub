@@ -20,7 +20,7 @@ export function CaseProgressUpdates({
   busy,
 }: CaseProgressUpdatesProps) {
   return (
-    <div className="bg-surface border border-border rounded-xl p-5 space-y-3">
+    <div className="bg-surface border border-border rounded-3xl p-5 space-y-3">
       <h2 className="text-base font-semibold tracking-tight text-ink flex items-center gap-2">
         <span className="material-symbols-outlined text-primary text-[20px]">chat</span>
         <span>進度紀錄與留言板</span>
@@ -32,12 +32,12 @@ export function CaseProgressUpdates({
             value={updateBody}
             onChange={(e) => onUpdateBodyChange(e.target.value)}
             placeholder="輸入現場最新一句話進度..."
-            className="h-10 flex-1 border border-border rounded-lg px-3 text-base md:text-sm bg-surface text-ink"
+            className="h-10 flex-1 border border-border rounded-xl px-3 text-base md:text-sm bg-surface text-ink"
           />
           <button
             type="submit"
             disabled={busy || !updateBody.trim()}
-            className="h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-40"
+            className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-40"
           >
             送出
           </button>

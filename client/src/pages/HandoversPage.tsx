@@ -130,7 +130,7 @@ export default function HandoversPage() {
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-colors active:translate-y-px"
+            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-colors active:translate-y-px"
           >
             <span className="material-symbols-outlined text-[18px] shrink-0">add</span>
             <span>新增點交批次</span>
@@ -155,7 +155,7 @@ export default function HandoversPage() {
         onClose={() => setError(null)}
       />
 
-      <div className="bg-surface border border-border rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded-3xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 flex-wrap">
           {([
             { id: "all", label: `全部 (${handovers.length})` },
@@ -166,7 +166,7 @@ export default function HandoversPage() {
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 statusFilter === tab.id
                   ? "bg-primary-light text-primary"
                   : "text-ink-muted hover:bg-surface-muted hover:text-ink"
@@ -185,28 +185,28 @@ export default function HandoversPage() {
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="搜尋批次名稱、區域、簽署人…"
-            className="w-full h-9 pl-9 pr-3 rounded-lg border border-border bg-canvas text-base md:text-xs text-ink focus:border-primary focus:outline-none"
+            className="w-full h-9 pl-9 pr-3 rounded-xl border border-border bg-canvas text-base md:text-xs text-ink focus:border-primary focus:outline-none"
           />
         </div>
       </div>
 
       {loading ? (
-        <div className="bg-surface border border-border rounded-xl p-8 text-center text-sm text-ink-muted">
+        <div className="bg-surface border border-border rounded-3xl p-8 text-center text-sm text-ink-muted">
           載入中...
         </div>
       ) : error && handovers.length === 0 ? (
-        <div className="bg-surface border border-danger/30 rounded-xl p-8 text-center space-y-3">
+        <div className="bg-surface border border-danger/30 rounded-3xl p-8 text-center space-y-3">
           <div className="text-sm font-medium text-danger">載入點交批次失敗：{error}</div>
           <button
             type="button"
             onClick={() => void loadAll()}
-            className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink"
+            className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink"
           >
             重新載入
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-surface border border-border rounded-xl p-10 text-center space-y-2">
+        <div className="bg-surface border border-border rounded-3xl p-10 text-center space-y-2">
           <span className="material-symbols-outlined text-[36px] text-ink-muted">inventory_2</span>
           <div className="text-sm font-medium text-ink">
             {handovers.length === 0 ? "尚無點交批次" : "找不到符合條件的點交批次"}
@@ -229,7 +229,7 @@ export default function HandoversPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-base text-ink">{h.name}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+                      className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                         isCompleted ? "bg-success-bg text-success" : "bg-primary-light text-primary"
                       }`}
                     >
@@ -239,13 +239,13 @@ export default function HandoversPage() {
                       h.locations.map((loc) => (
                         <span
                           key={loc.id}
-                          className="px-2 py-0.5 rounded-md bg-surface-muted border border-border text-xs text-ink-muted"
+                          className="px-2 py-0.5 rounded-full bg-surface-muted border border-border text-xs text-ink-muted"
                         >
                           {loc.name}
                         </span>
                       ))
                     ) : (
-                      <span className="px-2 py-0.5 rounded-md bg-surface-muted text-xs text-ink-muted">
+                      <span className="px-2 py-0.5 rounded-full bg-surface-muted text-xs text-ink-muted">
                         未指定區域
                       </span>
                     )}
@@ -275,7 +275,7 @@ export default function HandoversPage() {
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Link
                       to={`/cases?handoverId=${encodeURIComponent(h.id)}`}
-                      className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                      className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
                     >
                       <span className="material-symbols-outlined text-[16px]">assignment</span>
                       <span>檢視案件</span>
@@ -285,7 +285,7 @@ export default function HandoversPage() {
                         <button
                           type="button"
                           onClick={() => setEditingHandover(h)}
-                          className="h-9 px-3 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
+                          className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink"
                         >
                           編輯
                         </button>
@@ -293,7 +293,7 @@ export default function HandoversPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => setCancelTarget(h)}
-                          className="h-9 px-3 rounded-lg border border-danger/30 text-danger text-xs font-medium hover:bg-danger-bg disabled:opacity-50"
+                          className="h-9 px-3 rounded-xl border border-danger/30 text-danger text-xs font-medium hover:bg-danger-bg disabled:opacity-50"
                         >
                           取消批次
                         </button>

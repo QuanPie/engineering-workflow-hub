@@ -194,7 +194,7 @@ export function Dialog({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="w-full max-w-sm max-h-[85dvh] overflow-y-auto rounded-xl bg-surface border border-border p-5 shadow-md space-y-4">
+          <div className="w-full max-w-sm max-h-[85dvh] overflow-y-auto rounded-3xl bg-surface border border-border p-5 shadow-md space-y-4">
             <div className="space-y-1">
               <h4 className="text-base font-bold tracking-tight text-ink">尚有未送出的變更</h4>
               <p className="text-sm text-ink-muted leading-relaxed">{dirtyConfirmMessage}</p>
@@ -203,7 +203,7 @@ export function Dialog({
               <button
                 type="button"
                 onClick={() => setConfirmDiscardOpen(false)}
-                className="px-4 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-sm font-medium text-ink transition-colors"
+                className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-sm font-medium text-ink transition-colors"
               >
                 繼續編輯
               </button>
@@ -213,7 +213,7 @@ export function Dialog({
                   setConfirmDiscardOpen(false);
                   onClose?.();
                 }}
-                className="px-4 py-2 rounded-lg bg-danger hover:opacity-90 text-white text-sm font-semibold transition-colors active:translate-y-px"
+                className="px-4 py-2 rounded-2xl bg-danger hover:opacity-90 text-white text-sm font-semibold transition-colors active:translate-y-px"
               >
                 放棄並關閉
               </button>
