@@ -1,12 +1,31 @@
 import { Router, type Request, type Response } from "express";
 import { requireActor, requireRoles } from "../auth.js";
 import { audit } from "../lib/activity.js";
-import { UserError, createUser, listContractorUsers, listUsers, updateUser } from "../services/userService.js";
+import {
+  UserError,
+  createUser,
+  listContractorUsers,
+  listUsers,
+  updateUser,
+  updateUserAvatar,
+} from "../services/userService.js";
 
 export const router = Router();
 
 router.get("/contractors", requireActor, requireRoles("admin", "pm"), (_req, res) => {
   res.json({ data: listContractorUsers() });
+});
+
+router.patch("/me/avatar", requireActor, (req: Request, res: Response) => {
+  const body = req.body;
+  if (!body || typeof body !== "object" || !Object.prototype.hasOwnProperty.call(body, "avatarConfig")) {
+    return res.status(400).json({ error: "invalid_avatar_config", message: "缺少 avatarConfig 欄位" });
+  }
+  handle(res, () => {
+    const actor = req.actorInfo!.actor;
+    const user = updateUserAvatar(actor, (body as Record<string, unknown>).avatarConfig);
+    return { user };
+  });
 });
 
 router.use(requireActor, requireRoles("admin"));

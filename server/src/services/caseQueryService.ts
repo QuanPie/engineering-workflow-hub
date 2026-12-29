@@ -13,6 +13,7 @@ import {
   CLOSED_STATUSES_SQL,
   OVERDUE_ELIGIBLE_STATUSES_SQL,
 } from "../lib/caseStatuses.js";
+import { parseAvatarConfigJson, type AvatarConfig } from "../lib/avatarCatalog.js";
 import {
   assertCanViewCase,
   buildCaseVisibilityWhere,
@@ -326,13 +327,15 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
     new Set(rows.map((c) => c.responsible_engineer_id).filter((id): id is string => Boolean(id))),
   );
   const engineerNameMap = new Map<string, string>();
+  const engineerAvatarMap = new Map<string, AvatarConfig | null>();
   if (engineerIds.length > 0) {
     const placeholders = engineerIds.map(() => "?").join(",");
     for (const u of db
-      .prepare(`SELECT id, display_name FROM users WHERE id IN (${placeholders})`)
-      .all(...engineerIds) as Array<{ id: string; display_name: string | null }>) {
+      .prepare(`SELECT id, display_name, avatar_config_json FROM users WHERE id IN (${placeholders})`)
+      .all(...engineerIds) as Array<{ id: string; display_name: string | null; avatar_config_json: string | null }>) {
       const name = u.display_name?.trim();
       if (name) engineerNameMap.set(u.id, name);
+      engineerAvatarMap.set(u.id, parseAvatarConfigJson(u.avatar_config_json));
     }
   }
   if (pageIds.length > 0) {
@@ -376,6 +379,9 @@ export function listCases(query: ListCasesQuery, reqActor: ActorInfo | null) {
       ...c,
       responsible_engineer_name: c.responsible_engineer_id
         ? (engineerNameMap.get(c.responsible_engineer_id) ?? null)
+        : null,
+      responsible_engineer_avatar: c.responsible_engineer_id
+        ? (engineerAvatarMap.get(c.responsible_engineer_id) ?? null)
         : null,
       primary_location_id: locMeta?.id ?? null,
       primary_location_name: locMeta?.name ?? null,
@@ -424,14 +430,16 @@ export function enrichAuditLogsWithUserNames<
     }
   }
   const nameMap = new Map<string, string>();
+  const avatarMap = new Map<string, AvatarConfig | null>();
   if (ids.size > 0) {
     const idList = Array.from(ids);
     const placeholders = idList.map(() => "?").join(",");
     for (const u of db
-      .prepare(`SELECT id, display_name FROM users WHERE id IN (${placeholders})`)
-      .all(...idList) as Array<{ id: string; display_name: string | null }>) {
+      .prepare(`SELECT id, display_name, avatar_config_json FROM users WHERE id IN (${placeholders})`)
+      .all(...idList) as Array<{ id: string; display_name: string | null; avatar_config_json: string | null }>) {
       const name = u.display_name?.trim();
       if (name) nameMap.set(u.id, name);
+      avatarMap.set(u.id, parseAvatarConfigJson(u.avatar_config_json));
     }
   }
   return rows.map((r) => {
@@ -439,6 +447,7 @@ export function enrichAuditLogsWithUserNames<
     return {
       ...r,
       actor_name: r.actor_id ? (nameMap.get(r.actor_id) ?? null) : null,
+      actor_avatar: r.actor_id ? (avatarMap.get(r.actor_id) ?? null) : null,
       old_value_label: isUserVal && r.old_value ? (nameMap.get(r.old_value) ?? null) : null,
       new_value_label: isUserVal && r.new_value ? (nameMap.get(r.new_value) ?? null) : null,
     };
@@ -535,29 +544,38 @@ export function getCaseDetail(id: string, viewer: ActorInfo | null) {
     ),
   );
   const detailUserMap = new Map<string, string>();
+  const detailAvatarMap = new Map<string, AvatarConfig | null>();
   if (detailUserIds.length > 0) {
     const ph = detailUserIds.map(() => "?").join(",");
     for (const u of db
-      .prepare(`SELECT id, display_name FROM users WHERE id IN (${ph})`)
-      .all(...detailUserIds) as Array<{ id: string; display_name: string | null }>) {
+      .prepare(`SELECT id, display_name, avatar_config_json FROM users WHERE id IN (${ph})`)
+      .all(...detailUserIds) as Array<{ id: string; display_name: string | null; avatar_config_json: string | null }>) {
       const name = u.display_name?.trim();
       if (name) detailUserMap.set(u.id, name);
+      detailAvatarMap.set(u.id, parseAvatarConfigJson(u.avatar_config_json));
     }
   }
   const responsible_engineer_name = c.responsible_engineer_id
     ? (detailUserMap.get(c.responsible_engineer_id) ?? null)
     : null;
+  const responsible_engineer_avatar = c.responsible_engineer_id
+    ? (detailAvatarMap.get(c.responsible_engineer_id) ?? null)
+    : null;
   const entered_by_name = c.entered_by ? (detailUserMap.get(c.entered_by) ?? null) : null;
+  const entered_by_avatar = c.entered_by ? (detailAvatarMap.get(c.entered_by) ?? null) : null;
 
   return {
     ...c,
     responsible_engineer_name,
+    responsible_engineer_avatar,
     entered_by_name,
+    entered_by_avatar,
     primary_location_name,
     locations,
     updates: updates.map((u) => ({
       ...u,
       entered_by_name: u.entered_by ? (detailUserMap.get(u.entered_by) ?? null) : null,
+      entered_by_avatar: u.entered_by ? (detailAvatarMap.get(u.entered_by) ?? null) : null,
     })),
     blockers,
     decisions,

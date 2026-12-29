@@ -1,5 +1,6 @@
 import type { ActorInfo, Role } from "../auth.js";
 import { AppError } from "../lib/appError.js";
+import { parseAvatarConfigJson } from "../lib/avatarCatalog.js";
 import { DISPATCHED_CASE_STATUSES_SQL, isDispatchedCaseStatus } from "../lib/caseStatuses.js";
 import { canExternalAccessCase } from "./handoverService.js";
 
@@ -8,6 +9,7 @@ export function actorInfoFromUserRow(row: {
   role: string;
   display_name?: string | null;
   ui_profile?: string | null;
+  avatar_config_json?: string | null;
 }): ActorInfo {
   const role: Role =
     row.role === "admin" ||
@@ -22,6 +24,7 @@ export function actorInfoFromUserRow(row: {
     role,
     display_name: row.display_name ?? null,
     external: role === "third_party" && row.ui_profile === "engineer",
+    avatar_config: parseAvatarConfigJson(row.avatar_config_json),
   };
 }
 

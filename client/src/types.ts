@@ -1,3 +1,6 @@
+import type { AvatarConfig } from "./config/avatarCatalog";
+export type { AvatarConfig };
+
 export interface Case {
   id: string;
   tenant_id: string;
@@ -26,6 +29,7 @@ export interface Case {
   reported_at: string | null;
   responsible_engineer_id: string | null;
   responsible_engineer_name?: string | null;
+  responsible_engineer_avatar?: AvatarConfig | null;
   contractor_party_id: string | null;
   contractor_contact_id: string | null;
   contractor_user_id?: string | null;
@@ -102,6 +106,7 @@ export interface AuditLogItem {
   id: string;
   actor_id: string | null;
   actor_name?: string | null;
+  actor_avatar?: AvatarConfig | null;
   entity_type?: string;
   entity_id?: string;
   action: string;
@@ -135,6 +140,7 @@ export interface CaseUpdateItem {
   visibility?: string;
   entered_by?: string | null;
   entered_by_name?: string | null;
+  entered_by_avatar?: AvatarConfig | null;
   created_by?: string | null;
   actor_name?: string | null;
   created_at: string;
@@ -171,6 +177,7 @@ export interface CaseDecisionItem {
 
 export interface CaseDetail extends Case {
   entered_by_name?: string | null;
+  entered_by_avatar?: AvatarConfig | null;
   locations: CaseLocationItem[];
   updates: CaseUpdateItem[];
   blockers: CaseBlockerItem[];
