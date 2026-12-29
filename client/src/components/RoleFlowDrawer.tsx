@@ -68,8 +68,8 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
       onClose={onClose}
       variant="drawer-right"
       ariaLabelledBy="role-flow-drawer-title"
-      backdropClassName="bg-black/50"
-      panelClassName="w-full max-w-md bg-surface border-l border-border h-full shadow-md flex flex-col overflow-hidden"
+      backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+      panelClassName="w-full max-w-md bg-surface border-l border-border/80 h-full apple-shadow-float flex flex-col overflow-hidden"
     >
         <div className="px-5 py-4 border-b border-border/60 flex items-start justify-between gap-3">
           <div>
@@ -109,7 +109,7 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
               {ROLE_MATRIX.map((r) => (
                 <div
                   key={r.role}
-                  className="rounded-2xl border border-border bg-canvas p-3 space-y-1"
+                  className="rounded-2xl border border-border/80 bg-canvas p-3 space-y-1"
                 >
                   <span className={`inline-block px-2 py-0.5 rounded-xl text-xs font-bold ${r.badge}`}>
                     {r.role}

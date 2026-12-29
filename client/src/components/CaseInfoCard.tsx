@@ -49,11 +49,11 @@ export function CaseInfoCard({
   return (
     <>
       {/* 1. 位置與區域、處理資訊、問題與處置說明（整合卡片） */}
-      <div className="bg-surface border border-border rounded-3xl p-5 space-y-5">
+      <div className="bg-surface border border-border/80 rounded-3xl p-5 space-y-5 apple-shadow-card">
         {/* 位置與區域 */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold tracking-tight text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold tracking-[-0.015em] text-ink flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[20px]">location_on</span>
               <span>位置與區域</span>
             </h2>
@@ -82,7 +82,7 @@ export function CaseInfoCard({
         {/* 處理資訊 */}
         <div className="pt-4 border-t border-border/60 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold tracking-tight text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold tracking-[-0.015em] text-ink flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[20px]">engineering</span>
               <span>處理資訊</span>
             </h2>
@@ -167,7 +167,7 @@ export function CaseInfoCard({
         {/* 問題與處置說明 */}
         <div className="pt-4 border-t border-border/60 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold tracking-tight text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold tracking-[-0.015em] text-ink flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[20px]">description</span>
               <span>問題與處置說明</span>
             </h2>
@@ -251,7 +251,7 @@ export function CaseInfoCard({
 
       {/* 2.5 M3 3 格即時指標卡 */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-surface border border-border rounded-2xl p-3.5 flex flex-col justify-between">
+        <div className="bg-surface border border-border/80 rounded-2xl p-3.5 flex flex-col justify-between apple-shadow-card">
           {c.status === "submitted" ? (
             <>
               <span className="text-xs text-ink-muted">等待內部驗證</span>
@@ -303,13 +303,13 @@ export function CaseInfoCard({
             </>
           )}
         </div>
-        <div className="bg-surface border border-border rounded-2xl p-3.5 flex flex-col justify-between">
+        <div className="bg-surface border border-border/80 rounded-2xl p-3.5 flex flex-col justify-between apple-shadow-card">
           <span className="text-xs text-ink-muted">提出至今天數</span>
           <span className="mt-1 text-lg font-bold font-mono-num text-ink">
             {daysSinceReported !== null ? `${daysSinceReported} 天` : "—"}
           </span>
         </div>
-        <div className="bg-surface border border-border rounded-2xl p-3.5 flex flex-col justify-between">
+        <div className="bg-surface border border-border/80 rounded-2xl p-3.5 flex flex-col justify-between apple-shadow-card">
           <span className="text-xs text-ink-muted">卡關中</span>
           <span
             className={`mt-1 text-lg font-bold font-mono-num ${

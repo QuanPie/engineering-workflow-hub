@@ -184,7 +184,7 @@ export function HandoverEditModal({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-md space-y-4"
+        panelClassName="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 apple-shadow-float space-y-4"
       >
         {({ requestClose }) => (
           <>
@@ -312,7 +312,7 @@ export function HandoverEditModal({
               </span>
             </button>
             {signerDropdownOpen && (
-              <div className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto rounded-2xl border border-border bg-surface shadow-md p-1.5 space-y-0.5">
+              <div className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto rounded-2xl apple-material apple-hairline apple-shadow-float p-1.5 space-y-0.5">
                 {(() => {
                   const optionMap = new Map<string, string>();
                   for (const s of signerOptions) {
@@ -372,7 +372,7 @@ export function HandoverEditModal({
             type="button"
             disabled={busy || candidateLoading || !editName.trim() || !isDirty}
             onClick={() => setConfirmOpen(true)}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? "儲存中..." : "儲存變更"}
           </button>

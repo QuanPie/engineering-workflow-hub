@@ -150,7 +150,7 @@ export default function CaseDetail() {
       />
 
       {/* 頂部整合模組：關卡流程 Pipeline + 關卡驅動行動卡 */}
-      <section className="bg-surface border border-border rounded-3xl p-4 space-y-3">
+      <section className="bg-surface border border-border/80 rounded-3xl p-4 space-y-3 apple-shadow-card">
         <CaseWorkflowPipeline
           caseData={c}
           activeBlockers={vm.activeBlockers}

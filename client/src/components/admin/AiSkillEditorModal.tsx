@@ -131,13 +131,14 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
       onClose={onClose}
       dirty={dirty}
       ariaLabelledBy="ai-skill-editor-title"
-      panelClassName="w-full max-w-2xl rounded-3xl bg-surface border border-border p-5 shadow-md space-y-4"
+      backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+      panelClassName="w-full max-w-2xl rounded-3xl bg-surface border border-border/80 p-5 apple-shadow-float space-y-4"
     >
       {({ requestClose }) => (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 id="ai-skill-editor-title" className="text-base font-bold tracking-tight text-ink">
+              <h3 id="ai-skill-editor-title" className="text-base font-bold tracking-[-0.015em] text-ink">
                 {skill ? `編輯技能：${skill.name}` : "新增 AI 實務技能"}
               </h3>
               <p className="text-xs text-ink-muted mt-0.5">
@@ -267,7 +268,7 @@ export function AiSkillEditorModal({ open, skill, trades, onClose, onSaved }: Pr
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50"
             >
               {saving ? "儲存中..." : skill ? "儲存變更" : "建立技能"}
             </button>

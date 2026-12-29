@@ -85,7 +85,7 @@ export default function Login() {
             <span className="material-symbols-outlined text-[20px]">domain</span>
             <span className="text-xs font-medium tracking-wider">{t("app.subtitle")}</span>
           </div>
-          <h1 className="text-[28px] leading-[38px] font-bold text-white mb-3 tracking-tight">
+          <h1 className="text-[28px] leading-[38px] font-bold text-white mb-3 tracking-[-0.022em]">
             {t("app.title")}
           </h1>
           <p className="text-base text-white/90">{t("app.tagline")}</p>
@@ -112,7 +112,7 @@ export default function Login() {
 
       {/* 右側（55%）登入卡片區域 */}
       <div className="w-full lg:w-[55%] flex items-center justify-center p-6 sm:p-8 bg-canvas">
-        <div className="w-full max-w-[460px] bg-surface rounded-3xl border border-border p-6 sm:p-8">
+        <div className="w-full max-w-[460px] bg-surface rounded-3xl border border-border/80 apple-shadow-card p-6 sm:p-8">
           <div className="mb-6">
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="lg:hidden inline-flex items-center gap-1.5 text-primary text-xs font-semibold">
@@ -123,7 +123,7 @@ export default function Login() {
                 <LanguageSwitcher />
               </div>
             </div>
-            <h2 className="text-[22px] leading-[30px] font-bold tracking-tight text-ink">{t("auth.login")}</h2>
+            <h2 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">{t("auth.login")}</h2>
           </div>
 
           {err && (
@@ -197,7 +197,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full h-[48px] bg-primary hover:bg-primary-hover text-white font-semibold rounded-2xl transition-colors active:translate-y-px flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full h-[48px] bg-primary hover:bg-primary-hover text-white font-semibold rounded-2xl transition-[background-color,transform] active:scale-[0.98] apple-ease flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <span>{busy ? t("auth.signingIn") : t("auth.signIn")}</span>
               <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -237,7 +237,7 @@ export default function Login() {
 
           {/* 卡片底部資訊 + 開發測試快速切換（後期可移除） */}
           <div className="mt-8 pt-4 border-t border-border space-y-2.5 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-ink-muted">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-ink-muted/80">
               <span>{t("login.quickLogin")}</span>
               {QUICK_LOGIN_ROLES.map((r) => (
                 <button
@@ -245,7 +245,7 @@ export default function Login() {
                   type="button"
                   disabled={busy}
                   onClick={() => quickLogin(r.id)}
-                  className="px-2 py-1 rounded-xl bg-surface-muted hover:bg-primary-light hover:text-primary font-medium transition-colors"
+                  className="px-2.5 py-1 rounded-xl bg-surface-muted/70 hover:bg-primary-light hover:text-primary font-medium transition-colors"
                 >
                   {t(r.labelKey)}
                 </button>
@@ -262,7 +262,7 @@ export default function Login() {
         open={infoDialog !== null}
         onClose={() => setInfoDialog(null)}
         ariaLabelledBy="login-info-dialog-title"
-        panelClassName="w-full max-w-[380px] bg-surface rounded-3xl border border-border p-6 shadow-md"
+        panelClassName="w-full max-w-[380px] bg-surface rounded-3xl border border-border/80 p-6 apple-shadow-float"
       >
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
@@ -285,7 +285,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => setInfoDialog(null)}
-              className="h-10 px-5 bg-primary hover:bg-primary-hover text-white text-sm font-semibold rounded-2xl transition-colors active:translate-y-px cursor-pointer"
+              className="h-10 px-5 bg-primary hover:bg-primary-hover text-white text-sm font-semibold rounded-2xl transition-[background-color,transform] active:scale-[0.98] apple-ease cursor-pointer"
             >
               {t("auth.dialogConfirm")}
             </button>

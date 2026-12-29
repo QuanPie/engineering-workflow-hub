@@ -152,7 +152,7 @@ export default function SubmitVerification() {
               {msg && (
                 <div
                   role="status"
-                  className="pointer-events-auto bg-surface border border-border shadow-md rounded-3xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                  className="pointer-events-auto apple-material apple-hairline apple-shadow-float rounded-3xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
                 >
                   <span className="material-symbols-outlined text-success !text-[20px] shrink-0 mt-0.5">
                     check_circle
@@ -174,7 +174,7 @@ export default function SubmitVerification() {
               {error && (
                 <div
                   role="alert"
-                  className="pointer-events-auto bg-surface border border-border shadow-md rounded-3xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
+                  className="pointer-events-auto apple-material apple-hairline apple-shadow-float rounded-3xl px-4 py-3 text-sm text-ink flex items-start gap-2.5"
                 >
                   <span className="material-symbols-outlined text-danger !text-[20px] shrink-0 mt-0.5">
                     error
@@ -208,15 +208,15 @@ export default function SubmitVerification() {
           <span className="material-symbols-outlined !text-[18px]">arrow_back</span>
           <span>返回</span>
         </Link>
-        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-ink truncate font-mono-num">
+        <h1 className="text-lg sm:text-xl font-bold tracking-[-0.022em] text-ink truncate font-mono-num">
           提交 #{c.case_no} 給工程主管驗證
         </h1>
       </div>
 
       {/* 1. 提交前檢核（Stitch M4 Required Checklist Card） */}
-      <section className="bg-surface rounded-3xl border border-border p-4 space-y-3">
+      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold tracking-tight text-ink">提交前檢核</h2>
+          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">提交前檢核</h2>
           <span className="font-mono-num text-xs font-semibold text-ink-muted">
             {readyCount}/2 已備齊
           </span>
@@ -323,16 +323,16 @@ export default function SubmitVerification() {
       </section>
 
       {/* 2. 補上傳照片（共用 Pop-out 模組） */}
-      <section className="bg-surface rounded-3xl border border-border p-4 flex items-center justify-between gap-3">
+      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold tracking-tight text-ink">補上傳照片</h2>
+          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">補上傳照片</h2>
           <p className="text-xs text-ink-muted">支援改善前／施作中／改善後階段與標註編輯</p>
         </div>
         <button
           type="button"
           disabled={!canEdit}
           onClick={() => setShowUploadModal(true)}
-          className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm inline-flex items-center gap-1.5 transition-colors active:translate-y-px shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm inline-flex items-center gap-1.5 transition-[background-color,transform] active:scale-[0.98] apple-ease shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <span className="material-symbols-outlined !text-[18px]">add_a_photo</span>
           <span>補上傳照片</span>
@@ -354,9 +354,9 @@ export default function SubmitVerification() {
       />
 
       {/* 3. 照片整理區（Stitch M4 大圖卡片 ＋ 3 階段 Pill） */}
-      <section className="bg-surface rounded-3xl border border-border p-4 space-y-4">
+      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold tracking-tight text-ink">照片整理</h2>
+          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">照片整理</h2>
           <span className="font-mono-num text-xs text-ink-muted">
             共 {activeEvidences.length} 張
           </span>
@@ -435,7 +435,7 @@ export default function SubmitVerification() {
       </section>
 
       {/* 4. 選填：承攬商告知完成時間 */}
-      <section className="bg-surface rounded-3xl border border-border p-4 space-y-2">
+      <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-2">
         <label className="block text-sm font-semibold text-ink">
           承攬商告知完成時間（選填）
         </label>
@@ -448,7 +448,7 @@ export default function SubmitVerification() {
       </section>
 
       {/* 5. 底部固定送出列（對齊 QuickReport，避開手機底部導覽列與桌面側邊欄） */}
-      <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 bg-surface border-t border-border px-4 py-3 z-30">
+      <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 apple-material border-t border-border/70 px-4 py-3 z-30">
         <div className="max-w-xl lg:max-w-3xl mx-auto space-y-1.5">
           {!complete && (
             <p className="text-xs font-medium text-danger text-center">
@@ -464,7 +464,7 @@ export default function SubmitVerification() {
             type="button"
             disabled={busy || !complete || !canEdit}
             onClick={doSubmit}
-            className={`w-full h-12 rounded-2xl font-semibold text-base text-white transition-colors active:translate-y-px ${
+            className={`w-full h-12 rounded-2xl font-semibold text-base text-white transition-[background-color,transform] active:scale-[0.98] apple-ease ${
               busy || !complete || !canEdit
                 ? "bg-surface-muted text-ink-muted border border-border cursor-not-allowed"
                 : "bg-primary hover:bg-primary-hover"

@@ -51,8 +51,8 @@ export function MyTaskModals({
         closeOnEscape={!busy}
         ariaLabelledBy="my-task-blocker-title"
         variant="drawer-right"
-        backdropClassName="bg-black/50"
-        panelClassName="h-full w-full max-w-md bg-surface border-l border-border shadow-md p-5 overflow-y-auto space-y-4"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="h-full w-full max-w-md bg-surface border-l border-border/80 apple-shadow-float p-5 overflow-y-auto space-y-4"
       >
         {({ requestClose }) => blockerTarget && (
           <>
@@ -109,7 +109,7 @@ export function MyTaskModals({
 
             <div className="flex gap-2 justify-end pt-2">
               <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-2xl text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={requestClose}>取消</button>
-              <button type="button" disabled={busy} className="min-h-[44px] px-4 py-2 bg-blocker hover:opacity-90 text-white rounded-2xl text-sm font-semibold active:translate-y-px disabled:opacity-50" onClick={submitBlocker}>{busy ? "登記中..." : "登記卡關"}</button>
+              <button type="button" disabled={busy} className="min-h-[44px] px-4 py-2 bg-blocker hover:opacity-90 text-white rounded-2xl text-sm font-semibold transition-[opacity,transform] active:scale-[0.98] apple-ease disabled:opacity-50" onClick={submitBlocker}>{busy ? "登記中..." : "登記卡關"}</button>
             </div>
           </>
         )}
@@ -123,8 +123,8 @@ export function MyTaskModals({
         closeOnEscape={!busy}
         ariaLabelledBy="my-task-upload-title"
         variant="responsive-bottom"
-        backdropClassName="bg-black/50"
-        panelClassName="bg-surface border border-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-md"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="bg-surface border border-border/80 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 apple-shadow-float"
       >
         {({ requestClose }) => uploadTarget && (
           <>
@@ -161,7 +161,7 @@ export function MyTaskModals({
             </div>
             <div className="flex gap-2 justify-end pt-1">
               <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-2xl text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={requestClose}>取消</button>
-              <button type="button" disabled={busy || !uploadFile} className="min-h-[44px] px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-2xl text-sm font-semibold active:translate-y-px disabled:opacity-50" onClick={submitPhoto}>{busy ? "上傳中..." : "上傳"}</button>
+              <button type="button" disabled={busy || !uploadFile} className="min-h-[44px] px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-2xl text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease disabled:opacity-50" onClick={submitPhoto}>{busy ? "上傳中..." : "上傳"}</button>
             </div>
           </>
         )}

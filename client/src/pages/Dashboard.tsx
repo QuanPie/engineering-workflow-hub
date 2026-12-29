@@ -350,7 +350,7 @@ export default function Dashboard() {
       {/* 頁面標頭 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] leading-[30px] font-bold tracking-tight text-ink">{t("dash.title")}</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">{t("dash.title")}</h1>
           <p className="text-[13px] text-ink-muted mt-0.5 font-mono-num">
             {t("dash.today")} {today}｜{t("dash.pending")} {pending_me.total} {t("dash.unit")}｜{t("dash.emergency")} {emMeta.total} {t("dash.unit")}｜{t("dash.overdue")} {overdueMeta.total} {t("dash.unit")}｜{t("dash.open")} {open.total} {t("dash.unit")}
           </p>
@@ -370,13 +370,13 @@ export default function Dashboard() {
 
       {/* Section 1: 待我處理 */}
       <section>
-        <h2 className="text-[18px] leading-[26px] font-semibold tracking-tight text-ink mb-3">待我處理</h2>
+        <h2 className="text-[18px] leading-[26px] font-semibold tracking-[-0.015em] text-ink mb-3">待我處理</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {pendingCards.map((card) => (
             <Link
               key={card.key}
               to={card.to}
-              className="bg-surface border border-border rounded-3xl p-4 hover:border-primary/50 transition-colors flex flex-col justify-between gap-3"
+              className="bg-surface border border-border/80 rounded-3xl p-4 apple-shadow-card hover:border-primary/40 transition-[border-color,transform] duration-200 apple-ease flex flex-col justify-between gap-3"
             >
               <div className="flex items-center justify-between">
                 <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${card.tone}`}>
@@ -396,12 +396,12 @@ export default function Dashboard() {
       </section>
 
       {/* Section 1.5: 缺失增長與改善速度趨勢圖 + 完成比例 */}
-      <section className="bg-surface border border-border rounded-3xl p-5 space-y-4">
+      <section className="bg-surface border border-border/80 rounded-3xl p-5 space-y-4 apple-shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[20px]">monitoring</span>
             <div>
-              <h2 className="text-[18px] leading-[26px] font-semibold tracking-tight text-ink">缺失增長與改善趨勢</h2>
+              <h2 className="text-[18px] leading-[26px] font-semibold tracking-[-0.015em] text-ink">缺失增長與改善趨勢</h2>
               <p className="text-xs text-ink-muted">依提出日期與結案日期按週統計新增、改善與剩餘未結案曲線（滑鼠懸停檢視細節）</p>
             </div>
           </div>
@@ -453,7 +453,7 @@ export default function Dashboard() {
             ) : (
               <div className="relative w-full">
                 {hoverIdx !== null && trendData.series[hoverIdx] && (
-                  <div className="absolute top-1 right-1 z-10 bg-surface border border-border shadow-md rounded-2xl px-2.5 py-1 text-[11px] sm:text-xs flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-none">
+                  <div className="absolute top-1 right-1 z-10 apple-material apple-hairline apple-shadow-float rounded-2xl px-2.5 py-1 text-[11px] sm:text-xs flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-none">
                     <span className="font-mono-num font-semibold text-ink">
                       {trendData.series[hoverIdx].week} 週
                     </span>
@@ -563,24 +563,24 @@ export default function Dashboard() {
                         cx={chartSvg.createdPts[hoverIdx].x}
                         cy={chartSvg.createdPts[hoverIdx].y}
                         r="4.5"
-                        fill="#FFFFFF"
-                        stroke="var(--color-primary-text, #1E4F8A)"
+                        fill="var(--color-surface)"
+                        stroke="var(--color-primary-text, #0071E3)"
                         strokeWidth="2.5"
                       />
                       <circle
                         cx={chartSvg.closedPts[hoverIdx].x}
                         cy={chartSvg.closedPts[hoverIdx].y}
                         r="4.5"
-                        fill="#FFFFFF"
-                        stroke="#146C2E"
+                        fill="var(--color-surface)"
+                        stroke="var(--color-success)"
                         strokeWidth="2.5"
                       />
                       <circle
                         cx={chartSvg.remainingPts[hoverIdx].x}
                         cy={chartSvg.remainingPts[hoverIdx].y}
                         r="4.5"
-                        fill="#FFFFFF"
-                        stroke="#B26A00"
+                        fill="var(--color-surface)"
+                        stroke="var(--color-warning)"
                         strokeWidth="2.5"
                       />
                     </g>
@@ -627,11 +627,11 @@ export default function Dashboard() {
       </section>
 
       {/* Section 2: 緊急與急件 */}
-      <section className="bg-surface border border-border rounded-3xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
+      <section className="bg-surface border border-border/80 rounded-3xl overflow-hidden apple-shadow-card">
+        <div className="px-5 py-3.5 border-b border-border/60 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-danger text-[20px]">warning</span>
-            <h2 className="text-[18px] leading-[26px] font-semibold tracking-tight text-ink">緊急與急件</h2>
+            <h2 className="text-[18px] leading-[26px] font-semibold tracking-[-0.015em] text-ink">緊急與急件</h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-semibold font-mono-num bg-danger-bg text-danger">
               {emMeta.total}
             </span>
@@ -655,9 +655,9 @@ export default function Dashboard() {
                   <SortableTh sortKey="engineer" activeKey={emSortKey} sortDir={emSortDir} onToggle={toggleEmSort} label="負責工程師" className="py-2.5 px-4 whitespace-nowrap" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border text-sm">
+              <tbody className="divide-y divide-border/60 text-sm">
                 {emergencies.slice(0, 8).map((c) => (
-                  <tr key={c.id} className="hover:bg-surface-muted/40 transition-colors">
+                  <tr key={c.id} className="hover:bg-surface-muted/60 transition-colors">
                     <td className="py-3 px-4 font-mono-num font-medium text-primary">
                       <Link to={`/cases/${c.id}`} className="hover:underline">
                         {c.case_no}
@@ -683,10 +683,10 @@ export default function Dashboard() {
 
       {/* Section 3: 總覽 */}
       <section>
-        <h2 className="text-[18px] leading-[26px] font-semibold tracking-tight text-ink mb-3">總覽</h2>
+        <h2 className="text-[18px] leading-[26px] font-semibold tracking-[-0.015em] text-ink mb-3">總覽</h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* 工程師負載 */}
-          <div className="bg-surface border border-border rounded-3xl p-5">
+          <div className="bg-surface border border-border/80 rounded-3xl p-5 apple-shadow-card">
             <h3 className="text-sm font-semibold text-ink mb-3">工程師負載（未結案）</h3>
             <div className="space-y-3">
               {engineer_load.map((e) => (
@@ -707,7 +707,7 @@ export default function Dashboard() {
           </div>
 
           {/* 全場狀態分布 */}
-          <div className="bg-surface border border-border rounded-3xl p-5">
+          <div className="bg-surface border border-border/80 rounded-3xl p-5 apple-shadow-card">
             <h3 className="text-sm font-semibold text-ink mb-3">全場狀態分布</h3>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
               {statusOrder.map((st) => (
@@ -725,7 +725,7 @@ export default function Dashboard() {
           </div>
 
           {/* 區域點交準備度 */}
-          <div className="bg-surface border border-border rounded-3xl p-5">
+          <div className="bg-surface border border-border/80 rounded-3xl p-5 apple-shadow-card">
             <h3 className="text-sm font-semibold text-ink mb-3">區域點交準備度</h3>
             {(!handovers || handovers.length === 0) ? (
               <div className="text-xs text-ink-muted py-4">

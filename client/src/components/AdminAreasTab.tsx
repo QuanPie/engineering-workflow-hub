@@ -20,12 +20,15 @@ export function AdminAreasTab() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div className="lg:col-span-5 bg-surface rounded-3xl border border-border p-4 space-y-4">
-        <h2 className="text-base font-bold tracking-tight text-ink">區域編號與名稱主檔</h2>
+      <div className="lg:col-span-5 bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-4">
+        <h2 className="text-base font-bold tracking-[-0.015em] text-ink">區域編號與名稱主檔</h2>
         <form onSubmit={addArea} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input type="text" value={newAreaCode} onChange={(e) => setNewAreaCode(e.target.value)} placeholder="編號 (A-03)" className="min-h-[44px] rounded-xl border border-border bg-surface text-ink px-2.5 text-base md:text-sm font-mono-num" />
           <input type="text" value={newAreaName} onChange={(e) => setNewAreaName(e.target.value)} placeholder="區域名稱" className="min-h-[44px] rounded-xl border border-border bg-surface text-ink px-2.5 text-base md:text-sm" />
-          <button type="submit" disabled={!newAreaCode.trim() || !newAreaName.trim()} className="min-h-[44px] rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-40">＋ 新增</button>
+          <button type="submit" disabled={!newAreaCode.trim() || !newAreaName.trim()} className="inline-flex items-center justify-center gap-1 min-h-[44px] rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-40">
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>新增</span>
+          </button>
         </form>
 
         <div className="divide-y divide-border/50 border-t border-border/50">
@@ -44,14 +47,15 @@ export function AdminAreasTab() {
         </div>
       </div>
 
-      <div className="lg:col-span-7 bg-surface rounded-3xl border border-border p-4 space-y-4">
+      <div className="lg:col-span-7 bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold tracking-tight text-ink">匯入 PDF / CAD 平面圖（自動漸層切片）</h2>
+            <h2 className="text-base font-bold tracking-[-0.015em] text-ink">匯入 PDF / CAD 平面圖（自動漸層切片）</h2>
             <p className="text-xs text-ink-muted">匯入後系統將建立軟邊界熱區，並支援微調中心點與範圍供工程主管總覽與工程師查找。</p>
           </div>
-          <label className="min-h-[44px] px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center cursor-pointer transition-colors active:translate-y-px">
-            ＋ 匯入 PDF / CAD
+          <label className="min-h-[44px] px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1 cursor-pointer transition-[background-color,transform] apple-ease active:scale-[0.98]">
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>匯入 PDF / CAD</span>
             <input type="file" accept=".pdf,.dwg,.dxf,image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) setUploadedFileName(file.name); }} />
           </label>
         </div>
@@ -60,7 +64,7 @@ export function AdminAreasTab() {
           {uploadedFileName ? (
             <>
               <div className="text-base font-bold text-primary">已載入圖檔：{uploadedFileName}</div>
-              <p className="text-xs text-ink-muted">已準備進行漸層區域切片同步，可前往「工程主管首頁 → 平面圖檢視」檢視即時熱區。</p>
+              <p className="text-xs text-ink-muted">已準備進行漸層區域切片同步，可前往「工程主管首頁 / 平面圖檢視」檢視即時熱區。</p>
             </>
           ) : (
             <>

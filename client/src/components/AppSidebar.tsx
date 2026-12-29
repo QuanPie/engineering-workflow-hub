@@ -64,8 +64,8 @@ function SidebarAdminDropdown({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm transition-colors duration-150 ${
-          active ? "bg-primary-light text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
+          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98] ${
+          active ? "bg-primary-light text-primary font-bold" : "text-ink-muted hover:bg-surface-muted/80 hover:text-ink font-medium"
         }`}
       >
         <span className="flex items-center gap-3">
@@ -199,13 +199,13 @@ export function Sidebar({
           aria-expanded={false}
           aria-label={t("nav.sidebarExpand")}
           title={t("nav.sidebarExpand")}
-          className="w-12 h-12 rounded-2xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+          className="w-12 h-12 rounded-2xl apple-material apple-hairline apple-shadow-float flex items-center justify-center text-ink hover:bg-surface-muted/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98]"
         >
           <span className="material-symbols-outlined text-[24px]">menu</span>
         </button>
       ) : (
-      <div className="relative h-full flex flex-col rounded-3xl border border-border bg-surface shadow-lg py-4 px-3">
-      <div className="flex items-center gap-3 px-3 pb-4 mb-3 border-b border-border">
+      <div className="relative h-full flex flex-col rounded-3xl apple-material apple-hairline apple-shadow-float py-4 px-3">
+      <div className="flex items-center gap-3 px-3 pb-4 mb-3 border-b border-border/70">
         <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
           <span className="material-symbols-outlined text-[20px]">apartment</span>
         </div>
@@ -221,7 +221,7 @@ export function Sidebar({
             aria-expanded={true}
             aria-label={t("nav.sidebarCollapse")}
             title={t("nav.sidebarCollapse")}
-            className="w-9 h-9 rounded-xl text-ink-muted hover:bg-surface-muted hover:text-ink flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+            className="w-9 h-9 rounded-xl text-ink-muted hover:bg-surface-muted/80 hover:text-ink flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98]"
           >
             <span className="material-symbols-outlined text-[20px]">dock_to_left</span>
           </button>
@@ -249,8 +249,8 @@ export function Sidebar({
                 )}
                 <Link
                   to={item.to}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors duration-150 ${
-                    active ? "bg-primary-light text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
+                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98] ${
+                    active ? "bg-primary-light text-primary font-bold" : "text-ink-muted hover:bg-surface-muted/80 hover:text-ink font-medium"
                   }`}
                 >
                   <span className="material-symbols-outlined text-[20px] shrink-0" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
@@ -291,12 +291,12 @@ export function Sidebar({
         </button>
         {actor ? (
           <div className="px-1 pt-2.5 mt-1 border-t border-border/60">
-            <button onClick={onLogout} className="w-full h-8 px-2.5 flex items-center justify-center rounded-xl text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
+            <button onClick={onLogout} className="w-full h-8 px-2.5 flex items-center justify-center rounded-xl text-xs font-medium border border-border/80 bg-surface/80 hover:bg-surface-muted text-ink transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98]">
               {t("auth.logout")}
             </button>
           </div>
         ) : (
-          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors">
+          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-[background-color,transform] duration-150 apple-ease active:scale-[0.98]">
             <span className="material-symbols-outlined text-[18px]">login</span>
             <span>{t("auth.login")}</span>
           </Link>

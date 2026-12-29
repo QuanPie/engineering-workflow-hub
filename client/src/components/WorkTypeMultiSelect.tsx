@@ -97,7 +97,7 @@ export function WorkTypeMultiSelect({
           <div
             ref={menuRef}
             style={{ top: pos.top, left: pos.left }}
-            className="fixed w-56 rounded-2xl border border-border bg-surface shadow-md py-1.5 z-[70] max-h-60 overflow-y-auto"
+            className="fixed w-56 rounded-2xl apple-material apple-hairline apple-shadow-float py-1.5 z-[70] max-h-60 overflow-y-auto"
           >
             {WORK_TYPE_OPTIONS.map((wt) => {
               const checked = value.includes(wt);

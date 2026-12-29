@@ -46,7 +46,7 @@ export function CasePhotoActionModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-photo-action-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-md space-y-4"
+      panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float space-y-4 motion-reduce:transition-none"
     >
       {({ requestClose }) =>
       target && (

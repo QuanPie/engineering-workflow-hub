@@ -169,9 +169,9 @@ export default function MyTasks() {
 
   return (
     <div className="pb-24 md:pb-16 max-w-2xl mx-auto">
-      <header className="sticky top-0 z-30 bg-surface border border-border rounded-3xl flex items-center justify-between px-4 min-h-[56px] mb-3">
+      <header className="sticky top-0 z-30 apple-material apple-hairline apple-shadow-float rounded-3xl flex items-center justify-between px-4 min-h-[56px] mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <h1 className="text-[20px] leading-[28px] font-bold text-ink tracking-tight shrink-0">{t("tasks.title")}</h1>
+          <h1 className="text-[20px] leading-[28px] font-bold text-ink tracking-[-0.022em] shrink-0">{t("tasks.title")}</h1>
           {isActorScoped ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-primary-light text-primary text-sm font-medium min-h-[36px]">
               <span className="material-symbols-outlined text-[16px]">person</span>
@@ -212,7 +212,7 @@ export default function MyTasks() {
       )}
       {toast && <div className="bg-success-bg border border-success/30 text-success rounded-2xl px-4 py-3 text-sm mb-3">{toast}</div>}
 
-      <section aria-label="任務狀態篩選" className="bg-surface border border-border rounded-3xl p-3.5 space-y-3 mb-3">
+      <section aria-label="任務狀態篩選" className="bg-surface border border-border/80 rounded-3xl p-3.5 apple-shadow-card space-y-3 mb-3">
         <div className="relative">
           <span className="material-symbols-outlined text-[18px] text-ink-muted absolute left-3 top-1/2 -translate-y-1/2">search</span>
           <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="搜尋案號、位置、缺失描述..." className="w-full h-10 pl-9 pr-8 rounded-xl border border-border bg-surface text-base md:text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
@@ -239,11 +239,11 @@ export default function MyTasks() {
 
       <div className="flex flex-col gap-3">
         {loading ? (
-          <div className="bg-surface border border-border rounded-3xl p-8 text-center text-sm text-ink-muted">載入任務清單中...</div>
+          <div className="bg-surface border border-border/80 rounded-3xl p-8 apple-shadow-card text-center text-sm text-ink-muted">載入任務清單中...</div>
         ) : !error && filteredCases.length === 0 ? (
-          <div className="bg-surface border border-border rounded-3xl p-8 text-center text-ink-muted space-y-3">
+          <div className="bg-surface border border-border/80 rounded-3xl p-8 apple-shadow-card text-center text-ink-muted space-y-3">
             <div className="text-sm">{searchQuery ? `找不到符合「${searchQuery}」的任務` : "目前沒有待辦任務"}</div>
-            <Link to="/report" className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white rounded-2xl px-4 py-2.5 text-sm font-semibold transition-colors active:translate-y-px">
+            <Link to="/report" className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white rounded-2xl px-4 py-2.5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease">
               <span className="material-symbols-outlined text-[18px]">add</span>
               <span>回報缺失</span>
             </Link>
@@ -259,7 +259,7 @@ export default function MyTasks() {
                   <span className="material-symbols-outlined !text-[14px] leading-none text-ink-muted shrink-0 inline-flex items-center">{sortMenuOpen ? "expand_less" : "expand_more"}</span>
                 </button>
                 {sortMenuOpen && (
-                  <div role="menu" className="absolute right-0 mt-1.5 w-36 rounded-2xl border border-border bg-surface shadow-md py-1 z-30">
+                  <div role="menu" className="absolute right-0 mt-1.5 w-36 rounded-2xl apple-material apple-hairline apple-shadow-float py-1 z-30">
                     {(["location", "time", "priority"] as const).map((key) => {
                       const active = sortBy === key;
                       return (

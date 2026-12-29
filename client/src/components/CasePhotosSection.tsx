@@ -37,12 +37,12 @@ export function CasePhotosSection({
   return (
     <div
       id="case-photos-section"
-      className={`bg-surface border border-border rounded-3xl p-5 space-y-4 transition-shadow duration-300 ${
+      className={`bg-surface border border-border/80 rounded-3xl p-5 space-y-4 apple-shadow-card transition-shadow duration-300 ${
         highlighted ? "ring-2 ring-warning ring-offset-2 ring-offset-canvas" : ""
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-semibold tracking-tight text-ink flex items-center gap-2">
+        <h2 className="text-base font-semibold tracking-[-0.015em] text-ink flex items-center gap-2">
           <span className="material-symbols-outlined text-primary text-[20px]">photo_library</span>
           <span>現場照片（共 <span className="font-mono-num">{activeEvidences.length}</span> 張有效）</span>
         </h2>
@@ -153,7 +153,7 @@ export function CasePhotosSection({
           <button
             type="button"
             onClick={onOpenUpload}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors active:translate-y-px"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-[background-color,transform] apple-ease active:scale-[0.98]"
           >
             <span className="material-symbols-outlined !text-[16px]">add_a_photo</span>
             <span>上傳照片</span>

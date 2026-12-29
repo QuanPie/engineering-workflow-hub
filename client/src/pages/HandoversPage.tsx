@@ -120,7 +120,7 @@ export default function HandoversPage() {
     <div className="space-y-4 pb-24">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-[22px] leading-[30px] font-bold tracking-tight text-ink">點交批次</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">點交批次</h1>
           <span className="text-[13px] text-ink-muted font-mono-num">
             共 {handovers.length} 批（預定中 {plannedCount} · 已完成 {completedCount}）
           </span>
@@ -130,7 +130,7 @@ export default function HandoversPage() {
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-colors active:translate-y-px"
+            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-[background-color,transform] active:scale-[0.98] apple-ease"
           >
             <span className="material-symbols-outlined text-[18px] shrink-0">add</span>
             <span>新增點交批次</span>
@@ -155,8 +155,8 @@ export default function HandoversPage() {
         onClose={() => setError(null)}
       />
 
-      <div className="bg-surface border border-border rounded-3xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 flex-wrap">
+      <div className="bg-surface border border-border/80 rounded-3xl p-3.5 apple-shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-1 flex-wrap bg-surface-muted p-1 rounded-2xl">
           {([
             { id: "all", label: `全部 (${handovers.length})` },
             { id: "planned", label: `預定中 (${plannedCount})` },
@@ -166,10 +166,10 @@ export default function HandoversPage() {
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs transition-[background-color,color,transform] apple-ease font-mono-num ${
                 statusFilter === tab.id
-                  ? "bg-primary-light text-primary"
-                  : "text-ink-muted hover:bg-surface-muted hover:text-ink"
+                  ? "bg-surface text-ink font-semibold apple-shadow-card"
+                  : "text-ink-muted font-medium hover:text-ink"
               }`}
             >
               {tab.label}
@@ -191,11 +191,11 @@ export default function HandoversPage() {
       </div>
 
       {loading ? (
-        <div className="bg-surface border border-border rounded-3xl p-8 text-center text-sm text-ink-muted">
+        <div className="bg-surface border border-border/80 rounded-3xl p-8 apple-shadow-card text-center text-sm text-ink-muted">
           載入中...
         </div>
       ) : error && handovers.length === 0 ? (
-        <div className="bg-surface border border-danger/30 rounded-3xl p-8 text-center space-y-3">
+        <div className="bg-surface border border-danger/30 rounded-3xl p-8 apple-shadow-card text-center space-y-3">
           <div className="text-sm font-medium text-danger">載入點交批次失敗：{error}</div>
           <button
             type="button"
@@ -206,7 +206,7 @@ export default function HandoversPage() {
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-surface border border-border rounded-3xl p-10 text-center space-y-2">
+        <div className="bg-surface border border-border/80 rounded-3xl p-10 apple-shadow-card text-center space-y-2">
           <span className="material-symbols-outlined text-[36px] text-ink-muted">inventory_2</span>
           <div className="text-sm font-medium text-ink">
             {handovers.length === 0 ? "尚無點交批次" : "找不到符合條件的點交批次"}

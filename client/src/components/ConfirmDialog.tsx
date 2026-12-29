@@ -42,8 +42,8 @@ export function ConfirmDialog({
       open={open}
       onClose={handleCancel}
       zIndexClass={zIndexClass}
-      backdropClassName="bg-black/50"
-      panelClassName="w-full max-w-md rounded-3xl bg-surface border border-border p-6 shadow-md space-y-4"
+      backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+      panelClassName="w-full max-w-md rounded-3xl bg-surface border border-border/80 p-6 apple-shadow-float space-y-4"
       ariaLabelledBy="confirm-dialog-title"
     >
         <div className="space-y-1.5">
@@ -78,7 +78,7 @@ export function ConfirmDialog({
               setReason("");
               onCancel();
             }}
-            className="min-h-[44px] px-4 rounded-2xl border border-border bg-surface text-ink text-sm font-semibold hover:bg-surface-muted transition-colors"
+            className="min-h-[44px] px-4 rounded-2xl border border-border bg-surface text-ink text-sm font-semibold hover:bg-surface-muted transition-[background-color,transform] duration-150 apple-ease active:scale-[0.98]"
           >
             {cancelLabel}
           </button>
@@ -89,12 +89,12 @@ export function ConfirmDialog({
               onConfirm(requireReason ? reason.trim() : undefined);
               setReason("");
             }}
-            className={`min-h-[44px] px-5 rounded-2xl text-sm font-semibold text-white transition-colors ${
+            className={`min-h-[44px] px-5 rounded-2xl text-sm font-semibold text-white transition-[background-color,transform] duration-150 apple-ease ${
               !canConfirm
                 ? "bg-surface-muted text-ink-muted cursor-not-allowed"
                 : danger
-                ? "bg-danger hover:bg-danger/90 active:translate-y-px"
-                : "bg-primary hover:bg-primary-hover active:translate-y-px"
+                ? "bg-danger hover:bg-danger/90 active:scale-[0.98]"
+                : "bg-primary hover:bg-primary-hover active:scale-[0.98]"
             }`}
           >
             {confirmLabel}

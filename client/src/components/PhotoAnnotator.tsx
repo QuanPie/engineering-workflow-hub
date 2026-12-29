@@ -307,7 +307,7 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
           <div className="text-sm font-bold truncate">標註照片（Fabric.js 獨立圖層）</div>
           <div className="text-[11px] text-zinc-400">支援物件縮放／旋轉／拖曳、圖片縮放平移、箭頭、粗細與配色</div>
         </div>
-        <button type="button" onClick={handleSave} className="h-10 px-4 rounded-2xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px">完成</button>
+        <button type="button" onClick={handleSave} className="h-10 px-4 rounded-2xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-[background-color,transform] active:scale-[0.98] apple-ease">完成</button>
       </div>
 
       <div className="flex items-center justify-center gap-2 px-4 py-1.5 bg-zinc-900 border-b border-zinc-800 text-xs">

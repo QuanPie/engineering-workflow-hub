@@ -172,7 +172,7 @@ export function PhotoUploadModal({
         closeOnEscape={!annotating && !busy}
         dirty={Boolean(file || caption.trim()) && !busy}
         ariaLabelledBy="photo-upload-modal-title"
-        panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-md space-y-4"
+        panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float space-y-4"
       >
         {({ requestClose }) => (
           <>
@@ -277,7 +277,7 @@ export function PhotoUploadModal({
               type="button"
               disabled={!file || busy}
               onClick={handleUpload}
-              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold active:translate-y-px disabled:opacity-40"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease disabled:opacity-40"
             >
               {busy
                 ? uploadElapsed > 0

@@ -20,10 +20,10 @@ export function WorkflowPipeline({
   onSelect,
 }: WorkflowPipelineProps) {
   return (
-    <section className="bg-surface rounded-3xl border border-border p-4 space-y-3">
+    <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-bold tracking-tight text-ink">
+          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">
             專案流程管線（點擊節點篩選案件）
           </h2>
           <p className="text-xs text-ink-muted">
@@ -90,9 +90,9 @@ export function WorkflowPipelineStepper({
   onSelect: (key: string | null) => void;
 }) {
   return (
-    <section className="bg-surface rounded-3xl border border-border p-4 sm:p-5 space-y-4">
+    <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 sm:p-5 space-y-4">
       <div>
-        <h2 className="text-base font-bold tracking-tight text-ink">
+        <h2 className="text-base font-bold tracking-[-0.015em] text-ink">
           專案流程管線（點擊節點檢視案件）
         </h2>
         <p className="text-xs text-ink-muted">

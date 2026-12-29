@@ -162,7 +162,7 @@ export default function ContractorManagement() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-ink">承包商管理與維護</h1>
+        <h1 className="text-xl font-bold tracking-[-0.022em] text-ink">承包商管理與維護</h1>
         <p className="text-xs text-ink-muted mt-1">
           維護專案合作承攬商名單、負責窗口與工種，供派工指派與案件追蹤使用。
         </p>
@@ -177,7 +177,7 @@ export default function ContractorManagement() {
       {/* 新增承包商表單 */}
       <form
         onSubmit={handleCreate}
-        className="bg-surface rounded-3xl border border-border p-4 space-y-3"
+        className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-3"
       >
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[200px]">
@@ -225,7 +225,7 @@ export default function ContractorManagement() {
           <button
             type="submit"
             disabled={saving}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50 cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50 cursor-pointer"
           >
             新增承包商
           </button>
@@ -233,7 +233,7 @@ export default function ContractorManagement() {
       </form>
 
       {/* 清單 */}
-      <div className="bg-surface rounded-3xl border border-border">
+      <div className="bg-surface rounded-3xl border border-border/80 apple-shadow-card">
         <div className="px-4 py-3 border-b border-border bg-canvas rounded-t-3xl flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs font-bold text-ink">
             承攬商清單（共 <span className="font-mono-num">{filtered.length}</span> 家）
@@ -265,7 +265,7 @@ export default function ContractorManagement() {
                   <th className="px-4 py-3 w-40 text-right">操作</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border/60">
                 {sortedFiltered.map((item) => {
                   const isEditing = editingId === item.id;
                   return (

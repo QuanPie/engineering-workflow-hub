@@ -54,10 +54,10 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
   const currentPage = Math.floor(offset / limit) + 1;
 
   return (
-    <section className="bg-surface border border-border rounded-3xl min-h-[420px] flex flex-col">
+    <section className="bg-surface border border-border/80 apple-shadow-card rounded-3xl min-h-[420px] flex flex-col">
       <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-canvas rounded-t-3xl">
         <div>
-          <h2 className="text-sm font-bold tracking-tight text-ink">AI 與 MCP 呼叫稽核紀錄（ai_call_logs）</h2>
+          <h2 className="text-sm font-bold tracking-[-0.015em] text-ink">AI 與 MCP 呼叫稽核紀錄（ai_call_logs）</h2>
           <p className="text-xs text-ink-muted">共 <span className="font-mono-num">{total}</span> 筆紀錄；僅保存參數雜湊與位元組數，不保存金鑰與原始照片。</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -152,7 +152,7 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
               <th className="px-4 py-2.5">錯誤訊息</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/50">
+          <tbody className="divide-y divide-border/60">
             {loading && rows.length === 0 ? (
               <tr><td colSpan={9} className="px-4 py-8 text-center text-ink-muted">載入中...</td></tr>
             ) : rows.length === 0 ? (

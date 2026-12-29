@@ -103,7 +103,7 @@ export function CaseActionCard({
               <button
                 type="button"
                 onClick={onOpenAssign}
-                className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors active:translate-y-px"
+                className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-[background-color,transform] apple-ease active:scale-[0.98]"
               >
                 <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
                 <span>確認簽核並派工</span>
@@ -151,7 +151,7 @@ export function CaseActionCard({
                     onOpenBlocker();
                   }
                 }}
-                className={`hidden md:inline-flex h-9 px-3 rounded-xl border text-xs font-semibold items-center gap-1 cursor-pointer transition-colors active:translate-y-px ${
+                className={`hidden md:inline-flex h-9 px-3 rounded-xl border text-xs font-semibold items-center gap-1 cursor-pointer transition-[background-color,opacity,transform] apple-ease active:scale-[0.98] ${
                   activeBlockers.length > 0
                     ? "border-warning-border bg-warning-bg text-warning hover:opacity-90"
                     : "border-warning bg-warning-bg/40 text-warning hover:bg-warning-bg/70"
@@ -187,7 +187,7 @@ export function CaseActionCard({
                 disabled={activeBlockers.length > 0}
                 title={activeBlockers.length > 0 ? "卡關中無法提交驗證，請先結束卡關" : undefined}
                 onClick={onNavigateSubmit}
-                className={`hidden md:inline-flex h-9 px-4 rounded-xl text-xs font-semibold items-center gap-1 transition-colors active:translate-y-px disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`hidden md:inline-flex h-9 px-4 rounded-xl text-xs font-semibold items-center gap-1 transition-[background-color,opacity,transform] apple-ease active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed ${
                   readyToSubmit
                     ? "bg-success hover:opacity-90 text-white"
                     : "bg-primary hover:bg-primary-hover text-white"
@@ -226,7 +226,7 @@ export function CaseActionCard({
                 type="button"
                 onClick={onOpenInternalClose}
                 disabled={busy}
-                className="h-10 px-4 rounded-2xl bg-success hover:opacity-90 text-white text-sm font-semibold transition-opacity active:translate-y-px"
+                className="h-10 px-4 rounded-2xl bg-success hover:opacity-90 text-white text-sm font-semibold transition-[opacity,transform] apple-ease active:scale-[0.98]"
               >
                 內部結案
               </button>
@@ -279,7 +279,7 @@ export function CaseActionCard({
                     type="button"
                     onClick={() => onOpenHandover("pass")}
                     disabled={busy}
-                    className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px"
+                    className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98]"
                   >
                     點交通過（外部結案）
                   </button>
@@ -289,7 +289,7 @@ export function CaseActionCard({
                   type="button"
                   onClick={onNavigateHandoverTab}
                   disabled={busy}
-                  className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors active:translate-y-px"
+                  className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-[background-color,transform] apple-ease active:scale-[0.98]"
                 >
                   <span className="material-symbols-outlined !text-[16px]">inventory_2</span>
                   <span>前往點交模式</span>

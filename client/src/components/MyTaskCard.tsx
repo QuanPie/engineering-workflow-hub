@@ -6,12 +6,12 @@ import { EntityCard } from "./entity/EntityCard";
 import { EntityIdBadge } from "./entity/EntityIdBadge";
 
 const STATUS_META: Record<string, { label: string; icon: string; badgeClass: string }> = {
-  new: { label: "新建立", icon: "fiber_new", badgeClass: "bg-[#D5E3FF] text-[#124782] dark:bg-[#1C2634] dark:text-[#93B4D8]" },
-  processing: { label: "處理中", icon: "pending", badgeClass: "bg-[#FFDCBD] text-[#693C00] bg-warning-bg text-warning" },
-  submitted: { label: "待內部驗證", icon: "fact_check", badgeClass: "bg-[#E6EEFF] text-[#1E4F8A] dark:bg-[#232233] dark:text-[#A9AEDB]" },
-  internally_closed: { label: "內部結案", icon: "check_circle", badgeClass: "bg-[#D7F5DF] text-[#146C2E] bg-success-bg text-success" },
-  externally_closed: { label: "外部結案", icon: "verified", badgeClass: "bg-[#D7F5DF] text-[#146C2E] bg-success-bg text-success" },
-  merged: { label: "已合併", icon: "merge", badgeClass: "bg-[#E6EEFF] text-ink-muted dark:bg-[#222227] dark:text-[#A1A1AA]" },
+  new: { label: "新建立", icon: "fiber_new", badgeClass: "bg-primary-light text-primary" },
+  processing: { label: "處理中", icon: "pending", badgeClass: "bg-warning-bg text-warning" },
+  submitted: { label: "待內部驗證", icon: "fact_check", badgeClass: "bg-primary-light text-primary" },
+  internally_closed: { label: "內部結案", icon: "check_circle", badgeClass: "bg-success-bg text-success" },
+  externally_closed: { label: "外部結案", icon: "verified", badgeClass: "bg-success-bg text-success" },
+  merged: { label: "已合併", icon: "merge", badgeClass: "bg-surface-muted text-ink-muted" },
 };
 
 interface MyTaskCardProps {
@@ -41,7 +41,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
   return (
     <EntityCard
       tone={blocked ? "blocked" : "default"}
-      className="shadow-sm hover:border-primary/50"
+      className="apple-shadow-card hover:border-primary/40 transition-[border-color,transform] duration-200 apple-ease"
       idSlot={
         <Link to={`/cases/${c.id}`} className="text-sm font-medium hover:text-primary hover:underline">
           <EntityIdBadge>#{c.case_no}</EntityIdBadge>
@@ -50,7 +50,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
       badgeSlot={
         <>
           {isReturned && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-amber-100 text-amber-800 bg-warning-bg text-warning text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-warning-bg text-warning text-xs font-semibold">
               <span className="material-symbols-outlined text-[14px]">undo</span>
               <span>被退回</span>
             </span>
@@ -68,7 +68,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
             </span>
           ) : null}
           {blocked && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-[#FFDBD1] text-[#B12D00] bg-blocker-bg text-blocker text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-blocker-bg text-blocker text-xs font-medium">
               <span className="material-symbols-outlined text-[15px]">block</span>
               <span>{t("tasks.blocked")}</span>
             </span>
@@ -116,7 +116,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
       actionSlot={
         c.status === "processing" ? (
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-orange-400/50 bg-[#FFDBD1]/50 text-[#872000] bg-blocker-bg text-blocker border-blocker-border hover:opacity-90 text-xs font-semibold hover:bg-[#FFDBD1] transition-colors">
+            <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-blocker-border bg-blocker-bg text-blocker hover:opacity-90 text-xs font-semibold transition-colors">
               <span className="material-symbols-outlined text-[16px]">block</span>
               <span>{t("tasks.action.blocker")}</span>
             </button>
@@ -124,7 +124,7 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
               <span className="material-symbols-outlined text-[16px]">add_a_photo</span>
               <span>{t("tasks.action.upload")}</span>
             </button>
-            <button type="button" onClick={() => navigate(`/cases/${c.id}/submit`)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors">
+            <button type="button" onClick={() => navigate(`/cases/${c.id}/submit`)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease">
               <span className="material-symbols-outlined text-[16px]">check_circle</span>
               <span>{t("tasks.action.submit")}</span>
             </button>

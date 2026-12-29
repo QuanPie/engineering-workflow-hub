@@ -145,9 +145,9 @@ export default function SignerWorkbench() {
 
   return (
     <div className="min-h-[100dvh] bg-canvas text-ink">
-      <header className="bg-surface border-b border-border px-4 sm:px-6 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-20 apple-material border-b border-border/70 px-4 sm:px-6 py-3 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-ink">點交簽署工作台</h1>
+          <h1 className="text-lg font-bold tracking-[-0.022em] text-ink">點交簽署工作台</h1>
           <p className="text-xs text-ink-muted">
             登入身份：{actor ?? "點交人員"}（僅顯示待點交批次與簽署作業）
           </p>
@@ -165,9 +165,9 @@ export default function SignerWorkbench() {
         {error && <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-4 py-2.5 text-sm">{error}</div>}
         {notice && <div className="bg-success-bg border border-success/30 text-success rounded-2xl px-4 py-2.5 text-sm">{notice}</div>}
 
-        <section className="bg-surface border border-border rounded-3xl p-4 space-y-3">
+        <section className="bg-surface border border-border/80 rounded-3xl p-4 apple-shadow-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold tracking-tight text-ink">待點交批次（<span className="font-mono-num">{batches.length}</span>）</h2>
+            <h2 className="text-sm font-bold tracking-[-0.015em] text-ink">待點交批次（<span className="font-mono-num">{batches.length}</span>）</h2>
             <div className="flex flex-wrap items-center gap-2">
               <div className="w-52">
                 <StitchSelect
@@ -213,9 +213,9 @@ export default function SignerWorkbench() {
         </section>
 
         {selectedId && (
-          <section className="bg-surface border border-border rounded-3xl p-4 space-y-3">
+          <section className="bg-surface border border-border/80 rounded-3xl p-4 apple-shadow-card space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold tracking-tight text-ink">批次案件簽署明細（可點交：<span className="font-mono-num">{editableCases.length}</span> 筆）</h2>
+              <h2 className="text-sm font-bold tracking-[-0.015em] text-ink">批次案件簽署明細（可點交：<span className="font-mono-num">{editableCases.length}</span> 筆）</h2>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -229,7 +229,7 @@ export default function SignerWorkbench() {
                   type="button"
                   disabled={busy || !signerId || !date || editableCases.length === 0}
                   onClick={handleComplete}
-                  className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50"
+                  className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease disabled:opacity-50"
                 >
                   完成點交
                 </button>

@@ -46,7 +46,7 @@ interface CaseListFiltersProps {
 export function CaseListFilters(p: CaseListFiltersProps) {
   return (
     <>
-      <section className="bg-surface border border-border rounded-3xl p-3.5 sm:p-4 space-y-3">
+      <section className="bg-surface border border-border/80 rounded-3xl p-3.5 sm:p-4 space-y-3 apple-shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="relative flex-1 min-w-[200px] sm:max-w-sm">
             <span className="material-symbols-outlined text-[18px] text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
@@ -90,7 +90,7 @@ export function CaseListFilters(p: CaseListFiltersProps) {
         </div>
 
         {p.filtersOpen && (
-          <div className="pt-3 border-t border-border space-y-3">
+          <div className="pt-3 border-t border-border/60 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5">
               <StitchSelect ariaLabel="狀態" prefix="狀態" value={p.status} onChange={p.setStatus} options={[{ value: "", label: "全部" }, ...Object.entries(STATUS_META).map(([k, v]) => ({ value: k, label: v.label }))]} />
               <StitchSelect ariaLabel="工種" prefix="工種" value={p.trade} onChange={p.setTrade} options={[{ value: "", label: "全部" }, ...["水", "配電", "電通訊", "空調", "消防", "土水", "裝修", "清潔", "設備", "其他"].map((t) => ({ value: t, label: t }))]} />
@@ -113,7 +113,7 @@ export function CaseListFilters(p: CaseListFiltersProps) {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-border">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-border/60">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-medium text-ink-muted mr-1">快速篩選：</span>
                 {[

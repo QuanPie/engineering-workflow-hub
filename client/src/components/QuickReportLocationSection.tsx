@@ -139,19 +139,19 @@ export function QuickReportLocationSection({
   };
 
   return (
-    <section className="bg-surface rounded-3xl border border-border p-4 space-y-3">
+    <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <label className="block text-sm font-semibold text-ink">
           位置 <span className="text-danger">*</span>
         </label>
-        <div className="inline-flex rounded-xl border border-border p-0.5 bg-surface-muted text-xs">
+        <div className="inline-flex rounded-2xl p-1 bg-surface-muted text-xs">
           <button
             type="button"
             onClick={() => onLocationModeChange("select")}
-            className={`px-2.5 py-1 rounded-xl font-medium transition ${
+            className={`px-2.5 py-1 rounded-xl transition-[background-color,color,transform] apple-ease ${
               locationMode === "select"
-                ? "bg-primary text-white shadow-sm"
-                : "text-ink-muted hover:text-ink"
+                ? "bg-surface text-ink font-semibold apple-shadow-card"
+                : "text-ink-muted font-medium hover:text-ink"
             }`}
           >
             搜尋區域
@@ -159,10 +159,10 @@ export function QuickReportLocationSection({
           <button
             type="button"
             onClick={() => onLocationModeChange("unknown")}
-            className={`px-2.5 py-1 rounded-xl font-medium transition ${
+            className={`px-2.5 py-1 rounded-xl transition-[background-color,color,transform] apple-ease ${
               locationMode === "unknown"
-                ? "bg-primary text-white shadow-sm"
-                : "text-ink-muted hover:text-ink"
+                ? "bg-surface text-ink font-semibold apple-shadow-card"
+                : "text-ink-muted font-medium hover:text-ink"
             }`}
           >
             不知道編號
@@ -293,7 +293,7 @@ export function QuickReportLocationSection({
               {isDropdownOpen && (
                 <div
                   role="listbox"
-                  className="absolute left-0 right-0 top-full mt-1 z-40 bg-surface border border-primary/40 rounded-2xl shadow-md max-h-64 overflow-y-auto divide-y divide-border/50"
+                  className="absolute left-0 right-0 top-full mt-1 z-40 apple-material apple-hairline rounded-2xl apple-shadow-float max-h-64 overflow-y-auto divide-y divide-border/50"
                 >
                   {locationsLoading ? (
                     <div className="p-4 text-center text-sm text-ink-muted">

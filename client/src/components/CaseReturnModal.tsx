@@ -50,7 +50,7 @@ export function CaseReturnModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-return-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-md"
+      panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float motion-reduce:transition-none"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4">

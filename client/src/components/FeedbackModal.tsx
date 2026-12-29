@@ -105,7 +105,7 @@ export function FeedbackModal({
       onClose={onClose}
       dirty={Boolean(title.trim() || description.trim() || screenshot) && !submitting}
       ariaLabel="意見回饋與系統問題回報"
-      panelClassName="w-full max-w-lg bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-md space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
+      panelClassName="w-full max-w-lg bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 apple-shadow-float space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
     >
       {({ requestClose }) => (
         <>
@@ -123,12 +123,12 @@ export function FeedbackModal({
           </button>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-muted border border-border/60 text-xs font-semibold">
+        <div className="flex items-center gap-1 p-1 rounded-2xl bg-surface-muted border border-border/60 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setTab("submit")}
-            className={`flex-1 py-1.5 rounded-xl transition-colors ${
-              tab === "submit" ? "bg-surface text-primary shadow-sm" : "text-ink-muted hover:text-ink"
+            className={`flex-1 py-1.5 rounded-xl transition-[background-color,color,transform] duration-150 apple-ease ${
+              tab === "submit" ? "bg-surface text-ink apple-shadow-card" : "text-ink-muted hover:text-ink"
             }`}
           >
             送出回報
@@ -136,8 +136,8 @@ export function FeedbackModal({
           <button
             type="button"
             onClick={() => setTab("history")}
-            className={`flex-1 py-1.5 rounded-xl transition-colors ${
-              tab === "history" ? "bg-surface text-primary shadow-sm" : "text-ink-muted hover:text-ink"
+            className={`flex-1 py-1.5 rounded-xl transition-[background-color,color,transform] duration-150 apple-ease ${
+              tab === "history" ? "bg-surface text-ink apple-shadow-card" : "text-ink-muted hover:text-ink"
             }`}
           >
             我的紀錄
@@ -289,7 +289,7 @@ export function FeedbackModal({
               type="submit"
               form="feedback-submit-form"
               disabled={!title.trim() || !description.trim() || submitting}
-              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5 transition-colors active:translate-y-px"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5 transition-[background-color,transform] duration-150 apple-ease active:scale-[0.98]"
             >
               <span className="material-symbols-outlined text-[16px]">send</span>
               <span>{submitting ? "送出中..." : "送出回報"}</span>

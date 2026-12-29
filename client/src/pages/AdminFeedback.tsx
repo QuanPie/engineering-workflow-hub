@@ -153,7 +153,7 @@ export default function AdminFeedback() {
     <div className="space-y-5 pb-20 md:pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] leading-[30px] font-bold tracking-tight text-ink">意見回報紀錄</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">意見回報紀錄</h1>
           <p className="text-xs text-ink-muted mt-0.5">
             檢視所有使用者送出的系統問題、介面錯誤與功能建議，並維護處理狀態與回覆
           </p>
@@ -162,25 +162,25 @@ export default function AdminFeedback() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-surface border border-border rounded-3xl p-4">
+        <div className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-4">
           <div className="text-xs font-semibold text-ink-muted">總回報筆數</div>
           <div className="text-2xl font-bold font-mono-num text-ink mt-1">{summary.total}</div>
         </div>
-        <div className="bg-surface border border-border rounded-3xl p-4">
+        <div className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-4">
           <div className="text-xs font-semibold text-ink-muted">待處理</div>
           <div className="text-2xl font-bold font-mono-num text-warning mt-1">{summary.open}</div>
         </div>
-        <div className="bg-surface border border-border rounded-3xl p-4">
+        <div className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-4">
           <div className="text-xs font-semibold text-ink-muted">已修復</div>
           <div className="text-2xl font-bold font-mono-num text-primary mt-1">{summary.resolved}</div>
         </div>
-        <div className="bg-surface border border-border rounded-3xl p-4">
+        <div className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-4">
           <div className="text-xs font-semibold text-ink-muted">處理完成</div>
           <div className="text-2xl font-bold font-mono-num text-success mt-1">{summary.completed}</div>
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-3xl overflow-visible">
+      <div className="bg-surface border border-border/80 apple-shadow-card rounded-3xl overflow-visible">
         <div className="px-4 py-3 border-b border-border rounded-t-3xl flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-canvas/40 relative z-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 w-full lg:w-auto">
             <input
@@ -335,7 +335,7 @@ export default function AdminFeedback() {
                             type="button"
                             disabled={!canSaveNote}
                             onClick={() => requestSaveNote(item)}
-                            className="h-8 px-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40"
+                            className="h-8 px-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-40"
                           >
                             {isSaving ? "儲存中..." : "儲存回覆"}
                           </button>

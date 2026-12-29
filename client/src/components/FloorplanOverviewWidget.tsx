@@ -33,7 +33,7 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Left: PDF/CAD Soft-Gradient Zone Map */}
-      <div className="lg:col-span-8 bg-surface rounded-3xl border border-border overflow-hidden flex flex-col">
+      <div className="lg:col-span-8 bg-surface rounded-3xl border border-border/80 apple-shadow-card overflow-hidden flex flex-col">
         <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas">
           <div>
             <h3 className="text-sm font-bold text-ink">
@@ -127,7 +127,7 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
                 }`}
               >
                 <div
-                  className={`px-2.5 py-1 rounded-xl shadow-sm border text-xs font-bold flex items-center gap-1.5 ${
+                  className={`px-2.5 py-1 rounded-xl apple-shadow-card border text-xs font-bold flex items-center gap-1.5 ${
                     isPinned
                       ? "bg-primary text-white border-primary ring-4 ring-primary/25"
                       : "bg-surface text-ink border-border"
@@ -143,7 +143,7 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
             );
           })}
 
-          <div className="absolute bottom-3 left-3 bg-surface border border-border rounded-2xl px-3 py-1.5 text-xs text-ink-muted shadow-sm inline-flex items-center gap-1.5">
+          <div className="absolute bottom-3 left-3 bg-surface border border-border/80 rounded-2xl px-3 py-1.5 text-xs text-ink-muted apple-shadow-card inline-flex items-center gap-1.5">
             {pinnedCode ? (
               <>
                 <span className="material-symbols-outlined !text-[14px] text-primary">push_pin</span>
@@ -157,7 +157,7 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
       </div>
 
       {/* Right: Pinned / Hovered Zone Detail Panel */}
-      <div className="lg:col-span-4 bg-surface rounded-3xl border border-border p-4 flex flex-col justify-between space-y-4">
+      <div className="lg:col-span-4 bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 flex flex-col justify-between space-y-4">
         {activeZone ? (
           <>
             <div className="space-y-3">
@@ -213,7 +213,7 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
             <div className="pt-2 border-t border-border/50 flex items-center gap-2">
               <Link
                 to={`/cases?area=${encodeURIComponent(activeZone.code)}`}
-                className="flex-1 min-h-[48px] rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold flex items-center justify-center transition-colors active:translate-y-px"
+                className="flex-1 min-h-[48px] rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold flex items-center justify-center transition-[background-color,transform] active:scale-[0.98] apple-ease"
               >
                 安排工項 / 檢視該區案件
               </Link>

@@ -30,7 +30,7 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`p-8 rounded-3xl border border-border bg-surface text-center flex flex-col items-center gap-2 ${className}`}
+      className={`p-8 rounded-3xl border border-border/80 bg-surface apple-shadow-card text-center flex flex-col items-center gap-2 ${className}`}
     >
       <span className="material-symbols-outlined text-[32px] text-ink-muted">{icon}</span>
       <div className="text-sm font-semibold text-ink">{title}</div>

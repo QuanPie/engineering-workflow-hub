@@ -193,7 +193,7 @@ export default function AdminBotSettings() {
     <div className="space-y-5 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">金鑰設定</h1>
+          <h1 className="text-2xl font-bold tracking-[-0.022em] text-ink">金鑰設定</h1>
           <p className="text-sm text-ink-muted">
             集中管理通知 Bot 與主流 AI 模型 API 金鑰。金鑰僅以遮罩顯示，儲存後立即生效並記錄稽核軌跡。
           </p>
@@ -201,34 +201,38 @@ export default function AdminBotSettings() {
         <RefreshButton onRefresh={load} />
       </div>
 
-      <div className="flex items-center gap-2 border-b border-border">
+      <div className="inline-flex flex-wrap items-center gap-1 bg-surface-muted p-1 rounded-2xl">
         <button
           type="button"
           onClick={() => setTab("bot")}
-          className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
+          className={`px-4 py-2 text-sm rounded-xl transition-[background-color,color,transform] apple-ease ${
             activeTab === "bot"
-              ? "border-primary text-primary"
-              : "border-transparent text-ink-muted hover:text-ink"
+              ? "bg-surface text-ink font-semibold apple-shadow-card"
+              : "text-ink-muted font-medium hover:text-ink"
           }`}
         >
           Bot 通知金鑰
-          {settings
-            ? `（${[settings.telegram.configured, settings.line.configured].filter(Boolean).length}/2）`
-            : ""}
+          {settings ? (
+            <span className="font-mono-num">
+              （{[settings.telegram.configured, settings.line.configured].filter(Boolean).length}/2）
+            </span>
+          ) : ""}
         </button>
         <button
           type="button"
           onClick={() => setTab("ai")}
-          className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
+          className={`px-4 py-2 text-sm rounded-xl transition-[background-color,color,transform] apple-ease ${
             activeTab === "ai"
-              ? "border-primary text-primary"
-              : "border-transparent text-ink-muted hover:text-ink"
+              ? "bg-surface text-ink font-semibold apple-shadow-card"
+              : "text-ink-muted font-medium hover:text-ink"
           }`}
         >
           AI 模型金鑰
-          {settings
-            ? `（${[settings.ai.openai.configured, settings.ai.gemini.configured, settings.ai.anthropic.configured, settings.ai.ollama.configured, settings.ai.openrouter.configured, settings.ai.custom.configured].filter(Boolean).length}/6）`
-            : ""}
+          {settings ? (
+            <span className="font-mono-num">
+              （{[settings.ai.openai.configured, settings.ai.gemini.configured, settings.ai.anthropic.configured, settings.ai.ollama.configured, settings.ai.openrouter.configured, settings.ai.custom.configured].filter(Boolean).length}/6）
+            </span>
+          ) : ""}
         </button>
       </div>
 
@@ -253,14 +257,14 @@ export default function AdminBotSettings() {
           <form
             autoComplete="off"
             onSubmit={(e) => void handleSaveTelegram(e)}
-            className="bg-surface border border-border rounded-3xl p-5 flex flex-col justify-between gap-5"
+            className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 flex flex-col justify-between gap-5"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
                 <div className="flex items-center gap-2.5">
                   <BotPlatformIcon platform="telegram" size={24} muted={!settings?.telegram.configured} />
                   <div>
-                    <h2 className="text-base font-bold tracking-tight text-ink">Telegram Bot</h2>
+                    <h2 className="text-base font-bold tracking-[-0.015em] text-ink">Telegram Bot</h2>
                     <div className="text-xs text-ink-muted">長輪詢即時接收與推播通知</div>
                   </div>
                 </div>
@@ -348,7 +352,7 @@ export default function AdminBotSettings() {
               <button
                 type="submit"
                 disabled={!tgToken.trim() || savingPlatform === "telegram"}
-                className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40"
+                className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-40"
               >
                 {savingPlatform === "telegram" ? "儲存中..." : "儲存設定"}
               </button>
@@ -359,14 +363,14 @@ export default function AdminBotSettings() {
           <form
             autoComplete="off"
             onSubmit={(e) => void handleSaveLine(e)}
-            className="bg-surface border border-border rounded-3xl p-5 flex flex-col justify-between gap-5"
+            className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 flex flex-col justify-between gap-5"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
                 <div className="flex items-center gap-2.5">
                   <BotPlatformIcon platform="line" size={24} muted={!settings?.line.configured} />
                   <div>
-                    <h2 className="text-base font-bold tracking-tight text-ink">LINE Messaging API</h2>
+                    <h2 className="text-base font-bold tracking-[-0.015em] text-ink">LINE Messaging API</h2>
                     <div className="text-xs text-ink-muted">Webhook HMAC-SHA256 驗證與推播</div>
                   </div>
                 </div>
@@ -493,7 +497,7 @@ export default function AdminBotSettings() {
               <button
                 type="submit"
                 disabled={(!lineToken.trim() && !lineSecret.trim()) || savingPlatform === "line"}
-                className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40"
+                className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-40"
               >
                 {savingPlatform === "line" ? "儲存中..." : "儲存設定"}
               </button>

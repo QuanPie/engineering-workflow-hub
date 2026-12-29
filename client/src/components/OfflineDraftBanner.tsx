@@ -149,7 +149,7 @@ export function OfflineDraftBanner() {
                 type="button"
                 disabled={syncingAll || Boolean(syncingId)}
                 onClick={() => void handleSyncAll()}
-                className="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 transition-colors active:translate-y-px"
+                className="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 transition-[background-color,transform] duration-150 apple-ease active:scale-[0.98]"
               >
                 {syncingAll ? "上傳中..." : "立即全部上傳"}
               </button>
@@ -162,7 +162,7 @@ export function OfflineDraftBanner() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         ariaLabel="本機離線草稿箱"
-        panelClassName="w-full max-w-lg bg-surface border border-border rounded-3xl p-5 shadow-md space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
+        panelClassName="w-full max-w-lg bg-surface border border-border/80 rounded-3xl p-5 apple-shadow-float space-y-4 max-h-[85dvh] flex flex-col overflow-hidden"
       >
         <div className="shrink-0 flex items-center justify-between border-b border-border pb-3">
           <div>
@@ -253,7 +253,7 @@ export function OfflineDraftBanner() {
               type="button"
               disabled={syncingAll || Boolean(syncingId)}
               onClick={() => void handleSyncAll()}
-              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 transition-colors active:translate-y-px"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 transition-[background-color,transform] duration-150 apple-ease active:scale-[0.98]"
             >
               {syncingAll ? "全部上傳中..." : "全部上傳"}
             </button>

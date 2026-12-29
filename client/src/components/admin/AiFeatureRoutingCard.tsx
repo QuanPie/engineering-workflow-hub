@@ -137,7 +137,7 @@ export function AiFeatureRoutingCard({
   return (
     <div className="space-y-3 border-t border-border pt-4">
       <div>
-        <h3 className="text-sm font-bold tracking-tight text-ink">按功能指定模型路由（選填）</h3>
+        <h3 className="text-sm font-bold tracking-[-0.015em] text-ink">按功能指定模型路由（選填）</h3>
         <p className="text-xs text-ink-muted">
           留空表示「沿用全域預設」。模型清單即時向已設定的供應商拉取，不再寫死；若指定的供應商未設定金鑰或違反地端隔離模式，將直接回報錯誤。
         </p>

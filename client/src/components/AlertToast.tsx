@@ -24,19 +24,19 @@ export interface AlertToastProps {
 const TONE_STYLES: Record<AlertTone, { icon: string; container: string; iconColor: string; role: "status" | "alert" }> = {
   success: {
     icon: "check_circle",
-    container: "bg-surface border-success/40 text-ink shadow-md",
+    container: "apple-material apple-hairline apple-shadow-float border-success/40 text-ink",
     iconColor: "text-success",
     role: "status",
   },
   info: {
     icon: "info",
-    container: "bg-surface border-primary/40 text-ink shadow-md",
+    container: "apple-material apple-hairline apple-shadow-float border-primary/40 text-ink",
     iconColor: "text-primary",
     role: "status",
   },
   error: {
     icon: "error",
-    container: "bg-surface border-danger/40 text-ink shadow-md",
+    container: "apple-material apple-hairline apple-shadow-float border-danger/40 text-ink",
     iconColor: "text-danger",
     role: "alert",
   },
@@ -99,7 +99,7 @@ export function AlertToast({
     <div
       role={styles.role}
       aria-live={styles.role === "alert" ? "assertive" : "polite"}
-      className={`pointer-events-auto flex items-start gap-3 rounded-3xl border px-4 py-3.5 transition-[opacity,transform] ease-out motion-reduce:transition-none ${styles.container} ${
+      className={`pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3.5 transition-[opacity,transform] apple-ease motion-reduce:transition-none ${styles.container} ${
         active ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
       }`}
       style={{ transitionDuration: `${transitionMs}ms` }}

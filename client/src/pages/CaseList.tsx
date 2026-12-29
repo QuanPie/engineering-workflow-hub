@@ -46,7 +46,7 @@ export default function CaseList() {
     <div className="space-y-4 pb-24">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-[22px] leading-[30px] font-bold tracking-tight text-ink">Case 清單</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">Case 清單</h1>
           <span className="text-[13px] text-ink-muted font-mono-num">
             共 {s.filtered.length} 筆案件（顯示 {startIdx}–{endIdx} 筆）
           </span>
@@ -72,7 +72,7 @@ export default function CaseList() {
           </Link>
           <Link
             to="/report"
-            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-colors active:translate-y-px"
+            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-[background-color,transform] apple-ease active:scale-[0.98]"
           >
             <span className="material-symbols-outlined text-[18px] shrink-0">add</span>
             <span>快速回報</span>

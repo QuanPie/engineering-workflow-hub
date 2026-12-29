@@ -20,8 +20,8 @@ export function CaseProgressUpdates({
   busy,
 }: CaseProgressUpdatesProps) {
   return (
-    <div className="bg-surface border border-border rounded-3xl p-5 space-y-3">
-      <h2 className="text-base font-semibold tracking-tight text-ink flex items-center gap-2">
+    <div className="bg-surface border border-border/80 rounded-3xl p-5 space-y-3 apple-shadow-card">
+      <h2 className="text-base font-semibold tracking-[-0.015em] text-ink flex items-center gap-2">
         <span className="material-symbols-outlined text-primary text-[20px]">chat</span>
         <span>進度紀錄與留言板</span>
       </h2>
@@ -37,7 +37,7 @@ export function CaseProgressUpdates({
           <button
             type="submit"
             disabled={busy || !updateBody.trim()}
-            className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-40"
+            className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-40"
           >
             送出
           </button>

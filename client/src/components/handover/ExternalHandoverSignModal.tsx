@@ -123,13 +123,13 @@ export function ExternalHandoverSignModal({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="點交簽核"
-        panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-md space-y-4"
+        panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 apple-shadow-float space-y-4"
       >
         {({ requestClose }) => (
           <>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-lg font-bold tracking-tight text-ink">點交簽核 — {batchName}</h3>
+            <h3 className="text-lg font-bold tracking-[-0.015em] text-ink">點交簽核 — {batchName}</h3>
             <p className="text-xs text-ink-muted mt-0.5">
               可先暫存草稿；所有「內部結案」案件皆填寫結果後即可提交完成簽核。
             </p>
@@ -254,7 +254,7 @@ export function ExternalHandoverSignModal({
             type="button"
             disabled={busy || !allEditableDecided}
             onClick={() => setConfirmCompleteOpen(true)}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? "提交中..." : "提交點交結果"}
           </button>

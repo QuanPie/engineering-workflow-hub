@@ -173,14 +173,14 @@ export function AiProviderKeyCard({
     <form
       autoComplete="off"
       onSubmit={(e) => void handleSave(e)}
-      className="bg-surface border border-border rounded-3xl p-5 flex flex-col justify-between gap-5"
+      className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 flex flex-col justify-between gap-5"
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
           <div className="flex items-center gap-2.5 min-w-0">
             <AiProviderIcon provider={config.provider} size={24} muted={!config.configured} />
             <div className="min-w-0">
-              <h2 className="text-base font-bold tracking-tight text-ink truncate">{config.title}</h2>
+              <h2 className="text-base font-bold tracking-[-0.015em] text-ink truncate">{config.title}</h2>
               <div className="text-[11px] text-ink-muted truncate">{config.desc}</div>
             </div>
           </div>
@@ -321,7 +321,7 @@ export function AiProviderKeyCard({
         <button
           type="submit"
           disabled={!canSave || saving}
-          className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-40"
+          className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-40"
         >
           {saving ? "儲存中..." : "儲存設定"}
         </button>

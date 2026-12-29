@@ -73,7 +73,7 @@ export function HandoverBatchBanner({
             <button
               type="button"
               onClick={onRecordResult}
-              className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1 active:translate-y-px"
+              className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1 transition-[background-color,transform] active:scale-[0.98] apple-ease"
             >
               <span className="material-symbols-outlined text-[16px]">assignment_turned_in</span>
               <span>登記點交結果</span>

@@ -119,11 +119,11 @@ export function AiRoutingSettingsTab({ data, onDataUpdated, onError, onToast }: 
   };
 
   return (
-    <form onSubmit={(e) => void handleSaveAi(e)} className="bg-surface border border-border rounded-3xl p-5 space-y-5">
+    <form onSubmit={(e) => void handleSaveAi(e)} className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 space-y-5">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold tracking-tight text-ink">全域預設 Micro-AI 模型</h3>
+            <h3 className="text-sm font-bold tracking-[-0.015em] text-ink">全域預設 Micro-AI 模型</h3>
             <p className="text-xs text-ink-muted">供應商與模型清單會依金鑰設定即時載入，作為各功能的預設兜底。</p>
           </div>
           <Link
@@ -281,7 +281,7 @@ export function AiRoutingSettingsTab({ data, onDataUpdated, onError, onToast }: 
       </div>
 
       <div className="flex justify-end pt-2 border-t border-border">
-        <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50">
+        <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50">
           {saving ? "儲存中..." : "儲存 AI 模型與路由設定"}
         </button>
       </div>

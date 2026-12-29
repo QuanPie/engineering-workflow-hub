@@ -47,7 +47,7 @@ export function CaseHeaderBar({
   const nextVisibilityLabel = c.visibility === "shared" ? "內部（僅我方）" : "共享（對外可見）";
 
   return (
-    <div className="sticky top-0 z-20 bg-surface border border-border rounded-3xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="sticky top-0 z-20 apple-material apple-hairline apple-shadow-card rounded-3xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <ArrowLink
           to={isPM ? "/cases" : "/tasks"}
@@ -56,7 +56,7 @@ export function CaseHeaderBar({
           iconSizeClass="text-[18px]"
         />
         <span className="text-border">|</span>
-        <h1 className="text-[22px] leading-[30px] font-bold tracking-tight font-mono-num text-ink">{c.case_no}</h1>
+        <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] font-mono-num text-ink">{c.case_no}</h1>
         <button
           type="button"
           onClick={async () => {
@@ -195,7 +195,7 @@ export function CaseHeaderBar({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabelledBy="case-correct-handover-title"
-        panelClassName="bg-surface border border-border rounded-3xl max-w-md w-full p-5 shadow-md"
+        panelClassName="bg-surface border border-border/80 rounded-3xl max-w-md w-full p-5 apple-shadow-float motion-reduce:transition-none"
       >
         {({ requestClose }) => (
           <>
@@ -252,7 +252,7 @@ export function CaseHeaderBar({
                 <button
                   type="submit"
                   disabled={busy || !correctReason.trim()}
-                  className="h-9 px-4 rounded-xl bg-warning text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 active:translate-y-px"
+                  className="h-9 px-4 rounded-xl bg-warning text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-[opacity,transform] apple-ease active:scale-[0.98]"
                 >
                   {busy ? "處理中..." : "確認更正退回"}
                 </button>

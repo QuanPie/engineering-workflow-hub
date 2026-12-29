@@ -95,7 +95,7 @@ export function AdminUsersTab({
 
   return (
     <div className="space-y-5">
-      <form onSubmit={addUser} className="bg-surface rounded-3xl border border-border p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+      <form onSubmit={addUser} className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
         <div>
           <label className="block text-xs font-semibold text-ink mb-1">姓名 *</label>
           <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="例如：李工程" className="w-full min-h-[44px] rounded-xl border border-border bg-surface text-ink px-3 text-base md:text-sm" />
@@ -128,11 +128,14 @@ export function AdminUsersTab({
             <StitchSelect ariaLabel="第三方介面" value={newProfile} onChange={(v) => setNewProfile(v as UiProfile)} buttonClassName="h-11 px-3 text-sm" options={PROFILE_OPTIONS} />
           </div>
         )}
-        <button type="submit" disabled={!newName.trim() || !newAccount.trim() || newPassword.length < 6} className="min-h-[44px] rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 transition-colors active:translate-y-px disabled:opacity-40">＋ 新增帳號</button>
+        <button type="submit" disabled={!newName.trim() || !newAccount.trim() || newPassword.length < 6} className="inline-flex items-center justify-center gap-1 min-h-[44px] rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-40">
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span>新增帳號</span>
+        </button>
       </form>
       {userError && <div className="rounded-2xl border border-danger-border bg-danger-bg text-danger text-sm px-3 py-2">{userError}</div>}
 
-      <div className="bg-surface rounded-3xl border border-border overflow-hidden">
+      <div className="bg-surface rounded-3xl border border-border/80 apple-shadow-card overflow-hidden">
         <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex flex-wrap gap-1.5">
@@ -180,7 +183,7 @@ export function AdminUsersTab({
                 <th className="px-4 py-3 text-right">操作</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border/60">
               {sortedUsers.map((u) => (
                 <tr key={u.id} className="hover:bg-surface-muted/40">
                   <td className="px-4 py-3 font-semibold text-ink">{u.name}</td>
@@ -288,14 +291,14 @@ export function AdminUsersTab({
         closeOnBackdropClick={!editUserBusy}
         closeOnEscape={!editUserBusy}
         ariaLabelledBy="admin-edit-user-title"
-        backdropClassName="bg-black/50"
-        panelClassName="w-full max-w-lg bg-surface border border-border rounded-3xl p-6 shadow-md space-y-4"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="w-full max-w-lg bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float space-y-4"
       >
         {({ requestClose }) => editUserTarget && (
           <>
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <h3 id="admin-edit-user-title" className="text-lg font-bold tracking-tight text-ink">編輯帳號 — {editUserTarget.name}</h3>
+                <h3 id="admin-edit-user-title" className="text-lg font-bold tracking-[-0.015em] text-ink">編輯帳號 — {editUserTarget.name}</h3>
                 <span className="px-2 py-0.5 rounded-xl bg-surface-muted text-xs font-mono-num text-ink-muted">
                   {editUserTarget.account}
                 </span>
@@ -314,14 +317,14 @@ export function AdminUsersTab({
               </button>
             </div>
 
-            <div className="flex items-center gap-1 border-b border-border">
+            <div className="inline-flex items-center gap-1 bg-surface-muted p-1 rounded-2xl">
               <button
                 type="button"
                 onClick={() => setEditTab("profile")}
-                className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
+                className={`px-3 py-1.5 text-xs rounded-xl transition-[background-color,color,transform] apple-ease ${
                   editTab === "profile"
-                    ? "border-primary text-primary"
-                    : "border-transparent text-ink-muted hover:text-ink"
+                    ? "bg-surface text-ink font-semibold apple-shadow-card"
+                    : "text-ink-muted font-medium hover:text-ink"
                 }`}
               >
                 基本資料
@@ -329,10 +332,10 @@ export function AdminUsersTab({
               <button
                 type="button"
                 onClick={() => setEditTab("bot")}
-                className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
+                className={`px-3 py-1.5 text-xs rounded-xl transition-[background-color,color,transform] apple-ease ${
                   editTab === "bot"
-                    ? "border-primary text-primary"
-                    : "border-transparent text-ink-muted hover:text-ink"
+                    ? "bg-surface text-ink font-semibold apple-shadow-card"
+                    : "text-ink-muted font-medium hover:text-ink"
                 }`}
               >
                 Bot 通知綁定
@@ -397,7 +400,7 @@ export function AdminUsersTab({
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" disabled={editUserBusy} onClick={requestClose} className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors disabled:opacity-50">取消</button>
-                  <button type="submit" disabled={editUserBusy} className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50">{editUserBusy ? "儲存中..." : "儲存變更"}</button>
+                  <button type="submit" disabled={editUserBusy} className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50">{editUserBusy ? "儲存中..." : "儲存變更"}</button>
                 </div>
               </form>
             ) : (

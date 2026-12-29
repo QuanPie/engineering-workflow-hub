@@ -102,7 +102,7 @@ export default function AdminSettings({
     <div className="space-y-5 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">{SECTION_TITLE[section].title}</h1>
+          <h1 className="text-2xl font-bold tracking-[-0.022em] text-ink">{SECTION_TITLE[section].title}</h1>
           <p className="text-sm text-ink-muted">{SECTION_TITLE[section].desc}</p>
         </div>
 
@@ -148,14 +148,14 @@ export default function AdminSettings({
 
       {section === "users" && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 border-b border-border">
+          <div className="inline-flex flex-wrap items-center gap-1 bg-surface-muted p-1 rounded-2xl">
             <button
               type="button"
               onClick={() => setUsersTab("accounts")}
-              className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
+              className={`px-4 py-2 text-sm rounded-xl transition-[background-color,color,transform] apple-ease ${
                 activeUsersTab === "accounts"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-ink-muted hover:text-ink"
+                  ? "bg-surface text-ink font-semibold apple-shadow-card"
+                  : "text-ink-muted font-medium hover:text-ink"
               }`}
             >
               帳號與個人綁定
@@ -163,14 +163,16 @@ export default function AdminSettings({
             <button
               type="button"
               onClick={() => setUsersTab("groups")}
-              className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
+              className={`px-4 py-2 text-sm rounded-xl transition-[background-color,color,transform] apple-ease ${
                 activeUsersTab === "groups"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-ink-muted hover:text-ink"
+                  ? "bg-surface text-ink font-semibold apple-shadow-card"
+                  : "text-ink-muted font-medium hover:text-ink"
               }`}
             >
               Bot 群組綁定
-              {bindingsOverview ? `（${bindingsOverview.summary.total_groups}）` : ""}
+              {bindingsOverview ? (
+                <span className="font-mono-num">（{bindingsOverview.summary.total_groups}）</span>
+              ) : ""}
             </button>
           </div>
 
@@ -200,7 +202,7 @@ export default function AdminSettings({
       {permToast &&
         (() => {
           const toast = (
-            <div role="status" className="pointer-events-auto max-w-sm bg-surface border border-border shadow-md rounded-3xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3">
+            <div role="status" className="pointer-events-auto max-w-sm apple-material apple-hairline apple-shadow-float rounded-2xl px-4 py-3 text-sm text-ink flex items-center justify-between gap-3">
               <span>{permToast}</span>
               <button type="button" onClick={() => setPermToast(null)} className="text-xs text-ink-muted hover:text-ink">關閉</button>
             </div>
