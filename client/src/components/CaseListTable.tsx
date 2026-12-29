@@ -50,8 +50,8 @@ export function CaseListTable({
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-surface-muted/70 border-b border-border text-xs font-semibold text-ink-muted">
-                <th className="py-3 pl-3 pr-1.5 w-9">
-                  <input type="checkbox" checked={paged.length > 0 && paged.every((c) => selectedIds.has(c.id))} onChange={toggleSelectAll} className="w-4 h-4 rounded-xl border-border text-primary focus:ring-primary cursor-pointer" />
+                <th className="px-3 py-3 w-10 text-center align-middle">
+                  <input type="checkbox" checked={paged.length > 0 && paged.every((c) => selectedIds.has(c.id))} onChange={toggleSelectAll} className="block mx-auto w-4 h-4 rounded-xl border-border text-primary focus:ring-primary cursor-pointer" />
                 </th>
                 {renderSortHeader("case_no", "案號")}
                 {renderSortHeader("primary_location_name", "主要區域")}
@@ -76,8 +76,8 @@ export function CaseListTable({
                 const initDueStr = c.initial_due_date ? String(c.initial_due_date).slice(0, 10) : null;
                 return (
                   <tr key={c.id} className={`transition-colors ${isSelected ? "bg-primary-light/25" : "hover:bg-surface-muted/40"}`}>
-                    <td className="py-3 pl-3 pr-1.5">
-                      <input type="checkbox" checked={isSelected} onChange={() => toggleRow(c.id)} className="w-4 h-4 rounded-xl border-border text-primary focus:ring-primary cursor-pointer" />
+                    <td className="px-3 py-3 w-10 text-center align-middle">
+                      <input type="checkbox" checked={isSelected} onChange={() => toggleRow(c.id)} className="block mx-auto w-4 h-4 rounded-xl border-border text-primary focus:ring-primary cursor-pointer" />
                     </td>
                     <td className="py-3 px-2 xl:px-3 font-mono-num whitespace-nowrap">
                       <div className="flex items-center gap-1">

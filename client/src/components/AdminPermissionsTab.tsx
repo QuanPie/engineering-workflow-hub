@@ -105,7 +105,7 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                 {(["管理員", "工程主管", "工程師", "第三方"] as RoleType[]).map((roleKey) => {
                   const locked = row.id === "admin_settings" && roleKey === "管理員";
                   return (
-                    <td key={roleKey} className="px-4 py-3 text-center">
+                    <td key={roleKey} className="px-4 py-3 text-center align-middle">
                       <input
                         type="checkbox"
                         disabled={locked}
@@ -117,7 +117,7 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                             ),
                           );
                         }}
-                        className="w-4 h-4 rounded-xl border-border accent-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                        className="block mx-auto w-4 h-4 rounded-xl border-border accent-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                       />
                     </td>
                   );
@@ -210,11 +210,11 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                     <tr key={row.id} className="hover:bg-surface-muted/40">
                       <td className="px-4 py-2.5 font-semibold text-ink whitespace-nowrap">{row.page}</td>
                       <td className="px-4 py-2.5 text-xs text-ink-muted">{row.action}</td>
-                      <td className="px-4 py-2.5 text-center">
-                        <input type="checkbox" checked={baseAllowed} disabled aria-label={`角色預設 ${targetUser.role}`} className="h-4 w-4 rounded-xl border-border accent-primary opacity-60 cursor-not-allowed" />
+                      <td className="px-4 py-2.5 text-center align-middle">
+                        <input type="checkbox" checked={baseAllowed} disabled aria-label={`角色預設 ${targetUser.role}`} className="block mx-auto h-4 w-4 rounded-xl border-border accent-primary opacity-60 cursor-not-allowed" />
                       </td>
-                      <td className="px-4 py-2.5 text-center">
-                        <label className={`inline-flex items-center gap-2 ${editingOverride ? "cursor-pointer" : "cursor-not-allowed opacity-70"}`}>
+                      <td className="px-4 py-2.5 text-center align-middle">
+                        <label className={`inline-flex items-center justify-center gap-2 ${editingOverride ? "cursor-pointer" : "cursor-not-allowed opacity-70"}`}>
                           <input
                             type="checkbox"
                             checked={effective}
