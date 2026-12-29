@@ -44,7 +44,7 @@ export function MyMcpTokensPanel({ onNavigate }: MyMcpTokensPanelProps) {
           <Link
             to="/admin/experimental/mcp-llm"
             onClick={() => onNavigate?.()}
-            className="inline-flex items-center gap-1 h-6 px-1.5 rounded text-xs font-medium text-primary hover:bg-primary-light/60 bg-transparent transition-colors"
+            className="inline-flex items-center gap-1 h-6 px-1.5 rounded-xl text-xs font-medium text-primary hover:bg-primary-light/60 bg-transparent transition-colors"
           >
             <span>前往設定與安裝</span>
             <span className="material-symbols-outlined !text-[15px]">arrow_forward</span>
@@ -53,12 +53,12 @@ export function MyMcpTokensPanel({ onNavigate }: MyMcpTokensPanelProps) {
       </div>
 
       {activeTokens.length === 0 ? (
-        <div className="px-2.5 py-2 rounded-lg border border-border bg-surface flex items-center justify-between gap-2">
+        <div className="px-2.5 py-2 rounded-xl border border-border bg-surface flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="material-symbols-outlined !text-[18px] text-ink-muted shrink-0">smart_toy</span>
             <span className="text-xs font-medium text-ink-muted truncate">尚未綁定 MCP 權杖</span>
           </div>
-          <span className="px-1.5 py-0.5 rounded text-xs font-medium shrink-0 bg-surface-muted text-ink-muted">
+          <span className="px-1.5 py-0.5 rounded-xl text-xs font-medium shrink-0 bg-surface-muted text-ink-muted">
             未綁定
           </span>
         </div>
@@ -67,7 +67,7 @@ export function MyMcpTokensPanel({ onNavigate }: MyMcpTokensPanelProps) {
           {activeTokens.map((tk) => (
             <div
               key={tk.id}
-              className="px-2.5 py-2 rounded-lg border border-border bg-surface flex items-center justify-between gap-2"
+              className="px-2.5 py-2 rounded-xl border border-border bg-surface flex items-center justify-between gap-2"
             >
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="material-symbols-outlined !text-[18px] text-primary shrink-0">smart_toy</span>
@@ -78,7 +78,7 @@ export function MyMcpTokensPanel({ onNavigate }: MyMcpTokensPanelProps) {
                   </span>
                 </span>
               </div>
-              <span className="px-1.5 py-0.5 rounded text-xs font-medium shrink-0 bg-success-bg text-success">
+              <span className="px-1.5 py-0.5 rounded-xl text-xs font-medium shrink-0 bg-success-bg text-success">
                 已綁定
               </span>
             </div>

@@ -80,7 +80,7 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
             type="button"
             onClick={onClose}
             aria-label="關閉"
-            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted shrink-0"
+            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-surface-muted shrink-0"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
@@ -109,9 +109,9 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
               {ROLE_MATRIX.map((r) => (
                 <div
                   key={r.role}
-                  className="rounded-lg border border-border bg-canvas p-3 space-y-1"
+                  className="rounded-2xl border border-border bg-canvas p-3 space-y-1"
                 >
-                  <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${r.badge}`}>
+                  <span className={`inline-block px-2 py-0.5 rounded-xl text-xs font-bold ${r.badge}`}>
                     {r.role}
                   </span>
                   <p className="text-xs text-ink-muted leading-relaxed">{r.scope}</p>
@@ -124,7 +124,7 @@ export function RoleFlowDrawer({ open, onClose }: RoleFlowDrawerProps) {
           <button
             type="button"
             onClick={onClose}
-            className="h-10 px-4 rounded-lg border border-border bg-surface-muted hover:bg-surface text-sm font-semibold text-ink"
+            className="h-10 px-4 rounded-2xl border border-border bg-surface-muted hover:bg-surface text-sm font-semibold text-ink"
           >
             關閉
           </button>

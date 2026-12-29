@@ -50,7 +50,7 @@ export function ProfileModal({
         onClose={onClose}
         closeOnEscape={!pickerOpen}
         ariaLabel="個人資料"
-        panelClassName="bg-surface border border-border rounded-xl max-w-lg w-full max-h-[85dvh] overflow-y-auto p-5 shadow-xl space-y-4"
+        panelClassName="bg-surface border border-border rounded-3xl max-w-lg w-full max-h-[85dvh] overflow-y-auto p-5 shadow-xl space-y-4"
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
@@ -102,7 +102,7 @@ export function ProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
+            className="h-9 px-4 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors"
           >
             關閉
           </button>

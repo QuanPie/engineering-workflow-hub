@@ -61,7 +61,7 @@ export function HandoverLocationDropdown({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-sm text-ink flex items-center justify-between gap-2 hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+        className="w-full h-10 px-3 rounded-2xl border border-border bg-surface text-sm text-ink flex items-center justify-between gap-2 hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
       >
         <span className={`truncate ${selectedIds.length === 0 ? "text-ink-muted" : ""}`}>{label}</span>
         <span className="material-symbols-outlined text-[18px] text-ink-muted shrink-0">
@@ -69,14 +69,14 @@ export function HandoverLocationDropdown({
         </span>
       </button>
       {open && (
-        <div className="absolute z-40 mt-1 w-full rounded-xl border border-border bg-surface shadow-lg overflow-hidden">
+        <div className="absolute z-40 mt-1 w-full rounded-2xl border border-border bg-surface shadow-lg overflow-hidden">
           <div className="p-2 border-b border-border/60 space-y-1.5">
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜尋區域名稱或編號…"
-              className="w-full h-8 px-2.5 rounded-lg border border-border bg-canvas text-base md:text-xs focus:border-primary focus:outline-none"
+              className="w-full h-8 px-2.5 rounded-xl border border-border bg-canvas text-base md:text-xs focus:border-primary focus:outline-none"
             />
             <div className="flex items-center justify-between px-0.5 text-[11px]">
               <label className="inline-flex items-center gap-1.5 cursor-pointer text-ink font-medium select-none">
@@ -98,7 +98,7 @@ export function HandoverLocationDropdown({
                       onChange(selectedIds.filter((id) => !filteredSet.has(id) || isLockedSelected(id)));
                     }
                   }}
-                  className="rounded border-border text-primary"
+                  className="rounded-xl border-border text-primary"
                 />
                 <span>All{q ? "（篩選結果）" : ""}</span>
               </label>
@@ -120,7 +120,7 @@ export function HandoverLocationDropdown({
                 return (
                   <label
                     key={l.id}
-                    className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs ${
+                    className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl text-xs ${
                       disabled
                         ? "opacity-60 cursor-not-allowed bg-surface-muted/40 text-ink-muted"
                         : checked
@@ -134,18 +134,18 @@ export function HandoverLocationDropdown({
                         checked={checked}
                         disabled={disabled}
                         onChange={() => toggle(l.id)}
-                        className="rounded border-border text-primary shrink-0"
+                        className="rounded-xl border-border text-primary shrink-0"
                       />
                       <span className="truncate">{l.name}{l.drawing_code ? `（${l.drawing_code}）` : ""}</span>
                     </span>
                     {lockedHere && (
-                      <span className="px-1.5 py-0.5 rounded bg-surface-muted border border-border text-[10px] text-ink-muted shrink-0">
+                      <span className="px-1.5 py-0.5 rounded-xl bg-surface-muted border border-border text-[10px] text-ink-muted shrink-0">
                         本批有案
                       </span>
                     )}
                     {!lockedHere && otherInfo && (
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] shrink-0 ${
+                        className={`px-1.5 py-0.5 rounded-xl text-[10px] shrink-0 ${
                           otherInfo.hasCases
                             ? "bg-danger-bg text-danger"
                             : "bg-warning-bg text-warning"

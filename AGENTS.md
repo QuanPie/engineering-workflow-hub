@@ -26,6 +26,7 @@
 - **Workspace Isolation**: For large refactors (e.g., splitting >500-line files, multi-file restructuring), create a dedicated branch or `git worktree` before editing instead of modifying `main` directly.
 - **Clean on Change**: When replacing pages, merging routes, or extracting components/modals, immediately delete obsolete state, refs, handlers, dead triggers, and unused imports/API wrappers.
 - **Sync & Full Verification**: Update both frontend and backend callers when changing API paths, fields, types, or component interfaces. Never rely on `vite build` alone; always pass `npm run typecheck` (server + client), `npm run build:server`, `npm run build:client`, and `npm test`.
+- **Sweep & Test Discipline**: Global UI token sweeps must cover all of `client/src/` (including root `App.tsx`/`theme.tsx`/`i18n.tsx`/`index.css`, directional/bare `rounded*`, and nested wrappers), and if parallel `npm test` hits startup timeouts, rerun `cd server && node --import tsx --test --test-concurrency=2 tests/*.test.js` without editing tests.
 
 ## 5. AI-Facing Docs & Token Economy
 - **Concise English for AI**: Write AI-facing files (rules, skills, agent prompts, technical specs/plans) in the shortest clear English to minimize tokens.

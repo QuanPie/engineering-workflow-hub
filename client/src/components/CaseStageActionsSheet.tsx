@@ -30,9 +30,9 @@ export function CaseStageActionsSheet({
       open={open}
       onClose={onClose}
       variant="sheet-bottom"
-      zIndexClass="z-50"
+      zIndexClass="z-[45]"
       backdropClassName="md:hidden bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm"
-      panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(1rem+env(safe-area-inset-bottom))] bg-surface border border-border rounded-3xl p-4 shadow-xl space-y-2"
+      panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(4.75rem_+_env(safe-area-inset-bottom))] bg-surface border border-border rounded-3xl p-4 shadow-xl space-y-2"
       ariaLabel={title || t("caseDetail.stageExceptionTitle")}
     >
       <div className="flex items-center justify-between gap-2 pb-1">

@@ -89,7 +89,7 @@ export default function Login() {
         />
 
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-lg mb-6 backdrop-blur-sm border border-white/10">
+          <div className="inline-flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl mb-6 backdrop-blur-sm border border-white/10">
             <span className="material-symbols-outlined text-[20px]">domain</span>
             <span className="text-xs font-medium tracking-wider">{t("app.subtitle")}</span>
           </div>
@@ -102,7 +102,7 @@ export default function Login() {
         <div className="relative z-10 space-y-6 my-auto">
           {FEATURES.map((f) => (
             <div key={f.icon} className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0 border border-white/10">
+              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10">
                 <span className="material-symbols-outlined text-[20px]">{f.icon}</span>
               </div>
               <div>
@@ -120,7 +120,7 @@ export default function Login() {
 
       {/* 右側（55%）登入卡片區域 */}
       <div className="w-full lg:w-[55%] flex items-center justify-center p-6 sm:p-8 bg-canvas">
-        <div className="w-full max-w-[460px] bg-surface rounded-lg border border-border p-6 sm:p-8 shadow-sm">
+        <div className="w-full max-w-[460px] bg-surface rounded-3xl border border-border p-6 sm:p-8 shadow-sm">
           <div className="mb-6">
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="lg:hidden inline-flex items-center gap-1.5 text-primary text-xs font-semibold">
@@ -135,7 +135,7 @@ export default function Login() {
           </div>
 
           {err && (
-            <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-3.5 py-2.5 text-sm mb-4">
+            <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-3.5 py-2.5 text-sm mb-4">
               {err}
             </div>
           )}
@@ -153,7 +153,7 @@ export default function Login() {
                   value={account}
                   onChange={(e) => setAccount(e.target.value)}
                   placeholder={t("auth.accountPlaceholder")}
-                  className="w-full h-[48px] pl-11 pr-4 bg-surface border border-border rounded-lg text-base md:text-sm text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full h-[48px] pl-11 pr-4 bg-surface border border-border rounded-xl text-base md:text-sm text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
@@ -169,7 +169,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t("auth.passwordPlaceholder")}
-                  className="w-full h-[48px] pl-11 pr-11 bg-surface border border-border rounded-lg text-base md:text-sm text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full h-[48px] pl-11 pr-11 bg-surface border border-border rounded-xl text-base md:text-sm text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
                 <button
                   type="button"
@@ -205,7 +205,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full h-[48px] bg-primary hover:bg-primary-hover text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
+              className="w-full h-[48px] bg-primary hover:bg-primary-hover text-white font-semibold rounded-2xl transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
             >
               <span>{busy ? t("auth.signingIn") : t("auth.signIn")}</span>
               <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -236,7 +236,7 @@ export default function Login() {
             <button
               type="button"
               disabled
-              className="w-full h-[48px] flex items-center justify-center gap-2 rounded-lg border border-border bg-surface-muted/60 text-sm font-medium text-ink-muted opacity-60 cursor-not-allowed"
+              className="w-full h-[48px] flex items-center justify-center gap-2 rounded-2xl border border-border bg-surface-muted/60 text-sm font-medium text-ink-muted opacity-60 cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-[18px]">chat</span>
               <span>{t("login.lineBtn")}</span>
@@ -253,7 +253,7 @@ export default function Login() {
                   type="button"
                   disabled={busy}
                   onClick={() => quickLogin(r.id)}
-                  className="px-2 py-1 rounded bg-surface-muted hover:bg-primary-light hover:text-primary font-medium transition-colors"
+                  className="px-2 py-1 rounded-xl bg-surface-muted hover:bg-primary-light hover:text-primary font-medium transition-colors"
                 >
                   {t(r.labelKey)}
                 </button>
@@ -270,7 +270,7 @@ export default function Login() {
         open={infoDialog !== null}
         onClose={() => setInfoDialog(null)}
         ariaLabelledBy="login-info-dialog-title"
-        panelClassName="w-full max-w-[380px] bg-surface rounded-lg border border-border p-6 shadow-xl"
+        panelClassName="w-full max-w-[380px] bg-surface rounded-3xl border border-border p-6 shadow-xl"
       >
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
@@ -293,7 +293,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => setInfoDialog(null)}
-              className="h-10 px-5 bg-primary hover:bg-primary-hover text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+              className="h-10 px-5 bg-primary hover:bg-primary-hover text-white text-sm font-semibold rounded-2xl transition-colors cursor-pointer"
             >
               {t("auth.dialogConfirm")}
             </button>

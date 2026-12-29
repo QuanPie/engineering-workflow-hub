@@ -184,7 +184,7 @@ export function HandoverEditModal({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-lg space-y-4"
+        panelClassName="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-lg space-y-4"
       >
         {({ requestClose }) => (
           <>
@@ -194,13 +194,13 @@ export function HandoverEditModal({
                 type="button"
                 onClick={requestClose}
                 aria-label="關閉"
-                className="p-1 rounded-lg hover:bg-surface-muted text-ink-muted"
+                className="p-1 rounded-xl hover:bg-surface-muted text-ink-muted"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
             {localError && (
-              <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+              <div className="rounded-2xl border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
                 {localError}
               </div>
             )}
@@ -212,7 +212,7 @@ export function HandoverEditModal({
               type="text"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-base md:text-sm text-ink transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
 
@@ -223,7 +223,7 @@ export function HandoverEditModal({
               value={editDate}
               onChange={(e) => setEditDate(e.target.value)}
               onClick={(e) => e.currentTarget.showPicker?.()}
-              className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-base md:text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-base md:text-sm text-ink font-mono-num cursor-pointer transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             />
           </div>
 
@@ -242,7 +242,7 @@ export function HandoverEditModal({
               otherBatchMap={otherBatchMap}
             />
             {transferTargets.length > 0 && (
-              <div className="mt-1.5 rounded-lg border border-warning/40 bg-warning-bg/70 px-2.5 py-2 text-xs text-warning space-y-0.5">
+              <div className="mt-1.5 rounded-2xl border border-warning/40 bg-warning-bg/70 px-2.5 py-2 text-xs text-warning space-y-0.5">
                 <div className="font-semibold">儲存後將從原預定批次改排至本批次：</div>
                 {transferTargets.map((t) => (
                   <div key={t.id}>
@@ -254,7 +254,7 @@ export function HandoverEditModal({
           </div>
 
           {newlyAddedLocationIds.length > 0 && (
-            <div className="max-h-36 overflow-auto rounded-lg border border-border p-2.5 space-y-1.5 bg-surface-muted/30">
+            <div className="max-h-36 overflow-auto rounded-2xl border border-border p-2.5 space-y-1.5 bg-surface-muted/30">
               <div className="text-xs font-semibold text-ink">
                 新增區域候選案件 {candidateLoading ? "載入中…" : `(${candidates.length})`}
               </div>
@@ -270,7 +270,7 @@ export function HandoverEditModal({
                           : ids.filter((id) => id !== candidate.case_id),
                       )
                     }
-                    className="mt-0.5 rounded border-border text-primary"
+                    className="mt-0.5 rounded-xl border-border text-primary"
                   />
                   <span>
                     <span className="font-mono-num font-semibold">{candidate.case_no}</span> ·{" "}
@@ -298,7 +298,7 @@ export function HandoverEditModal({
               aria-label="點交簽署人"
               aria-expanded={signerDropdownOpen}
               onClick={() => setSignerDropdownOpen((v) => !v)}
-              className="h-10 w-full px-3 rounded-lg border border-border bg-surface text-sm text-ink flex items-center justify-between gap-2 transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
+              className="h-10 w-full px-3 rounded-2xl border border-border bg-surface text-sm text-ink flex items-center justify-between gap-2 transition-colors hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
             >
               <span className={`truncate ${editSigners.length === 0 ? "text-ink-muted" : "text-ink"}`}>
                 {editSigners.length > 0 ? editSigners.join("、") : "未指定"}
@@ -312,7 +312,7 @@ export function HandoverEditModal({
               </span>
             </button>
             {signerDropdownOpen && (
-              <div className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto rounded-xl border border-border bg-surface shadow-lg p-1.5 space-y-0.5">
+              <div className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto rounded-2xl border border-border bg-surface shadow-lg p-1.5 space-y-0.5">
                 {(() => {
                   const optionMap = new Map<string, string>();
                   for (const s of signerOptions) {
@@ -340,7 +340,7 @@ export function HandoverEditModal({
                               : [...prev, val],
                           )
                         }
-                        className={`w-full px-2.5 py-2 rounded-lg text-xs text-left flex items-center gap-2 transition-colors ${
+                        className={`w-full px-2.5 py-2 rounded-xl text-xs text-left flex items-center gap-2 transition-colors ${
                           selected
                             ? "bg-primary-light/70 text-primary font-semibold"
                             : "text-ink hover:bg-surface-muted"
@@ -364,7 +364,7 @@ export function HandoverEditModal({
             type="button"
             disabled={busy}
             onClick={requestClose}
-            className="h-9 px-3.5 rounded-lg border border-border text-xs font-medium text-ink hover:bg-surface-muted disabled:opacity-50"
+            className="h-9 px-3.5 rounded-xl border border-border text-xs font-medium text-ink hover:bg-surface-muted disabled:opacity-50"
           >
             取消
           </button>
@@ -372,7 +372,7 @@ export function HandoverEditModal({
             type="button"
             disabled={busy || candidateLoading || !editName.trim() || !isDirty}
             onClick={() => setConfirmOpen(true)}
-            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? "儲存中..." : "儲存變更"}
           </button>

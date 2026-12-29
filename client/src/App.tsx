@@ -146,10 +146,10 @@ export default function App() {
           <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-12 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold border bg-warning-bg text-warning border-warning-border">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-warning-bg text-warning border-warning-border">
                   角色：第三方（通報將送交工程主管審核）
                 </span>
-                <button type="button" onClick={doLogout} className="px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
+                <button type="button" onClick={doLogout} className="px-3 py-1.5 rounded-xl text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors">
                   登出
                 </button>
               </div>

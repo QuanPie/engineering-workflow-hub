@@ -50,25 +50,25 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
       badgeSlot={
         <>
           {isReturned && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 bg-warning-bg text-warning text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-amber-100 text-amber-800 bg-warning-bg text-warning text-xs font-semibold">
               <span className="material-symbols-outlined text-[14px]">undo</span>
               <span>被退回</span>
             </span>
           )}
           {isOverdue && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-danger-bg text-danger text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-danger-bg text-danger text-xs font-semibold">
               <span className="material-symbols-outlined text-[14px]">schedule</span>
               <span>已逾期</span>
             </span>
           )}
           {c.is_emergency ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-danger-bg text-danger text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-danger-bg text-danger text-xs font-medium">
               <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>flag</span>
               <span>{t("tasks.emergency")}</span>
             </span>
           ) : null}
           {blocked && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFDBD1] text-[#B12D00] bg-blocker-bg text-blocker text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-[#FFDBD1] text-[#B12D00] bg-blocker-bg text-blocker text-xs font-medium">
               <span className="material-symbols-outlined text-[15px]">block</span>
               <span>{t("tasks.blocked")}</span>
             </span>
@@ -116,15 +116,15 @@ export function MyTaskCard({ c, today, todayMs, isReturned, onOpenBlocker, onOpe
       actionSlot={
         c.status === "processing" ? (
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-orange-400/50 bg-[#FFDBD1]/50 text-[#872000] bg-blocker-bg text-blocker border-blocker-border hover:opacity-90 text-xs font-semibold hover:bg-[#FFDBD1] transition-colors">
+            <button type="button" onClick={() => onOpenBlocker(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-orange-400/50 bg-[#FFDBD1]/50 text-[#872000] bg-blocker-bg text-blocker border-blocker-border hover:opacity-90 text-xs font-semibold hover:bg-[#FFDBD1] transition-colors">
               <span className="material-symbols-outlined text-[16px]">block</span>
               <span>{t("tasks.action.blocker")}</span>
             </button>
-            <button type="button" onClick={() => onOpenUpload(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/30 bg-primary-light text-primary text-xs font-semibold hover:opacity-90 transition-colors">
+            <button type="button" onClick={() => onOpenUpload(c)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary/30 bg-primary-light text-primary text-xs font-semibold hover:opacity-90 transition-colors">
               <span className="material-symbols-outlined text-[16px]">add_a_photo</span>
               <span>{t("tasks.action.upload")}</span>
             </button>
-            <button type="button" onClick={() => navigate(`/cases/${c.id}/submit`)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors">
+            <button type="button" onClick={() => navigate(`/cases/${c.id}/submit`)} className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors">
               <span className="material-symbols-outlined text-[16px]">check_circle</span>
               <span>{t("tasks.action.submit")}</span>
             </button>

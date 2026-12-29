@@ -22,7 +22,7 @@ function ExternalDashboard() {
         </div>
         <Link
           to="/report"
-          className="min-h-[40px] inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors"
+          className="min-h-[40px] inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2 rounded-2xl text-xs transition-colors"
         >
           <span className="material-symbols-outlined text-[18px]">add_circle</span>
           <span>快速通報</span>
@@ -148,14 +148,14 @@ function InternalEngineerDashboard() {
         <div className="flex items-center gap-2">
           <Link
             to="/tasks"
-            className="min-h-[40px] inline-flex items-center gap-1.5 bg-surface border border-border hover:bg-surface-muted text-ink font-semibold px-4 py-2 rounded-lg text-xs transition-colors"
+            className="min-h-[40px] inline-flex items-center gap-1.5 bg-surface border border-border hover:bg-surface-muted text-ink font-semibold px-4 py-2 rounded-2xl text-xs transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">task_alt</span>
             <span>前往我的任務</span>
           </Link>
           <Link
             to="/report"
-            className="min-h-[40px] inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors"
+            className="min-h-[40px] inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2 rounded-2xl text-xs transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">add_circle</span>
             <span>快速回報</span>
@@ -164,7 +164,7 @@ function InternalEngineerDashboard() {
       </div>
 
       {error && (
-        <div className="bg-danger-bg border border-danger/30 text-danger rounded-xl px-4 py-3 text-sm">
+        <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-4 py-3 text-sm">
           {error}
         </div>
       )}
@@ -172,9 +172,9 @@ function InternalEngineerDashboard() {
       {/* 個人工作與貢獻 KPI */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => (
-          <div key={c.label} className={`rounded-xl border shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-4 space-y-3 select-none ${c.tone}`}>
+          <div key={c.label} className={`rounded-3xl border shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-4 space-y-3 select-none ${c.tone}`}>
             <div className="flex items-center justify-between">
-              <span className={`w-9 h-9 rounded-lg flex items-center justify-center ${c.iconTone}`}>
+              <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${c.iconTone}`}>
                 <span className="material-symbols-outlined text-[20px]">{c.icon}</span>
               </span>
               <span className="text-[28px] leading-none font-bold font-mono-num">{c.value}</span>
@@ -185,7 +185,7 @@ function InternalEngineerDashboard() {
       </div>
 
       {/* 個人完成率進度條 */}
-      <div className="bg-surface border border-border rounded-xl shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-5 space-y-3 select-none">
+      <div className="bg-surface border border-border rounded-3xl shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-5 space-y-3 select-none">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-ink">個人負責案件完成率</h2>
@@ -206,7 +206,7 @@ function InternalEngineerDashboard() {
       </div>
 
       {/* 最急 / 優先處理 Top 7（不與我的任務重複） */}
-      <div className="bg-surface border border-border rounded-xl shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-5 space-y-3 select-none">
+      <div className="bg-surface border border-border rounded-3xl shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-5 space-y-3 select-none">
         <div className="flex items-center justify-between border-b border-border pb-2.5">
           <h2 className="text-base font-semibold text-ink">優先關注項目（Top 7）</h2>
           <Link to="/tasks" className="text-xs font-semibold text-primary hover:underline">
@@ -221,7 +221,7 @@ function InternalEngineerDashboard() {
               <Link
                 key={c.id}
                 to={`/cases/${c.id}`}
-                className="block border border-border rounded-lg p-3.5 hover:bg-surface-muted transition-colors"
+                className="block border border-border rounded-2xl p-3.5 hover:bg-surface-muted transition-colors"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-num text-sm font-semibold text-primary">{c.case_no}</span>

@@ -43,7 +43,7 @@ export function ConfirmDialog({
       onClose={handleCancel}
       zIndexClass={zIndexClass}
       backdropClassName="bg-black/40 backdrop-blur-sm"
-      panelClassName="w-full max-w-md rounded-2xl bg-surface border border-border p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md rounded-3xl bg-surface border border-border p-6 shadow-lg space-y-4"
       ariaLabelledBy="confirm-dialog-title"
     >
         <div className="space-y-1.5">
@@ -66,7 +66,7 @@ export function ConfirmDialog({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={reasonPlaceholder}
-              className="w-full rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
         )}
@@ -78,7 +78,7 @@ export function ConfirmDialog({
               setReason("");
               onCancel();
             }}
-            className="min-h-[48px] px-4 rounded-lg border border-border bg-surface text-ink text-sm font-semibold hover:bg-surface-muted"
+            className="min-h-[48px] px-4 rounded-2xl border border-border bg-surface text-ink text-sm font-semibold hover:bg-surface-muted"
           >
             {cancelLabel}
           </button>
@@ -89,7 +89,7 @@ export function ConfirmDialog({
               onConfirm(requireReason ? reason.trim() : undefined);
               setReason("");
             }}
-            className={`min-h-[48px] px-5 rounded-lg text-sm font-semibold text-white transition-colors ${
+            className={`min-h-[48px] px-5 rounded-2xl text-sm font-semibold text-white transition-colors ${
               !canConfirm
                 ? "bg-slate-400 dark:bg-slate-600 cursor-not-allowed"
                 : danger

@@ -81,7 +81,7 @@ export function WorkTypeMultiSelect({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`w-full rounded-lg border border-border bg-surface hover:border-primary/60 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${buttonClassName}`}
+        className={`w-full rounded-xl border border-border bg-surface hover:border-primary/60 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${buttonClassName}`}
       >
         <span className={`truncate ${value.length === 0 ? "text-ink-muted" : "text-ink font-medium"}`}>
           {label}
@@ -97,7 +97,7 @@ export function WorkTypeMultiSelect({
           <div
             ref={menuRef}
             style={{ top: pos.top, left: pos.left }}
-            className="fixed w-56 rounded-xl border border-border bg-surface shadow-lg py-1.5 z-[70] max-h-60 overflow-y-auto"
+            className="fixed w-56 rounded-2xl border border-border bg-surface shadow-lg py-1.5 z-[70] max-h-60 overflow-y-auto"
           >
             {WORK_TYPE_OPTIONS.map((wt) => {
               const checked = value.includes(wt);
@@ -110,7 +110,7 @@ export function WorkTypeMultiSelect({
                     type="checkbox"
                     checked={checked}
                     onChange={() => onChange(toggleSelection(value, wt))}
-                    className="h-4 w-4 rounded border-border accent-primary"
+                    className="h-4 w-4 rounded-xl border-border accent-primary"
                   />
                   <span className={checked ? "font-semibold text-primary" : ""}>{wt}</span>
                 </label>

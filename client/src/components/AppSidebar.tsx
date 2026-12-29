@@ -82,7 +82,7 @@ function SidebarAdminDropdown({
               <Link
                 key={sub.to}
                 to={sub.to}
-                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm transition-colors ${
+                className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-sm transition-colors ${
                   subActive ? "bg-primary-light/80 text-primary font-bold" : "text-ink-muted hover:bg-surface-muted hover:text-ink font-medium"
                 }`}
               >
@@ -199,7 +199,7 @@ export function Sidebar({
           aria-expanded={false}
           aria-label={t("nav.sidebarExpand")}
           title={t("nav.sidebarExpand")}
-          className="w-12 h-12 rounded-xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+          className="w-12 h-12 rounded-2xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
         >
           <span className="material-symbols-outlined text-[24px]">menu</span>
         </button>
@@ -296,7 +296,7 @@ export function Sidebar({
             </button>
           </div>
         ) : (
-          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors">
+          <Link to="/login" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors">
             <span className="material-symbols-outlined text-[18px]">login</span>
             <span>{t("auth.login")}</span>
           </Link>

@@ -204,7 +204,7 @@ export function AdminGroupBindingsTab({
 
   return (
     <div className="space-y-4">
-      <div className="bg-surface rounded-xl border border-border overflow-hidden">
+      <div className="bg-surface rounded-3xl border border-border overflow-hidden">
         <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas">
           <div className="text-xs text-ink-muted">
             共 <span className="font-semibold text-ink">{groups.length}</span> 組綁定，其中{" "}
@@ -216,14 +216,14 @@ export function AdminGroupBindingsTab({
           <button
             type="button"
             onClick={openCreateModal}
-            className="min-h-[38px] rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold px-3.5 whitespace-nowrap"
+            className="min-h-[38px] rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold px-3.5 whitespace-nowrap"
           >
             ＋ 新增群組綁定
           </button>
         </div>
 
         {error && (
-          <div className="mx-4 mt-3 rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+          <div className="mx-4 mt-3 rounded-2xl border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
             {error}
           </div>
         )}
@@ -268,7 +268,7 @@ export function AdminGroupBindingsTab({
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded-xl text-xs font-semibold border ${
                           row.group_type === "external"
                             ? "bg-amber-50 text-amber-800 border-amber-200 bg-warning-bg text-warning border-warning-border"
                             : "bg-slate-100 text-slate-700 border-slate-300 dark:bg-[#23242B] dark:text-[#C5C7D0] dark:border-[#3A3C47]"
@@ -290,7 +290,7 @@ export function AdminGroupBindingsTab({
                         type="button"
                         onClick={() => void handleToggleActive(row)}
                         title={row.active === 1 ? "點擊停用" : "點擊啟用"}
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border whitespace-nowrap transition-colors ${
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition-colors ${
                           row.active === 1
                             ? "bg-success-bg text-success border-success/25 hover:opacity-85"
                             : "bg-surface-muted text-ink-muted border-border hover:bg-surface-muted/80"
@@ -304,14 +304,14 @@ export function AdminGroupBindingsTab({
                         <button
                           type="button"
                           onClick={() => openEditModal(row)}
-                          className="px-3 py-1.5 rounded-md text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink"
+                          className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink"
                         >
                           編輯
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(row)}
-                          className="px-3 py-1.5 rounded-md text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg"
+                          className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg"
                         >
                           刪除
                         </button>
@@ -333,7 +333,7 @@ export function AdminGroupBindingsTab({
         closeOnEscape={!saving}
         ariaLabel={editing ? "編輯群組綁定" : "新增群組綁定"}
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg"
+        panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg"
       >
         {({ requestClose }) => (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
@@ -341,7 +341,7 @@ export function AdminGroupBindingsTab({
             {editing ? "編輯群組綁定" : "新增群組綁定"}
           </h3>
           {modalError && (
-            <div className="rounded-lg border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
+            <div className="rounded-2xl border border-danger-border bg-danger-bg text-danger text-xs px-3 py-2">
               {modalError}
             </div>
           )}
@@ -372,7 +372,7 @@ export function AdminGroupBindingsTab({
                 value={groupChatId}
                 onChange={(e) => setGroupChatId(e.target.value)}
                 placeholder={platform === "telegram" ? "例如：-1001234567890" : "例如：C1234567890abcdef"}
-                className="w-full h-10 rounded-lg border border-slate-400 dark:border-slate-500 bg-surface text-ink placeholder:text-ink-muted/70 px-3 text-base md:text-sm font-mono-num disabled:bg-surface-muted disabled:text-ink-muted"
+                className="w-full h-10 rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-ink placeholder:text-ink-muted/70 px-3 text-base md:text-sm font-mono-num disabled:bg-surface-muted disabled:text-ink-muted"
               />
             </div>
 
@@ -416,14 +416,14 @@ export function AdminGroupBindingsTab({
             </div>
 
             <label className="flex items-center gap-2 text-xs font-medium text-ink pt-1">
-              <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="rounded border-slate-400 dark:border-slate-500 accent-primary" />
+              <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="rounded-xl border-slate-400 dark:border-slate-500 accent-primary" />
               <span>啟用此群組綁定</span>
             </label>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={requestClose} className="px-4 py-2 rounded-lg border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
-            <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50">{saving ? "儲存中..." : "儲存"}</button>
+            <button type="button" onClick={requestClose} className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
+            <button type="submit" disabled={saving} className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50">{saving ? "儲存中..." : "儲存"}</button>
           </div>
         </form>
         )}

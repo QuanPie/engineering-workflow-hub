@@ -37,7 +37,7 @@ export function CasePhotosSection({
   return (
     <div
       id="case-photos-section"
-      className={`bg-surface border border-border rounded-xl p-5 shadow-sm space-y-4 transition-shadow duration-300 ${
+      className={`bg-surface border border-border rounded-3xl p-5 shadow-sm space-y-4 transition-shadow duration-300 ${
         highlighted ? "ring-2 ring-warning ring-offset-2 ring-offset-canvas" : ""
       }`}
     >
@@ -52,7 +52,7 @@ export function CasePhotosSection({
             disabled={!canUploadPhoto}
             title={!canUploadPhoto ? "目前狀態已鎖定照片異動" : undefined}
             onClick={onOpenUpload}
-            className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface"
+            className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface"
           >
             <span className="material-symbols-outlined !text-[15px]">edit</span>
             <span>編輯</span>
@@ -153,7 +153,7 @@ export function CasePhotosSection({
           <button
             type="button"
             onClick={onOpenUpload}
-            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
             <span className="material-symbols-outlined !text-[16px]">add_a_photo</span>
             <span>上傳照片</span>

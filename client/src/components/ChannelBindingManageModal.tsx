@@ -55,7 +55,7 @@ export function ChannelBindingManageModal({
         onClose={onClose}
         ariaLabel="管理 Bot 綁定"
         backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="w-full max-w-sm bg-surface border border-border rounded-2xl p-5 shadow-xl space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-5 shadow-xl space-y-4"
       >
         {platform && (
           <>
@@ -86,12 +86,12 @@ export function ChannelBindingManageModal({
               </div>
             </div>
             {!configured && (
-              <div className="rounded-lg border border-warning-border bg-warning-bg text-warning text-xs px-3 py-2">
+              <div className="rounded-2xl border border-warning-border bg-warning-bg text-warning text-xs px-3 py-2">
                 系統尚未設定 {label} 金鑰，無法發送測試推播。
               </div>
             )}
             {feedback && (
-              <div className={`rounded-lg border px-3 py-2 text-xs ${feedback.tone === "success" ? "border-success-border bg-success-bg text-success" : "border-danger-border bg-danger-bg text-danger"}`}>
+              <div className={`rounded-2xl border px-3 py-2 text-xs ${feedback.tone === "success" ? "border-success-border bg-success-bg text-success" : "border-danger-border bg-danger-bg text-danger"}`}>
                 {feedback.text}
               </div>
             )}
@@ -101,14 +101,14 @@ export function ChannelBindingManageModal({
                 type="button"
                 disabled={testing || !configured}
                 onClick={() => onTestPush(platform)}
-                className="flex-1 px-3 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {testing ? "發送中..." : "測試推播"}
               </button>
               <button
                 type="button"
                 onClick={() => onRequestUnbind(platform)}
-                className="flex-1 px-3 py-2 rounded-lg border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg"
+                className="flex-1 px-3 py-2 rounded-xl border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg"
               >
                 解除綁定
               </button>

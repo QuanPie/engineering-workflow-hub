@@ -18,7 +18,7 @@ export default function McpProposalPage() {
         <button
           type="button"
           onClick={() => navigate("/admin/experimental/mcp-llm")}
-          className="px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-ink hover:bg-surface-muted"
+          className="px-3 py-1.5 rounded-xl border border-border bg-surface text-xs font-semibold text-ink hover:bg-surface-muted"
         >
           返回 MCP 控制台
         </button>

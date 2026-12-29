@@ -57,14 +57,14 @@ export default function CaseList() {
             type="button"
             disabled={exportingPdf || s.filtered.length === 0}
             onClick={() => handleExportWeekly(s.filtered.map((c) => c.id))}
-            className="inline-flex items-center gap-1.5 min-h-10 px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 min-h-10 px-3.5 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-ink text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-40"
           >
             <span className="material-symbols-outlined text-[18px] text-primary shrink-0">picture_as_pdf</span>
             <span>{exportingPdf ? t("pdf.exporting") : t("pdf.weeklyBtn")}</span>
           </button>
           <Link
             to="/handovers"
-            className="group inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-lg border border-primary/30 bg-primary-light/50 hover:bg-primary-light text-primary text-sm font-semibold whitespace-nowrap transition-colors"
+            className="group inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-2xl border border-primary/30 bg-primary-light/50 hover:bg-primary-light text-primary text-sm font-semibold whitespace-nowrap transition-colors"
           >
             <span className="material-symbols-outlined text-[18px] shrink-0">inventory_2</span>
             <span>編輯點交批次</span>
@@ -72,7 +72,7 @@ export default function CaseList() {
           </Link>
           <Link
             to="/report"
-            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold whitespace-nowrap transition-colors"
           >
             <span className="material-symbols-outlined text-[18px] shrink-0">add</span>
             <span>快速回報</span>
@@ -90,7 +90,7 @@ export default function CaseList() {
       />
 
       {s.error && (
-        <div className="bg-danger-bg border border-danger/30 text-danger rounded-lg px-4 py-2.5 text-sm">
+        <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-4 py-2.5 text-sm">
           載入失敗：{s.error}
         </div>
       )}

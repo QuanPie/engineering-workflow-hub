@@ -155,17 +155,17 @@ export default function SignerWorkbench() {
         <button
           type="button"
           onClick={doLogout}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors"
+          className="px-3 py-1.5 rounded-xl text-xs font-medium border border-border bg-surface hover:bg-surface-muted text-ink transition-colors"
         >
           登出
         </button>
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-4">
-        {error && <div className="bg-danger-bg border border-danger/30 text-danger rounded-xl px-4 py-2.5 text-sm">{error}</div>}
-        {notice && <div className="bg-success/10 border border-success/30 text-success rounded-xl px-4 py-2.5 text-sm">{notice}</div>}
+        {error && <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-4 py-2.5 text-sm">{error}</div>}
+        {notice && <div className="bg-success/10 border border-success/30 text-success rounded-2xl px-4 py-2.5 text-sm">{notice}</div>}
 
-        <section className="bg-surface border border-border rounded-2xl p-4 space-y-3">
+        <section className="bg-surface border border-border rounded-3xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-ink">待點交批次（{batches.length}）</h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -185,7 +185,7 @@ export default function SignerWorkbench() {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="h-10 border border-border rounded-lg px-3 text-base md:text-sm bg-surface"
+                className="h-10 border border-border rounded-xl px-3 text-base md:text-sm bg-surface"
               />
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function SignerWorkbench() {
         </section>
 
         {selectedId && (
-          <section className="bg-surface border border-border rounded-2xl p-4 space-y-3">
+          <section className="bg-surface border border-border rounded-3xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-ink">批次案件簽署明細（可點交：{editableCases.length} 筆）</h2>
               <div className="flex gap-2">
@@ -221,7 +221,7 @@ export default function SignerWorkbench() {
                   type="button"
                   disabled={busy || editableCases.length === 0}
                   onClick={handleSaveDraft}
-                  className="px-4 py-2 rounded-lg border border-primary text-primary hover:bg-primary-light/60 text-xs font-semibold transition-colors disabled:opacity-50"
+                  className="px-4 py-2 rounded-2xl border border-primary text-primary hover:bg-primary-light/60 text-xs font-semibold transition-colors disabled:opacity-50"
                 >
                   儲存草稿
                 </button>
@@ -229,7 +229,7 @@ export default function SignerWorkbench() {
                   type="button"
                   disabled={busy || !signerId || !date || editableCases.length === 0}
                   onClick={handleComplete}
-                  className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-50"
+                  className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-50"
                 >
                   完成點交
                 </button>
@@ -241,7 +241,7 @@ export default function SignerWorkbench() {
             ) : cases.length === 0 ? (
               <div className="py-8 text-center text-sm text-ink-muted">此批次尚無納入案件。</div>
             ) : (
-              <div className="divide-y divide-border border border-border rounded-xl">
+              <div className="divide-y divide-border border border-border rounded-2xl">
                 {cases.map((c) => {
                   const d = drafts[c.case_id] ?? { decision: "" as const, note: "", rework_reason: REWORK_REASONS[0] };
                   const editable = c.case_status === "internally_closed";
@@ -253,7 +253,7 @@ export default function SignerWorkbench() {
                           <span className="text-sm text-ink">{c.description}</span>
                         </div>
                         {!editable && (
-                          <span className="rounded bg-canvas px-2 py-1 text-xs text-ink-muted">
+                          <span className="rounded-xl bg-canvas px-2 py-1 text-xs text-ink-muted">
                             {c.case_status === "externally_closed" ? "已外部結案" : "尚未內結"}
                           </span>
                         )}
@@ -271,7 +271,7 @@ export default function SignerWorkbench() {
                                     [c.case_id]: { ...d, decision: d.decision === value ? "" : value },
                                   }))
                                 }
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                                   d.decision === value
                                     ? value === "pass"
                                       ? "bg-success text-white hover:opacity-90"
@@ -296,7 +296,7 @@ export default function SignerWorkbench() {
                             value={d.note}
                             onChange={(e) => setDrafts((p) => ({ ...p, [c.case_id]: { ...d, note: e.target.value } }))}
                             placeholder="點交備註（選填）"
-                            className="w-full resize-y border border-border rounded-lg px-3 py-1.5 text-base bg-canvas"
+                            className="w-full resize-y border border-border rounded-xl px-3 py-1.5 text-base bg-canvas"
                           />
                         </>
                       )}

@@ -42,7 +42,7 @@ export function SortableTh<K extends string>({
       <button
         type="button"
         onClick={() => onToggle(sortKey)}
-        className={`inline-flex items-center gap-0.5 font-semibold transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded cursor-pointer ${alignClass} ${
+        className={`inline-flex items-center gap-0.5 font-semibold transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-xl cursor-pointer ${alignClass} ${
           active ? "text-primary" : "text-ink-muted"
         }`}
       >

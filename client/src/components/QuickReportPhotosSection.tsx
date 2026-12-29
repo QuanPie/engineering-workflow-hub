@@ -110,7 +110,7 @@ export function QuickReportPhotosSection({
             <div
               key={idx}
               onClick={() => onSelectActivePhoto(idx)}
-              className={`relative rounded-xl overflow-hidden border bg-surface cursor-pointer transition ${
+              className={`relative rounded-2xl overflow-hidden border bg-surface cursor-pointer transition ${
                 idx === resolvedIdx ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-primary/60"
               }`}
             >
@@ -142,7 +142,7 @@ export function QuickReportPhotosSection({
                     e.stopPropagation();
                     onEditPhoto(idx);
                   }}
-                  className="min-h-[36px] text-xs font-semibold text-primary px-2 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80"
+                  className="min-h-[36px] text-xs font-semibold text-primary px-2 rounded-xl border border-primary/40 bg-primary-light hover:bg-primary-light/80"
                 >
                   標註
                 </button>
@@ -161,7 +161,7 @@ export function QuickReportPhotosSection({
                 disabled={aiBusy}
                 aria-busy={aiBusy}
                 onClick={onAnalyzeWithAi}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-primary text-xs font-semibold disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-primary text-xs font-semibold disabled:opacity-60"
               >
                 <span className={`material-symbols-outlined !text-[16px] ${aiBusy ? "animate-spin" : ""}`}>
                   {aiBusy ? "progress_activity" : "auto_awesome"}

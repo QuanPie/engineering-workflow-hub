@@ -318,7 +318,7 @@ export default function QuickReport() {
       {msg && (
         <div
           role="status"
-          className={`rounded-lg px-4 py-3 text-sm font-medium border ${
+          className={`rounded-2xl px-4 py-3 text-sm font-medium border ${
             msg.includes("暫存至本機")
               ? "bg-emerald-50 border-emerald-200 text-emerald-900"
               : "bg-danger-bg border-danger/30 text-danger"
@@ -410,7 +410,7 @@ export default function QuickReport() {
       />
 
       {/* 3. 核心必填：缺失描述 & 提出方 */}
-      <section className="bg-surface rounded-xl border border-border p-4 space-y-4">
+      <section className="bg-surface rounded-3xl border border-border p-4 space-y-4">
         <div className="space-y-1.5">
           <label className="block text-sm font-semibold text-ink">
             缺失描述 <span className="text-danger">*</span>
@@ -420,7 +420,7 @@ export default function QuickReport() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="一句話說明問題（可描述多句細節）"
-            className="w-full resize-y rounded-lg border border-slate-400 dark:border-slate-500 bg-surface px-3 py-2 text-base text-ink focus:border-primary focus:outline-none field-sizing-content min-h-[4.5rem]"
+            className="w-full resize-y rounded-xl border border-slate-400 dark:border-slate-500 bg-surface px-3 py-2 text-base text-ink focus:border-primary focus:outline-none field-sizing-content min-h-[4.5rem]"
           />
         </div>
 
@@ -444,11 +444,11 @@ export default function QuickReport() {
       </section>
 
       {/* 4. 折疊區「事後再補」 */}
-      <section className="bg-surface rounded-xl border border-border">
+      <section className="bg-surface rounded-3xl border border-border">
         <button
           type="button"
           onClick={() => setShowMore(!showMore)}
-          className="w-full min-h-[48px] px-4 rounded-xl flex items-center justify-between text-sm font-semibold text-ink-muted hover:bg-surface-muted"
+          className="w-full min-h-[48px] px-4 rounded-3xl flex items-center justify-between text-sm font-semibold text-ink-muted hover:bg-surface-muted"
         >
           <span>事後再補（緊急程度、工種、現象）</span>
           <span className="material-symbols-outlined text-[20px] text-ink-muted">
@@ -516,7 +516,7 @@ export default function QuickReport() {
               type="button"
               disabled={busy}
               onClick={() => void saveAsOfflineDraft()}
-              className="sm:w-44 min-h-[48px] px-4 rounded-xl border border-border bg-surface hover:bg-surface-muted font-semibold text-sm text-ink transition disabled:opacity-50"
+              className="sm:w-44 min-h-[48px] px-4 rounded-2xl border border-border bg-surface hover:bg-surface-muted font-semibold text-sm text-ink transition disabled:opacity-50"
             >
               暫存本機草稿
             </button>
@@ -524,7 +524,7 @@ export default function QuickReport() {
               type="button"
               disabled={busy}
               onClick={submit}
-              className={`flex-1 min-h-[48px] rounded-xl font-semibold text-base text-white transition ${
+              className={`flex-1 min-h-[48px] rounded-2xl font-semibold text-base text-white transition ${
                 missing.length > 0 || busy
                   ? "bg-slate-600 cursor-not-allowed"
                   : "bg-primary hover:bg-primary-hover"

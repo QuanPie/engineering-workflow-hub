@@ -30,8 +30,12 @@ export function CaseDetailActionBar({
   const showState1 = hasRemainingAction && primaryAction !== null;
 
   return (
-    <div className="md:hidden fixed bottom-0 inset-x-0 z-[48] px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pointer-events-none">
-      <div className="pointer-events-auto rounded-3xl border border-border bg-surface shadow-lg px-2 py-2 flex items-center gap-2">
+    <>
+      <div
+        aria-hidden="true"
+        className="md:hidden pointer-events-none fixed inset-x-0 bottom-0 z-[47] h-28 bg-gradient-to-t from-surface via-surface/55 to-transparent [mask-image:linear-gradient(to_top,black_65%,transparent_100%)]"
+      />
+      <div className="md:hidden fixed left-3 right-3 bottom-[calc(0.5rem_+_env(safe-area-inset-bottom))] z-[48] rounded-3xl border border-border bg-surface shadow-lg px-2 py-2 flex items-center gap-2">
         {showState1 ? (
           <>
             <button
@@ -104,6 +108,6 @@ export function CaseDetailActionBar({
           </>
         )}
       </div>
-    </div>
+    </>
   );
 }
