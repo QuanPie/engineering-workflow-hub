@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <p className="text-sm text-ink-muted">
             請重載頁面後重試；若問題持續，請聯繫系統管理員。
           </p>
-          <pre className="max-h-32 overflow-auto rounded-xl bg-surface-muted p-2 text-left text-xs text-ink-muted whitespace-pre-wrap">
+          <pre className="max-h-32 overflow-auto rounded-2xl bg-surface-muted p-2 text-left text-xs text-ink-muted whitespace-pre-wrap">
             {error.message}
           </pre>
           <button

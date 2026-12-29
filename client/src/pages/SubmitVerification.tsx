@@ -74,7 +74,7 @@ export default function SubmitVerification() {
 
   if (error && !c) {
     return (
-      <div className="p-6 text-danger bg-danger-bg rounded-xl text-sm">
+      <div className="p-6 text-danger bg-danger-bg rounded-2xl text-sm">
         載入失敗：{error}
       </div>
     );

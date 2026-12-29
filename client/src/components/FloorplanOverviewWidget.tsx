@@ -143,7 +143,7 @@ export function FloorplanOverview({ zones }: FloorplanOverviewProps) {
             );
           })}
 
-          <div className="absolute bottom-3 left-3 bg-surface/95 border border-border rounded-xl px-3 py-1.5 text-xs text-ink-muted shadow-sm">
+          <div className="absolute bottom-3 left-3 bg-surface/95 border border-border rounded-2xl px-3 py-1.5 text-xs text-ink-muted shadow-sm">
             {pinnedCode
               ? `📌 已定住區域 ${pinnedCode}（再次點擊該區可解除定住）`
               : "滑鼠移入區域預覽，點擊可定住右側面板"}

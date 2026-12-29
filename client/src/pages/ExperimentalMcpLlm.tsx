@@ -283,12 +283,12 @@ export default function ExperimentalMcpLlm() {
                   <span>複製一鍵安裝 Prompt</span>
                 </button>
                 <button type="button" onClick={() => void copyText(createdPlaintext, "已複製明文 Token")} className="px-2.5 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors shrink-0">複製</button>
-                <button type="button" onClick={() => setCreatedPlaintext(null)} className="px-2 py-1.5 text-xs text-ink-muted hover:text-ink transition-colors shrink-0">關閉</button>
+                <button type="button" onClick={() => setCreatedPlaintext(null)} className="px-2 py-1.5 rounded-xl text-xs text-ink-muted hover:text-ink transition-colors shrink-0">關閉</button>
               </div>
             </div>
           )}
 
-          <div className="overflow-auto max-h-72 rounded-xl border border-border">
+          <div className="overflow-auto max-h-72 rounded-2xl border border-border">
             <table className="w-full text-xs text-left">
               <thead className="sticky top-0 z-10 bg-surface-muted border-b border-border text-ink-muted">
                 <tr>

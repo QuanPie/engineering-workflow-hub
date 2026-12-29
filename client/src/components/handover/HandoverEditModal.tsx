@@ -254,7 +254,7 @@ export function HandoverEditModal({
           </div>
 
           {newlyAddedLocationIds.length > 0 && (
-            <div className="max-h-36 overflow-auto rounded-xl border border-border p-2.5 space-y-1.5 bg-surface-muted/30">
+            <div className="max-h-36 overflow-auto rounded-2xl border border-border p-2.5 space-y-1.5 bg-surface-muted/30">
               <div className="text-xs font-semibold text-ink">
                 新增區域候選案件 {candidateLoading ? "載入中…" : `(${candidates.length})`}
               </div>

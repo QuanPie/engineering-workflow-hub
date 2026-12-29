@@ -183,7 +183,7 @@ export function McpAuditLogTable({ refreshKey }: { refreshKey: number }) {
         </table>
       </div>
 
-      <div className="px-5 py-2.5 border-t border-border flex items-center justify-between text-xs text-ink-muted rounded-b-2xl">
+      <div className="px-5 py-2.5 border-t border-border flex items-center justify-between text-xs text-ink-muted rounded-b-3xl">
         <span>第 {currentPage} / {totalPages} 頁</span>
         <div className="flex items-center gap-2">
           <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))} className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40">上一頁</button>

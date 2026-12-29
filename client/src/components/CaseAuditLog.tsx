@@ -107,7 +107,7 @@ export function CaseAuditLog({
         </span>
       </div>
       {sorted.length === 0 ? (
-        <div className="text-xs text-ink-muted py-3 text-center bg-canvas rounded-xl">
+        <div className="text-xs text-ink-muted py-3 text-center bg-canvas rounded-2xl">
           尚無事件紀錄
         </div>
       ) : (

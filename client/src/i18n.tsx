@@ -1082,8 +1082,8 @@ export function LanguageSwitcher({
           }
           setOpen((v) => !v);
         }}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-xs font-normal text-ink hover:border-primary/50 hover:bg-surface-muted/40 transition-colors cursor-pointer ${
-          compact ? "min-h-11 min-w-11 md:min-h-0 md:min-w-0 md:h-8" : "h-8"
+        className={`inline-flex items-center justify-center gap-1.5 border border-border bg-surface px-2.5 text-xs font-normal text-ink hover:border-primary/50 hover:bg-surface-muted/40 transition-colors cursor-pointer ${
+          compact ? "rounded-2xl md:rounded-xl min-h-11 min-w-11 md:min-h-0 md:min-w-0 md:h-8" : "rounded-xl h-8"
         }`}
       >
         <span className="material-symbols-outlined !text-[14px] leading-none text-primary shrink-0 inline-flex items-center">

@@ -299,7 +299,7 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
             if (objectCount > 0) setConfirmDiscard(true);
             else onCancel();
           }}
-          className="h-10 px-3 text-sm text-slate-300 hover:text-white"
+          className="h-10 px-3 rounded-2xl text-sm text-slate-300 hover:text-white"
         >
           取消
         </button>

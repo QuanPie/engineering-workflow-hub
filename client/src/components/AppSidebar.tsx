@@ -195,7 +195,7 @@ export function Sidebar({
           aria-expanded={false}
           aria-label={t("nav.sidebarExpand")}
           title={t("nav.sidebarExpand")}
-          className="w-12 h-12 rounded-xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+          className="w-12 h-12 rounded-2xl bg-surface border border-border shadow-md flex items-center justify-center text-ink hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
         >
           <span className="material-symbols-outlined text-[24px]">menu</span>
         </button>

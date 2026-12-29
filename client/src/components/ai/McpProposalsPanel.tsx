@@ -301,7 +301,7 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
             {active.proposal_type === "dispatch_plan" && (
               <div className="space-y-2 text-xs">
                 <div className="font-semibold text-ink">派工清單（勾選要套用的項目）</div>
-                <div className="border border-border rounded-xl divide-y divide-border/60 bg-canvas">
+                <div className="border border-border rounded-2xl divide-y divide-border/60 bg-canvas">
                   {dispatchItems.map((item, idx) => (
                     <label key={idx} className="flex items-start gap-2.5 p-2.5 cursor-pointer">
                       <input

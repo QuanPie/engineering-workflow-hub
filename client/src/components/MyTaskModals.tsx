@@ -105,7 +105,7 @@ export function MyTaskModals({
               <textarea rows={2} placeholder="例如：等鋁窗進料" value={blockerForm.note} onChange={(e) => setBlockerForm({ ...blockerForm, note: e.target.value })} className="w-full resize-y border border-slate-400 dark:border-slate-500 bg-surface text-ink rounded-xl px-3 py-2 text-base md:text-sm" />
             </div>
 
-            <div className="text-xs text-ink-muted bg-surface-muted rounded-xl p-3">卡關不是狀態，Case 仍為處理中。非承攬商造成的卡關，會在延遲統計中扣除。</div>
+            <div className="text-xs text-ink-muted bg-surface-muted rounded-2xl p-3">卡關不是狀態，Case 仍為處理中。非承攬商造成的卡關，會在延遲統計中扣除。</div>
 
             <div className="flex gap-2 justify-end pt-2">
               <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-2xl text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={requestClose}>取消</button>

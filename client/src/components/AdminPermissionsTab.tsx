@@ -190,7 +190,7 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
         </div>
 
         {targetUser && (
-          <div className="border border-border rounded-xl overflow-x-auto">
+          <div className="border border-border rounded-2xl overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-canvas text-ink-muted text-xs border-b border-border">
                 <tr>

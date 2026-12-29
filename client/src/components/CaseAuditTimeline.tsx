@@ -213,7 +213,7 @@ export function CaseAuditTimeline({
 
       {/* 合併後的單一「目前階段 ＋ 卡關可收合詳情」卡片 */}
       <div
-        className={`rounded-xl border overflow-hidden ${
+        className={`rounded-2xl border overflow-hidden ${
           hasActiveBlocker ? "border-orange-300 bg-orange-50/50 border-blocker-border bg-blocker-bg" : "border-border/60 bg-surface-muted/70"
         }`}
       >

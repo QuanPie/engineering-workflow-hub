@@ -528,7 +528,7 @@ export default function LocationSync() {
                 placeholder="輸入區域編號或名稱搜尋（例：P018、泵浦）..."
                 className="w-full min-h-[42px] rounded-xl border border-border bg-surface px-3 text-base md:text-sm focus:border-primary focus:outline-none"
               />
-              <div className="border border-border rounded-xl max-h-64 overflow-y-auto divide-y divide-border">
+              <div className="border border-border rounded-2xl max-h-64 overflow-y-auto divide-y divide-border">
                 {modalLocations.map((l) => (
                   <EntityRow
                     key={l.id}

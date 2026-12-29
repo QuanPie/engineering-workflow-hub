@@ -241,7 +241,7 @@ export default function SignerWorkbench() {
             ) : cases.length === 0 ? (
               <div className="py-8 text-center text-sm text-ink-muted">此批次尚無納入案件。</div>
             ) : (
-              <div className="divide-y divide-border border border-border rounded-xl">
+              <div className="divide-y divide-border border border-border rounded-2xl">
                 {cases.map((c) => {
                   const d = drafts[c.case_id] ?? { decision: "" as const, note: "", rework_reason: REWORK_REASONS[0] };
                   const editable = c.case_status === "internally_closed";

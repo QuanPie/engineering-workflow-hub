@@ -145,7 +145,7 @@ export function CaseListFilters(p: CaseListFiltersProps) {
       </section>
 
       {!p.bannerDismissed && p.unclassifiedCount > 0 && (
-        <div className="bg-warning-bg/60 border-l-4 border-warning rounded-r-lg px-4 py-3 flex items-center justify-between gap-4">
+        <div className="bg-warning-bg/60 border-l-4 border-warning rounded-r-2xl px-4 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="material-symbols-outlined text-[20px] text-warning shrink-0">info</span>
             <div className="flex items-baseline gap-2 flex-wrap">

@@ -133,7 +133,7 @@ export function HandoverCreateModal({
             </p>
           </div>
           {selectedLocationIds.length > 0 && (
-            <div className="max-h-36 overflow-auto rounded-xl border border-border p-2 space-y-1">
+            <div className="max-h-36 overflow-auto rounded-2xl border border-border p-2 space-y-1">
               <div className="text-xs font-semibold">
                 候選案件 {candidateLoading ? "載入中…" : `(${candidates.length})`}
               </div>
