@@ -52,11 +52,11 @@ export function CaseInternalCloseModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-internal-close-title"
-      panelClassName="w-full max-w-md bg-surface rounded-3xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float motion-reduce:transition-none"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4">
-        <h3 id="case-internal-close-title" className="text-lg font-bold text-ink">確認內部結案 — {caseNo}</h3>
+        <h3 id="case-internal-close-title" className="text-lg font-bold tracking-tight text-ink">確認內部結案 — <span className="font-mono-num">{caseNo}</span></h3>
         <p className="text-xs text-ink-muted">
           依規格 v0.4，內部結案必填「原因分類（cause_id）」。
           {reporterPartyId === "我方" || !reporterPartyId
@@ -90,14 +90,14 @@ export function CaseInternalCloseModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy || !closeCause}
-            className="px-4 py-2 rounded-2xl bg-success hover:opacity-90 text-white text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-success hover:opacity-90 text-white text-sm font-semibold transition-opacity active:translate-y-px disabled:opacity-50"
           >
             確認內部結案
           </button>

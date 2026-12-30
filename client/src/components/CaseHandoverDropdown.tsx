@@ -160,7 +160,7 @@ export function CaseHandoverDropdown({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="編輯點交批次"
-        panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border/80 rounded-3xl p-5 apple-shadow-float space-y-4 motion-reduce:transition-none"
       >
         {({ requestClose }) => (
           <>
@@ -210,7 +210,7 @@ export function CaseHandoverDropdown({
             type="button"
             disabled={busy || isHardTerminal || loading || !isDirty}
             onClick={openConfirm}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? "更新中..." : "更新"}
           </button>
@@ -229,7 +229,7 @@ export function CaseHandoverDropdown({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabel="確認更新點交批次"
-        panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-5 shadow-lg space-y-4"
+        panelClassName="w-full max-w-sm bg-surface border border-border/80 rounded-3xl p-5 apple-shadow-float space-y-4 motion-reduce:transition-none"
       >
         <h3 className="text-base font-bold text-ink">確認更新點交批次</h3>
         <p className="text-sm text-ink-muted">
@@ -282,7 +282,7 @@ export function CaseHandoverDropdown({
               setConfirmOpen(false);
               void executeUpdate();
             }}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50"
           >
             確認更新
           </button>

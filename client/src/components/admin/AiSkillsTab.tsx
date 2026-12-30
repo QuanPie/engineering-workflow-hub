@@ -168,11 +168,11 @@ export function AiSkillsTab({ onToast }: Props) {
               const b = budgets[sc];
               const pct = Math.min(100, Math.round((b.usedTokens / Math.max(1, b.budgetTokens)) * 100));
               return (
-                <div key={sc} className="rounded-2xl border border-border bg-surface p-3.5 space-y-2">
+                <div key={sc} className="rounded-2xl border border-border/80 bg-surface apple-shadow-card p-3.5 space-y-2">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-ink">{SCOPE_LABELS[sc]}</span>
                     {b.overflowCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-xl bg-warning-bg text-warning text-xs font-semibold">
+                      <span className="px-1.5 py-0.5 rounded-xl bg-warning-bg text-warning text-xs font-semibold font-mono-num">
                         +{b.overflowCount} 超額
                       </span>
                     )}
@@ -196,7 +196,7 @@ export function AiSkillsTab({ onToast }: Props) {
         </div>
       )}
 
-      <section className="bg-surface border border-border rounded-3xl p-5 space-y-4">
+      <section className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <div className="w-36">
@@ -243,7 +243,7 @@ export function AiSkillsTab({ onToast }: Props) {
           <button
             type="button"
             onClick={() => { setEditingSkill(null); setEditorOpen(true); }}
-            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors shrink-0"
+            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] shrink-0"
           >
             <span className="material-symbols-outlined !text-[16px]">add</span>
             <span>新增技能</span>

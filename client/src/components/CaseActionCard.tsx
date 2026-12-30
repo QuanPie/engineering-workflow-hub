@@ -82,28 +82,28 @@ export function CaseActionCard({
               <button
                 type="button"
                 onClick={() => onOpenReject("void")}
-                className="h-10 px-3 rounded-2xl border border-danger/50 bg-surface hover:bg-danger-bg/40 text-danger text-xs font-semibold"
+                className="h-10 px-3 rounded-2xl border border-danger/50 bg-surface hover:bg-danger-bg/40 text-danger text-xs font-semibold transition-colors"
               >
                 作廢
               </button>
               <button
                 type="button"
                 onClick={() => onOpenReject("return")}
-                className="h-10 px-3 rounded-2xl border border-warning/60 bg-surface hover:bg-warning-bg/50 text-warning text-xs font-semibold"
+                className="h-10 px-3 rounded-2xl border border-warning/60 bg-surface hover:bg-warning-bg/50 text-warning text-xs font-semibold transition-colors"
               >
                 退回補件
               </button>
               <button
                 type="button"
                 onClick={onOpenMerge}
-                className="h-10 px-3 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-semibold"
+                className="h-10 px-3 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-ink text-xs font-semibold transition-colors"
               >
                 判定重複
               </button>
               <button
                 type="button"
                 onClick={onOpenAssign}
-                className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm"
+                className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-[background-color,transform] apple-ease active:scale-[0.98]"
               >
                 <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
                 <span>確認簽核並派工</span>
@@ -118,7 +118,7 @@ export function CaseActionCard({
       )}
 
       {c.status === "processing" && (
-        <div className="bg-surface border border-warning/40 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-surface border border-warning/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1.5">
             <div className="text-sm font-bold text-ink flex items-center gap-1.5">
               <span className="material-symbols-outlined text-warning text-[18px] shrink-0">engineering</span>
@@ -126,11 +126,17 @@ export function CaseActionCard({
             </div>
             <p className="text-xs text-ink-muted">現場改善追蹤中，提交驗證前須完成以下必填檢查：</p>
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className={hasBeforeGate ? "text-success font-semibold" : "text-danger font-semibold"}>
-                {hasBeforeGate ? "✓ 改善前照片（或略過理由）" : "✕ 缺改善前照片（或略過理由）"}
+              <span className={`inline-flex items-center gap-1 ${hasBeforeGate ? "text-success font-semibold" : "text-danger font-semibold"}`}>
+                <span className="material-symbols-outlined !text-[15px] shrink-0">
+                  {hasBeforeGate ? "check_circle" : "cancel"}
+                </span>
+                <span>{hasBeforeGate ? "改善前照片（或略過理由）" : "缺改善前照片（或略過理由）"}</span>
               </span>
-              <span className={hasAfterGate ? "text-success font-semibold" : "text-danger font-semibold"}>
-                {hasAfterGate ? "✓ 改善後照片" : "✕ 缺改善後照片（無法略過）"}
+              <span className={`inline-flex items-center gap-1 ${hasAfterGate ? "text-success font-semibold" : "text-danger font-semibold"}`}>
+                <span className="material-symbols-outlined !text-[15px] shrink-0">
+                  {hasAfterGate ? "check_circle" : "cancel"}
+                </span>
+                <span>{hasAfterGate ? "改善後照片" : "缺改善後照片（無法略過）"}</span>
               </span>
             </div>
           </div>
@@ -145,7 +151,7 @@ export function CaseActionCard({
                     onOpenBlocker();
                   }
                 }}
-                className={`hidden md:inline-flex h-9 px-3 rounded-xl border text-xs font-semibold items-center gap-1 shadow-sm cursor-pointer transition active:scale-[0.98] ${
+                className={`hidden md:inline-flex h-9 px-3 rounded-xl border text-xs font-semibold items-center gap-1 cursor-pointer transition-[background-color,opacity,transform] apple-ease active:scale-[0.98] ${
                   activeBlockers.length > 0
                     ? "border-warning-border bg-warning-bg text-warning hover:opacity-90"
                     : "border-warning bg-warning-bg/40 text-warning hover:bg-warning-bg/70"
@@ -162,14 +168,14 @@ export function CaseActionCard({
                 <button
                   type="button"
                   onClick={onEditProcessing}
-                  className="hidden md:inline-flex h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center"
+                  className="hidden md:inline-flex h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center transition-colors"
                 >
                   變更派工
                 </button>
                 <button
                   type="button"
                   onClick={onOpenMerge}
-                  className="hidden md:inline-flex h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center"
+                  className="hidden md:inline-flex h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink items-center transition-colors"
                 >
                   判定重複
                 </button>
@@ -181,7 +187,7 @@ export function CaseActionCard({
                 disabled={activeBlockers.length > 0}
                 title={activeBlockers.length > 0 ? "卡關中無法提交驗證，請先結束卡關" : undefined}
                 onClick={onNavigateSubmit}
-                className={`hidden md:inline-flex h-9 px-4 rounded-xl text-xs font-semibold items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`hidden md:inline-flex h-9 px-4 rounded-xl text-xs font-semibold items-center gap-1 transition-[background-color,opacity,transform] apple-ease active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed ${
                   readyToSubmit
                     ? "bg-success hover:opacity-90 text-white"
                     : "bg-primary hover:bg-primary-hover text-white"
@@ -212,7 +218,7 @@ export function CaseActionCard({
                 type="button"
                 onClick={onOpenReturn}
                 disabled={busy}
-                className="h-10 px-4 rounded-2xl border border-danger/60 bg-surface hover:bg-danger-bg/40 text-danger text-xs font-semibold"
+                className="h-10 px-4 rounded-2xl border border-danger/60 bg-surface hover:bg-danger-bg/40 text-danger text-xs font-semibold transition-colors"
               >
                 退回重工（Rework）
               </button>
@@ -220,7 +226,7 @@ export function CaseActionCard({
                 type="button"
                 onClick={onOpenInternalClose}
                 disabled={busy}
-                className="h-10 px-4 rounded-2xl bg-success hover:opacity-90 text-white text-sm font-semibold"
+                className="h-10 px-4 rounded-2xl bg-success hover:opacity-90 text-white text-sm font-semibold transition-[opacity,transform] apple-ease active:scale-[0.98]"
               >
                 內部結案
               </button>
@@ -265,7 +271,7 @@ export function CaseActionCard({
                     type="button"
                     onClick={() => onOpenHandover("fail")}
                     disabled={busy}
-                    className="h-10 px-3.5 rounded-2xl border border-danger text-danger bg-surface hover:bg-danger-bg/40 text-xs font-semibold"
+                    className="h-10 px-3.5 rounded-2xl border border-danger text-danger bg-surface hover:bg-danger-bg/40 text-xs font-semibold transition-colors"
                   >
                     點交未過（退回重工）
                   </button>
@@ -273,7 +279,7 @@ export function CaseActionCard({
                     type="button"
                     onClick={() => onOpenHandover("pass")}
                     disabled={busy}
-                    className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold"
+                    className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98]"
                   >
                     點交通過（外部結案）
                   </button>
@@ -283,7 +289,7 @@ export function CaseActionCard({
                   type="button"
                   onClick={onNavigateHandoverTab}
                   disabled={busy}
-                  className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5"
+                  className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-[background-color,transform] apple-ease active:scale-[0.98]"
                 >
                   <span className="material-symbols-outlined !text-[16px]">inventory_2</span>
                   <span>前往點交模式</span>
@@ -315,7 +321,7 @@ export function CaseActionCard({
           </div>
           <Link
             to="/report"
-            className="h-9 px-3.5 rounded-xl border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0"
+            className="h-9 px-3.5 rounded-xl border border-primary/40 bg-surface hover:bg-primary-light text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors"
           >
             <span className="material-symbols-outlined !text-[15px]">add_circle</span>
             <span>結案後開新關聯案</span>

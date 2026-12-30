@@ -184,18 +184,18 @@ export function CaseAuditTimeline({
                     : "[5] 外部點交結案";
 
   return (
-    <div className="bg-surface border border-border rounded-3xl p-5 shadow-sm space-y-4">
+    <div className="bg-surface border border-border/80 rounded-3xl p-5 space-y-4 apple-shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+        <h2 className="text-base font-semibold tracking-[-0.015em] text-ink flex items-center gap-2">
           <span className="material-symbols-outlined text-primary text-[20px]">history</span>
-          <span>案件進程與稽核軌跡（{fullLogs.length}）</span>
+          <span>案件進程與稽核軌跡（<span className="font-mono-num">{fullLogs.length}</span>）</span>
         </h2>
-        <div className="inline-flex rounded-xl border border-border bg-surface-muted/60 p-0.5 text-[11px]">
+        <div className="inline-flex rounded-2xl bg-surface-muted p-1 text-[11px]">
           <button
             type="button"
             onClick={() => setAuditFilter("all")}
-            className={`px-2 py-1 rounded-xl font-medium transition-colors ${
-              auditFilter === "all" ? "bg-primary text-white" : "text-ink-muted hover:text-ink"
+            className={`px-2.5 py-1 rounded-xl font-medium transition-[background-color,color,transform] apple-ease ${
+              auditFilter === "all" ? "bg-surface text-ink font-semibold apple-shadow-card" : "text-ink-muted hover:text-ink"
             }`}
           >
             全部
@@ -203,8 +203,8 @@ export function CaseAuditTimeline({
           <button
             type="button"
             onClick={() => setAuditFilter("key")}
-            className={`px-2 py-1 rounded-xl font-medium transition-colors ${
-              auditFilter === "key" ? "bg-primary text-white" : "text-ink-muted hover:text-ink"
+            className={`px-2.5 py-1 rounded-xl font-medium transition-[background-color,color,transform] apple-ease ${
+              auditFilter === "key" ? "bg-surface text-ink font-semibold apple-shadow-card" : "text-ink-muted hover:text-ink"
             }`}
           >
             關鍵簽核與卡關
@@ -215,7 +215,7 @@ export function CaseAuditTimeline({
       {/* 合併後的單一「目前階段 ＋ 卡關可收合詳情」卡片 */}
       <div
         className={`rounded-2xl border overflow-hidden ${
-          hasActiveBlocker ? "border-orange-300 bg-orange-50/50 border-blocker-border bg-blocker-bg" : "border-border/60 bg-surface-muted/70"
+          hasActiveBlocker ? "border-blocker-border bg-blocker-bg" : "border-border/60 bg-surface-muted/70"
         }`}
       >
         <button

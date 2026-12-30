@@ -176,11 +176,11 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
       : [];
 
   return (
-    <section className="bg-surface border border-border rounded-3xl flex flex-col">
+    <section className="bg-surface border border-border/80 apple-shadow-card rounded-3xl flex flex-col">
       <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-canvas rounded-t-3xl">
         <div>
-          <h2 className="text-sm font-bold text-ink">AI 提案審核（mcp_action_proposals）</h2>
-          <p className="text-xs text-ink-muted">共 {total} 筆提案；AI 寫入工具僅寫入此暫存表，須經人工確認後才套用至正式資料表。</p>
+          <h2 className="text-sm font-bold tracking-[-0.015em] text-ink">AI 提案審核（mcp_action_proposals）</h2>
+          <p className="text-xs text-ink-muted">共 <span className="font-mono-num">{total}</span> 筆提案；AI 寫入工具僅寫入此暫存表，須經人工確認後才套用至正式資料表。</p>
         </div>
         <div className="w-36">
           <StitchSelect
@@ -210,7 +210,7 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
               <th className="px-4 py-2.5 text-right whitespace-nowrap">操作</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/50">
+          <tbody className="divide-y divide-border/60">
             {loading && rows.length === 0 ? (
               <tr><td colSpan={6} className="px-4 py-6 text-center text-ink-muted">載入中...</td></tr>
             ) : rows.length === 0 ? (
@@ -229,7 +229,7 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
                     <button
                       type="button"
                       onClick={() => void openProposal(row.id)}
-                      className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted font-semibold"
+                      className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted font-semibold transition-colors"
                     >
                       {row.status === "pending" ? "審核" : "檢視"}
                     </button>
@@ -248,7 +248,8 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabelledBy="mcp-proposal-dialog-title"
-        panelClassName="w-full max-w-2xl rounded-3xl bg-surface border border-border p-5 shadow-xl space-y-4 max-h-[85dvh] overflow-y-auto"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="w-full max-w-2xl rounded-3xl bg-surface border border-border/80 p-5 apple-shadow-float space-y-4 max-h-[85dvh] overflow-y-auto"
       >
         {({ requestClose }) =>
         active && (
@@ -261,7 +262,7 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
                   </span>
                   <span className="text-xs font-semibold text-ink-muted">{TYPE_LABELS[active.proposal_type]}</span>
                 </div>
-                <h3 id="mcp-proposal-dialog-title" className="text-base font-bold text-ink mt-1">{active.title}</h3>
+                <h3 id="mcp-proposal-dialog-title" className="text-base font-bold tracking-[-0.015em] text-ink mt-1">{active.title}</h3>
                 <div className="text-xs font-mono-num text-ink-muted mt-0.5">
                   ID: {active.id} ・ 建立者: {active.created_by_name || active.created_by_user_id} ・ 到期: {active.expires_at.slice(0, 10)}
                 </div>
@@ -351,19 +352,19 @@ export function McpProposalsPanel({ initialProposalId, onToast }: McpProposalsPa
             )}
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-              <button type="button" onClick={requestClose} className="h-9 px-3.5 rounded-xl border border-border bg-surface text-xs font-semibold text-ink hover:bg-surface-muted">
+              <button type="button" onClick={requestClose} className="h-9 px-3.5 rounded-xl border border-border bg-surface text-xs font-semibold text-ink hover:bg-surface-muted transition-colors">
                 關閉
               </button>
               {active.status === "pending" && (
                 <>
-                  <button type="button" disabled={busy} onClick={() => void handleReject()} className="h-9 px-3.5 rounded-xl border border-danger-border bg-danger-bg text-xs font-semibold text-danger hover:opacity-90 disabled:opacity-50">
+                  <button type="button" disabled={busy} onClick={() => void handleReject()} className="h-9 px-3.5 rounded-xl border border-danger-border bg-danger-bg text-xs font-semibold text-danger hover:opacity-90 transition-opacity disabled:opacity-50">
                     駁回
                   </button>
                   <button
                     type="button"
                     disabled={busy || (active.proposal_type === "dispatch_plan" && selectedIndices.length === 0)}
                     onClick={() => void handleApprove()}
-                    className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-xs font-semibold text-white disabled:opacity-50"
+                    className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-xs font-semibold text-white transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50"
                   >
                     {busy ? "處理中..." : "核准並套用"}
                   </button>

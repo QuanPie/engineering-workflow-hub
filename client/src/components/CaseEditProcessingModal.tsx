@@ -93,12 +93,12 @@ export function CaseEditProcessingModal({
       onClose={onClose}
       dirty={dirty && !busy}
       ariaLabelledBy="case-edit-processing-title"
-      panelClassName="w-full max-w-lg bg-surface rounded-3xl p-6 shadow-lg space-y-4 max-h-[85dvh] overflow-y-auto"
+      panelClassName="w-full max-w-lg bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float space-y-4 max-h-[85dvh] overflow-y-auto motion-reduce:transition-none"
     >
       {({ requestClose }) => (
         <>
         <div className="flex items-center justify-between">
-          <h3 id="case-edit-processing-title" className="text-lg font-bold text-ink">編輯處理資訊 — {caseNo}</h3>
+          <h3 id="case-edit-processing-title" className="text-lg font-bold tracking-tight text-ink">編輯處理資訊 — <span className="font-mono-num">{caseNo}</span></h3>
           <button
             type="button"
             onClick={requestClose}
@@ -203,7 +203,7 @@ export function CaseEditProcessingModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
@@ -211,7 +211,7 @@ export function CaseEditProcessingModal({
             type="button"
             disabled={busy}
             onClick={onSave}
-            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50"
           >
             儲存變更
           </button>

@@ -265,7 +265,7 @@ export default function LocationSync() {
             <span>/</span>
             <span>區域主檔與位置管理</span>
           </div>
-          <h1 className="text-[22px] leading-[30px] font-bold text-ink">區域編號主檔管理（工程主管／管理員）</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">區域編號主檔管理（工程主管／管理員）</h1>
           <p className="text-xs text-ink-muted mt-0.5">
             僅工程主管與系統管理員可新增正式區域；現場未建檔位置可於下方補建並改綁至正式區域。
           </p>
@@ -300,7 +300,7 @@ export default function LocationSync() {
         onClose={() => setToast(null)}
       />
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 bg-danger-bg border-danger-border text-danger rounded-2xl px-4 py-2.5 text-sm">
+        <div className="bg-danger-bg border border-danger-border text-danger rounded-2xl px-4 py-2.5 text-sm">
           {error}
         </div>
       )}
@@ -308,10 +308,10 @@ export default function LocationSync() {
       {/* 1. PM 新增正式區域表單 */}
       <form
         onSubmit={handleCreate}
-        className="bg-surface border border-border rounded-3xl shadow-sm p-5 space-y-4"
+        className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 space-y-4"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-ink">新增正式區域（圖面有、系統尚未建檔）</h2>
+          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">新增正式區域（圖面有、系統尚未建檔）</h2>
           <span className="text-xs text-ink-muted">限工程主管 / 管理員</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -362,20 +362,21 @@ export default function LocationSync() {
             <button
               type="submit"
               disabled={creating || !newCode.trim() || !newName.trim()}
-              className="min-h-[40px] px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1 min-h-[40px] px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50 whitespace-nowrap shrink-0"
             >
-              {creating ? "建立中..." : "＋ 新增區域"}
+              {!creating && <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>}
+              <span>{creating ? "建立中..." : "新增區域"}</span>
             </button>
           </div>
         </div>
       </form>
 
       {/* 2. 尚未綁定正式區域的案件（待 PM 補綁） */}
-      <div className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden">
+      <div className="bg-surface border border-border/80 apple-shadow-card rounded-3xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-warning-bg">
           <div>
-            <h2 className="text-sm font-bold text-ink">
-              待補綁正式區域的案件（{unmappedCases.length} 件）
+            <h2 className="text-sm font-bold tracking-tight text-ink">
+              待補綁正式區域的案件（<span className="font-mono-num">{unmappedCases.length}</span> 件）
             </h2>
             <p className="text-xs text-ink-muted mt-0.5">
               包含現場以「不知道編號」回報或匯入時查無編號的案件；請先於上方補建區域後直接綁定。
@@ -433,10 +434,10 @@ export default function LocationSync() {
       </div>
 
       {/* 3. 現有區域主檔清單 */}
-      <div className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden">
+      <div className="bg-surface border border-border/80 apple-shadow-card rounded-3xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-bold text-ink">
-            現有正式區域主檔（共 {locations.length} 筆）
+          <h2 className="text-sm font-bold tracking-tight text-ink">
+            現有正式區域主檔（共 <span className="font-mono-num">{locations.length}</span> 筆）
           </h2>
           <input
             type="text"
@@ -506,14 +507,14 @@ export default function LocationSync() {
         open={Boolean(bindModalCase)}
         onClose={() => setBindModalCase(null)}
         ariaLabelledBy="bind-location-title"
-        backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-surface rounded-3xl shadow-lg w-full max-w-lg max-h-[85dvh] flex flex-col overflow-hidden"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="bg-surface border border-border/80 rounded-3xl apple-shadow-float w-full max-w-lg max-h-[85dvh] flex flex-col overflow-hidden"
       >
         {bindModalCase && (
           <>
             <div className="shrink-0 px-5 py-3.5 border-b border-border/60">
-              <h3 id="bind-location-title" className="text-base font-bold text-ink">
-                綁定正式區域 — #{bindModalCase.case_no}
+              <h3 id="bind-location-title" className="text-base font-bold tracking-[-0.015em] text-ink">
+                綁定正式區域 — <span className="font-mono-num">#{bindModalCase.case_no}</span>
               </h3>
               <p className="text-xs text-warning mt-0.5">
                 現場描述：{bindModalCase.location_detail || "（未填位置）"}
@@ -556,7 +557,7 @@ export default function LocationSync() {
               <button
                 type="button"
                 onClick={() => setBindModalCase(null)}
-                className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-sm text-ink"
+                className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-sm text-ink transition-colors"
               >
                 取消
               </button>
@@ -594,14 +595,14 @@ export default function LocationSync() {
               editAliases !== (editLoc.aliases ?? "") ||
               editType !== (editLoc.location_type === "area" ? "area" : "space")),
         ) && !savingEdit}
-        backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-surface border border-border rounded-3xl shadow-lg w-full max-w-md"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="bg-surface border border-border/80 rounded-3xl apple-shadow-float w-full max-w-md"
       >
         {({ requestClose }) => editLoc && (
           <form onSubmit={handleSaveEdit} className="p-5 space-y-4">
             <div>
-              <h3 id="edit-location-title" className="text-base font-bold text-ink">編輯正式區域</h3>
-              <p className="text-xs text-ink-muted mt-0.5 font-mono">編號：{editLoc.drawing_code || editLoc.id}</p>
+              <h3 id="edit-location-title" className="text-base font-bold tracking-[-0.015em] text-ink">編輯正式區域</h3>
+              <p className="text-xs text-ink-muted mt-0.5 font-mono-num">編號：{editLoc.drawing_code || editLoc.id}</p>
             </div>
             {editError && (
               <div className="bg-danger-bg border border-danger/30 text-danger rounded-2xl px-3 py-2 text-xs font-medium">
@@ -646,14 +647,14 @@ export default function LocationSync() {
                 type="button"
                 disabled={savingEdit}
                 onClick={requestClose}
-                className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-sm text-ink disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-sm text-ink transition-colors disabled:opacity-50"
               >
                 取消
               </button>
               <button
                 type="submit"
                 disabled={savingEdit}
-                className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50"
               >
                 {savingEdit ? "儲存中..." : "儲存變更"}
               </button>

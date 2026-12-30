@@ -54,8 +54,8 @@ export function ChannelBindingManageModal({
         open={Boolean(platform)}
         onClose={onClose}
         ariaLabel="管理 Bot 綁定"
-        backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="w-full max-w-sm bg-surface border border-border rounded-3xl p-5 shadow-xl space-y-4"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="w-full max-w-sm bg-surface border border-border/80 rounded-3xl p-5 apple-shadow-float space-y-4"
       >
         {platform && (
           <>
@@ -101,14 +101,14 @@ export function ChannelBindingManageModal({
                 type="button"
                 disabled={testing || !configured}
                 onClick={() => onTestPush(platform)}
-                className="flex-1 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {testing ? "發送中..." : "測試推播"}
               </button>
               <button
                 type="button"
                 onClick={() => onRequestUnbind(platform)}
-                className="flex-1 px-3 py-2 rounded-xl border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg"
+                className="flex-1 px-3 py-2 rounded-xl border border-danger-border text-xs font-semibold text-danger hover:bg-danger-bg transition-colors"
               >
                 解除綁定
               </button>

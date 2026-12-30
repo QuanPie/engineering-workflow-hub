@@ -204,11 +204,11 @@ export function AdminGroupBindingsTab({
 
   return (
     <div className="space-y-4">
-      <div className="bg-surface rounded-3xl border border-border overflow-hidden">
+      <div className="bg-surface rounded-3xl border border-border/80 apple-shadow-card overflow-hidden">
         <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-canvas">
           <div className="text-xs text-ink-muted">
-            共 <span className="font-semibold text-ink">{groups.length}</span> 組綁定，其中{" "}
-            <span className="font-semibold text-success">
+            共 <span className="font-mono-num font-semibold text-ink">{groups.length}</span> 組綁定，其中{" "}
+            <span className="font-mono-num font-semibold text-success">
               {groups.filter((g) => g.active === 1).length}
             </span>{" "}
             組啟用中。外部承攬商群組僅能存取已派工之對應承攬商案件。
@@ -216,9 +216,10 @@ export function AdminGroupBindingsTab({
           <button
             type="button"
             onClick={openCreateModal}
-            className="min-h-[38px] rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold px-3.5 whitespace-nowrap"
+            className="inline-flex items-center gap-1 min-h-[38px] rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold px-3.5 whitespace-nowrap transition-[background-color,transform] apple-ease active:scale-[0.98]"
           >
-            ＋ 新增群組綁定
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span>新增群組綁定</span>
           </button>
         </div>
 
@@ -241,7 +242,7 @@ export function AdminGroupBindingsTab({
                 <th className="px-4 py-3 text-right">操作</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border/60">
               {loading && groups.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-sm text-ink-muted">
@@ -251,7 +252,7 @@ export function AdminGroupBindingsTab({
               ) : groups.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-sm text-ink-muted">
-                    尚未建立任何群組綁定，點擊右上方「＋ 新增群組綁定」開始設定。
+                    尚未建立任何群組綁定，點擊右上方「新增群組綁定」開始設定。
                   </td>
                 </tr>
               ) : (
@@ -270,8 +271,8 @@ export function AdminGroupBindingsTab({
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-xl text-xs font-semibold border ${
                           row.group_type === "external"
-                            ? "bg-amber-50 text-amber-800 border-amber-200 bg-warning-bg text-warning border-warning-border"
-                            : "bg-slate-100 text-slate-700 border-slate-300 dark:bg-[#23242B] dark:text-[#C5C7D0] dark:border-[#3A3C47]"
+                            ? "bg-warning-bg text-warning border-warning-border"
+                            : "bg-surface-muted text-ink-muted border-border"
                         }`}
                       >
                         {row.group_type === "external" ? "外部承攬商" : "內部群組"}
@@ -304,14 +305,14 @@ export function AdminGroupBindingsTab({
                         <button
                           type="button"
                           onClick={() => openEditModal(row)}
-                          className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink"
+                          className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink transition-colors"
                         >
                           編輯
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(row)}
-                          className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg"
+                          className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg transition-colors"
                         >
                           刪除
                         </button>
@@ -332,12 +333,12 @@ export function AdminGroupBindingsTab({
         closeOnBackdropClick={!saving}
         closeOnEscape={!saving}
         ariaLabel={editing ? "編輯群組綁定" : "新增群組綁定"}
-        backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float"
       >
         {({ requestClose }) => (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-          <h3 className="text-lg font-bold text-ink">
+          <h3 className="text-lg font-bold tracking-[-0.015em] text-ink">
             {editing ? "編輯群組綁定" : "新增群組綁定"}
           </h3>
           {modalError && (
@@ -372,7 +373,7 @@ export function AdminGroupBindingsTab({
                 value={groupChatId}
                 onChange={(e) => setGroupChatId(e.target.value)}
                 placeholder={platform === "telegram" ? "例如：-1001234567890" : "例如：C1234567890abcdef"}
-                className="w-full h-10 rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-ink placeholder:text-ink-muted/70 px-3 text-base md:text-sm font-mono-num disabled:bg-surface-muted disabled:text-ink-muted"
+                className="w-full h-10 rounded-xl border border-border bg-surface text-ink placeholder:text-ink-muted/70 px-3 text-base md:text-sm font-mono-num disabled:bg-surface-muted disabled:text-ink-muted"
               />
             </div>
 
@@ -416,14 +417,14 @@ export function AdminGroupBindingsTab({
             </div>
 
             <label className="flex items-center gap-2 text-xs font-medium text-ink pt-1">
-              <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="rounded-xl border-slate-400 dark:border-slate-500 accent-primary" />
+              <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="rounded-xl border-border accent-primary" />
               <span>啟用此群組綁定</span>
             </label>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={requestClose} className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted">取消</button>
-            <button type="submit" disabled={saving} className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50">{saving ? "儲存中..." : "儲存"}</button>
+            <button type="button" onClick={requestClose} className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors">取消</button>
+            <button type="submit" disabled={saving} className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50">{saving ? "儲存中..." : "儲存"}</button>
           </div>
         </form>
         )}

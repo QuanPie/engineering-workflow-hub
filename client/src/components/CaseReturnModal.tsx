@@ -50,7 +50,7 @@ export function CaseReturnModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-return-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float motion-reduce:transition-none"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4">
@@ -82,14 +82,14 @@ export function CaseReturnModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-2 rounded-2xl bg-danger hover:opacity-90 text-white text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-danger hover:opacity-90 text-white text-sm font-semibold transition-opacity active:translate-y-px disabled:opacity-50"
           >
             {busy ? "退回中..." : "確認退回"}
           </button>

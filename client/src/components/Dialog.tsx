@@ -96,7 +96,7 @@ export function Dialog({
   children,
   variant = "center",
   zIndexClass = "z-50",
-  backdropClassName = "bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm",
+  backdropClassName = "bg-black/35 dark:bg-black/60 backdrop-blur-[4px]",
   containerClassName = "",
   panelClassName,
   role = "dialog",
@@ -163,7 +163,7 @@ export function Dialog({
 
   const dialogNode = (
     <div
-      className={`fixed inset-0 ${zIndexClass} ${getContainerLayout(variant)} ${backdropClassName} transition-opacity ease-out motion-reduce:transition-none ${
+      className={`fixed inset-0 ${zIndexClass} ${getContainerLayout(variant)} ${backdropClassName} transition-opacity apple-ease motion-reduce:transition-none ${
         active ? "opacity-100" : "opacity-0 pointer-events-none"
       } ${containerClassName}`}
       style={{ transitionDuration: `${transitionMs}ms` }}
@@ -174,7 +174,7 @@ export function Dialog({
         open
         className={`${panelClassName ? `relative m-0 border-0 text-inherit ${heightClass} ${overflowClass} ${panelClassName}` : "contents"} ${
           panelClassName
-            ? `transition-[opacity,transform] ease-out motion-reduce:transition-none ${getPanelTransition(variant, active)}`
+            ? `transition-[opacity,transform] apple-ease motion-reduce:transition-none ${getPanelTransition(variant, active)}`
             : ""
         }`}
         style={panelClassName ? { transitionDuration: `${transitionMs}ms` } : undefined}
@@ -192,18 +192,18 @@ export function Dialog({
           aria-modal="true"
           aria-label="尚有未送出的變更"
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/55 dark:bg-black/75 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/35 dark:bg-black/60 backdrop-blur-[4px] p-4"
         >
-          <div className="w-full max-w-sm max-h-[85dvh] overflow-y-auto rounded-3xl bg-surface border border-border p-5 shadow-lg space-y-4">
+          <div className="w-full max-w-sm max-h-[85dvh] overflow-y-auto rounded-3xl bg-surface border border-border/80 p-5 apple-shadow-float space-y-4">
             <div className="space-y-1">
-              <h4 className="text-base font-bold text-ink">尚有未送出的變更</h4>
+              <h4 className="text-base font-bold tracking-[-0.015em] text-ink">尚有未送出的變更</h4>
               <p className="text-sm text-ink-muted leading-relaxed">{dirtyConfirmMessage}</p>
             </div>
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmDiscardOpen(false)}
-                className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-sm font-medium text-ink"
+                className="px-4 py-2 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-sm font-medium text-ink transition-[background-color,transform] duration-150 apple-ease active:scale-[0.98]"
               >
                 繼續編輯
               </button>
@@ -213,7 +213,7 @@ export function Dialog({
                   setConfirmDiscardOpen(false);
                   onClose?.();
                 }}
-                className="px-4 py-2 rounded-2xl bg-danger hover:opacity-90 text-white text-sm font-semibold"
+                className="px-4 py-2 rounded-2xl bg-danger hover:opacity-90 text-white text-sm font-semibold transition-[opacity,transform] duration-150 apple-ease active:scale-[0.98]"
               >
                 放棄並關閉
               </button>

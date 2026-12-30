@@ -60,11 +60,11 @@ export function HandoverResultModal({ handoverId, onClose, onSuccess }: Handover
       open={Boolean(handoverId)}
       onClose={onClose}
       ariaLabelledBy="handover-result-title"
-      panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-2xl max-h-[88dvh] flex flex-col bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 apple-shadow-float space-y-4"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 id="handover-result-title" className="text-lg font-bold text-ink">點交結果 — {batchName}</h3>
+          <h3 id="handover-result-title" className="text-lg font-bold tracking-tight text-ink">點交結果 — {batchName}</h3>
           <p className="text-xs text-ink-muted mt-0.5">請點擊案件進入明細頁進行點交。</p>
         </div>
         <button
@@ -143,7 +143,7 @@ export function HandoverResultModal({ handoverId, onClose, onSuccess }: Handover
             type="button"
             disabled={busy || inScopeCases.length === 0}
             onClick={() => void complete()}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease disabled:opacity-50"
           >
             {busy ? "處理中..." : "完成點交"}
           </button>

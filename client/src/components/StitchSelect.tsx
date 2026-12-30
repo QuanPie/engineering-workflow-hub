@@ -113,12 +113,12 @@ export function StitchSelect({
       {open && (
         <div
           role="listbox"
-          className={`absolute left-0 right-0 z-[60] max-h-64 overflow-y-auto rounded-2xl bg-surface/95 border border-border backdrop-blur-md shadow-lg py-1.5 ${
+          className={`absolute left-0 right-0 z-[60] max-h-64 overflow-y-auto rounded-2xl apple-material apple-hairline apple-shadow-float py-1.5 ${
             openUpward ? "bottom-full mb-1.5" : "mt-1.5"
           }`}
         >
           {searchable && (
-            <div className="px-2 pb-1.5 pt-0.5 sticky top-0 bg-surface/95 backdrop-blur-md">
+            <div className="px-2 pb-1.5 pt-0.5 sticky top-0">
               <input
                 type="text"
                 autoFocus

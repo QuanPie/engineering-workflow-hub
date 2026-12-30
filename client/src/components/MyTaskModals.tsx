@@ -51,8 +51,8 @@ export function MyTaskModals({
         closeOnEscape={!busy}
         ariaLabelledBy="my-task-blocker-title"
         variant="drawer-right"
-        backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="h-full w-full max-w-md bg-surface border-l border-border shadow-lg p-5 overflow-y-auto space-y-4"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="h-full w-full max-w-md bg-surface border-l border-border/80 apple-shadow-float p-5 overflow-y-auto space-y-4"
       >
         {({ requestClose }) => blockerTarget && (
           <>
@@ -97,19 +97,19 @@ export function MyTaskModals({
 
             <div>
               <label className="block text-xs font-medium text-ink-muted mb-1">預計可開始日（必填）</label>
-              <input type="date" value={blockerForm.expected_resume_date} onChange={(e) => setBlockerForm({ ...blockerForm, expected_resume_date: e.target.value })} className="w-full min-h-[44px] border border-slate-400 dark:border-slate-500 bg-surface text-ink rounded-xl px-3 text-base md:text-sm" />
+              <input type="date" value={blockerForm.expected_resume_date} onChange={(e) => setBlockerForm({ ...blockerForm, expected_resume_date: e.target.value })} className="w-full min-h-[44px] border border-border bg-surface text-ink rounded-xl px-3 text-base md:text-sm" />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-ink-muted mb-1">備註</label>
-              <textarea rows={2} placeholder="例如：等鋁窗進料" value={blockerForm.note} onChange={(e) => setBlockerForm({ ...blockerForm, note: e.target.value })} className="w-full resize-y border border-slate-400 dark:border-slate-500 bg-surface text-ink rounded-xl px-3 py-2 text-base md:text-sm" />
+              <textarea rows={2} placeholder="例如：等鋁窗進料" value={blockerForm.note} onChange={(e) => setBlockerForm({ ...blockerForm, note: e.target.value })} className="w-full resize-y border border-border bg-surface text-ink rounded-xl px-3 py-2 text-base md:text-sm" />
             </div>
 
             <div className="text-xs text-ink-muted bg-surface-muted rounded-2xl p-3">卡關不是狀態，Case 仍為處理中。非承攬商造成的卡關，會在延遲統計中扣除。</div>
 
             <div className="flex gap-2 justify-end pt-2">
               <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-2xl text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={requestClose}>取消</button>
-              <button type="button" disabled={busy} className="min-h-[44px] px-4 py-2 bg-blocker hover:opacity-90 text-white rounded-2xl text-sm font-semibold disabled:opacity-50" onClick={submitBlocker}>{busy ? "登記中..." : "登記卡關"}</button>
+              <button type="button" disabled={busy} className="min-h-[44px] px-4 py-2 bg-blocker hover:opacity-90 text-white rounded-2xl text-sm font-semibold transition-[opacity,transform] active:scale-[0.98] apple-ease disabled:opacity-50" onClick={submitBlocker}>{busy ? "登記中..." : "登記卡關"}</button>
             </div>
           </>
         )}
@@ -123,8 +123,8 @@ export function MyTaskModals({
         closeOnEscape={!busy}
         ariaLabelledBy="my-task-upload-title"
         variant="responsive-bottom"
-        backdropClassName="bg-black/40 backdrop-blur-sm"
-        panelClassName="bg-surface border border-border w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-lg"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="bg-surface border border-border/80 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 apple-shadow-float"
       >
         {({ requestClose }) => uploadTarget && (
           <>
@@ -157,11 +157,11 @@ export function MyTaskModals({
             </div>
             <div>
               <label className="block text-xs font-medium text-ink-muted mb-1">說明（選填）</label>
-              <input placeholder="例如：填縫完工近照" value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)} className="w-full min-h-[44px] border border-slate-400 dark:border-slate-500 bg-surface text-ink rounded-xl px-3 text-base md:text-sm" />
+              <input placeholder="例如：填縫完工近照" value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)} className="w-full min-h-[44px] border border-border bg-surface text-ink rounded-xl px-3 text-base md:text-sm" />
             </div>
             <div className="flex gap-2 justify-end pt-1">
               <button type="button" className="min-h-[44px] px-4 py-2 border border-border rounded-2xl text-sm font-medium text-ink-muted hover:bg-surface-muted" onClick={requestClose}>取消</button>
-              <button type="button" disabled={busy || !uploadFile} className="min-h-[44px] px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-2xl text-sm font-semibold disabled:opacity-50" onClick={submitPhoto}>{busy ? "上傳中..." : "上傳"}</button>
+              <button type="button" disabled={busy || !uploadFile} className="min-h-[44px] px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-2xl text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease disabled:opacity-50" onClick={submitPhoto}>{busy ? "上傳中..." : "上傳"}</button>
             </div>
           </>
         )}

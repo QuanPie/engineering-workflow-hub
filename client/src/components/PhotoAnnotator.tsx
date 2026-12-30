@@ -285,40 +285,40 @@ export function PhotoAnnotator({ open, imageUrl, initialData, defaultLocationCod
     <Dialog
       open={open}
       zIndexClass="z-[70]"
-      backdropClassName="bg-[#121C2A]"
+      backdropClassName="bg-zinc-950"
       containerClassName="p-0"
-      panelClassName="w-full max-w-none h-dvh max-h-dvh rounded-none bg-[#121C2A] text-white flex flex-col overflow-hidden"
+      panelClassName="w-full max-w-none h-dvh max-h-dvh rounded-none bg-zinc-950 text-white flex flex-col overflow-hidden"
       ariaLabel="標註照片"
       closeOnBackdropClick={false}
       closeOnEscape={false}
     >
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-700 gap-2">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-800 gap-2">
         <button
           type="button"
           onClick={() => {
             if (objectCount > 0) setConfirmDiscard(true);
             else onCancel();
           }}
-          className="h-10 px-3 rounded-2xl text-sm text-slate-300 hover:text-white"
+          className="h-10 px-3 rounded-2xl text-sm text-zinc-300 hover:text-white transition-colors"
         >
           取消
         </button>
         <div className="text-center min-w-0">
           <div className="text-sm font-bold truncate">標註照片（Fabric.js 獨立圖層）</div>
-          <div className="text-[11px] text-slate-400">支援物件縮放／旋轉／拖曳、圖片縮放平移、箭頭、粗細與配色</div>
+          <div className="text-[11px] text-zinc-400">支援物件縮放／旋轉／拖曳、圖片縮放平移、箭頭、粗細與配色</div>
         </div>
-        <button type="button" onClick={handleSave} className="h-10 px-4 rounded-2xl bg-[#1E4F8A] text-white text-sm font-semibold hover:bg-[#163C6B]">完成</button>
+        <button type="button" onClick={handleSave} className="h-10 px-4 rounded-2xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-[background-color,transform] active:scale-[0.98] apple-ease">完成</button>
       </div>
 
-      <div className="flex items-center justify-center gap-2 px-4 py-1.5 bg-slate-900/70 border-b border-slate-800 text-xs">
-        <button type="button" onClick={() => handleZoomStep(-0.25)} className="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600">－</button>
+      <div className="flex items-center justify-center gap-2 px-4 py-1.5 bg-zinc-900 border-b border-zinc-800 text-xs">
+        <button type="button" onClick={() => handleZoomStep(-0.25)} className="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600">－</button>
         <span className="font-mono-num w-12 text-center">{Math.round(zoom * 100)}%</span>
-        <button type="button" onClick={() => handleZoomStep(0.25)} className="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600">＋</button>
-        <button type="button" onClick={handleResetView} className="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300">重設視角</button>
+        <button type="button" onClick={() => handleZoomStep(0.25)} className="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600">＋</button>
+        <button type="button" onClick={handleResetView} className="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200">重設視角</button>
       </div>
 
-      <div ref={containerRef} className="relative flex-1 flex flex-col items-center justify-center overflow-hidden p-2 bg-[#0B121D]">
-        <div className="relative rounded-2xl overflow-hidden shadow-lg border border-slate-700">
+      <div ref={containerRef} className="relative flex-1 flex flex-col items-center justify-center overflow-hidden p-2 bg-black">
+        <div className="relative rounded-2xl overflow-hidden border border-zinc-700">
           <canvas ref={canvasElRef} />
         </div>
       </div>

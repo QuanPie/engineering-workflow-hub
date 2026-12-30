@@ -112,7 +112,7 @@ export default function App() {
 
   if (loc.pathname === "/login") {
     return (
-      <div className="min-h-screen bg-canvas text-ink">
+      <div className="min-h-[100dvh] bg-canvas text-ink">
         <Suspense fallback={PageFallback}>
           <Routes>
             <Route path="/login" element={<Login />} />
@@ -129,7 +129,7 @@ export default function App() {
   if (loc.pathname === "/portal") {
     if (!role) return <Navigate to="/login" replace />;
     return (
-      <div className="min-h-screen bg-canvas text-ink">
+      <div className="min-h-[100dvh] bg-canvas text-ink">
         <Suspense fallback={PageFallback}>
           <Routes>
             <Route path="/portal" element={<ThirdPartyPortal />} />
@@ -142,7 +142,7 @@ export default function App() {
   if (role === "third_party") {
     if (loc.pathname === "/report") {
       return (
-        <div className="min-h-screen bg-canvas text-ink">
+        <div className="min-h-[100dvh] bg-canvas text-ink">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-12 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -172,7 +172,7 @@ export default function App() {
   const hideMobileBottomNav = Boolean(matchPath("/cases/:id", loc.pathname));
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden bg-canvas text-ink flex flex-col md:flex-row">
+    <div className="min-h-[100dvh] md:h-[100dvh] md:overflow-hidden bg-canvas text-ink flex flex-col md:flex-row">
       <Sidebar
         actor={actor}
         displayName={displayName}
@@ -191,7 +191,7 @@ export default function App() {
         onOpenProfile={() => setProfileOpen(true)}
       />
       <main className="flex-1 min-w-0 overflow-y-auto">
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 md:pb-10">
           <OfflineDraftBanner />
           <Suspense fallback={PageFallback}>
             <Routes>

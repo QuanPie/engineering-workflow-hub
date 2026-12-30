@@ -46,11 +46,11 @@ export function CaseListTable({
 
   return (
     <>
-      <section className="bg-surface border border-border rounded-3xl shadow-sm overflow-hidden">
+      <section className="bg-surface border border-border/80 rounded-3xl overflow-hidden apple-shadow-card">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-surface-muted/70 border-b border-border text-xs font-semibold text-ink-muted">
+              <tr className="bg-surface-muted/70 border-b border-border/60 text-xs font-semibold text-ink-muted">
                 <th className="px-3 py-3 w-10 text-center align-middle">
                   <input type="checkbox" checked={paged.length > 0 && paged.every((c) => selectedIds.has(c.id))} onChange={toggleSelectAll} className="block mx-auto w-4 h-4 rounded-xl border-border text-primary focus:ring-primary cursor-pointer" />
                 </th>
@@ -67,7 +67,7 @@ export function CaseListTable({
                 {renderSortHeader("visibility", "可見範圍", "pr-3 min-w-[72px]")}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-border/60">
               {paged.map((c) => {
                 const isSelected = selectedIds.has(c.id);
                 const statusInfo = STATUS_META[c.status] ?? { label: c.status, icon: "circle", badge: "bg-surface-muted text-ink-muted" };
@@ -76,7 +76,7 @@ export function CaseListTable({
                 const dueDateStr = c.due_date ? String(c.due_date).slice(0, 10) : null;
                 const initDueStr = c.initial_due_date ? String(c.initial_due_date).slice(0, 10) : null;
                 return (
-                  <tr key={c.id} className={`transition-colors ${isSelected ? "bg-primary-light/25" : "hover:bg-surface-muted/40"}`}>
+                  <tr key={c.id} className={`transition-colors ${isSelected ? "bg-primary-light/25" : "hover:bg-surface-muted/60"}`}>
                     <td className="px-3 py-3 w-10 text-center align-middle">
                       <input type="checkbox" checked={isSelected} onChange={() => toggleRow(c.id)} className="block mx-auto w-4 h-4 rounded-xl border-border text-primary focus:ring-primary cursor-pointer" />
                     </td>
@@ -146,7 +146,7 @@ export function CaseListTable({
         </div>
 
         {totalPages > 1 && (
-          <div className="px-4 py-3 border-t border-border flex items-center justify-between text-xs text-ink-muted">
+          <div className="px-4 py-3 border-t border-border/60 flex items-center justify-between text-xs text-ink-muted">
             <span className="font-mono-num">第 {page} / {totalPages} 頁</span>
             <div className="flex items-center gap-2">
               <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-muted disabled:opacity-40 transition-colors">上一頁</button>
@@ -157,7 +157,7 @@ export function CaseListTable({
       </section>
 
       {selectedIds.size > 0 && (
-        <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 bg-surface border-t border-border shadow-lg px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30">
+        <div className="fixed bottom-[72px] md:bottom-0 left-0 md:left-64 right-0 apple-material border-t border-border/70 apple-shadow-float px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30 motion-reduce:transition-none">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-primary text-white text-xs font-semibold font-mono-num">{selectedIds.size}</span>
             <span className="text-sm font-semibold text-ink font-mono-num">已選取 {selectedIds.size} 筆</span>
@@ -167,7 +167,7 @@ export function CaseListTable({
               <span className="material-symbols-outlined text-[15px] text-primary">picture_as_pdf</span>
               <span>{exportingPdf ? "匯出中..." : "匯出週報 PDF"}</span>
             </button>
-            <button type="button" onClick={onOpenAddToHandover} className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors">加入點交批次</button>
+            <button type="button" onClick={onOpenAddToHandover} className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98]">加入點交批次</button>
             {handoverId && handovers.find((h) => h.id === handoverId)?.status === "planned" && (
               <button type="button" disabled={addingToHandover} onClick={onOpenRemoveFromHandover} className="px-4 py-2 rounded-xl border border-danger/40 text-danger hover:bg-danger-bg text-xs font-semibold transition-colors disabled:opacity-50">移出此批次</button>
             )}

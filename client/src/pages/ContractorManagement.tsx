@@ -160,16 +160,16 @@ export default function ContractorManagement() {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">承包商管理與維護</h1>
+        <h1 className="text-xl font-bold tracking-[-0.022em] text-ink">承包商管理與維護</h1>
         <p className="text-xs text-ink-muted mt-1">
           維護專案合作承攬商名單、負責窗口與工種，供派工指派與案件追蹤使用。
         </p>
       </div>
 
       {error && (
-        <div className="px-3.5 py-2.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 bg-danger-bg border-danger-border text-danger">
+        <div className="px-3.5 py-2.5 rounded-2xl bg-danger-bg border border-danger-border text-xs text-danger">
           {error}
         </div>
       )}
@@ -177,7 +177,7 @@ export default function ContractorManagement() {
       {/* 新增承包商表單 */}
       <form
         onSubmit={handleCreate}
-        className="bg-surface rounded-3xl border border-border p-4 space-y-3"
+        className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 sm:p-5 space-y-4"
       >
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[200px]">
@@ -189,7 +189,7 @@ export default function ContractorManagement() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="例如：大成機電工程股份有限公司"
-              className="w-full h-9 px-3 rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-base md:text-sm text-ink focus:outline-none focus:border-primary"
+              className="w-full h-9 px-3 rounded-xl border border-border bg-surface text-base md:text-sm text-ink focus:outline-none focus:border-primary"
             />
           </div>
           <div className="w-40">
@@ -201,7 +201,7 @@ export default function ContractorManagement() {
               value={newContactName}
               onChange={(e) => setNewContactName(e.target.value)}
               placeholder="例如：陳經理"
-              className="w-full h-9 px-3 rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-base md:text-sm text-ink focus:outline-none focus:border-primary"
+              className="w-full h-9 px-3 rounded-xl border border-border bg-surface text-base md:text-sm text-ink focus:outline-none focus:border-primary"
             />
           </div>
           <div className="w-44">
@@ -213,7 +213,7 @@ export default function ContractorManagement() {
               value={newContactPhone}
               onChange={(e) => setNewContactPhone(e.target.value)}
               placeholder="手機或市話"
-              className="w-full h-9 px-3 rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-base md:text-sm font-mono-num text-ink focus:outline-none focus:border-primary"
+              className="w-full h-9 px-3 rounded-xl border border-border bg-surface text-base md:text-sm font-mono-num text-ink focus:outline-none focus:border-primary"
             />
           </div>
           <div className="w-52">
@@ -225,7 +225,7 @@ export default function ContractorManagement() {
           <button
             type="submit"
             disabled={saving}
-            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50 cursor-pointer"
           >
             新增承包商
           </button>
@@ -233,17 +233,17 @@ export default function ContractorManagement() {
       </form>
 
       {/* 清單 */}
-      <div className="bg-surface rounded-3xl border border-border">
+      <div className="bg-surface rounded-3xl border border-border/80 apple-shadow-card">
         <div className="px-4 py-3 border-b border-border bg-canvas rounded-t-3xl flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs font-bold text-ink">
-            承攬商清單（共 {filtered.length} 家）
+            承攬商清單（共 <span className="font-mono-num">{filtered.length}</span> 家）
           </span>
           <input
             type="text"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="搜尋名稱、負責人或工種..."
-            className="h-8 px-3 rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-base md:text-xs text-ink w-56 focus:outline-none focus:border-primary"
+            className="h-8 px-3 rounded-xl border border-border bg-surface text-base md:text-xs text-ink w-56 focus:outline-none focus:border-primary"
           />
         </div>
 
@@ -265,7 +265,7 @@ export default function ContractorManagement() {
                   <th className="px-4 py-3 w-40 text-right">操作</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border/60">
                 {sortedFiltered.map((item) => {
                   const isEditing = editingId === item.id;
                   return (
@@ -338,14 +338,14 @@ export default function ContractorManagement() {
                               type="button"
                               disabled={saving}
                               onClick={() => handleUpdate(item.id)}
-                              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-white cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-white transition-colors cursor-pointer"
                             >
                               儲存
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingId(null)}
-                              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink-muted cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink-muted transition-colors cursor-pointer"
                             >
                               取消
                             </button>
@@ -355,14 +355,14 @@ export default function ContractorManagement() {
                             <button
                               type="button"
                               onClick={() => startEdit(item)}
-                              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-muted text-ink transition-colors cursor-pointer"
                             >
                               編輯
                             </button>
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(item)}
-                              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg transition-colors cursor-pointer"
                             >
                               刪除
                             </button>

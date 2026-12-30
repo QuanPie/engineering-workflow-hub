@@ -46,12 +46,12 @@ export function CasePhotoActionModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-photo-action-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float space-y-4 motion-reduce:transition-none"
     >
       {({ requestClose }) =>
       target && (
         <>
-        <h3 id="case-photo-action-title" className="text-lg font-bold text-ink">移除或作廢照片</h3>
+        <h3 id="case-photo-action-title" className="text-lg font-bold tracking-tight text-ink">移除或作廢照片</h3>
         <div className="flex items-center gap-3 p-2.5 rounded-xl bg-canvas border border-border">
           <EvidenceImage
             evidenceId={target.id}
@@ -63,8 +63,9 @@ export function CasePhotoActionModal({
               {target.caption || "無說明照片"}
             </div>
             {target.is_representative ? (
-              <div className="text-warning font-semibold mt-1">
-                ★ 此為代表照片，移除或作廢後將一併取消代表標記
+              <div className="text-warning font-semibold mt-1 flex items-center gap-1">
+                <span className="material-symbols-outlined !text-[14px] shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                <span>此為代表照片，移除或作廢後將一併取消代表標記</span>
               </div>
             ) : null}
           </div>
@@ -123,7 +124,7 @@ export function CasePhotoActionModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
@@ -131,7 +132,7 @@ export function CasePhotoActionModal({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className={`px-4 py-2 rounded-2xl text-white text-sm font-semibold disabled:opacity-50 ${
+            className={`px-4 py-2 rounded-2xl text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50 ${
               mode === "void" ? "bg-danger hover:opacity-90" : "bg-primary hover:bg-primary-hover"
             }`}
           >

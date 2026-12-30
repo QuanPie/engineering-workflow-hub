@@ -66,27 +66,27 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
 
   return (
     <div className="space-y-4">
-      <div className="bg-surface rounded-3xl border border-border p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-ink">各頁面與操作權限管控矩陣</h2>
+          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">各頁面與操作權限管控矩陣</h2>
           <p className="text-xs text-ink-muted mt-0.5">依角色勾選各頁面與關卡的操作權限，設定後點擊「儲存權限設定」立即生效。</p>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setConfirmResetPerm(true)} className="h-10 px-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink cursor-pointer">重設預設</button>
+          <button type="button" onClick={() => setConfirmResetPerm(true)} className="h-10 px-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors cursor-pointer">重設預設</button>
           <button
             type="button"
             onClick={() => {
               localStorage.setItem(PERM_STORAGE_KEY, JSON.stringify(permissions));
               setPermToast("已儲存頁面與操作權限設定");
             }}
-            className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold"
+            className="h-10 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98]"
           >
             儲存權限設定
           </button>
         </div>
       </div>
 
-      <div className="bg-surface rounded-3xl border border-border overflow-x-auto">
+      <div className="bg-surface rounded-3xl border border-border/80 apple-shadow-card overflow-x-auto">
         <table className="w-full text-sm text-left">
           <thead className="bg-surface-muted text-ink-muted text-xs border-b border-border">
             <tr>
@@ -97,7 +97,7 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/50">
+          <tbody className="divide-y divide-border/60">
             {sortedMatrix.map((row) => (
               <tr key={row.id} className="hover:bg-surface-muted/40">
                 <td className="px-4 py-3 font-semibold text-ink whitespace-nowrap">{row.page}</td>
@@ -128,10 +128,10 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
         </table>
       </div>
 
-      <div className="bg-surface rounded-3xl border border-border p-4 space-y-4">
+      <div className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-ink">單一帳號權限微調（覆寫角色預設 Base）</h2>
+            <h2 className="text-base font-bold tracking-[-0.015em] text-ink">單一帳號權限微調（覆寫角色預設 Base）</h2>
             <p className="text-xs text-ink-muted mt-0.5">點選下方使用者帳號，可針對該帳號個別開啟或關閉特定頁面操作權限。</p>
           </div>
           <div className="flex items-center gap-2">
@@ -142,16 +142,16 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                   setDraftOverride({ ...(userOverrides[targetUser?.id ?? ""] ?? {}) });
                   setEditingOverride(true);
                 }}
-                className="h-9 px-4 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink cursor-pointer"
+                className="h-9 px-4 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors cursor-pointer"
               >
                 編輯微調
               </button>
             ) : (
               <>
                 {targetUser && Object.keys(draftOverride ?? {}).length > 0 && (
-                  <button type="button" onClick={() => setDraftOverride({})} className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted cursor-pointer">恢復角色預設</button>
+                  <button type="button" onClick={() => setDraftOverride({})} className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted transition-colors cursor-pointer">恢復角色預設</button>
                 )}
-                <button type="button" onClick={() => { setEditingOverride(false); setDraftOverride(null); }} className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted cursor-pointer">取消</button>
+                <button type="button" onClick={() => { setEditingOverride(false); setDraftOverride(null); }} className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink-muted transition-colors cursor-pointer">取消</button>
                 <button
                   type="button"
                   onClick={() => {
@@ -165,7 +165,7 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                     setDraftOverride(null);
                     setPermToast(`已儲存「${targetUser.name}」的個人權限微調`);
                   }}
-                  className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold cursor-pointer"
+                  className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] cursor-pointer"
                 >
                   儲存帳號微調
                 </button>
@@ -200,7 +200,7 @@ export function AdminPermissionsTab({ users, setPermToast }: AdminPermissionsTab
                   <SortableTh sortKey="effective" activeKey={overrideSort.sortKey} sortDir={overrideSort.sortDir} onToggle={overrideSort.toggleSort} label="此帳號實際權限" align="center" className="px-4 py-2.5 font-semibold text-center whitespace-nowrap" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border/60">
                 {sortedOverrideRows.map((row) => {
                   const baseAllowed = row.roles[targetUser.role];
                   const activeMap = activeOverrideMap;

@@ -85,7 +85,7 @@ export function CaseHandoverModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-handover-title"
-      panelClassName="w-full max-w-md bg-surface rounded-3xl p-6 shadow-lg"
+      panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float motion-reduce:transition-none"
     >
       {({ requestClose }) => handoverMode && (
       <form
@@ -125,7 +125,7 @@ export function CaseHandoverModal({
               required
               value={handoverDate}
               onChange={(e) => onHandoverDateChange(e.target.value)}
-              className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm"
+              className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink font-mono-num text-base md:text-sm"
             />
           </div>
           <div>
@@ -162,14 +162,14 @@ export function CaseHandoverModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy || !handoverSigner || !handoverDate}
-            className={`px-4 py-2 rounded-2xl text-white text-sm font-semibold disabled:opacity-50 ${
+            className={`px-4 py-2 rounded-2xl text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50 ${
               handoverMode === "fail" ? "bg-danger hover:opacity-90" : "bg-primary hover:bg-primary-hover"
             }`}
           >

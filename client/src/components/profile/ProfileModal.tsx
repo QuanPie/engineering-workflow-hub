@@ -50,7 +50,7 @@ export function ProfileModal({
         onClose={onClose}
         closeOnEscape={!pickerOpen}
         ariaLabel="個人資料"
-        panelClassName="bg-surface border border-border rounded-3xl max-w-lg w-full max-h-[85dvh] overflow-y-auto p-5 shadow-xl space-y-4"
+        panelClassName="bg-surface border border-border/80 rounded-3xl max-w-lg w-full max-h-[85dvh] overflow-y-auto p-5 apple-shadow-float space-y-4"
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
@@ -78,7 +78,7 @@ export function ProfileModal({
             <UserAvatar avatarConfig={avatarConfig} name={displayName} actorId={actor} size="lg" />
             <span
               aria-hidden="true"
-              className="absolute inset-0 rounded-2xl bg-slate-950/45 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
+              className="absolute inset-0 rounded-2xl bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
             >
               <span className="material-symbols-outlined !text-[22px]">edit</span>
             </span>

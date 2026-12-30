@@ -89,7 +89,7 @@ export function QuickReportPhotosSection({
         <button
           type="button"
           onClick={() => cameraInputRef.current?.click()}
-          className="w-full min-h-[52px] rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition"
+          className="w-full min-h-[52px] rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm flex items-center justify-center gap-2 apple-shadow-card active:scale-[0.98] transition-[background-color,transform] apple-ease"
         >
           <span className="material-symbols-outlined !text-[20px]">photo_camera</span>
           <span>{t("photo.takeCamera")}</span>
@@ -97,7 +97,7 @@ export function QuickReportPhotosSection({
         <button
           type="button"
           onClick={() => galleryInputRef.current?.click()}
-          className="w-full min-h-[52px] rounded-xl border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-primary font-semibold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition"
+          className="w-full min-h-[52px] rounded-xl border border-primary/40 bg-primary-light hover:bg-primary-light/80 text-primary font-semibold text-sm flex items-center justify-center gap-2 apple-shadow-card active:scale-[0.98] transition-[background-color,transform] apple-ease"
         >
           <span className="material-symbols-outlined !text-[20px]">photo_library</span>
           <span>{t("photo.pickGallery")}</span>
@@ -110,7 +110,7 @@ export function QuickReportPhotosSection({
             <div
               key={idx}
               onClick={() => onSelectActivePhoto(idx)}
-              className={`relative rounded-2xl overflow-hidden border bg-surface cursor-pointer transition ${
+              className={`relative rounded-2xl overflow-hidden border bg-surface cursor-pointer transition-colors ${
                 idx === resolvedIdx ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-primary/60"
               }`}
             >
@@ -128,7 +128,7 @@ export function QuickReportPhotosSection({
                   e.stopPropagation();
                   onRemovePhoto(idx);
                 }}
-                className="absolute top-1 right-1 min-h-[32px] min-w-[32px] rounded-full bg-surface/90 text-ink hover:text-danger border border-border inline-flex items-center justify-center shadow-sm"
+                className="absolute top-1 right-1 min-h-[32px] min-w-[32px] rounded-full bg-surface/90 text-ink hover:text-danger border border-border inline-flex items-center justify-center apple-shadow-card"
               >
                 <span className="material-symbols-outlined !text-[16px]">close</span>
               </button>

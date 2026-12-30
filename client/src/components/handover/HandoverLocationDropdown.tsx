@@ -69,7 +69,7 @@ export function HandoverLocationDropdown({
         </span>
       </button>
       {open && (
-        <div className="absolute z-40 mt-1 w-full rounded-2xl border border-border bg-surface shadow-lg overflow-hidden">
+        <div className="absolute z-40 mt-1 w-full rounded-2xl apple-material apple-hairline apple-shadow-float overflow-hidden">
           <div className="p-2 border-b border-border/60 space-y-1.5">
             <input
               type="text"

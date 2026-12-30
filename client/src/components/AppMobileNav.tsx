@@ -28,7 +28,7 @@ export function MobileHeader({
 }) {
   const { t } = useI18n();
   return (
-    <header className="md:hidden bg-surface border-b border-border px-4 pb-2.5 pt-[calc(0.625rem_+_env(safe-area-inset-top))] flex items-center justify-between sticky top-0 z-50 shrink-0 gap-2">
+    <header className="md:hidden apple-material border-b border-border/70 px-4 pb-2.5 pt-[calc(0.625rem_+_env(safe-area-inset-top))] flex items-center justify-between sticky top-0 z-50 shrink-0 gap-2">
       <Link to={homeForRole(role)} className="flex items-center gap-2 font-bold text-primary text-sm min-w-0">
         <span className="material-symbols-outlined text-[20px] shrink-0">apartment</span>
         <span className="truncate">{t("app.shortTitle")}</span>
@@ -210,7 +210,7 @@ export function MobileBottomNav({
         ref={(el) => {
           if (el) (el as HTMLElement & { inert: boolean }).inert = !navVisible;
         }}
-        className={`md:hidden fixed left-3 right-3 bottom-[calc(0.5rem_+_env(safe-area-inset-bottom))] z-[48] rounded-3xl border border-border bg-surface shadow-lg flex justify-around items-stretch gap-1.5 px-2 py-2 transition-transform duration-300 ease-out motion-reduce:transition-none ${navVisible ? "" : "pointer-events-none"} ${navHideClass}`}
+        className={`md:hidden fixed left-3 right-3 bottom-[calc(0.5rem_+_env(safe-area-inset-bottom))] z-[48] rounded-3xl apple-material apple-hairline apple-shadow-float flex justify-around items-stretch gap-1.5 px-2 py-2 transition-transform duration-300 apple-ease motion-reduce:transition-none ${navVisible ? "" : "pointer-events-none"} ${navHideClass}`}
       >
         {primaryItems.map((item) => {
           const active =
@@ -225,8 +225,8 @@ export function MobileBottomNav({
                 type="button"
                 aria-expanded={adminMenuOpen}
                 onClick={() => { setMoreOpen(false); setNavHidden(false); setAdminMenuOpen((v) => !v); }}
-                className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 min-h-[44px] h-11 transition-colors ${
-                  isSelected ? "bg-primary-light text-primary font-semibold" : "text-ink-muted hover:text-ink hover:bg-surface-muted active:bg-surface-muted font-medium"
+                className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 min-h-[44px] h-11 transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98] ${
+                  isSelected ? "bg-primary-light text-primary font-semibold" : "text-ink-muted hover:text-ink hover:bg-surface-muted/80 active:bg-surface-muted font-medium"
                 }`}
               >
                 <span className="material-symbols-outlined text-[20px] leading-none shrink-0" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
@@ -240,8 +240,8 @@ export function MobileBottomNav({
               to={item.to}
               aria-current={active ? "page" : undefined}
               onClick={() => { setMoreOpen(false); setAdminMenuOpen(false); setNavHidden(false); }}
-              className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 min-h-[44px] h-11 transition-colors ${
-                active ? "bg-primary-light text-primary font-semibold" : "text-ink-muted hover:text-ink hover:bg-surface-muted active:bg-surface-muted font-medium"
+              className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 min-h-[44px] h-11 transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98] ${
+                active ? "bg-primary-light text-primary font-semibold" : "text-ink-muted hover:text-ink hover:bg-surface-muted/80 active:bg-surface-muted font-medium"
               }`}
             >
               <span className="material-symbols-outlined text-[20px] leading-none shrink-0" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{item.icon}</span>
@@ -254,8 +254,8 @@ export function MobileBottomNav({
           type="button"
           aria-expanded={moreOpen}
           onClick={() => { setAdminMenuOpen(false); setNavHidden(false); setMoreOpen((v) => !v); }}
-          className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 min-h-[44px] h-11 transition-colors ${
-            moreOpen ? "bg-primary-light text-primary font-semibold" : "text-ink-muted hover:text-ink hover:bg-surface-muted active:bg-surface-muted font-medium"
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-2xl px-1.5 min-h-[44px] h-11 transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98] ${
+            moreOpen ? "bg-primary-light text-primary font-semibold" : "text-ink-muted hover:text-ink hover:bg-surface-muted/80 active:bg-surface-muted font-medium"
           }`}
         >
           <span className="material-symbols-outlined text-[20px] leading-none shrink-0">more_horiz</span>
@@ -268,8 +268,8 @@ export function MobileBottomNav({
         onClose={closeAdminMenu}
         variant="sheet-bottom"
         zIndexClass="z-[45]"
-        backdropClassName="md:hidden bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm"
-        panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(4.75rem_+_env(safe-area-inset-bottom))] bg-surface border border-border rounded-3xl p-4 shadow-xl space-y-2"
+        backdropClassName="md:hidden bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(4.75rem_+_env(safe-area-inset-bottom))] bg-surface border border-border/80 rounded-3xl p-4 apple-shadow-float space-y-2"
         ariaLabel={t("nav.sectionAdmin")}
       >
         <SheetHeader title={t("nav.sectionAdmin")} onClose={closeAdminMenu} />
@@ -292,8 +292,8 @@ export function MobileBottomNav({
         onClose={closeMoreMenu}
         variant="sheet-bottom"
         zIndexClass="z-[45]"
-        backdropClassName="md:hidden bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm"
-        panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(4.75rem_+_env(safe-area-inset-bottom))] bg-surface border border-border rounded-3xl p-4 shadow-xl space-y-2"
+        backdropClassName="md:hidden bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(4.75rem_+_env(safe-area-inset-bottom))] bg-surface border border-border/80 rounded-3xl p-4 apple-shadow-float space-y-2"
         ariaLabel={t("nav.moreAria")}
       >
         <SheetHeader title={t("nav.more")} onClose={closeMoreMenu} />

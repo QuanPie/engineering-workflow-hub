@@ -37,7 +37,7 @@ export function BotBindingSection({ isAdmin, onNavigate, onBound }: BotBindingSe
           <button
             type="button"
             onClick={() => void binding.copyCode()}
-            className="inline-flex items-center gap-1 h-7 px-2 rounded-xl border border-border bg-surface text-xs font-medium text-ink-muted hover:text-primary"
+            className="inline-flex items-center gap-1 h-7 px-2 rounded-xl border border-border bg-surface text-xs font-medium text-ink-muted hover:text-primary transition-colors"
           >
             <span className="material-symbols-outlined !text-[14px]">{binding.copied ? "check" : "content_copy"}</span>
             <span>{binding.copied ? t("bot.copied") : t("bot.copy")}</span>

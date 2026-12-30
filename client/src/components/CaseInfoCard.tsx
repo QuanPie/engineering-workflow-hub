@@ -49,11 +49,11 @@ export function CaseInfoCard({
   return (
     <>
       {/* 1. 位置與區域、處理資訊、問題與處置說明（整合卡片） */}
-      <div className="bg-surface border border-border rounded-3xl p-5 shadow-sm space-y-5">
+      <div className="bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 space-y-6 apple-shadow-card">
         {/* 位置與區域 */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold tracking-[-0.015em] text-ink flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[20px]">location_on</span>
               <span>位置與區域</span>
             </h2>
@@ -61,7 +61,7 @@ export function CaseInfoCard({
               <button
                 type="button"
                 onClick={onEditLocation}
-                className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1 transition-colors"
               >
                 <span className="material-symbols-outlined !text-[15px]">edit</span>
                 <span>編輯</span>
@@ -82,7 +82,7 @@ export function CaseInfoCard({
         {/* 處理資訊 */}
         <div className="pt-4 border-t border-border/60 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold tracking-[-0.015em] text-ink flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[20px]">engineering</span>
               <span>處理資訊</span>
             </h2>
@@ -90,7 +90,7 @@ export function CaseInfoCard({
               <button
                 type="button"
                 onClick={onEditProcessing}
-                className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1 transition-colors"
               >
                 <span className="material-symbols-outlined !text-[15px]">edit</span>
                 <span>編輯</span>
@@ -121,7 +121,7 @@ export function CaseInfoCard({
                 {(contactPhone || c.contractor_party_id) && (
                   <a
                     href={`tel:${contactPhone || c.contractor_contact_id || "0900000000"}`}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl border border-primary/40 bg-primary-light/50 text-primary text-xs font-semibold hover:bg-primary-light"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl border border-primary/40 bg-primary-light/50 text-primary text-xs font-semibold hover:bg-primary-light transition-colors"
                   >
                     <span className="material-symbols-outlined !text-[13px]">call</span>
                     <span>致電</span>
@@ -167,7 +167,7 @@ export function CaseInfoCard({
         {/* 問題與處置說明 */}
         <div className="pt-4 border-t border-border/60 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold tracking-[-0.015em] text-ink flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[20px]">description</span>
               <span>問題與處置說明</span>
             </h2>
@@ -175,7 +175,7 @@ export function CaseInfoCard({
               <button
                 type="button"
                 onClick={onEditProblem}
-                className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1"
+                className="h-8 px-2.5 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink inline-flex items-center gap-1 transition-colors"
               >
                 <span className="material-symbols-outlined !text-[15px]">edit</span>
                 <span>編輯</span>
@@ -186,7 +186,7 @@ export function CaseInfoCard({
           <div className="space-y-2 text-sm">
             <div>
               <div className="text-xs text-ink-muted mb-0.5">缺失描述</div>
-              <div className="text-ink font-medium leading-relaxed">{c.description}</div>
+              <div className="text-ink font-medium leading-relaxed max-w-prose">{c.description}</div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60">
               <div>
@@ -251,7 +251,7 @@ export function CaseInfoCard({
 
       {/* 2.5 M3 3 格即時指標卡 */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-surface border border-border rounded-2xl p-3.5 shadow-sm flex flex-col justify-between">
+        <div className="bg-surface border border-border/80 rounded-2xl p-3.5 flex flex-col justify-between apple-shadow-card">
           {c.status === "submitted" ? (
             <>
               <span className="text-xs text-ink-muted">等待內部驗證</span>
@@ -303,17 +303,17 @@ export function CaseInfoCard({
             </>
           )}
         </div>
-        <div className="bg-surface border border-border rounded-2xl p-3.5 shadow-sm flex flex-col justify-between">
+        <div className="bg-surface border border-border/80 rounded-2xl p-3.5 flex flex-col justify-between apple-shadow-card">
           <span className="text-xs text-ink-muted">提出至今天數</span>
           <span className="mt-1 text-lg font-bold font-mono-num text-ink">
             {daysSinceReported !== null ? `${daysSinceReported} 天` : "—"}
           </span>
         </div>
-        <div className="bg-surface border border-border rounded-2xl p-3.5 shadow-sm flex flex-col justify-between">
+        <div className="bg-surface border border-border/80 rounded-2xl p-3.5 flex flex-col justify-between apple-shadow-card">
           <span className="text-xs text-ink-muted">卡關中</span>
           <span
             className={`mt-1 text-lg font-bold font-mono-num ${
-              activeBlockersCount > 0 ? "text-[#B12D00]" : "text-ink"
+              activeBlockersCount > 0 ? "text-blocker" : "text-ink"
             }`}
           >
             {activeBlockersCount > 0 ? `是 (${activeBlockersCount})` : "否"}

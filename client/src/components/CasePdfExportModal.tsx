@@ -96,7 +96,7 @@ export function CasePdfExportModal({
         if (!previewing) onClose();
       }}
       ariaLabel={t("pdf.modalTitle")}
-      panelClassName="bg-surface border border-border rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4"
+      panelClassName="bg-surface border border-border/80 rounded-3xl max-w-md w-full p-5 apple-shadow-float space-y-4 motion-reduce:transition-none"
     >
       <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2">
@@ -164,7 +164,7 @@ export function CasePdfExportModal({
           type="button"
           disabled={previewing}
           onClick={onClose}
-          className="h-9 px-3.5 rounded-xl border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted disabled:opacity-40"
+          className="h-9 px-3.5 rounded-xl border border-border text-xs font-medium text-ink-muted hover:bg-surface-muted disabled:opacity-40 transition-colors"
         >
           {t("comments.cancel")}
         </button>
@@ -172,7 +172,7 @@ export function CasePdfExportModal({
           type="button"
           disabled={previewing}
           onClick={handlePreview}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors active:translate-y-px disabled:opacity-50"
         >
           <span className="material-symbols-outlined !text-[16px]">open_in_new</span>
           <span>{previewing ? t("pdf.previewing") : t("pdf.previewBtn")}</span>

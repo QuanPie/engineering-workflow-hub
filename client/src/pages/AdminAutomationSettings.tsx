@@ -82,23 +82,25 @@ export default function AdminAutomationSettings() {
   ];
 
   return (
-    <div className="space-y-5 pb-12">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink">{t("automation.title")}</h1>
+          <h1 className="text-2xl font-bold tracking-[-0.022em] text-ink">{t("automation.title")}</h1>
           <p className="text-sm text-ink-muted">{t("automation.desc")}</p>
         </div>
         <RefreshButton onRefresh={load} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-border">
+      <div className="inline-flex flex-wrap items-center gap-1 bg-surface-muted p-1 rounded-2xl">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setTab(tab.id)}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
-              activeTab === tab.id ? "border-primary text-primary" : "border-transparent text-ink-muted hover:text-ink"
+            className={`px-4 py-2 text-sm rounded-xl transition-[background-color,color,transform] apple-ease ${
+              activeTab === tab.id
+                ? "bg-surface text-ink font-semibold apple-shadow-card"
+                : "text-ink-muted font-medium hover:text-ink"
             }`}
           >
             {tab.label}

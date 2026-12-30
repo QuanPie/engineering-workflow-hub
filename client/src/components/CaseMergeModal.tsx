@@ -44,12 +44,12 @@ export function CaseMergeModal({
       onClose={onClose}
       dirty={Boolean(mergeTargetId.trim() || mergeQuery.trim()) && !busy}
       ariaLabelledBy="case-merge-title"
-      panelClassName="w-full max-w-xl bg-surface rounded-3xl p-6 shadow-lg max-h-[85dvh] flex flex-col"
+      panelClassName="w-full max-w-xl bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float max-h-[85dvh] flex flex-col motion-reduce:transition-none"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="space-y-4 flex flex-col min-h-0">
         <div>
-          <h3 id="case-merge-title" className="text-lg font-bold text-ink">合併重複案件 — {caseNo}</h3>
+          <h3 id="case-merge-title" className="text-lg font-bold tracking-tight text-ink">合併重複案件 — <span className="font-mono-num">{caseNo}</span></h3>
           <p className="text-xs text-ink-muted mt-0.5">
             系統已依「相同區域」與「缺失描述相似度」自動排序建議主案；點選即可帶入。
           </p>
@@ -102,13 +102,16 @@ export function CaseMergeModal({
                         </span>
                       )}
                       {descPct >= 20 && (
-                        <span className="text-xs px-1.5 py-0.5 rounded-xl bg-warning-bg text-warning font-semibold">
+                        <span className="text-xs px-1.5 py-0.5 rounded-xl bg-warning-bg text-warning font-semibold font-mono-num">
                           描述相似 {descPct}%
                         </span>
                       )}
                     </div>
                     {selected && (
-                      <span className="text-xs font-bold text-primary shrink-0">✓ 已選為主案</span>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-primary shrink-0">
+                        <span className="material-symbols-outlined !text-[15px]">check</span>
+                        <span>已選為主案</span>
+                      </span>
                     )}
                   </div>
                   <div className="text-xs font-medium text-ink truncate">
@@ -135,14 +138,14 @@ export function CaseMergeModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy || !mergeTargetId.trim()}
-            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50"
           >
             確認合併至此主案
           </button>

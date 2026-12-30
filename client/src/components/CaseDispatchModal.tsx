@@ -159,7 +159,7 @@ export function CaseDispatchModal({
       closeOnEscape={!aiOverwriteFields}
       dirty={dirty && !busy}
       ariaLabelledBy="case-dispatch-title"
-      panelClassName="w-full max-w-md bg-surface rounded-3xl shadow-lg max-h-[85dvh] flex flex-col overflow-hidden"
+      panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl apple-shadow-float max-h-[85dvh] flex flex-col overflow-hidden motion-reduce:transition-none"
     >
       {({ requestClose }) => (
       <form onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">
@@ -288,7 +288,7 @@ export function CaseDispatchModal({
                 required={status !== "processing"}
                 value={assignDue}
                 onChange={(e) => onAssignDueChange(e.target.value)}
-                className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink text-base md:text-sm"
+                className="w-full h-10 border border-border rounded-xl px-3 bg-surface text-ink font-mono-num text-base md:text-sm"
               />
             </div>
             <div>
@@ -322,14 +322,14 @@ export function CaseDispatchModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50"
           >
             {busy ? "派工中..." : "確認派工"}
           </button>

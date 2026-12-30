@@ -132,7 +132,7 @@ export default function CaseDetail() {
   const showReturnActionInToast = isStageCompletionMessage(vm.msg);
 
   return (
-    <div className="space-y-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-20">
+    <div className="space-y-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-10">
       {/* Sticky Top Bar（精簡：僅留案號、狀態、可見範圍與匯出） */}
       <CaseHeaderBar
         caseData={c}
@@ -150,7 +150,7 @@ export default function CaseDetail() {
       />
 
       {/* 頂部整合模組：關卡流程 Pipeline + 關卡驅動行動卡 */}
-      <section className="bg-surface border border-border rounded-3xl p-4 shadow-sm space-y-3">
+      <section className="bg-surface border border-border/80 rounded-3xl p-4 sm:p-5 space-y-3 apple-shadow-card">
         <CaseWorkflowPipeline
           caseData={c}
           activeBlockers={vm.activeBlockers}
@@ -234,7 +234,7 @@ export default function CaseDetail() {
       )}
 
       {/* Main Split Layout (Stitch D4: Left 58% Content & Photos / Right 42% Processing & Logs) */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start">
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
         {/* 左欄：內容、位置、現場照片、進度紀錄 */}
         <section className="w-full lg:w-[58%] flex flex-col gap-4">
           <CaseInfoCard

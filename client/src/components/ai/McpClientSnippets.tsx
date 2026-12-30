@@ -67,7 +67,7 @@ export function McpClientSnippets({
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover shrink-0"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover transition-[background-color,transform] apple-ease active:scale-[0.98] shrink-0"
         >
           <span className="material-symbols-outlined !text-[14px]">
             {copied ? "check" : "content_copy"}

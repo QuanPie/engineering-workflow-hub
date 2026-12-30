@@ -12,7 +12,7 @@ export default function McpProposalPage() {
     <div className="space-y-4 pb-12">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-ink">AI 提案審核</h1>
+          <h1 className="text-xl font-bold tracking-[-0.022em] text-ink">AI 提案審核</h1>
           <p className="text-xs text-ink-muted">檢視來自 MCP Agent 的建議草稿，確認後套用或駁回。</p>
         </div>
         <button

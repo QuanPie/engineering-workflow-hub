@@ -31,12 +31,12 @@ export function CaseStageActionsSheet({
       onClose={onClose}
       variant="sheet-bottom"
       zIndexClass="z-[45]"
-      backdropClassName="md:hidden bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm"
-      panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(4.75rem_+_env(safe-area-inset-bottom))] bg-surface border border-border rounded-3xl p-4 shadow-xl space-y-2"
+      backdropClassName="md:hidden bg-black/35 dark:bg-black/60 backdrop-blur-[4px] motion-reduce:transition-none"
+      panelClassName="w-[calc(100%-1.5rem)] mx-auto max-h-[70dvh] overflow-y-auto mb-[calc(4.75rem_+_env(safe-area-inset-bottom))] bg-surface border border-border/80 rounded-3xl p-4 apple-shadow-float space-y-2 motion-reduce:transition-none"
       ariaLabel={title || t("caseDetail.stageExceptionTitle")}
     >
       <div className="flex items-center justify-between gap-2 pb-1">
-        <h3 className="text-sm font-bold text-ink px-1">
+        <h3 className="text-sm font-bold tracking-[-0.015em] text-ink px-1">
           {title || t("caseDetail.stageExceptionTitle")}
         </h3>
         <button
@@ -58,7 +58,7 @@ export function CaseStageActionsSheet({
               onClose();
               action.onClick();
             }}
-            className={`w-full min-h-[48px] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-sm font-semibold transition-colors ${ROW_TONE_CLASSES[action.tone]}`}
+            className={`w-full min-h-[48px] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-sm font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] ${ROW_TONE_CLASSES[action.tone]}`}
           >
             <span className="flex items-center gap-3 min-w-0">
               <span className="material-symbols-outlined text-[20px] shrink-0">{action.icon}</span>

@@ -22,7 +22,7 @@ export function HandoverBatchBanner({
         <div className="flex flex-wrap items-center gap-2">
           <span className="material-symbols-outlined text-[18px] text-primary">fact_check</span>
           <span className="font-bold text-ink text-sm">{handover.name}</span>
-          {handover.locations?.map((location) => <span key={location.id} className="px-2 py-0.5 rounded-full bg-surface/80 border border-primary/25 text-[10px] text-ink-muted">{location.name}</span>)}
+          {handover.locations?.map((location) => <span key={location.id} className="px-2 py-0.5 rounded-full bg-surface border border-primary/25 text-[10px] text-ink-muted">{location.name}</span>)}
           <span
             className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
               isCompleted ? "bg-success-bg text-success" : "bg-primary-light text-primary"
@@ -73,7 +73,7 @@ export function HandoverBatchBanner({
             <button
               type="button"
               onClick={onRecordResult}
-              className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1"
+              className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1 transition-[background-color,transform] active:scale-[0.98] apple-ease"
             >
               <span className="material-symbols-outlined text-[16px]">assignment_turned_in</span>
               <span>登記點交結果</span>

@@ -56,11 +56,11 @@ export function CaseEditLocationModal({
       closeOnBackdropClick={!busy}
       closeOnEscape={!busy}
       ariaLabelledBy="case-edit-location-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float space-y-4 motion-reduce:transition-none"
     >
       {({ requestClose }) => (
         <>
-        <h3 id="case-edit-location-title" className="text-lg font-bold text-ink">編輯位置與區域 — {caseNo}</h3>
+        <h3 id="case-edit-location-title" className="text-lg font-bold tracking-tight text-ink">編輯位置與區域 — <span className="font-mono-num">{caseNo}</span></h3>
         <div className="space-y-3 text-sm">
           <div>
             <label className="block text-xs font-semibold text-ink mb-1">主要區域</label>
@@ -95,7 +95,7 @@ export function CaseEditLocationModal({
           <button
             type="button"
             onClick={requestClose}
-            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted"
+            className="px-4 py-2 rounded-2xl border border-border text-sm text-ink hover:bg-surface-muted transition-colors"
           >
             取消
           </button>
@@ -103,7 +103,7 @@ export function CaseEditLocationModal({
             type="button"
             disabled={busy}
             onClick={onSave}
-            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors active:translate-y-px disabled:opacity-50"
           >
             {busy ? "儲存中..." : "儲存"}
           </button>

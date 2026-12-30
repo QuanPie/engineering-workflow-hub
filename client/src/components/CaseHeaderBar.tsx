@@ -47,7 +47,7 @@ export function CaseHeaderBar({
   const nextVisibilityLabel = c.visibility === "shared" ? "內部（僅我方）" : "共享（對外可見）";
 
   return (
-    <div className="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm border border-border rounded-3xl px-4 sm:px-5 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+    <div className="sticky top-0 z-20 apple-material apple-hairline apple-shadow-card rounded-3xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <ArrowLink
           to={isPM ? "/cases" : "/tasks"}
@@ -56,7 +56,7 @@ export function CaseHeaderBar({
           iconSizeClass="text-[18px]"
         />
         <span className="text-border">|</span>
-        <h1 className="text-[22px] leading-[30px] font-bold font-mono-num text-ink">{c.case_no}</h1>
+        <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] font-mono-num text-ink">{c.case_no}</h1>
         <button
           type="button"
           onClick={async () => {
@@ -93,7 +93,7 @@ export function CaseHeaderBar({
           </span>
         ) : null}
         {activeBlockersCount > 0 && (
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono-num bg-warning-bg text-warning">
             卡關中 ({activeBlockersCount})
           </span>
         )}
@@ -104,7 +104,7 @@ export function CaseHeaderBar({
           type="button"
           onClick={() => setPdfOpen(true)}
           disabled={busy}
-          className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink flex items-center gap-1.5"
+          className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors"
         >
           <span className="material-symbols-outlined text-[16px] text-primary">picture_as_pdf</span>
           <span>{t("pdf.exportBtn")}</span>
@@ -115,7 +115,7 @@ export function CaseHeaderBar({
             type="button"
             onClick={() => setConfirmVisibilityOpen(true)}
             disabled={busy}
-            className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5"
+            className="h-9 px-3 rounded-xl border border-border bg-surface hover:bg-surface-muted text-xs font-medium text-ink flex items-center gap-1.5 transition-colors"
           >
             <span className="material-symbols-outlined text-[16px]">
               {c.visibility === "shared" ? "public" : "lock"}
@@ -132,7 +132,7 @@ export function CaseHeaderBar({
               setCorrectOpen(true);
             }}
             disabled={busy}
-            className="h-9 px-3 rounded-xl border border-warning/40 bg-warning-bg text-warning hover:bg-warning/15 text-xs font-semibold flex items-center gap-1.5"
+            className="h-9 px-3 rounded-xl border border-warning/40 bg-warning-bg text-warning hover:bg-warning/15 text-xs font-semibold flex items-center gap-1.5 transition-colors"
           >
             <span className="material-symbols-outlined text-[16px]">undo</span>
             <span>更正點交</span>
@@ -195,7 +195,7 @@ export function CaseHeaderBar({
         closeOnBackdropClick={!busy}
         closeOnEscape={!busy}
         ariaLabelledBy="case-correct-handover-title"
-        panelClassName="bg-surface border border-border rounded-3xl max-w-md w-full p-5 shadow-xl"
+        panelClassName="bg-surface border border-border/80 rounded-3xl max-w-md w-full p-5 apple-shadow-float motion-reduce:transition-none"
       >
         {({ requestClose }) => (
           <>
@@ -252,7 +252,7 @@ export function CaseHeaderBar({
                 <button
                   type="submit"
                   disabled={busy || !correctReason.trim()}
-                  className="h-9 px-4 rounded-xl bg-warning text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50"
+                  className="h-9 px-4 rounded-xl bg-warning text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-[opacity,transform] apple-ease active:scale-[0.98]"
                 >
                   {busy ? "處理中..." : "確認更正退回"}
                 </button>

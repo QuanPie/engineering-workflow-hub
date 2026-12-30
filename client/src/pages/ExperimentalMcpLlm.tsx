@@ -179,12 +179,12 @@ export default function ExperimentalMcpLlm() {
   const tokenCurrentPage = Math.floor(tokenOffset / TOKEN_PAGE_SIZE) + 1;
 
   return (
-    <div className="space-y-5 pb-12">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[24px]">smart_toy</span>
-            <h1 className="text-2xl font-bold text-ink">{t("experimental.mcpLlm.title")}</h1>
+            <h1 className="text-2xl font-bold tracking-[-0.022em] text-ink">{t("experimental.mcpLlm.title")}</h1>
             {settings?.ai_local_only && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning">地端隔離模式</span>
             )}
@@ -195,7 +195,7 @@ export default function ExperimentalMcpLlm() {
       </div>
 
       {/* Connection Header, Token Manager & Install Prompt */}
-      <section className="bg-surface border border-border rounded-3xl p-5 space-y-5">
+      <section className="bg-surface border border-border/80 apple-shadow-card rounded-3xl p-5 sm:p-6 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <div className="text-xs font-semibold text-ink-muted">Streamable HTTP MCP 端點（POST only）</div>
@@ -204,7 +204,7 @@ export default function ExperimentalMcpLlm() {
               預設 Micro-AI：{settings?.ai_active_provider || "自動選擇"} / {settings?.ai_active_model || "預設模型"}
             </div>
           </div>
-          <button type="button" onClick={() => void copyText(endpointUrl, "已複製 MCP 端點 URL")} className="px-3 py-2 rounded-2xl border border-border bg-surface-muted text-xs font-semibold text-ink hover:text-primary shrink-0">
+          <button type="button" onClick={() => void copyText(endpointUrl, "已複製 MCP 端點 URL")} className="px-3 py-2 rounded-2xl border border-border bg-surface-muted text-xs font-semibold text-ink hover:text-primary transition-colors shrink-0">
             複製端點
           </button>
         </div>
@@ -212,7 +212,7 @@ export default function ExperimentalMcpLlm() {
         <div className="pt-4 border-t border-border space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <h2 className="text-base font-bold text-ink">1. MCP 個人存取權杖（PAT）</h2>
+              <h2 className="text-base font-bold tracking-[-0.015em] text-ink">1. MCP 個人存取權杖（PAT）</h2>
               <button
                 type="button"
                 onClick={() => setTokenInfoOpen(true)}
@@ -262,7 +262,7 @@ export default function ExperimentalMcpLlm() {
                   placeholder="輸入裝置名稱（如 Claude Desktop）"
                   className="h-9 rounded-xl border border-border bg-canvas px-3 text-base md:text-xs text-ink w-56"
                 />
-                <button type="submit" disabled={!newTokenName.trim() || creating} className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-40">
+                <button type="submit" disabled={!newTokenName.trim() || creating} className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-40">
                   {creating ? "建立中..." : "建立 Token"}
                 </button>
               </form>
@@ -300,7 +300,7 @@ export default function ExperimentalMcpLlm() {
                   <th className="px-3 py-2 text-right">操作</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border/60">
                 {tokensLoading && tokens.length === 0 ? (
                   <tr><td colSpan={6} className="px-3 py-6 text-center text-ink-muted">載入中...</td></tr>
                 ) : tokens.length === 0 ? (
@@ -339,7 +339,7 @@ export default function ExperimentalMcpLlm() {
                       </td>
                       <td className="px-3 py-2 text-right">
                         {!tk.revoked_at && (
-                          <button type="button" onClick={() => void handleRevoke(tk.id)} className="px-2.5 py-1 rounded-xl border border-danger-border text-danger hover:bg-danger-bg font-semibold">撤銷</button>
+                          <button type="button" onClick={() => void handleRevoke(tk.id)} className="px-2.5 py-1 rounded-xl border border-danger-border text-danger hover:bg-danger-bg font-semibold transition-colors">撤銷</button>
                         )}
                       </td>
                     </tr>
@@ -350,13 +350,13 @@ export default function ExperimentalMcpLlm() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-            <span>共 {tokenTotal} 筆・第 {tokenCurrentPage} / {tokenTotalPages} 頁（每頁最多 {TOKEN_PAGE_SIZE} 筆）</span>
+            <span className="font-mono-num">共 {tokenTotal} 筆・第 {tokenCurrentPage} / {tokenTotalPages} 頁（每頁最多 {TOKEN_PAGE_SIZE} 筆）</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={tokenOffset === 0 || tokensLoading}
                 onClick={() => setTokenOffset(Math.max(0, tokenOffset - TOKEN_PAGE_SIZE))}
-                className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted disabled:opacity-40"
+                className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40"
               >
                 上一頁
               </button>
@@ -364,7 +364,7 @@ export default function ExperimentalMcpLlm() {
                 type="button"
                 disabled={tokenOffset + TOKEN_PAGE_SIZE >= tokenTotal || tokensLoading}
                 onClick={() => setTokenOffset(tokenOffset + TOKEN_PAGE_SIZE)}
-                className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted disabled:opacity-40"
+                className="px-2.5 py-1 rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted transition-colors disabled:opacity-40"
               >
                 下一頁
               </button>
@@ -378,10 +378,10 @@ export default function ExperimentalMcpLlm() {
       </section>
 
       {/* Governed Read-Only Tool Tester */}
-      <section className="bg-surface border border-border rounded-3xl grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
+      <section className="bg-surface border border-border/80 apple-shadow-card rounded-3xl grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
         <div className="p-5 space-y-3">
-          <h2 className="text-base font-bold text-ink">
-            {catalog?.tools.length ?? 0} 項唯讀工具 &amp; {catalog?.prompts.length ?? 0} 組 Prompts
+          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">
+            <span className="font-mono-num">{catalog?.tools.length ?? 0}</span> 項唯讀工具 &amp; <span className="font-mono-num">{catalog?.prompts.length ?? 0}</span> 組 Prompts
           </h2>
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
             {(catalog?.tools ?? []).map((tool) => (
@@ -411,7 +411,7 @@ export default function ExperimentalMcpLlm() {
         <div className="p-5 space-y-3 flex flex-col">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold font-mono-num text-ink">試跑：{selectedTool}</h2>
-            <button type="button" disabled={runningTool} onClick={() => void handleRunTool()} className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover disabled:opacity-50">
+            <button type="button" disabled={runningTool} onClick={() => void handleRunTool()} className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover transition-[background-color,transform] apple-ease active:scale-[0.98] disabled:opacity-50">
               {runningTool ? "執行中..." : "執行唯讀測試"}
             </button>
           </div>
@@ -443,12 +443,13 @@ export default function ExperimentalMcpLlm() {
         open={tokenInfoOpen}
         onClose={() => setTokenInfoOpen(false)}
         ariaLabelledBy="mcp-pat-help-title"
-        panelClassName="w-full max-w-lg rounded-3xl bg-surface border border-border p-5 shadow-xl space-y-4"
+        backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+        panelClassName="w-full max-w-lg rounded-3xl bg-surface border border-border/80 p-5 apple-shadow-float space-y-4"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[22px]">info</span>
-            <h3 id="mcp-pat-help-title" className="text-base font-bold text-ink">
+            <h3 id="mcp-pat-help-title" className="text-base font-bold tracking-[-0.015em] text-ink">
               MCP 個人存取權杖（PAT）說明
             </h3>
           </div>
@@ -472,7 +473,7 @@ export default function ExperimentalMcpLlm() {
           <div className="rounded-2xl border border-border bg-canvas p-3 space-y-1">
             <div className="font-bold text-ink">2. 為什麼可以設定多個權杖？</div>
             <p>
-              主要用於<strong>多端隔離</strong>（例如 Claude Desktop、Cursor、CLI 各用一把），某台裝置遺失或停用時只需撤銷對應權杖，不影響其他端；同時也方便 90 天到期前進行<strong>無縫輪換</strong>（先建新權杖 → 更換設定 → 再撤銷舊權杖）。若您只使用單一 AI 客戶端，保留 1 把啟用中權杖即可。
+              主要用於<strong>多端隔離</strong>（例如 Claude Desktop、Cursor、CLI 各用一把），某台裝置遺失或停用時只需撤銷對應權杖，不影響其他端；同時也方便 90 天到期前進行<strong>無縫輪換</strong>（先建新權杖，更換設定後，再撤銷舊權杖）。若您只使用單一 AI 客戶端，保留 1 把啟用中權杖即可。
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-canvas p-3 space-y-1">
@@ -489,7 +490,7 @@ export default function ExperimentalMcpLlm() {
           <button
             type="button"
             onClick={() => setTokenInfoOpen(false)}
-            className="h-9 px-4 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover"
+            className="h-9 px-4 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover transition-[background-color,transform] apple-ease active:scale-[0.98]"
           >
             知道了
           </button>

@@ -28,8 +28,8 @@ export function ExternalHandoverPanel() {
   }, []);
 
   return (
-    <div className="bg-surface border border-border rounded-3xl p-5 space-y-3">
-      <h2 className="text-base font-semibold text-ink border-b border-border pb-2.5">我的點交簽核</h2>
+    <div className="bg-surface border border-border/80 rounded-3xl p-5 apple-shadow-card space-y-3">
+      <h2 className="text-base font-semibold tracking-[-0.015em] text-ink border-b border-border/60 pb-2.5">我的點交簽核</h2>
       {message && (
         <div className="bg-success-bg border border-success/30 text-success rounded-2xl px-3 py-2 text-sm">{message}</div>
       )}

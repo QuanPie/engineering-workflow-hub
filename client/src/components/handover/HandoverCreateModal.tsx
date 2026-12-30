@@ -107,11 +107,11 @@ export function HandoverCreateModal({
       closeOnBackdropClick={!creating}
       closeOnEscape={!creating}
       ariaLabelledBy="handover-create-title"
-      panelClassName="w-full max-w-md bg-surface border border-border rounded-3xl p-6 shadow-lg space-y-4"
+      panelClassName="w-full max-w-md bg-surface border border-border/80 rounded-3xl p-6 apple-shadow-float space-y-4"
     >
       {({ requestClose }) => (
         <>
-          <h3 id="handover-create-title" className="text-lg font-bold text-ink">
+          <h3 id="handover-create-title" className="text-lg font-bold tracking-tight text-ink">
             {confirming ? "確認建立點交批次" : "新增點交批次"}
           </h3>
           {localError && (
@@ -195,7 +195,7 @@ export function HandoverCreateModal({
               type="button"
               disabled={!plannedDate || candidateLoading}
               onClick={() => setConfirming(true)}
-              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease disabled:opacity-50"
             >
               下一步
             </button>
@@ -247,7 +247,7 @@ export function HandoverCreateModal({
               type="button"
               disabled={creating}
               onClick={handleSubmit}
-              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold disabled:opacity-50"
+              className="px-4 py-2 rounded-2xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] apple-ease disabled:opacity-50"
             >
               {creating ? "建立中..." : "確認建立"}
             </button>

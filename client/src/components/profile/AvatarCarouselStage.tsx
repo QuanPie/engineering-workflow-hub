@@ -157,8 +157,8 @@ export function AvatarCarouselStage({
                 />
 
                 {isCurrent && confirmState !== "idle" && (
-                  <span className="absolute inset-0 rounded-[24px] bg-slate-950/45 flex items-center justify-center transition-opacity">
-                    <span className="px-3.5 py-1.5 rounded-full bg-surface text-ink text-xs font-bold shadow-lg inline-flex items-center gap-1">
+                  <span className="absolute inset-0 rounded-[24px] bg-black/50 flex items-center justify-center transition-opacity">
+                    <span className="px-3.5 py-1.5 rounded-full bg-surface text-ink text-xs font-bold shadow-md inline-flex items-center gap-1">
                       {confirmState === "saving" ? (
                         <span className="material-symbols-outlined !text-[16px] animate-spin">
                           progress_activity

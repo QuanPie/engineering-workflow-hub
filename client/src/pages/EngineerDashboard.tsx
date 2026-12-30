@@ -12,17 +12,17 @@ const ENGINEER_DONE_STATUSES = ["internally_closed", "externally_closed"];
 function ExternalDashboard() {
   const actor = localStorage.getItem("eng_actor") ?? "";
   return (
-    <div className="pb-20 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] leading-[30px] font-bold text-ink">點交工作台</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">點交工作台</h1>
           <p className="text-xs text-ink-muted mt-0.5">
             點交簽核與問題通報 · <span className="font-mono-num font-semibold text-ink">{actor}</span>
           </p>
         </div>
         <Link
           to="/report"
-          className="min-h-[40px] inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2 rounded-2xl text-xs transition-colors"
+          className="min-h-[40px] inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2 rounded-2xl text-xs transition-[background-color,transform] active:scale-[0.98] apple-ease"
         >
           <span className="material-symbols-outlined text-[18px]">add_circle</span>
           <span>快速通報</span>
@@ -136,10 +136,10 @@ function InternalEngineerDashboard() {
   ];
 
   return (
-    <div className="pb-20 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] leading-[30px] font-bold text-ink">工程師首頁</h1>
+          <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.022em] text-ink">工程師首頁</h1>
           <p className="text-xs text-ink-muted mt-0.5">
             個人工作概覽與改善貢獻統計 · 工程師{" "}
             <span className="font-mono-num font-semibold text-ink">{engId}</span>
@@ -155,7 +155,7 @@ function InternalEngineerDashboard() {
           </Link>
           <Link
             to="/report"
-            className="min-h-[40px] inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2 rounded-2xl text-xs transition-colors"
+            className="min-h-[40px] inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2 rounded-2xl text-xs transition-[background-color,transform] active:scale-[0.98] apple-ease"
           >
             <span className="material-symbols-outlined text-[18px]">add_circle</span>
             <span>快速回報</span>
@@ -172,7 +172,7 @@ function InternalEngineerDashboard() {
       {/* 個人工作與貢獻 KPI */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => (
-          <div key={c.label} className={`rounded-3xl border shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-4 space-y-3 select-none ${c.tone}`}>
+          <div key={c.label} className={`rounded-3xl border p-4 space-y-3 select-none apple-shadow-card ${c.tone}`}>
             <div className="flex items-center justify-between">
               <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${c.iconTone}`}>
                 <span className="material-symbols-outlined text-[20px]">{c.icon}</span>
@@ -185,10 +185,10 @@ function InternalEngineerDashboard() {
       </div>
 
       {/* 個人完成率進度條 */}
-      <div className="bg-surface border border-border rounded-3xl shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-5 space-y-3 select-none">
+      <div className="bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 space-y-4 select-none apple-shadow-card">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-ink">個人負責案件完成率</h2>
+            <h2 className="text-sm font-semibold tracking-[-0.015em] text-ink">個人負責案件完成率</h2>
             <p className="text-xs text-ink-muted mt-0.5">
               累計已完成 {metrics.completedCount} 件 / 總計 {metrics.total} 件
             </p>
@@ -199,16 +199,16 @@ function InternalEngineerDashboard() {
         </div>
         <div className="h-3 bg-surface-muted rounded-full overflow-hidden border border-border/60">
           <div
-            className="h-full bg-success rounded-full transition-all"
+            className="h-full bg-success rounded-full transition-[width]"
             style={{ width: `${metrics.completionRate}%` }}
           />
         </div>
       </div>
 
       {/* 最急 / 優先處理 Top 7（不與我的任務重複） */}
-      <div className="bg-surface border border-border rounded-3xl shadow-[inset_0_2px_6px_rgba(18,28,42,0.06)] p-5 space-y-3 select-none">
-        <div className="flex items-center justify-between border-b border-border pb-2.5">
-          <h2 className="text-base font-semibold text-ink">優先關注項目（Top 7）</h2>
+      <div className="bg-surface border border-border/80 rounded-3xl p-5 sm:p-6 space-y-4 select-none apple-shadow-card">
+        <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
+          <h2 className="text-base font-semibold tracking-[-0.015em] text-ink">優先關注項目（Top 7）</h2>
           <Link to="/tasks" className="text-xs font-semibold text-primary hover:underline">
             查看全部任務 →
           </Link>
@@ -216,17 +216,17 @@ function InternalEngineerDashboard() {
         {metrics.topPriorityItems.length === 0 ? (
           <div className="text-sm text-ink-muted py-6 text-center">目前沒有待處理的優先項目</div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {metrics.topPriorityItems.map((c) => (
               <Link
                 key={c.id}
                 to={`/cases/${c.id}`}
-                className="block border border-border rounded-2xl p-3.5 hover:bg-surface-muted transition-colors"
+                className="block border border-border rounded-2xl p-4 hover:bg-surface-muted transition-colors"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-num text-sm font-semibold text-primary">{c.case_no}</span>
                   {returnedIds.has(c.id) && (
-                    <span className="px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800 bg-warning-bg text-warning font-semibold">
+                    <span className="px-2 py-0.5 rounded-full text-xs bg-warning-bg text-warning font-semibold">
                       被退回
                     </span>
                   )}

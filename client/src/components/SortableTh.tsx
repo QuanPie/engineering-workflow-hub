@@ -49,7 +49,7 @@ export function SortableTh<K extends string>({
         <span>{label}</span>
         <span
           className={`material-symbols-outlined text-[13px] leading-none ${
-            active ? "text-primary" : "text-slate-300 dark:text-slate-600"
+            active ? "text-primary" : "text-ink-muted/40"
           }`}
           aria-hidden="true"
         >

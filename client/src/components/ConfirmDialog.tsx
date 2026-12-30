@@ -42,8 +42,8 @@ export function ConfirmDialog({
       open={open}
       onClose={handleCancel}
       zIndexClass={zIndexClass}
-      backdropClassName="bg-black/40 backdrop-blur-sm"
-      panelClassName="w-full max-w-md rounded-3xl bg-surface border border-border p-6 shadow-lg space-y-4"
+      backdropClassName="bg-black/35 dark:bg-black/60 backdrop-blur-[4px]"
+      panelClassName="w-full max-w-md rounded-3xl bg-surface border border-border/80 p-6 apple-shadow-float space-y-4"
       ariaLabelledBy="confirm-dialog-title"
     >
         <div className="space-y-1.5">
@@ -66,7 +66,7 @@ export function ConfirmDialog({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={reasonPlaceholder}
-              className="w-full rounded-xl border border-slate-400 dark:border-slate-500 bg-surface text-ink px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-xl border border-border bg-surface text-ink px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
         )}
@@ -78,7 +78,7 @@ export function ConfirmDialog({
               setReason("");
               onCancel();
             }}
-            className="min-h-[48px] px-4 rounded-2xl border border-border bg-surface text-ink text-sm font-semibold hover:bg-surface-muted"
+            className="min-h-[44px] px-4 rounded-2xl border border-border bg-surface text-ink text-sm font-semibold hover:bg-surface-muted transition-[background-color,transform] duration-150 apple-ease active:scale-[0.98]"
           >
             {cancelLabel}
           </button>
@@ -89,12 +89,12 @@ export function ConfirmDialog({
               onConfirm(requireReason ? reason.trim() : undefined);
               setReason("");
             }}
-            className={`min-h-[48px] px-5 rounded-2xl text-sm font-semibold text-white transition-colors ${
+            className={`min-h-[44px] px-5 rounded-2xl text-sm font-semibold text-white transition-[background-color,transform] duration-150 apple-ease ${
               !canConfirm
-                ? "bg-slate-400 dark:bg-slate-600 cursor-not-allowed"
+                ? "bg-surface-muted text-ink-muted cursor-not-allowed"
                 : danger
-                ? "bg-danger hover:bg-red-800"
-                : "bg-primary hover:bg-primary-hover"
+                ? "bg-danger hover:bg-danger/90 active:scale-[0.98]"
+                : "bg-primary hover:bg-primary-hover active:scale-[0.98]"
             }`}
           >
             {confirmLabel}

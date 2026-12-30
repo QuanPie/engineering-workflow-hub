@@ -20,10 +20,10 @@ export function WorkflowPipeline({
   onSelect,
 }: WorkflowPipelineProps) {
   return (
-    <section className="bg-surface rounded-3xl border border-border p-4 space-y-3">
+    <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-bold text-ink">
+          <h2 className="text-base font-bold tracking-[-0.015em] text-ink">
             專案流程管線（點擊節點篩選案件）
           </h2>
           <p className="text-xs text-ink-muted">
@@ -69,8 +69,9 @@ export function WorkflowPipeline({
                 </span>
               </div>
               {stage.blockedCount && stage.blockedCount > 0 ? (
-                <div className="mt-1 text-[11px] font-semibold text-amber-800 bg-warning-bg text-warning rounded-2xl px-1.5 py-0.5 inline-block w-fit">
-                  ▲ 含 {stage.blockedCount} 件卡關
+                <div className="mt-1 text-[11px] font-semibold bg-warning-bg text-warning rounded-2xl px-1.5 py-0.5 inline-flex items-center gap-0.5 w-fit">
+                  <span className="material-symbols-outlined !text-[12px]">warning</span>
+                  <span>含 {stage.blockedCount} 件卡關</span>
                 </div>
               ) : null}
             </button>
@@ -89,9 +90,9 @@ export function WorkflowPipelineStepper({
   onSelect: (key: string | null) => void;
 }) {
   return (
-    <section className="bg-surface rounded-3xl border border-border p-4 sm:p-5 space-y-4">
+    <section className="bg-surface rounded-3xl border border-border/80 apple-shadow-card p-4 sm:p-5 space-y-4">
       <div>
-        <h2 className="text-base font-bold text-ink">
+        <h2 className="text-base font-bold tracking-[-0.015em] text-ink">
           專案流程管線（點擊節點檢視案件）
         </h2>
         <p className="text-xs text-ink-muted">
@@ -115,23 +116,23 @@ export function WorkflowPipelineStepper({
                 <div className="inline-flex items-baseline justify-center gap-0.5 mb-1.5">
                   <span
                     className={`font-mono-num text-[30px] leading-none font-bold transition-colors group-hover:text-primary ${
-                      hasCases ? "text-primary" : "text-[#6B7280]"
+                      hasCases ? "text-primary" : "text-ink-muted"
                     }`}
                   >
                     {stage.count}
                   </span>
-                  <span className="text-xs font-medium text-[#6B7280] group-hover:text-primary transition-colors">件</span>
+                  <span className="text-xs font-medium text-ink-muted group-hover:text-primary transition-colors">件</span>
                 </div>
 
-                {/* 圓球與水平連線（對齊 CaseDetail Stepper：白底無填色圓球；第 1 關左側延伸線暗示前置通報建案流程） */}
+                {/* 圓球與水平連線（白底無填色圓球；第 1 關左側延伸線暗示前置通報建案流程） */}
                 <div className="relative w-full flex items-center justify-center">
                   {idx === 0 && (
-                    <div className="absolute top-1/2 -translate-y-1/2 right-1/2 w-1/2 h-0.5 bg-gradient-to-r from-[#D5D8E0]/20 to-[#D5D8E0]" />
+                    <div className="absolute top-1/2 -translate-y-1/2 right-1/2 w-1/2 h-0.5 bg-border" />
                   )}
                   {idx < stages.length - 1 && (
-                    <div className="absolute top-1/2 -translate-y-1/2 left-1/2 w-full h-0.5 bg-[#D5D8E0]" />
+                    <div className="absolute top-1/2 -translate-y-1/2 left-1/2 w-full h-0.5 bg-border" />
                   )}
-                  <span className="relative z-10 w-6 h-6 rounded-full font-mono-num text-xs font-bold flex items-center justify-center bg-surface text-ink border border-[#D5D8E0] transition-transform duration-150 group-hover:scale-110 group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-sm">
+                  <span className="relative z-10 w-6 h-6 rounded-full font-mono-num text-xs font-bold flex items-center justify-center bg-surface text-ink border border-border transition-colors group-hover:bg-primary group-hover:text-white group-hover:border-primary">
                     {idx + 1}
                   </span>
                 </div>
@@ -141,10 +142,11 @@ export function WorkflowPipelineStepper({
                   <div className="text-xs sm:text-[13px] font-bold text-ink group-hover:text-primary">
                     {stage.label}
                   </div>
-                  <div className="text-[11px] text-[#6B7280]">{stage.owner}</div>
+                  <div className="text-[11px] text-ink-muted">{stage.owner}</div>
                   {stage.blockedCount && stage.blockedCount > 0 ? (
-                    <div className="mt-0.5 text-[10px] font-semibold text-amber-800 bg-warning-bg text-warning rounded-2xl px-1.5 py-0.5 inline-block">
-                      ▲ {stage.blockedCount} 卡關
+                    <div className="mt-0.5 text-[10px] font-semibold bg-warning-bg text-warning rounded-2xl px-1.5 py-0.5 inline-flex items-center gap-0.5">
+                      <span className="material-symbols-outlined !text-[11px]">warning</span>
+                      <span>{stage.blockedCount} 卡關</span>
                     </div>
                   ) : null}
                 </div>
@@ -169,36 +171,36 @@ export function WorkflowPipelineStepper({
               <div className="relative flex flex-col items-center justify-center w-7 shrink-0">
                 {idx === 0 && (
                   <>
-                    <div className="absolute top-0 bottom-1/2 w-0.5 bg-gradient-to-b from-[#D5D8E0]/20 to-[#D5D8E0]" />
-                    <div className="absolute top-1/2 bottom-0 w-0.5 bg-[#D5D8E0]" />
+                    <div className="absolute top-0 bottom-1/2 w-0.5 bg-border" />
+                    <div className="absolute top-1/2 bottom-0 w-0.5 bg-border" />
                   </>
                 )}
                 {idx > 0 && idx < stages.length - 1 && (
-                  <div className="absolute top-0 bottom-0 w-0.5 bg-[#D5D8E0]" />
+                  <div className="absolute top-0 bottom-0 w-0.5 bg-border" />
                 )}
                 {idx === stages.length - 1 && (
-                  <div className="absolute top-0 bottom-1/2 w-0.5 bg-[#D5D8E0]" />
+                  <div className="absolute top-0 bottom-1/2 w-0.5 bg-border" />
                 )}
-                <span className="relative z-10 w-6 h-6 rounded-full font-mono-num text-xs font-bold flex items-center justify-center bg-surface text-ink border border-[#D5D8E0] group-active:bg-primary group-active:text-white group-active:border-primary">
+                <span className="relative z-10 w-6 h-6 rounded-full font-mono-num text-xs font-bold flex items-center justify-center bg-surface text-ink border border-border group-active:bg-primary group-active:text-white group-active:border-primary">
                   {idx + 1}
                 </span>
               </div>
 
               {/* 右側寬敞橫向列 */}
-              <div className="flex-1 my-1 px-3 py-2.5 rounded-2xl border border-[#D5D8E0] bg-canvas/60 group-active:bg-surface-muted flex items-center justify-between gap-2">
+              <div className="flex-1 my-1 px-3 py-2.5 rounded-2xl border border-border bg-canvas/60 group-active:bg-surface-muted flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-sm font-bold text-ink truncate">{stage.label}</div>
-                  <div className="text-[11px] text-[#6B7280] truncate">{stage.owner}</div>
+                  <div className="text-[11px] text-ink-muted truncate">{stage.owner}</div>
                 </div>
                 <div className="flex items-baseline gap-0.5 shrink-0">
                   <span
                     className={`font-mono-num text-2xl leading-none font-bold ${
-                      hasCases ? "text-primary" : "text-[#6B7280]"
+                      hasCases ? "text-primary" : "text-ink-muted"
                     }`}
                   >
                     {stage.count}
                   </span>
-                  <span className="text-xs font-medium text-[#6B7280]">件</span>
+                  <span className="text-xs font-medium text-ink-muted">件</span>
                 </div>
               </div>
             </button>
