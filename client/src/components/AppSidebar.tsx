@@ -199,12 +199,12 @@ export function Sidebar({
           aria-expanded={false}
           aria-label={t("nav.sidebarExpand")}
           title={t("nav.sidebarExpand")}
-          className="w-12 h-12 rounded-2xl apple-material apple-hairline apple-shadow-float flex items-center justify-center text-ink hover:bg-surface-muted/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98]"
+          className="w-12 h-12 rounded-2xl bg-surface border border-border apple-shadow-float flex items-center justify-center text-ink hover:bg-surface-muted/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-[background-color,color,transform] duration-150 apple-ease active:scale-[0.98]"
         >
           <span className="material-symbols-outlined text-[24px]">menu</span>
         </button>
       ) : (
-      <div className="relative h-full flex flex-col rounded-3xl apple-material apple-hairline apple-shadow-float py-4 px-3">
+      <div className="relative h-full flex flex-col rounded-3xl bg-surface border border-border apple-shadow-float py-4 px-3">
       <div className="flex items-center gap-3 px-3 pb-4 mb-3 border-b border-border/70">
         <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
           <span className="material-symbols-outlined text-[20px]">apartment</span>

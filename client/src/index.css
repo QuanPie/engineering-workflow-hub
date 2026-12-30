@@ -85,7 +85,9 @@
   :where(.dark) .text-warning { color: var(--color-warning-text); }
   :where(.dark) .text-success { color: var(--color-success-text); }
   :where(.dark) .text-blocker { color: var(--color-blocker-text); }
+}
 
+@layer components {
   .apple-material {
     background-color: rgba(255, 255, 255, 0.78);
     backdrop-filter: saturate(180%) blur(20px);
